@@ -147,18 +147,22 @@ All references are `formica.html`. The tick is fixed at `dt = 1/60` s
 ### The nurse (worker in state 0)
 6. At rate `NURSE_RATE` per motion-second, scaled by `thermal.activity`, and
    with probability `LITERAL_nursing_propensity` (`0.25 + 0.6*hp`, always
-   passed by an immature ant), she examines the brood items within
-   `CONTACT_R`. If none begs, nothing happens.
+   passed by an immature ant), she examines the brood items in contact (gap
+   between outlines at most `CONTACT_GAP`, document 16; decision X27). If
+   none begs, nothing happens.
 7. Among begging larvae in contact she picks one uniformly at random. (v1.9.2
    picked the most developed; see *Open questions*.)
 8. If she carries a meal, she feeds it. Done.
-9. Else if a meal item (cached prey unit or trophic egg) lies within
-   `CONTACT_R` of her, she picks it up and feeds it. She records this place as
-   her **cache memory** with confidence 1: a place of kind `food` in document
-   18's place memory (part E).
-10. Else if she has a cache memory with confidence above `MEM_TRUST`, she
-    records the larva's place as her **return memory** (a place of kind
-    `brood`, document 18 part E) and enters state 8.
+9. Else if a meal item (cached prey unit or trophic egg) is in contact with
+   her, she picks it up and feeds it. Taking it stores her current junction
+   choices as a route to a place of kind `food`, her **cache memory**, with
+   confidence 1 (document 18 part E); feeding the larva then stores a route of
+   kind `brood` and anchors a new record.
+10. Else if she has a cache memory usable from here (a `food` route anchored
+    at a brood act, document 18 part E: this brood contact is that anchor)
+    with confidence above `MEM_TRUST`, she enters state 8. Her **return
+    memory** is her `brood` route anchored at a food act, if she holds one;
+    the walk to the cache records a new one (document 18 part E).
 11. Else she gains `PDRIVE_GAIN` once, for this contact event. The gain is per
     event and never multiplied by tick length (lesson
     `per_tick_reroll_does_not_change_a_probability`).
@@ -166,20 +170,25 @@ All references are `formica.html`. The tick is fixed at `dt = 1/60` s
     state, refreshes her cache memory.
 
 ### State 8, fetch
-13. She walks to her cache memory by document 18 step 13: the coarse
-    direction from spec 18's place memory sets her approach, and `food`
-    junction marks, read by contact, decide which passage she enters; gravity
-    gives up and down. She does not retrace a path: no in-nest path memory
-    exists (decided 2026-12-13, OPEN-DECISIONS X17).
-14. On arrival (a region of radius `CONTACT_R`, document 16 step 14), if a
-    meal item is within contact she takes it and enters state 9.
-15. If none is there, confidence is multiplied by `MEM_DECAY`, she gains
-    `PDRIVE_GAIN`, and returns to state 0.
+13. She walks to her cache memory by document 18 step 13: at each junction
+    she repeats the choice she made there on her last successful trip to the
+    cache (which branch, with up or down by gravity), wrong with probability
+    `CHOICE_ERR`; where that memory is missing or weak, `food` junction marks,
+    read by contact, decide which passage she enters. She does not steer by a
+    direction or a position, and she does not retrace a path laid down as
+    positions (decided 2026-12-13, OPEN-DECISIONS X17, X29).
+14. On arrival (contact with a meal item, document 18 part E) she takes it
+    and enters state 9.
+15. If the cache is found empty (document 18 part E: a further junction met
+    after her last recorded choice with no meal item in contact), confidence
+    is multiplied by `MEM_DECAY`, she gains `PDRIVE_GAIN`, and returns to
+    state 0.
 16. On `FETCH_TMAX` she returns to state 0 with memory unchanged.
 
 ### State 9, deliver
 17. She walks to her return memory by document 18 step 13, with `brood`
-    junction marks. It is a place, not a handle on a larva.
+    junction marks where she has no usable `brood` route. It is a remembered
+    sequence of junction choices, not a handle on a larva.
 18. On arrival, or on any contact with a begging larva on the way, she feeds a
     begging larva in contact (step 7).
 19. If she arrives and none begs, or on `FETCH_TMAX`, she puts the meal down
@@ -202,7 +211,7 @@ All references are `formica.html`. The tick is fixed at `dt = 1/60` s
     (arithmetic). The bound is about 214 times lower, but encounter rates per
     motion-second are not changed by the clock, so the inequality is easier to
     meet than in v1.x; it must still be checked with `NURSE_RATE` re-derived
-    for `CONTACT_R`.
+    for contact (`CONTACT_GAP`).
 
 ## What should emerge
 - **Protein foraging tracks larval demand** with no ant knowing the larval
@@ -252,13 +261,16 @@ All references are `formica.html`. The tick is fixed at `dt = 1/60` s
   (`:1725`), no citation. `[unverified]`.
 - Nurses preferentially feeding the most developed larva under scarcity:
   source comment (`:1635-1638`), no citation. `[unverified]`, so not in the rule.
-- Worker length about 4 mm (`BODY_LEN`, document 16; note 16); the basis for
-  `CONTACT_R`.
+- Worker length about 4 mm (`BODY_LEN`, document 16; note 16); with
+  `CONTACT_GAP` 1 mm, about antennal reach beyond the head, it gives the
+  worker–worker contact distance of about 4 mm (decision X27).
 - Fetch navigation (steps 13 and 17) is borrowed from *Camponotus fellah*:
   memories of several places set the approach and surface marks read by
   contact decide corridor entry `[E, other genus]` (research note 02,
-  addendum, source 14; document 18). Nothing comparable is known for
-  *Lasius*.
+  addendum, source 14; document 18). The memory is held as junction choices,
+  resting on turn-sequence learning (*Gigantiops* `[sec, other genus]`;
+  *L. niger* turn-sequence errors, in light, `[E]`; note 02 addendum).
+  Nothing comparable is known for *Lasius* inside a nest.
 
 ## Parameters
 | Name | v1.x value | v2 value and unit | Class |
@@ -272,14 +284,15 @@ All references are `formica.html`. The tick is fixed at `dt = 1/60` s
 | `PDRIVE_DECAY` | 1.1 per sim-day | 1.1 per sim-day | FREE |
 | `PDRIVE_TRIGGER` | 0.75 | 0.75 | FREE |
 | `LITERAL_pdrive_cap` | 2 | 2 | FREE |
-| `NURSE_RATE` *(new)* | 3.2 per s (`LITERAL_nursing_attempt_rate`) | per motion-second, activity-scaled; re-derived for `CONTACT_R` | FREE |
+| `NURSE_RATE` *(new)* | 3.2 per s (`LITERAL_nursing_attempt_rate`) | per motion-second, activity-scaled; re-derived for contact (`CONTACT_GAP`) | FREE |
 | `LITERAL_nursing_propensity` | `0.25 + 0.6*hp` | same | FREE |
 | `NEST_BOUND_HP` | 0.5 (document 03) | document 03 | FREE |
-| `CONTACT_R` | 44 px larva (`LITERAL_hungry_larva_reach`), 26 px cache (`LARDER_R`) | document 16: near `BODY_LEN`, about 4 mm | FREE |
+| `CONTACT_GAP` | 44 px larva (`LITERAL_hungry_larva_reach`), 26 px cache (`LARDER_R`) as reach radii | document 16: 1 mm gap between outlines, swept 0 to 2 (decision X27); about 4 mm centre to centre worker–worker (`CONTACT_R`, derived) | FREE |
 | `LARDER_R` | 26 px | 13 mm on the new basis; removed, contact instead | |
 | `FETCH_R` | 260 px | 130 mm on the new basis; removed, cache memory instead | |
 | `FETCH_TMAX` | 6 s, fixed | motion-seconds, activity-scaled; set from nest path lengths (v1.x reach 264 px = 132 mm at `SPEED` 22 mm/s) | FREE |
-| `MEM_TRUST`, `MEM_DECAY` | 0.55, 0.45 (forager memory) | reused for cache memory | FREE |
+| `MEM_TRUST`, `MEM_DECAY` | 0.55, 0.45 (forager memory) | reused for cache and return routes | FREE |
+| `PLACE_MEM_N`, `ROUTE_CHOICES_MAX`, `CHOICE_ERR` | none | document 18 | FREE |
 
 The v1.x radii on the new basis, for the record: larva reach 44 px = 22 mm,
 cache reach 26 px = 13 mm, fetch arrival 6 px = 3 mm, fetch take 14 px = 7 mm,
@@ -295,9 +308,10 @@ in real units. Neither is carried over. Other literals: pile cap 48
 ## Senses used
 | Sense | Radius |
 |---|---|
-| Contact: brood items, whether a larva begs, meal items | `CONTACT_R` (document 16), about 4 mm |
-| Contact: the queen, and whether she begs (document 11) | `CONTACT_R` |
-| Own memory: cache place and confidence, return place | none; as places in document 18's place memory, which gives her only a coarse direction to each |
+| Contact: brood items, whether a larva begs, meal items | gap between outlines ≤ `CONTACT_GAP` (document 16), 1 mm |
+| Contact: the queen, and whether she begs (document 11) | gap between her outline and the worker's ≤ `CONTACT_GAP` |
+| Own memory: cache route and confidence, return route | none; as routes in document 18's place memory: her own junction choices from a recognised anchor, no position or direction |
+| Junctions | local geometry within `JUNCTION_R` (document 18) |
 | Junction marks `food` and `brood` (document 18 part F) | antennal samples, touching the surface (document 18) |
 | Own state: age, `hp`, inside (document 18) | none |
 | Local temperature (larva, through `thermal`) | at the item |
@@ -346,7 +360,8 @@ death in state 9).
 ## 3D notes
 - Brood and caches can sit in different chambers. Straight-line distance means
   nothing; every distance in this document is through air.
-- Contact at about 4 mm replaces a 22 mm larva reach and a 13 mm cache reach.
+- Contact (gap ≤ `CONTACT_GAP`, about 4 mm worker–worker) replaces a 22 mm
+  larva reach and a 13 mm cache reach.
   Encounter rates fall by roughly the ratio of the areas, over an order of
   magnitude, so `NURSE_RATE` and `PDRIVE_GAIN` cannot be carried over and must
   be set against the target in document 09 (larvae fed on a literature
@@ -357,9 +372,11 @@ death in state 9).
   larva-to-meal distance is therefore emergent, and it decides whether fetch
   matters. Unknown until run.
 - Returning to a remembered place inside a dark nest uses document 18's
-  place memory and junction marks (step 13); route memory stays outside, in
-  light. Whether a coarse direction plus marks reaches a cache in another
-  chamber of a deep nest is unknown until run.
+  place memory and junction marks (step 13); visual route memory stays
+  outside, in light. Whether remembered junction choices plus marks reach a
+  cache in another chamber of a deep nest is unknown until run; a cache in a
+  chamber the nurse reaches through a chamber (not a junction, document 18 3D
+  notes) leans on marks alone for that leg.
 
 ## Control
 - `no_fetch`: step 10 is skipped; step 11 applies instead. Falsifies "fetch
@@ -385,11 +402,13 @@ death in state 9).
    (v1.x). Needs a source for brood triage; until then it is a variant.
 4. **Navigation to a remembered place inside the nest.** Decided 2026-12-13
    (OPEN-DECISIONS X17): document 18's place memory plus junction marks
-   (steps 13 and 17); fetch is kept.
+   (steps 13 and 17); fetch is kept. Decided 2026-12-13 (OPEN-DECISIONS X29):
+   the place memory is remembered junction choices, not a coarse direction.
 5. **Do diapausing larvae beg?** Step 2 says no, following document 13 step 4.
-6. **`CONTACT_R`.** This document earlier proposed 1.0 cm; on the new basis
-   that is 10 mm, two and a half body lengths, and is withdrawn. Document 16
-   sets it, near `BODY_LEN`.
+6. **Contact.** This document earlier proposed 1.0 cm; on the new basis
+   that is 10 mm, two and a half body lengths, and is withdrawn. Decided
+   2026-12-13 (OPEN-DECISIONS X27): contact is a gap between body outlines of
+   at most `CONTACT_GAP` 1 mm (document 16).
 7. **The nursing condition** reuses document 03's nest-bound test. If document
    19's controls show the nurse cluster needs a different condition (for
    example recent brood contact as her own memory), it changes here.

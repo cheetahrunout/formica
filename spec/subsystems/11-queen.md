@@ -150,10 +150,12 @@ The queen has stores `fat`, `muscle`, `crop`; counters `sperm`, `age`, `lay`;
 a begging level `solicit`; a flag `established`; and the clock of document 12.
 `crop` is one store in both phases (v1.x used `crop` then `fed`). All three
 stores are in one currency, the crop unit of document 05 (see *Stores and
-budgets*). `Q_REACH` is her reach for brood items and meals, declared under
-*Senses used*. Contact with another ant (a worker feeding her, a worker reading
-`solicit`, the retinue) is at `CONTACT_R`, about 4 mm centre to centre, the one
-contact radius of every document (OPEN-DECISIONS D5).
+budgets*). Everything she senses beyond her own state she senses by contact:
+a body (worker, brood item, meal) is in contact with her when the gap between
+its outline and her body outline is at most `CONTACT_GAP` (default 1 mm), the
+one contact rule of every document (OPEN-DECISIONS X27). Her reach is her body
+outline plus `CONTACT_GAP`; there is no separate queen radius (`Q_REACH` is
+retired, X27).
 
 **Body.** Her body for movement and clearance (document 16) is
 `QUEEN_BODY_R` about 1.0 mm plus a FREE `QUEEN_GASTER_ALLOW` for the gaster,
@@ -166,7 +168,8 @@ Decided 2026-12-13 (OPEN-DECISIONS D3).
 **Temperature.** `T` in every step is local temperature where she stands
 (document 02). The damped soil wave (`soil_wave`) is on by default in v2.0
 (OPEN-DECISIONS X9), so `T` follows the annual wave damped and delayed by her
-depth: at the founding chamber (25 mm) nothing measurable; at 0.2 m about 0.91
+depth below the soil surface (there is no rock cap, OPEN-DECISIONS X28): at
+the founding chamber (25 mm) nothing measurable; at 0.2 m about 0.91
 of the surface amplitude, 5 days late; at 1 m 0.58 to 0.64, 26 to 31 days
 late (document 02 step 12; research note 15). Her ageing, upkeep, laying gate
 and walking speed all read it. Her dormancy clock does not (document 12).
@@ -194,15 +197,15 @@ established active, established dormant)**
 **Behaviour while not established (founding), one action per tick, first that applies**
 8. *Accept food.* A worker in contact may transfer to her by the receiver rule
    of document 05. The first such transfer sets `established`.
-9. *Feed a larva.* If a larva within `Q_REACH` is begging and
+9. *Feed a larva.* If a larva in contact is begging and
    `crop >= Q_MEAL_CROP`, transfer `Q_MEAL_CROP` to it; the larva is credited
-   one `LARVA_MEAL`. If crop cannot pay and a trophic egg is within `Q_REACH`,
+   one `LARVA_MEAL`. If crop cannot pay and a trophic egg is in contact,
    give the larva that egg instead.
-10. *Recycle.* If `crop < Q_CANNIB_AT` and a begging larva is within `Q_REACH`,
-    eat one brood item within `Q_REACH`: a trophic egg, else an egg, else a
+10. *Recycle.* If `crop < Q_CANNIB_AT` and a begging larva is in contact,
+    eat one brood item in contact: a trophic egg, else an egg, else a
     larva. Crop gains the item's content times `Q_CANNIB_EFF`.
 11. *Lay.* If `thermal.can_oviposit(T)`, `fat > Q_LAY_FAT_FLOOR` and fewer than
-    `Q_FOUND_BATCH` brood items lie within `Q_REACH`: accumulate
+    `Q_FOUND_BATCH` brood items are in contact with her: accumulate
     `Q_FOUND_RATE * thermal.activity(T) * dt`; per whole egg pay `Q_EGG_FAT`,
     place it where she stands (document 19, step 9), and write her clock value
     into it (document 13). With probability `Q_TROPHIC_FRAC` it is a trophic
@@ -212,7 +215,7 @@ established active, established dormant)**
 **Behaviour once established, one action per tick, first that applies**
 13. *Accept food*, as step 8.
 14. *Eat a late egg.* If dormant (document 12), at `Q_LATE_EGG_RATE` per
-    sim-day, eat one viable egg within `Q_REACH` for `Q_LATE_EGG` crop.
+    sim-day, eat one viable egg in contact for `Q_LATE_EGG` crop.
 15. *Beg.* If active, able to lay by temperature, and `supply < Q_SOLICIT_BELOW`,
     set `solicit = 1`. A worker in contact senses `solicit` (document 06 uses
     it). She never begs while dormant.
@@ -220,8 +223,8 @@ established active, established dormant)**
     `rate = Q_LAY_MAX * nutrition * supply * brake * thermal.activity(T) * senesce`.
     - `nutrition = clamp(crop / Q_FEED_TARGET, 0, 1)`.
     - `supply`: a leaky average, time constant `Q_SUPPLY_TAU`, of meals she
-      senses within `Q_REACH`, saturating at `Q_SUPPLY_SAT`.
-    - `brake = clamp(1 - (begging larvae + Q_BRAKE_EGG_W * viable eggs, within Q_REACH) / Q_BRAKE_N, 0, 1)`.
+      senses in contact, saturating at `Q_SUPPLY_SAT`.
+    - `brake = clamp(1 - (begging larvae + Q_BRAKE_EGG_W * viable eggs, in contact) / Q_BRAKE_N, 0, 1)`.
     - `senesce`: 1 until `Q_SENESCE_AT * Q_LIFE_DAYS`, then linear to 0.
     - Per whole egg pay `EGG_CROP`; skip if crop cannot pay. Worker-destined
       and `sperm -= 1` while `sperm > 0`; male afterwards. The egg is placed
@@ -230,7 +233,7 @@ established active, established dormant)**
     stays. If she is in contact with neither, she walks slowly at random, at
     `QUEEN_WALK_SPEED * thermal.activity(T)`, until she is (document 19,
     step 10). She climbs no gradient and knows no brood position. "In
-    contact" is `CONTACT_R`.
+    contact" is a gap of at most `CONTACT_GAP` between outlines (X27).
 
 **The clock (OPEN-DECISIONS D7).** `DAY_SECONDS` is 3,000 motion-seconds per
 sim-day (v1.x 14). Her physiology (steps 1 to 7) and her laying (steps 11 and
@@ -267,7 +270,7 @@ arithmetic, not a run:
   1.6 is 0.24 per sim-day, against `Q_BASAL` 0.006 per sim-day in fat units
   (0.024 crop units on the conversion proposed in *Stores and budgets*). The
   reference ensemble has to say what it changes.
-- All cue radii become `Q_REACH`, so `Q_SUPPLY_SAT` and `Q_BRAKE_N` cannot keep
+- All cue radii become contact (her outline plus `CONTACT_GAP`, X27), so `Q_SUPPLY_SAT` and `Q_BRAKE_N` cannot keep
   their v1.x values and are re-derived (*Open questions* 2).
 - Founding larvae are fed by her action and hunger by their own rule
   (document 09), so founding feeding becomes temperature dependent.
@@ -364,7 +367,7 @@ arithmetic, not a run:
 | `Q_EGG_FAT` | 0.0125 | same | fat per egg | FREE |
 | `Q_LARVA_CROP` | 0.0062 | replaced by `Q_MEAL_CROP` | crop per larva per sim-day | FREE |
 | `Q_MEAL_CROP` *(new)* | none | 0.0207 = `Q_LARVA_CROP * LARVA_MEAL / LARVA_HUNGER` | crop per larval meal | FREE |
-| `Q_FOUND_BATCH` | 22, colony-wide | 22, within `Q_REACH` | brood items | FREE |
+| `Q_FOUND_BATCH` | 22, colony-wide | 22, in contact with her | brood items | FREE |
 | `Q_CANNIB` | 0.030 per egg | replaced by `Q_CANNIB_EFF` | crop | FREE |
 | `Q_CANNIB_EFF` *(new)* | 2.4 implied (0.030 / 0.0125) | at most 1 | fraction of content recovered | FREE |
 | `LITERAL_cannibal_larva_multiplier` | 2.2 (`:1900`) | subsumed by content | | FREE |
@@ -380,19 +383,19 @@ arithmetic, not a run:
 | `Q_CROP` | 2.5 | same | crop capacity | FREE |
 | `Q_FEED_DECAY` | 0.15 | removed | per sim-day | FREE |
 | `EGG_CROP` | 0.05 | same | crop per egg | FREE |
-| `Q_RETINUE_R` | 26 px [13 mm] | removed; contact (`CONTACT_R`, document 19) | mm | FREE |
-| `Q_REACH` *(new)* | none (cue radii 70 to 170 px) | 8, sweep 4 to 12 | mm | FREE |
+| `Q_RETINUE_R` | 26 px [13 mm] | removed; contact (`CONTACT_GAP`, document 19) | mm | FREE |
+| `Q_REACH` | none (cue radii 70 to 170 px) | retired: her outline plus `CONTACT_GAP` (OPEN-DECISIONS X27) | | |
 | `DIAPAUSE_T` | 14 | same, inside `thermal.can_oviposit` | C | FREE |
 | `LITERAL_queen_laying_thermal_curve` | /10, caps 1.4 and 1.5 | removed; `thermal.activity` | | FREE |
 | `LITERAL_queen_fat_regain` (`Q_FAT_REGAIN`, `Q_FAT_REGAIN_AT`) | 0.004, above `fed` 1 (`:1774`), not debited | same, debited from crop | per sim-day; crop | FREE |
 | `LITERAL_solicit_decay` (`Q_SOLICIT_DECAY`) | 1.4 (`:1772`), 0.1 per motion-second at 14 | re-derived on the 3,000 s clock with document 06's gain (1.4 per sim-day would be 0.00047 per motion-second); every phase | per sim-day | FREE |
 | `LITERAL_queen_solicit_below` (`Q_SOLICIT_BELOW`) | 0.4 (`:1788`) | same | supply | FREE |
-| `LITERAL_queen_larder_cue_radius` | 70 px [35 mm] (`:1783`) | `Q_REACH` | mm | FREE |
+| `LITERAL_queen_larder_cue_radius` | 70 px [35 mm] (`:1783`) | contact (X27) | mm | FREE |
 | `LITERAL_queen_supply_saturation` (`Q_SUPPLY_SAT`) | 4 (`:1787`) | to be re-derived | meals | FREE |
 | `Q_SUPPLY_TAU` *(new)* | none | to be swept | sim-days | FREE |
-| `LITERAL_queen_brake_radius` | 170 px [85 mm] (`:1801`, `:1805`) | `Q_REACH` | mm | FREE |
+| `LITERAL_queen_brake_radius` | 170 px [85 mm] (`:1801`, `:1805`) | contact (X27) | mm | FREE |
 | `LITERAL_queen_brake` (`Q_BRAKE_EGG_W`, `Q_BRAKE_N`) | 0.30, 14 (`:1811`) | 0.30; N re-derived | weight; count | FREE |
-| `LITERAL_late_egg_eating` (`Q_LATE_EGG_RATE`, `Q_LATE_EGG`) | 0.6, 90 px [45 mm], 0.02 (`:1763`, `:1887-1888`) | 0.6; `Q_REACH`; 0.02 | per sim-day; mm; crop | FREE |
+| `LITERAL_late_egg_eating` (`Q_LATE_EGG_RATE`, `Q_LATE_EGG`) | 0.6, 90 px [45 mm], 0.02 (`:1763`, `:1887-1888`) | 0.6; contact (X27); 0.02 | per sim-day; mm; crop | FREE |
 | `Q_QP_INVEST`, `Q_QP_COST` | 0.75, 0.25 | retired (document 19) | | FREE |
 | `Q_QP_RANGE` | 30, renderer only | retired (document 19) | | FREE |
 | `LITERAL_qp_constants` | 0.25, 0.999, 0.998 per tick | document 19 | | FREE |
@@ -403,27 +406,25 @@ arithmetic, not a run:
 | `QUEEN_HEAD_W` *(new)* | none | 1.62 | mm | E (Seifert 1992, note 19) |
 | `QUEEN_BODY_R` *(new)* | none | about 1.0 (mesosoma height 1.80 mm measured, width about 1.9 mm estimated) | mm | E for the mesosoma, estimate for the width |
 | `QUEEN_GASTER_ALLOW` *(new)* | none | to be swept; unmeasured | mm added to `QUEEN_BODY_R` for the gaster | FREE |
-| `CONTACT_R` (document 16) | 26 px [13 mm] retinue, other cue radii larger | about 4, centre to centre (OPEN-DECISIONS D5) | mm | FREE |
+| `CONTACT_GAP` (document 16) | 26 px [13 mm] retinue, other cue radii larger | 1, swept 0 to 2; gap between body outlines (OPEN-DECISIONS X27) | mm | FREE |
 | `LITERAL_queen_steering` | 1.2, 1.2, 1.4 (`:1697`, `:1841`) | removed; she does not steer (step 17) | | FREE |
 | `LITERAL_phase_change_population` | 0 (`:1705`) | removed; step 8 | | FREE |
 
-`Q_REACH` at 8 mm is about her own body length (8 to 11 mm `[?]`) and holds a
-22-item founding pile, which v1.x scatters over a 7 x 5 mm box. The earlier
-draft's "2 cm" was set on the superseded 1 cm cell, where that box read as
-2.8 x 2.0 cm. The v1.x cue radii it replaces (35 to 85 mm) are 4 to 10 of her
-body lengths: they are not contact at any basis. `Q_REACH` is a sense of
-brood items and meals, not contact: contact with an ant is `CONTACT_R`
-(OPEN-DECISIONS D5). Centre to centre, 4 mm is less than half her body length
-(8 to 11 mm `[?]`), so a worker touching her gaster tip may sit outside
-`CONTACT_R` of her centre; how contact is measured on a body this long is for
-document 16 (see *Open questions* 11).
+Her reach is her body outline plus `CONTACT_GAP` (OPEN-DECISIONS X27), so a
+worker or item touching her gaster tip is in contact however long she is
+(8 to 11 mm `[?]`). The v1.x cue radii it replaces (35 to 85 mm) are 4 to 10
+of her body lengths: they are not contact at any basis. A consequence to
+check: `Q_FOUND_BATCH` (step 11) now counts only items touching her, so a
+22-item founding pile (v1.x scatters it over a 7 x 5 mm box) counts in full
+only if it lies against her body; founding outcome (target 3a) shows whether
+the batch rule still stops her.
 
 ## Senses used
 | Sense | Radius | Note |
 |---|---|---|
-| Brood items, meals, by kind and stage | `Q_REACH`, proposed 8 mm | About her body length; see *Parameters*. `[FREE]` |
-| Larval begging | `Q_REACH` | As a nurse senses it (document 06) |
-| Workers in contact; workers offering food | `CONTACT_R`, about 4 mm centre to centre (document 16; OPEN-DECISIONS D5) | |
+| Brood items, meals, by kind and stage | contact: gap to her outline ≤ `CONTACT_GAP` (X27) | Item outlines by stage from document 10 |
+| Larval begging | contact (X27) | As a nurse senses it (document 06) |
+| Workers in contact; workers offering food | gap between outlines ≤ `CONTACT_GAP` (document 16; OPEN-DECISIONS X27) | |
 | Local temperature | where she stands | Follows the damped soil wave at her depth (`soil_wave` on by default, OPEN-DECISIONS X9; document 02) |
 | Own state | | Including the leaky `supply` memory |
 
@@ -486,8 +487,9 @@ phase-1 energy finding), `per_tick_decay_is_stated_per_unit_time` (fault 11),
 `queen_lifespan_variance_is_declared` (*Open questions* 7).
 
 ## 3D notes
-- "Within `Q_REACH`" is a sphere along surfaces, so a pile on the wall or
-  ceiling beside her counts. In the slab it reduces to a disc.
+- Contact is a gap between outlines in three dimensions, so a pile on the
+  wall or ceiling against her body counts. In the slab it reduces to the
+  outline's footprint plus `CONTACT_GAP`.
 - With no global brood position, a queen separated from the pile has only
   step 17's random walk to find company again. Document 19 names the measure:
   the share of her life spent out of contact. Whether nurses moving brood
@@ -496,7 +498,7 @@ phase-1 energy finding), `per_tick_decay_is_stated_per_unit_time` (fault 11),
   document 01's. v1.x's cavity, converted, is 35 x 30 mm in section, about 4 to
   7 times the 4.4 to 7.6 mm chamber thickness research note 11 measured in
   young colonies; no claustral cell size was found. This rule needs only that
-  the cavity holds her and a founding pile within `Q_REACH`.
+  the cavity holds her and a founding pile in contact with her.
 - Her ageing and upkeep read local temperature (steps 1, 3), so where she sits
   in a volume changes both. The damped soil wave is on by default in v2.0
   (OPEN-DECISIONS X9; research note 15; document 02), so a deep queen ages and
@@ -542,10 +544,10 @@ how much of any warm-winter cost comes from her upkeep rather than her ageing.
    proposed under *Stores and budgets* is implied by v1.x, not sourced.
    Decided with documents 05, 09 and 14; until then `Q_CANNIB_EFF` is the only
    safe statement (at most 1).
-2. **`Q_SUPPLY_SAT`, `Q_BRAKE_N`, `Q_SUPPLY_TAU` at `Q_REACH`.** v1.x values are
+2. **`Q_SUPPLY_SAT`, `Q_BRAKE_N`, `Q_SUPPLY_TAU` at contact range.** v1.x values are
    tied to 35 and 85 mm (70 and 170 px). Decided by logging, in the frozen
    v1.9.2 through a harness `transform`, how many meals, stalled larvae and eggs
-   lie within 16 px (8 mm) of her when the v1.x factors take their usual
+   lie within about `CONTACT_GAP` of her body outline when the v1.x factors take their usual
    values; then swept.
 3. **Is the multiplicative `supply` gate right at all.** With a small radius it
    may sit at zero and stop laying outright. The alternative is to drop the cue
@@ -578,12 +580,6 @@ how much of any warm-winter cost comes from her upkeep rather than her ageing.
     workerless state is not only a warm-arm artefact: one seasonal seed of 12
     had a queen alone from day 4,670 to 5,881. Decided by the *free queen*
     control and the reference ensemble.
-11. **`Q_REACH`.** 8 mm is a proposal from her body length `[?]`. It is larger
-    than `CONTACT_R` (about 4 mm, OPEN-DECISIONS D5) because she is about twice
-    as long as a worker. Decided by a sweep of 4 to 12 mm against founding
-    outcome (target 3a). D5 sets one contact radius for every document; if
-    `Q_REACH` is read as contact rather than as a separate sense of brood
-    items, D5 fixes it at 4 mm, the bottom of the sweep. Not decided here.
-    Separately, 4 mm centre to centre on a body 8 to 11 mm long leaves her
-    gaster outside her own contact disc; document 16 owns how contact is
-    measured.
+11. **`Q_REACH`.** Decided 2026-12-13 via X27 (OPEN-DECISIONS D27): `Q_REACH`
+    is retired; her reach is her body outline plus `CONTACT_GAP`, the one
+    contact rule for workers, the queen, brood and food items.

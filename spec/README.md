@@ -106,5 +106,10 @@ Anything undecided, and what would decide it.
 - **"Local"** means within a sense's declared maximum radius. A rule that needs
   more than contact or antennal range has to justify it under *Senses used* or
   use the ant's own memory instead.
+- **"Contact"** means the gap between two body outlines (capsules for ants,
+  declared shapes for brood and food items) is at most `CONTACT_GAP`, 1 mm by
+  default, for every kind of body including the queen; never centre to centre
+  (OPEN-DECISIONS X27). For two workers this is about 4 mm centre to centre
+  end to end (`CONTACT_R`, derived).
 - **Do not tidy v1.x behaviour into the v2 rule silently.** If the v2 rule
   differs from what v1.9.2 does, say so and say why.

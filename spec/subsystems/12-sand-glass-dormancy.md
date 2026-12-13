@@ -316,7 +316,9 @@ Not in `lessons.md`: `founding_year_excluded_from_steady_state`,
   the surface swing a month late. A chamber held near the annual mean (16 C in
   the default season) would chill at 0.135 per day and take about 407 days for
   55 units; at the 1 m floor the winter minimum is about 10 C (D20). A
-  founding queen 25 mm down (the v1.x cavity depth on the new basis) sees
+  founding queen 25 mm below the soil surface (the v1.x cavity depth on the
+  new basis; there is no rock cap, OPEN-DECISIONS X28, so depth is from the
+  surface) sees
   essentially the surface wave; her v1.x offset from `ambient` is the static
   `SURF_WARM` term, not damping. Reading a surface scalar from a deep chamber
   has no physical account. Document 13 has the same problem and the same

@@ -77,7 +77,8 @@ These are the choices that would force a rewrite if made late.
   length in a rule is in millimetres. The same colony can be run at 0.2, 0.5
   or 1 mm, and a convergence study (section 8) shows which results depend on
   resolution. Ensembles run at the coarsest resolution that passes it.
-- **Default world:** 2.56 m square arena, a rock cap, 1 m of soil. That is
+- **Default world:** 2.56 m square arena over 1 m of soil, with no rock cap:
+  soil runs to the surface everywhere (OPEN-DECISIONS X28). That is
   12,800 x 12,800 x 5,000 voxels, about 8 x 10^11, so storage is sparse and
   hierarchical by necessity: undisturbed soil and open air are implicit, and
   only voxels near a surface an ant has changed are stored. A mature colony's
@@ -89,8 +90,10 @@ These are the choices that would force a rewrite if made late.
   3 mm, swept 2–5 mm (research note 19; OPEN-DECISIONS D2). Extra entrances
   may emerge where digging breaks through to the surface: they are kept and
   counted (log column `entrances`), never prevented.
-- **Materials:** air, soil (diggable), rock, loose spoil, glass (undiggable,
-  transparent to the viewer).
+- **Materials:** air, soil (diggable), loose spoil, glass (undiggable,
+  transparent to the viewer; slab only). The default world has no rock
+  (stones are absent biology); the v1.x rock cap, which forced every ant
+  through one seam, is gone (X28).
 - **Nest thickness is a parameter.** The default is the full volume. A thin
   slab between glass sheets (a keeper's formicarium, and the v1.x
   cross-section) is kept as a fast test configuration and a diagnostic, not as
@@ -177,15 +180,20 @@ fn queen (me: &QueenState, senses: &Senses, rng: &mut Rng) -> Action
 - A program reads its own state and its senses. It returns an action
   (move, deposit, pick up, drop, transfer, dig, fill, lay). The engine applies
   actions and resolves conflicts deterministically.
-- `Senses` offers: contact neighbours (within `CONTACT_R`, 4 mm centre to
-  centre, one radius for every document; OPEN-DECISIONS D5), field samples at
+- `Senses` offers: contact neighbours (two bodies touch when the gap between
+  their outlines is at most `CONTACT_GAP`, default 1 mm; one rule for workers,
+  the queen, brood and food items; for two workers it reproduces D5's ~4 mm;
+  OPEN-DECISIONS D5, X27), field samples at
   antenna points, substrate within reach, items within reach, local
-  temperature, the open-sky read (the share of the upper hemisphere clear for
+  temperature, the open-sky read (the share of the hemisphere above her,
+  about world up by gravity (D53), clear for
   `SKY_HEIGHT`, as spec 18 defines; `SKY_OPEN_FRAC`; OPEN-DECISIONS X11), and
   the ant's own memory. Nothing else exists to be read.
 - In-nest navigation is memory plus contact marks (OPEN-DECISIONS X17;
-  research note 02, addendum on Heyman et al. 2019): spec 18's place memory, a
-  coarse remembered direction to a few known places, sets the approach;
+  research note 02, addendum on Heyman et al. 2019): spec 18's place memory —
+  the choices she made at junctions on the way to a few known places, which
+  she repeats (X29; sensorimotor sequence learning; nothing computes a
+  direction from positions) — sets the route;
   non-volatile, task-specific junction marks read by contact decide entry;
   gravity gives up and down. Borrowed from *Camponotus fellah* and declared as
   such, with `place_memory_off` and `junction_marks_off` controls. Spec 18 owns
@@ -267,7 +275,7 @@ needs a local replacement, and several need research before a design is chosen.
 | Workers refuse to backfill below a global nest volume | Reads a total | Occupied space is never abandoned space; the slow occupancy signal alone decides | No |
 | Brood pile location is a global average | Steers nurses, diggers and the queen | Contact rules only: nurses are slow to leave brood, isolated items are picked up. An odour field was proposed here and the literature does not support one for this species | Done: `spec/research/04`, spec 19 |
 | Every worker knows where the queen is | Global position | Contact only: her signal is of very low volatility. Attendants are workers slow to leave her; nothing homes on her. A gradient was proposed here and would be invention | Done: `spec/research/03`, spec 19 |
-| Every worker knows where the entrance is | Global position | Outside: her own route memory, then trail, then the home-marking gradient. Inside a dark nest: spec 18's place memory sets the approach, junction marks read by contact decide entry, gravity gives up and down; borrowed from *Camponotus fellah* and declared, with `place_memory_off` and `junction_marks_off` controls (decided 2026-12-13, OPEN-DECISIONS X17) | Done: `spec/research/01`, `02` (addendum), spec 18 |
+| Every worker knows where the entrance is | Global position | Outside: her own route memory, then trail, then the home-marking gradient. Inside a dark nest: spec 18's place memory (remembered junction choices, X29) sets the route, junction marks read by contact decide entry, gravity gives up and down; borrowed from *Camponotus fellah* and declared, with `place_memory_off` and `junction_marks_off` controls (decided 2026-12-13, OPEN-DECISIONS X17) | Done: `spec/research/01`, `02` (addendum), spec 18 |
 | Nurse senses a food cache 52 cells away | Radius far beyond contact | Spec 18's place memory (where she last found one) plus junction marks read by contact (decided 2026-12-13, OPEN-DECISIONS X17) | Done: `spec/research/02` addendum |
 | Larder limited to 48 piles, overflow teleports | Global cap | No cap; piles are items like any other | No |
 | Constant fecundity tax for a pheromone nothing reads | Scripted penalty | Removed. No cost of the signal has been measured | Done: `spec/research/03` |
@@ -665,8 +673,15 @@ All free and open source.
 Taken before phase 1; full entries, evidence and arithmetic in
 `spec/OPEN-DECISIONS.md` (Decided section).
 
-- **D5** One contact radius, `CONTACT_R` about 4 mm centre to centre; every
-  v1.x rate re-derived per contact (section 3.6).
+- **D5** One contact rule; every v1.x rate re-derived per contact (section
+  3.6). Refined by X27.
+- **X27** Contact is the gap between body outlines, `CONTACT_GAP` 1 mm
+  default; one rule for every body; `Q_REACH` retired (section 3.6).
+- **X28** No rock cap: soil to the surface; entrances can open anywhere
+  (section 3.1).
+- **X29** Place memory is remembered junction choices, not a computed
+  direction (section 3.6; spec 18).
+- **D53** The open-sky hemisphere is about world up (section 3.6).
 - **D7** `DAY_SECONDS` 3,000 (from 14), single real pellets, real-time
   (86,400) convergence runs; the clock is a convergence parameter (sections
   3.3, 3.8, 14).

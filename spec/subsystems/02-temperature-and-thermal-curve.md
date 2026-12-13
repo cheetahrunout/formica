@@ -128,14 +128,16 @@ outside `thermNow`:
    v1.9.2 applies the full swing at every depth.
 
 ## The v2 rule
-Depth `z` is in mm below the underside of the cap, zero at and above it.
+Depth `z` is in mm below the surface level, the soil surface as built
+(document 01 step 3), zero at and above it. There is no rock cap (decided
+2026-12-13, OPEN-DECISIONS X28); step 11.
 
 1. **Two temperatures exist.**
    - `ambient(day)`, the season: `TMEAN + TAMP*cos(2*pi*(day - PEAK)/YEAR)`,
      or the constant `AMBIENT_FIXED` in a warm scenario. This is the scalar
      documents 12 and 13 call `T_season`.
    - `local(position, day) = ambient_at(z, day) + SURF_WARM*exp(-z/SOIL_TAU) - NEST_OFFSET`,
-     with `NEST_OFFSET` applied only below the cap. `ambient_at` is the damped
+     with `NEST_OFFSET` applied only below the surface level. `ambient_at` is the damped
      soil wave of step 9, **on by default in v2.0** (`soil_wave`; decided
      2026-12-13, OPEN-DECISIONS X9). In the `soil_wave = off` arm
      `ambient_at(z, day) = ambient(day)` at every depth, as in v1.9.2.
@@ -219,9 +221,14 @@ decided 2026-12-13, OPEN-DECISIONS X9).
     is 2.24 m (note 15). It is derived, not set, so rescaling the year rescales
     the depth profile the way physics would (`DAMP_DEPTH` grows with the
     square root of `YEAR`); the rescaled-year experiments must state this.
-11. Depth is measured from the underside of the cap; the cap is given no
-    thermal thickness (a declared simplification; note 15 notes rock has its
-    own diffusivity). There is no daily wave: v1.x and v2 have no day and
+11. Depth is measured from the surface level, the soil surface as built
+    (document 01 step 3). There is no rock cap (OPEN-DECISIONS X28), so no
+    cap thermal thickness and no second diffusivity (note 15's point that
+    rock conducts differently no longer applies). The reference plane is
+    fixed for the run: later pits, spoil and extra entrances do not move
+    it, so spoil above the surface level reads depth 0 and soil under a
+    pit keeps its build depth (a declared simplification; real conduction
+    is phase 10, plan 3.4). There is no daily wave: v1.x and v2 have no day and
     night, and note 15's daily wave is under 5% of its surface amplitude below
     about 350 mm.
 12. What it changes, in the default season (our arithmetic from note 15's
@@ -260,6 +267,9 @@ to be revisited in that light; this document does not decide them.
   in v1.9.2 unless the cold turn-back fires (document 14; open question 3).
 - The queen's laying factor loses its own slope (zero at 14 C, 1.0 at 24 C).
 - Food no longer reads temperature (document 15).
+- Depth is measured from the soil surface (no cap, OPEN-DECISIONS X28);
+  v1.9.2 measures from the top of its soil band under the rock cap
+  (`SOIL_TOP`), so in the `soil_wave = off` arm the profile is the same.
 - Depth is in mm. The v1.x values convert exactly (`SOIL_TAU` 14 cells is
   35 mm, the founding chamber 25 mm), so the field in v1.x cells is unchanged;
   what changes is what it claims about real soil (open question 6).

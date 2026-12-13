@@ -110,10 +110,13 @@ geometry resolution is `GEOM_RES` (document 16).
    the same quantity document 16 step 17 uses for instantaneous crowding,
    averaged over weeks instead of read off the moment.
 3. **A dig face** is a point on a diggable surface (soil or loose spoil; never
-   rock or glass) within `CONTACT_R` of her head, such that the volume a dig
-   would remove there (step 9) does not touch the surface under her own body,
-   and no other ant, brood item, food item or the queen is in contact with
-   that volume.
+   glass, the only other solid; there is no rock, OPEN-DECISIONS X28) in
+   contact with her head, that is within `CONTACT_GAP` of her body outline
+   at the head (document 16 step 17; OPEN-DECISIONS X27), such that the
+   volume a dig would remove there (step 9) does not touch the surface under
+   her own body, and no other ant, brood item, food item or the queen is in
+   contact with that volume (gap between its outline and the volume at most
+   `CONTACT_GAP`).
 
 ### Trigger
 4. A worker in state 0, holding nothing, with `dg <= DIG_REFRACT_GATE`, tests
@@ -143,6 +146,10 @@ geometry resolution is `GEOM_RES` (document 16).
     she carries (document 17 step 1). She stamps dig age on the surface the
     dig exposes (document 08), sets `dg = 1`, and enters state 6 holding it.
     One dig is one real pellet (decision D7; *Open questions* 1).
+    Soil runs to the surface (OPEN-DECISIONS X28), so a dig near the surface
+    may break through it. The opening is an entrance, kept and counted
+    (document 01 step 5a, log column `entrances`); no rule here seeks or
+    avoids one.
 11. If `DIG_PATIENCE` elapses first she returns to state 0, unladen.
 
 ### Refractory
@@ -158,9 +165,10 @@ regulated by the use mark.
 13. **Blocked.** An unladen worker in a state that follows a direction cue
     (2, 3, 4, 5 or 8; document 03) is blocked when the way her cue gives her
     is closed by solid in contact ahead that is not undisturbed soil: loose
-    spoil (document 17), fill (document 08) or collapsed material. Rock,
-    glass and undisturbed soil never count; an ant meeting them is not
-    blocked, and her state's own budget governs what she does.
+    spoil (document 17), fill (document 08) or collapsed material. Glass
+    and undisturbed soil never count (there is no rock, OPEN-DECISIONS
+    X28); an ant meeting them is not blocked, and her state's own budget
+    governs what she does.
 14. **Dig.** While blocked she digs at rate
     `OBSTRUCT_DIG_RATE * SPOIL_DIG_RATE` per motion-second, multiplied by
     `activity(T)`, at the dig face of step 3 nearest the direction of her cue
@@ -199,8 +207,8 @@ logged with their duration (`closures`, document 08).
 All targets are fixed here before any v2 output exists. Volumes in cm3 per
 worker, never "cells per ant".
 
-- **Nest volume follows population upward.** Open volume (air below the cap
-  reachable from the entrance) over workers, time-averaged per window, over a
+- **Nest volume follows population upward.** Open volume (air below the
+  surface level, document 01 step 3, reachable from an entrance) over workers, time-averaged per window, over a
   population range of at least fourfold. Target: 0.04 to 0.08 cm3 per worker,
   and 0.035 to 0.08 for small groups over the short term (notes 11 and 13), with
   a scaling exponent of volume on workers between 0.87 and 1 (note 13). The
@@ -252,6 +260,9 @@ worker, never "cells per ant".
   degrees C (note 12, source 17, *L. flavus*).
 - **Digging is front-loaded and bursty** after each increase in population:
   digs per worker per sim-day rises with `u` and falls as volume grows.
+- **Extra entrances are an outcome.** With soil to the surface (X28),
+  galleries that reach it open new entrances; their number, positions and
+  days are reported (`entrances`, document 01), never targeted or tuned.
 - **Mass**: volume dug equals volume carried, plus loose spoil divided by
   bulk, plus volume restored by fills (document 17).
 
@@ -327,7 +338,7 @@ v1.x areas are converted at 6.25 mm2 per cell (the 3 x 3 occupancy block is
 | `USE_INIT` *(new)* | 3 per 12 px square (`:990`), literal; 0.083 ants per mm2 | 0 | FREE |
 | `FACE_R` *(new)* | 3 x 3 cells around the candidate, 7.5 mm across | mm; swept from about the head scale to 4 mm | FREE |
 | `PELLET_VOL` | one cell (15.6 mm3 on the cube reading) | 0.25 mm3, document 17; one real pellet (decision D7) | ?, other genus; swept |
-| `CONTACT_R` | 25 to 45 px in v1.x rules | about 4 mm, centre to centre, document 16 (decision D5) | FREE |
+| `CONTACT_GAP` *(new; replaces `CONTACT_R` here)* | 25 to 45 px centre to centre in v1.x rules | 1 mm gap between body outlines, swept 0 to 2 mm; document 16 owns it (OPEN-DECISIONS X27). Worker–worker `CONTACT_R` ≈ 4 mm is derived from it | FREE |
 | `OBSTRUCT_DIG_RATE` *(new)* | none | per motion-second while blocked, times `activity`; swept | FREE |
 | `SPOIL_DIG_RATE` | none | above 1, relative to undisturbed soil (document 17) | FREE |
 | `DAY_SECONDS` | 14 motion-seconds per sim-day | 3,000 (decision D7); a convergence parameter | declared |
@@ -354,8 +365,8 @@ gradient through document 16's turning rule.
 | Use mark, mean per mm2 over nearby surface | `USE_SENSE_R`, 4.5 mm |
 | Use mark at two antennal points (gradient) | `SENS_D`, 4.5 mm |
 | "The way ahead is full" (document 16 step 18) | document 16's declared region |
-| Substrate within reach: material, and open volume around a candidate point | `CONTACT_R` from her head, plus `FACE_R` around the candidate |
-| Bodies and items in contact with the volume a dig would remove | `CONTACT_R` |
+| Substrate within reach: material, and open volume around a candidate point | contact: `CONTACT_GAP` beyond her outline at the head, plus `FACE_R` around the candidate |
+| Bodies and items in contact with the volume a dig would remove | in contact (gap ≤ `CONTACT_GAP`) |
 | Blocked way: solid ahead in her cue's direction, and whether it is undisturbed soil or loose spoil, fill or collapse (obstruction digging) | contact, ahead of her head |
 | Local temperature | where she stands |
 
@@ -365,8 +376,9 @@ OPEN-DECISIONS D35, open; document 08 *Open questions* 7).
 
 v1.x read the mark over a block reaching 6 to 12 mm from her along each axis
 (17 mm to a corner): 1.5 to 3 body lengths, beyond antennal reach. Not kept;
-spatial smoothing must come from where ants walk. `CONTACT_R` as a dig reach is
-generous: mandibles reach a fraction of a body length (*Open questions* 9).
+spatial smoothing must come from where ants walk. Reach is now `CONTACT_GAP`
+(1 mm) beyond her outline at the head, not v2's earlier 4 mm centre to
+centre; whether mandibles need a reach of their own is *Open questions* 9.
 
 ## Stores and budgets
 - **Soil volume.** A dig converts `PELLET_VOL` of diggable solid into one
@@ -509,9 +521,12 @@ reproduce"). Occupancy and dwell per state are reported time-averaged.
    v1.x early band of 2.5 to 3.6 cells per ant. The reference ensemble shows
    v1.9.2 at about 6 early and 4 to the peak. The band is not what v1.9.2 does;
    the target should be the measured 0.04 to 0.08 cm3 per worker.
-9. **Reach for digging.** `CONTACT_R` is near a body length; mandibles reach a
-   fraction of that. Plan 3.6 lists "substrate within reach" without a radius.
-   A separate reach may be needed; if so it is declared with document 16.
+9. **Reach for digging.** Under OPEN-DECISIONS X27 (decided 2026-12-13) the
+   reach is contact: `CONTACT_GAP`, 1 mm, beyond her outline at the head,
+   about antennal reach, where it was 4 mm centre to centre. Mandibles reach
+   a fraction of a body length; plan 3.6 lists "substrate within reach"
+   without a radius. Whether a separate substrate reach is needed is
+   OPEN-DECISIONS D6, still open; if so it is declared with document 16.
 10. **Does the ratio hold downward?** Not by this document. See document 08.
 11. **Obstruction trigger and rate.** What makes an ant treat material ahead
     as a blockage, and how fast she digs it, are FREE: research note 18 finds

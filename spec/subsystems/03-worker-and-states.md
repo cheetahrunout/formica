@@ -219,8 +219,9 @@ converted at the v1.x reference speed, `SPEED` 44 px = 22 mm per motion-second.
 where anything is. It reads, each as a local sense or her own memory, what
 document 18 defines:
 
-- **H1 `inside`**: no open sky (document 18's share of the upper hemisphere
-  clear for `SKY_HEIGHT` below `SKY_OPEN_FRAC`; decision X11) and the home
+- **H1 `inside`**: no open sky (document 18's share of the hemisphere above
+  her, about world up, clear for `SKY_HEIGHT` below `SKY_OPEN_FRAC`;
+  decisions X11, D53) and the home
   mark under her above `NEST_MARK_THRESHOLD` (18, step 8).
 - **H2 outward cue**: trail followed away from the denser home mark; else the
   forager mark climbed; else wander (18, steps 1 to 3).
@@ -231,13 +232,17 @@ document 18 defines:
   A). Recorded only outside, in light. It is not a home vector: path
   integration was not found for *L. niger* (research note 01), so none is
   used. **Inside the nest** (state 8, fetch, and any walk to a known place
-  inside) she uses document 18's place memory and junction marks (decision
-  X17): a coarse remembered direction to a few known places sets her
-  approach; non-volatile, task-specific surface marks read by contact at
-  junctions decide which passage she enters; gravity gives up and down.
-  Borrowed from *Camponotus fellah* and declared as such (research note 02,
-  addendum); document 18 owns the rule, its parameters and its controls
-  (place memory off, junction marks off).
+  inside) she uses document 18's place memory and junction marks (decisions
+  X17, X29): for a few known places she remembers the choices she made at
+  junctions on her last successful trip there, from a start she can
+  recognise, and repeats them, with a small error per junction; where that
+  memory is missing or weak, non-volatile, task-specific surface marks read
+  by contact at junctions decide which passage she enters; gravity gives up
+  and down. No direction is computed from positions. Borrowed from
+  *Camponotus fellah* and declared as such, the choice memory resting on
+  turn-sequence learning (research note 02, addendum); document 18 owns the
+  rule, its parameters and its controls (place memory off, junction marks
+  off).
 - **H6 search**: a defined behaviour when a cue is "none", that covers ground
   (wander, document 16).
 
@@ -245,12 +250,19 @@ No state may steer at a coordinate. Arrival is always a region, a sense or a
 contact (document 16, step 14).
 
 **Contact replaces reach.** Every rule below that involves another individual
-or an item acts only on what is within `CONTACT_R` (document 16; about 4 mm,
-centre to centre, one value for every document: decision D5). The v1.x rules acted at several body lengths, and
+or an item acts only on what is in contact: the gap between the two body
+outlines (capsules for ants, declared shapes for brood and food items) at
+most `CONTACT_GAP`, 1 mm (document 16; one rule for workers, the queen, brood
+and food items: decision X27, which refines D5). For two workers that is
+about 5 mm centre to centre end to end and about 2 mm side by side;
+`CONTACT_R` ≈ 4 mm, worker–worker, derived from `CONTACT_GAP`, is used below
+only for area arithmetic. The v1.x rules acted at several body lengths, and
 their rates were tuned with a partner almost always in reach. At contact range
 a partner is in reach far less often, so a v1.x rate kept unchanged delivers
 far fewer events. The table gives, for each, the planar area ratio at uniform
-density between a contact disc of radius 4 mm (50 mm2) and the v1.x reach.
+density between a worker–worker contact disc of radius `CONTACT_R` ≈ 4 mm (50 mm2)
+and the v1.x reach; for the queen and extended items the contact area is
+larger, set by their outlines.
 It is a first expectation only: arrestment (document 19) concentrates ants
 where the partners are, so the real ratio is higher, and in 3D lower again.
 
@@ -382,8 +394,9 @@ temperature she senses; until it is, the 10 C value has never been exercised.
   wherever the drop hazard of document 17 fires (the measured *L. niger*
   rates, research note 18). A drop inside is backfill or a relay, picked up
   again by an idle ant (the 0 to 6 pick-up row).
-- **8, fetch.** She steers by document 18's place memory and the junction
-  marks she touches (H5, decision X17), within `FETCH_TMAX`.
+- **8, fetch.** She repeats her remembered junction choices (document 18's
+  place memory) and, where that is missing or weak, follows the junction
+  marks she touches (H5, decisions X17, X29), within `FETCH_TMAX`.
 - **7, 9.** As the table; details in documents 07 and 06. Obstruction digging
   (document 07) is not a state: an unladen ant whose way is blocked digs one
   pellet and becomes a hauler.
@@ -398,12 +411,12 @@ temperature she senses; until it is, the 10 C value has never been exercised.
 | State 5 ends on contact or budget, not near the queen | no global position (fault 5) |
 | State 6 ends by a measured drop hazard, not a timeout; leads to 5 outside, 0 inside | faults 1 and 2; research note 18 |
 | Idle ants pick up loose pellets inside (to 6) | relay and backfill, research note 18 |
-| State 8 navigates by place memory and junction marks, not a coordinate | fault 15; decision X17 |
+| State 8 navigates by remembered junction choices and junction marks, not a coordinate or a direction | fault 15; decisions X17, X29 |
 | All walk timeouts are path budgets in mm | faults 6 and 7 |
 | Leaving hazards use `activity` on local temperature, not `eager`'s ambient ramp | document 02 |
 | `DORMANT_T` read, as document 14's cold turn-back | fault 10; proposal, open question 8 |
 | Idle ants held by arrestment, not pulled to a centroid | fault 15; documents 19, research notes 02 to 04 |
-| Every interaction at `CONTACT_R`; v1.x rates re-derived, not carried | fault 16 |
+| Every interaction at contact (gap ≤ `CONTACT_GAP`); v1.x rates re-derived, not carried | fault 16; decision X27 |
 | One empty visit forgets a site, explicitly | fault 9 made honest |
 | Death puts carried items down | fault 12; budgets close |
 | Outbound ants read trail inside the nest | document 18, step 1 |
@@ -488,7 +501,8 @@ temperature she senses; until it is, the 10 C value has never been exercised.
 | `READY_FLOOR` *(new; `LITERAL_eager_hp_weighting`)* | 0.10 | 0.10 | factor | FREE |
 | `BROOD_DROP_R` *(new; `LITERAL_brood_drop_radius`)* | 4 px | 2 | mm | FREE |
 | `MEM_ARRIVE_R` *(new; `LITERAL_memory_arrival_radius`)* | 7 px | 3.5 | mm | FREE |
-| `CONTACT_R` | 25 to 45 px in v1.x rules | about 4, centre to centre (document 16; decision D5) | mm | FREE |
+| `CONTACT_GAP` | 25 to 45 px reach in v1.x rules | 1, swept 0 to 2; gap between body outlines (document 16; decision X27) | mm | FREE |
+| `CONTACT_R` | as above | ≈ 4, worker–worker, derived from `CONTACT_GAP`; area arithmetic only | mm | derived |
 | `DROP_RATE_BASE`, `DROP_RATE_PER_PELLET`, `PICKUP_RATE_PER_PELLET` *(new)* | none (state 6 had no exit) | 0.025, 0.11, 0.029: document 17 | per motion-s (the last two per pellet touched), times `activity` | E (*L. niger*, building; research note 18) |
 | `PELLET_CARRY_MAX` | none | removed: no haul timeout | | |
 | `LEAVE_BASE`, `LEAVE_BROOD_K`, `LEAVE_QUEEN_K`, `LEAVE_MARK_K`, `LEAVE_FORAGER_K` | none | document 19 | | FREE |
@@ -515,13 +529,13 @@ protein walk-past 115 of 256 (`:1576`).
 |---|---|---|
 | Own state, stores, age, `hp`, memory | 0 | every trigger |
 | Local temperature | 0, where she stands | `activity`; the cold turn-back |
-| `inside` (H1) | document 18: open sky to `SKY_HEIGHT`; home mark at contact | 0 to 5, outbound and return phases |
+| `inside` (H1) | document 18: open sky to `SKY_HEIGHT`, about world up; home mark at contact | 0 to 5, outbound and return phases |
 | Direction cues H2, H3, H4 | document 18: trail at `SENS_D` 4.5 mm; marks at contact | steering only |
 | Route memory H5 | own memory | state 4 |
-| Place memory and junction marks H5 inside (document 18) | own memory; marks by contact | state 8 |
-| Contact: nestmates, queen, brood, items | `CONTACT_R` (document 16), about 4 mm | 0 to 1, 0 to 8, 5 to 0, 8 to 9, 9 to 0; arrestment |
+| Place memory and junction marks H5 inside (document 18) | own memory of junction choices; junctions sensed by local geometry (document 18, `JUNCTION_R`); marks by contact | state 8 |
+| Contact: nestmates, queen, brood, items | gap between outlines ≤ `CONTACT_GAP` (document 16), 1 mm | 0 to 1, 0 to 8, 5 to 0, 8 to 9, 9 to 0; arrestment |
 | Loose pellets touched | document 17 (substrate contact) | 0 to 6 pick-up; the state-6 drop hazard |
-| Substrate in contact | `CONTACT_R`; face geometry is document 07's | state 7; obstruction digging |
+| Substrate in contact | body contact; face geometry is document 07's | state 7; obstruction digging |
 
 v1.9.2 radii replaced: hungry larva 44 px (22 mm), sortable brood 38 px
 (19 mm), queen 26 px (13 mm) and 34 px (17 mm), trophallaxis block 36 px
@@ -633,7 +647,9 @@ document 18), `walk_timeouts_scale_with_speed`, `one_budget_one_scaling`,
    (document 05, step 6).
 7. Decided 2026-12-13 (OPEN-DECISIONS X17): place memory plus junction marks,
    borrowed from *Camponotus fellah*, owned by document 18, with memory-off
-   and marks-off controls (H5 above).
+   and marks-off controls (H5 above). Decided 2026-12-13 (OPEN-DECISIONS
+   X29): place memory is remembered junction choices, not a coarse
+   direction.
 8. **What stops winter foraging.** Options: document 14's cold turn-back with
    memory (proposed, above); a plain gate on the leaving triggers at the
    departure point (`local T < DORMANT_T`: no departure); deletion
@@ -647,6 +663,7 @@ document 18), `walk_timeouts_scale_with_speed`, `one_budget_one_scaling`,
 9. **Nursing condition.** Document 19 says document 06 defines it; this
    document defines it here because it owns the per-ant scalars. One of the two
    must hold the definition.
-10. Decided 2026-12-13 (OPEN-DECISIONS D5): one `CONTACT_R` of about 4 mm,
-    centre to centre; every rate in the contact table is re-swept, never
+10. Decided 2026-12-13 (OPEN-DECISIONS D5, X27): contact is a gap between
+    body outlines of at most `CONTACT_GAP` 1 mm, about 4 mm centre to centre
+    for two workers; every rate in the contact table is re-swept, never
     copied.

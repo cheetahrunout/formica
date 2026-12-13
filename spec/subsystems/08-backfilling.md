@@ -106,14 +106,16 @@ resolution is `GEOM_RES` (document 16). A fill places one load of volume
    (document 07 step 10), read on contact.
 
 ### A fill site
-3. A **deposit** at a point on the nest surface within `CONTACT_R` of her head
-   is the open space nearest that surface, accreted against it, of volume
+3. A **deposit** at a point on the nest surface in contact with her head
+   (within `CONTACT_GAP` of her body outline at the head; document 16
+   step 17, OPEN-DECISIONS X27) is the open space nearest that surface, accreted against it, of volume
    `PELLET_VOL`. The point is a fill site if all hold:
    a. `u < FILL_USE` at her position;
    b. every surface the deposit would cover has dig age of at least
       `CELL_COMMIT`;
    c. no ant, brood item, food item or the queen intersects the deposit or is
-      in contact with it, tested by id with no self-subtraction, and she is not
+      in contact with it (gap between its outline and the deposit at most
+      `CONTACT_GAP`), tested by id with no self-subtraction, and she is not
       in it herself (document 16, *Enclosure*).
    There is no topology or body-clearance condition: a fill may narrow or
    close a passage (decision X6 / D8).
@@ -122,9 +124,9 @@ resolution is `GEOM_RES` (document 16). A fill places one load of volume
 4. A worker in state 0 with `dg <= DIG_REFRACT_GATE` tests at `FILL_RATE` per
    motion-second, multiplied by `activity(T)` at her position,
    with probability `clamp((FILL_USE - u) / FILL_SPAN, 0, 1)`.
-5. If she passes and loose spoil lies within `CONTACT_R`, she picks up one load
-   of it at once (not at document 17's pick-up rate) and enters state 6 as a
-   fill carrier.
+5. If she passes and loose spoil is in contact with her (gap ≤ `CONTACT_GAP`),
+   she picks up one load of it at once (not at document 17's pick-up rate)
+   and enters state 6 as a fill carrier.
 6. An ant holding a load, by step 5 or as a hauler in state 6 who passes
    step 4's test, puts it into a fill site in reach if there is one. Otherwise
    a step-5 carrier walks down the use-mark gradient for up to
@@ -149,7 +151,12 @@ resolution is `GEOM_RES` (document 16). A fill places one load of volume
     blocked ant digs through (document 07, obstruction digging).
 11. **Closures are logged.** A closure is open space that stops being
     reachable from every entrance: through air, or for a body of `BODY_R`
-    (a narrowing below a body); the two kinds are logged separately. The
+    (a narrowing below a body); the two kinds are logged separately. Soil
+    runs to the surface (OPEN-DECISIONS X28), so a fill, drop or settling at
+    the surface can close an entrance, the founding one included; with no
+    entrance left, everything below the surface is cut off. Each is a
+    closure like any other, logged and dug through, and the `entrances`
+    count (document 01) records it. The
     engine may evaluate the local simple-point test of
     *3D notes* on each element of a deposit, not to refuse it but to flag
     that a closure may have begun; the observer confirms it by flood-fill
@@ -285,9 +292,9 @@ entrances that digging opens are kept and counted (decision D2).
 | Sense | Radius |
 |---|---|
 | Use mark | `USE_SENSE_R`, 4.5 mm |
-| Dig age of the surface a deposit would cover | `CONTACT_R` |
-| Bodies and items in or touching a deposit | `CONTACT_R` |
-| Loose spoil | `CONTACT_R` (about 4 mm, decision D5) |
+| Dig age of the surface a deposit would cover | contact: `CONTACT_GAP` beyond her outline at the head |
+| Bodies and items in or touching a deposit | in contact (gap ≤ `CONTACT_GAP`, 1 mm; OPEN-DECISIONS X27) |
+| Loose spoil | in contact (gap ≤ `CONTACT_GAP`) |
 | Local temperature | where she stands |
 
 The closure flag and flood-fill of step 11 are engine and observer checks,
@@ -343,8 +350,8 @@ Whether this deserves its own state number is for document 03.
   topology) only if the open voxels in
   its 18-neighbourhood form exactly one 6-connected component 6-adjacent to it,
   and the solid voxels in its 26-neighbourhood form exactly one 26-connected
-  component. Rock, glass, soil and spoil are all solid; outside the world is
-  solid. Document 16 uses the same convention. This is storage, not a rule
+  component. Glass, soil and spoil are all solid (there is no rock,
+  OPEN-DECISIONS X28); outside the world is solid. Document 16 uses the same convention. This is storage, not a rule
   unit.
 - **A deposit is many elements.** At 0.2 mm a 0.25 mm3 deposit is about 31
   voxels, added in order of distance from the surface. At 1 mm it is a quarter

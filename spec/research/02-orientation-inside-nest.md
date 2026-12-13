@@ -105,6 +105,34 @@ Source 14, read in full (PDF text):
   manipulation the colony's error rate fell within about an hour, through
   individual learning. [E, other genus] (14)
 
+**What kind of memory (added the same day, for OPEN-DECISIONS X29).**
+- Heyman et al. reject both simple models for their data: a single homing
+  vector (approach directions were not symmetric about the exit) and pure
+  motor learning (the same ant's trajectories differed between trips). They
+  call their result compatible with multi-target memory theories. Their
+  objection to motor learning is about whole trajectories; it does not test a
+  memory of choices at junctions. [E, other genus] (14)
+- Ants keep long-term place memories: *Cataglyphis* retains previous food
+  vectors long-term (Ziegler & Wehner 1997) and can hold more than one food
+  vector at once (2024 study). [sec, other genus] (15)(16)
+- Ants learn turn sequences: *Gigantiops destructor* learns constant-turn,
+  alternating and irregular sequences in unmarked Y-mazes ("sensorimotor
+  sequence learning"). [sec, abstract only, other genus] (17) *L. niger* makes
+  more errors on routes needing alternating turns than repeating turns — a sign
+  of turn-sequence memory — measured in light. [E] (knowledge base §8)
+- Direction without light is the weak point: path integration takes its
+  direction from a sky compass; self-motion alone accumulates error quickly and
+  "cannot adequately substitute" for the compass. No source was found for what
+  gives an ant a compass underground; *C. fellah* showed no magnetic compass
+  (14). Gravity gives up and down. [sec] (18)
+- And for *L. niger*: in darkness it "learned poorly or not at all" (note 01,
+  source 7) — for routes outside, but it bounds how much learning to assume.
+
+Implication: a memory an ant can hold herself — the choices she made at the
+junctions on the way to a few known places — fits the evidence and the
+governing rule; a direction computed by the engine from stored positions has no
+known sensory basis underground. Capacity small and FREE, swept down to zero.
+
 For *Lasius*: no study of in-nest trails or of reaching an in-nest target was
 found in this session. Known for *L. niger*: nest walls carry passive,
 non-colony-specific cuticular hydrocarbons at 4–5× the outside amount (1), and
@@ -219,3 +247,18 @@ preference curve for brood placement (no *L. niger* numbers found).
     https://doi.org/10.1016/j.isci.2019.04.003 ; PDF copy read at
     https://rcastoragev2.blob.core.windows.net/aadfea6318b6f9c8b28b38ac4f343107/PMC6476803.pdf
     [full; **Camponotus fellah**]
+15. Ziegler P. E., Wehner R. (1997), long-term memory of food vectors in
+    *Cataglyphis*, as summarised in later reviews, e.g.
+    https://www.imls.uzh.ch/static/CMS_publications/wehner/literatur/pdf97/wehner19978.pdf
+    [sec; **other genus**]
+16. Multiple food vectors in *Cataglyphis* (2024), *J. Comp. Physiol. A*.
+    https://link.springer.com/article/10.1007/s00359-024-01725-2 [sec; **other
+    genus**]
+17. Macquart D., Latil G., Beugnon G. (2008). Sensorimotor sequence learning in
+    the ant *Gigantiops destructor*. *Animal Behaviour* 75(5):1693–1701.
+    https://doi.org/10.1016/j.anbehav.2007.10.023 [abs via records; **other
+    genus**]
+18. Reviews of path integration and idiothetic cues in desert arthropods, e.g.
+    https://arxiv.org/pdf/q-bio/0512031 and
+    https://www.sussex.ac.uk/lifesci/insectnavigation/documents/annreventomol-en61ch04-knaden063-076.pdf
+    [sec]

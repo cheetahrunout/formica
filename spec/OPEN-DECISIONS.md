@@ -30,7 +30,8 @@ D45.
 **Can wait** — X20–X26; D15, D22, D24, D25, D26, D35, D38, D40, D43, D46–D49.
 
 **Raised 2026-12-13 while applying the decisions** — before phase 1: X27, X28,
-X29, D53; before phase 3: D51, D52, D54; can wait: X30.
+X29, D53 (all decided the same day), D55, D56 (open); before phase 3: D51,
+D52, D54; can wait: X30.
 
 **Answered in this pass** — D31.
 
@@ -57,6 +58,10 @@ questions.
 | D9 Brood size | declared per stage, [C] defaults, swept | owner |
 | X10 Function name | `activity` | main session |
 | D11 Mark strip | 2.5 mm default, body width swept | main session |
+| X28 Rock cap | removed; soil to the surface; entrances anywhere | owner |
+| X27 Contact geometry | gap between body outlines ≤ `CONTACT_GAP` 1 mm; `Q_REACH` retired (D27) | owner |
+| X29 Place memory | remembered junction choices; no computed direction | owner, after note 02 second addendum |
+| D53 Sky axis | world up, by gravity | owner |
 
 **Spec and plan changes these require (not yet made):** spec 17 and 03 —
 replace the haul timeout with the drop hazard and add obstruction digging;
@@ -307,6 +312,12 @@ study — the time-compression factor (D7).
   stays near zero.
 - **Decide:** before phase 1. This is a sense the engine must provide or not.
 - **Decided, 2026-12-13:** memory plus contact marks (owner, after research note 02's addendum on Heyman et al. 2019): a coarse remembered direction to a few known places sets the approach; non-volatile, task-specific surface marks read by contact at junctions decide entry; gravity for up and down. Declared as borrowed from *Camponotus*, with memory-off and marks-off controls.
+- **Refined by X29 (owner, 2026-12-13):** remembered junction choices decide
+  the branch when a trusted route exists; junction marks decide when memory is
+  missing, weak, used up or broken. Note the difference from the evidence: in
+  *C. fellah* marks strongly gate entry (about 5% entered unmarked corridors)
+  even when memory sets the approach. The `junction_marks_off` and
+  `place_memory_off` controls show which one the model's behaviour rests on.
 
 ### X18. Crop-to-fat conversion: lossless or lossy
 - **Kind:** contradiction.
@@ -787,6 +798,7 @@ in `formica.html:351` and the v1.9 changelog (checked by running `buildWorld`).
   4–12 mm.
 - **Recommended:** (a), with (c).
 - **Decide:** before phase 3.
+- **Decided, 2026-12-13:** closed by X27 (owner): the queen's reach is her body outline plus `CONTACT_GAP`; `Q_REACH` is retired.
 
 #### D28. Can the queen be fed through contact alone?
 - **Documents:** 19, 05, 11.
@@ -1068,6 +1080,7 @@ None is decided.
   the queen effect.
 - **Recommended:** (a) — one rule that reduces to D5 for workers.
 - **Decide:** before phase 1 (the engine's contact query).
+- **Decided, 2026-12-13:** gap between body outlines (owner): contact when the gap is at most `CONTACT_GAP`, default 1 mm, FREE, swept 0–2 mm; one rule for workers, the queen, brood and food items; for two workers it reproduces D5's ~4 mm. `Q_REACH` retired (closes D27). Spec 16 owns the geometry.
 
 ### X28. The rock cap forbids the extra entrances D2 allows
 - **Kind:** contradiction.
@@ -1081,6 +1094,7 @@ None is decided.
   drop the "extra entrances may emerge" part of D2.
 - **Recommended:** (a) or (b); (c) undoes an owner decision.
 - **Decide:** before phase 1 (world geometry).
+- **Decided, 2026-12-13:** remove the cap (owner): soil runs to the surface everywhere; the default world has no rock; entrances can open wherever digging breaks through. Spec 01 owns the geometry.
 
 ### X29. Place memory is a direction the engine computes
 - **Kind:** contradiction (principle).
@@ -1097,6 +1111,7 @@ None is decided.
   candidates).
 - **Recommended:** (a) for v2.0, with (b) as a later variant.
 - **Decide:** before phase 1 (it is a sense the engine provides).
+- **Decided, 2026-12-13:** remembered junction choices (owner, after research note 02's second addendum): for a few places she remembers the choices she made at junctions on her last successful trip and repeats them, with a recall error per junction; junction marks decide when memory is missing or weak; gravity for up/down. Nothing computes a direction from positions, so `no_ant_knows_a_coordinate` holds. Capacity small, FREE, swept down to zero (*L. niger* learns poorly in darkness). Spec 18 owns the rule; the sector version is retired.
 
 ### X30. `lessons.md` rows that contradict the decisions
 - **Kind:** contradiction.
@@ -1136,6 +1151,7 @@ None is decided.
   reads covered; (b) her surface normal.
 - **Recommended:** (a) — "sky" is above, and gravity is already a sense.
 - **Decide:** before phase 1.
+- **Decided, 2026-12-13:** world up, by gravity (owner).
 
 ### D54. Brood thresholds with sized items
 - **Documents:** 10 (`BROOD_SETTLED`, 3D notes), 16; D9.
@@ -1144,6 +1160,27 @@ None is decided.
 - **Recommended:** restate `BROOD_SETTLED` as a covered share of the surface
   around the item, swept.
 - **Decide:** before phase 3.
+
+### D55. The entrance neck
+- **Documents:** 01 (open question 8, `ENTRANCE_NECK_LEN`), 18; D2, X28.
+- **Question:** with no cap, the 3 mm entrance (D2) sits on top of the 4 mm
+  founding shaft that must pass the queen. How long is the 3 mm neck?
+- **Options:** (a) 7.5 mm, the old cap depth; (b) the whole shaft at 3 mm
+  (passes the queen only with a gaster allowance under 0.5 mm); (c) a short
+  neck, swept.
+- **Decide:** before phase 1 (world build).
+
+### D56. Body dimensions still unset
+- **Documents:** 16 (open questions 6, 7), 10, 11, 01; X27, D3, D9.
+- **Question:** X27's contact rule needs outlines, but three numbers have no
+  value: the worker body radius `BODY_R` (about 0.5 mm implied by "about 2 mm
+  side by side"; head width 0.93 mm, Seifert 1992), the queen's capsule length
+  (8–11 mm only [?]), and brood item widths (spec 10 declares lengths only).
+- **Recommended:** `BODY_R` from worker head width (about 0.47 mm, [E] via
+  arithmetic); queen length and brood widths as FREE with keeper-level
+  defaults, swept; a measurement search for queen length (Seifert gives head
+  and mesosoma only).
+- **Decide:** before phase 1 (the engine's outlines).
 
 Also noted, not separate decisions: the new clock gives a forager about 97 trips
 per sim-day (v1.x 0.45), so v1.x's "transport binds before supply" may reverse

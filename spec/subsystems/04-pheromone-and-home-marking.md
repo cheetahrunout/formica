@@ -134,7 +134,8 @@ source says so on purpose (`:254-255`).
 8. `boost = 1 + (TRAIL_FOOD_BOOST-1)*exp(-d/TRAIL_BOOST_RANGE)`, where `d` is
    the path length she has walked since the pickup, from her own odometer.
 9. `crowd = 1/(1 + CROWD_K*n)`, where `n` is the number of nestmates in contact
-   (`CONTACT_R`, document 16).
+   (gap between body outlines at most `CONTACT_GAP`, OPEN-DECISIONS X27;
+   document 16).
 10. `q = TRAIL_Q_PREY` if she carries prey; otherwise `TRAIL_Q_BASE + crop`.
 11. The density at a point is capped at `TRAIL_MAX`. Deposit refused by the cap
     is counted.
@@ -190,7 +191,8 @@ source says so on purpose (`:254-255`).
 24. In state 3, while the trail density under her is below `TRAIL_LOST`, she
     switches to state 2 with hazard `TRAIL_LOST_RATE` per mm walked.
 25. The home, forager and junction marks are read at contact: the density
-    under her body and within `CONTACT_R` of it (document 18, *Senses used*).
+    under her body and within `CONTACT_GAP` of its outline (OPEN-DECISIONS
+    X27; document 18, *Senses used*).
     In this document the home mark only multiplies gain (step 22). Document
     18 also compares the marks across her antennal samples to climb them, to
     follow trail away from the home mark, and to choose a passage by junction
@@ -314,7 +316,7 @@ From knowledge base section 8 unless stated.
 | `FIELD_EPS` *(new)* | none | below any threshold a rule uses | field units per mm2 | implementation |
 | `SENS_MIN`, `SENS_MAX` | 0.15, 1.0 | document 03 | | FREE |
 | `SENS_D`, `SENS_A`, `TURN`, `WANDER` | 9 px, 0.62, 3.4, 2.3 | 4.5 mm, 0.62 rad, document 16 | | FREE |
-| `CONTACT_R` | 12 px occupancy cell for crowding | document 16 | mm | FREE |
+| `CONTACT_GAP` | 12 px occupancy cell for crowding | 1, swept 0 to 2; gap between body outlines (OPEN-DECISIONS X27; document 16) | mm | FREE |
 | `EVAP_EVERY` | 4 ticks | dropped | | implementation |
 
 The draft names `TRAIL_PER_CM`, `HOME_PER_CM`, `TRAIL_TAU`, `HOME_TAU` and
@@ -332,14 +334,15 @@ The draft names `TRAIL_PER_CM`, `HOME_PER_CM`, `TRAIL_TAU`, `HOME_TAU` and
   5.2 mm apart, wider than a 2.5 mm strip: an ant centred on a single-pass
   trail reads it with the centre sample only, which is what step 21 needs.
 - `CROWD_K` carries over almost unchanged: the v1.x count was over one 12 px
-  cell (6 mm square, 36 mm2), close to a contact disc of radius 4 mm (50 mm2).
+  cell (6 mm square, 36 mm2), close to a contact disc of radius about 4 mm
+  (50 mm2; `CONTACT_R` ≈ 4 mm, worker–worker, derived from `CONTACT_GAP`).
 
 ## Senses used
 | Sense | Radius | Note |
 |---|---|---|
 | Antennal samples of `trail` | `SENS_D` 4.5 mm | about one body length from her centre; unsourced |
-| Home, forager and junction marks | contact: under her body and within `CONTACT_R` | non-volatile marks, read by contact (research note 02 and its addendum) |
-| Nestmates in contact | `CONTACT_R` | for `crowd`; v1.9.2 used a 12 px (6 mm) grid cell |
+| Home, forager and junction marks | contact: under her body and within `CONTACT_GAP` of its outline (X27) | non-volatile marks, read by contact (research note 02 and its addendum) |
+| Nestmates in contact | gap between outlines ≤ `CONTACT_GAP` (X27) | for `crowd`; v1.9.2 used a 12 px (6 mm) grid cell |
 | Own odometer since pickup | memory | for `boost` |
 | Own crop, load, `found`, recent time outside | 0 | |
 

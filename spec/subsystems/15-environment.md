@@ -126,10 +126,18 @@ and its own items. It reads nothing about the colony.
    smaller establishment window opens 0.12 to 0.15 of a year after the peak.
 6. *Site.* Uniform over eligible ground: arena surface between `FOOD_R_MIN`
    and `FOOD_R_MAX` from the founding entrance at the arena centre
-   (OPEN-DECISIONS D2), in every direction, on open ground (not
-   on spoil, document 17). `FOOD_R_MAX` absent is the open-field configuration.
+   (OPEN-DECISIONS D2), in every direction, on open ground. The arena
+   surface is soil everywhere (no rock cap; decided 2026-12-13,
+   OPEN-DECISIONS X28; document 01 step 3). Open ground is that soil
+   surface where it is not loose spoil (document 17) and not an opening:
+   a site whose extent (step 7) would overlap an entrance, extra ones
+   included (document 01 step 5a), is redrawn, because an item rests on a
+   solid surface (document 01 step 16). `FOOD_R_MAX` absent is the open-field configuration.
 7. *A patch* has a position, `cap`, `rate` and `life`, drawn from their ranges,
-   and starts empty.
+   and starts empty. Its extent is a disc on the surface of radius 10 mm,
+   and a carcass's 5.5 mm (v1.x's item radii, `LITERAL_aphid_patch_radius`
+   and `LITERAL_prey_radius`); contact with an item is measured to that
+   extent (OPEN-DECISIONS X27; document 16 step 17; document 05 step 13).
 8. *Growth.* `amount += rate * vigour(age/life) * dt`, capped at `cap`;
    `vigour` is the v1.x arc. There is no temperature factor: honeydew per aphid
    is set by aphid species and host plant, not by weather (note 06, source 6).
@@ -150,8 +158,10 @@ and its own items. It reads nothing about the colony.
 12. No standing cap. `PREY_ROT` and the colony's removals bound the number.
 
 **At the source**
-13. A forager within `FOOD_SENSE_R` of a patch or carcass may take from it
-    (document 03 decides whether she does). From a patch: up to her free crop.
+13. A forager in contact with a patch or carcass, the gap between her body
+    outline and its extent at most `CONTACT_GAP` (OPEN-DECISIONS X27;
+    document 05 step 13), may take from it (document 03 decides whether she
+    does). From a patch: up to her free crop.
     From a carcass: one carry.
 14. One carry is `LARDER_PER_CARRY` meals from the moment it is cut. The
     protein budget is kept in meals; a carcass of `n` carries holds
@@ -299,7 +309,7 @@ this ground alone.
 | `ENV.APHID_CAP` | 130 | same | crop-loads | FREE |
 | `LITERAL_aphid_vigour_arc` | 0.18, 0.72, 0.28 (`:2307`) | same | fractions of life | FREE |
 | `LITERAL_honeydew_cold_floor` | 0.35, 0.65 (`:2308`) | deleted | multiplier | FREE |
-| `LITERAL_aphid_patch_radius` | 20 px | `FOOD_SENSE_R` 10 (document 03) | mm | FREE |
+| `LITERAL_aphid_patch_radius` | 20 px | 10, the patch's extent (step 7; OPEN-DECISIONS X27) | mm, radius | FREE |
 | `LITERAL_seeded_patch_state` | 30 units, age to 0.5 life (`:2287-2288`) | same, only if the start falls inside the aphid window | crop-loads; fraction | FREE |
 | `LITERAL_initial_food` | 4 patches, 2 close, 4 prey (`:991-995`) | as densities | | FREE |
 | `LITERAL_initial_close_patch_range` | 80 to 170 px (`:994`) | 40 to 85 | mm | FREE |
@@ -310,7 +320,7 @@ this ground alone.
 | `ENV.PREY_MAX` | 9 | removed | standing items | FREE |
 | `ENV.PREY_UNITS` | 9 to 26 | same | carries per carcass | FREE |
 | `ENV.PREY_ROT` | 40 | same | sim-days | FREE |
-| `LITERAL_prey_radius` | 11 px | `FOOD_SENSE_R` 5.5 (document 03) | mm | FREE |
+| `LITERAL_prey_radius` | 11 px | 5.5, the carcass's extent (step 7; OPEN-DECISIONS X27) | mm, radius | FREE |
 | `LARDER_PER_CARRY` | 3 | same | meals per carry | FREE |
 | `ENV.R_MIN`, `ENV.R_MAX` | 235, 330 px | `FOOD_R_MIN` 117.5, `FOOD_R_MAX` 165 (absent in the open-field configuration) | mm | FREE |
 | `LITERAL_spawn_site_margins` | 8, 14 px (`:2276-2277`) | removed | px | FREE |
@@ -319,12 +329,13 @@ this ground alone.
 | `food_phenology` *(new, switch)* | temperature | calendar | | control variant |
 
 ## Senses used
-None by the environment. The one sense it defines for ants is `FOOD_SENSE_R`,
-the distance at which a forager detects a source: 10 mm for a patch and
-5.5 mm for a carcass (v1.x 20 and 11 px), where in v1.x it doubles as the
-item's size. Document 03 owns it. 10 mm is 2.5 body lengths, longer than
-`CONTACT_R` (about 4 mm centre to centre, OPEN-DECISIONS D5); document 03 must
-justify it as a sense or shrink it to the item's real size. On the 3,000 s
+None by the environment. Taking from a source is by contact: the gap
+between her body outline and the item's extent (10 mm radius for a patch,
+5.5 mm for a carcass; v1.x 20 and 11 px, where the radius doubled as the
+detection distance) at most `CONTACT_GAP`, 1 mm (OPEN-DECISIONS X27;
+document 16). Whether a forager also detects a source from farther off
+(`FOOD_SENSE_R`, owned by document 03) is document 03's to justify as a
+sense; the extents here are item sizes, not sense radii. On the 3,000 s
 clock the ground a forager sweeps within it per sim-day is 214 times v1.x
 (*Reach per sim-day*), so the choice weighs more per sim-day than it did.
 
@@ -370,11 +381,16 @@ Not in `lessons.md`: `declared_parameter_is_read` (`PREY_UNIT`,
   is the same in the slab and the volume. The slab diagnostic still uses the
   full arena.
 - The spoil mound is now terrain on that surface (document 17). Sites are
-  drawn on open ground only, not on loose spoil.
+  drawn on open ground only, not on loose spoil and not over an entrance
+  (step 6). With soil to the surface (OPEN-DECISIONS X28) the colony can
+  open entrances anywhere it digs through; the environment reads none of
+  them except to keep items off openings, and food sites stay drawn from
+  the founding entrance (open question 2).
 - Plants have no height. Aphids on stems and root aphids underground are both
   outside this document.
 - The damped soil wave (`soil_wave`, on by default in v2.0, OPEN-DECISIONS X9)
-  changes temperature below the cap only; at the surface it equals ambient
+  changes temperature below the surface level only (there is no cap,
+  OPEN-DECISIONS X28); at the surface it equals ambient
   (document 02 step 9). Nothing in this document reads soil temperature:
   `prey_phenology` reads ambient degree-days and the aphid year reads the
   calendar, so the wave changes no environment rate.

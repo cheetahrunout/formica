@@ -101,8 +101,9 @@ All references are `formica.html`. Distances are v1.x pixels (5 px = one cell).
 1. A worker in state 0, holding nothing, past the nursing roll of document 06
    step 6, examines at `BROOD_SORT_RATE` per motion-second, scaled by
    `thermal.activity`.
-2. She picks one brood item within `CONTACT_R` of herself, uniformly at
-   random. If there is none, nothing happens. She must be at the item: no item
+2. She picks one brood item in contact with her (gap between her body
+   outline and the item's at most `CONTACT_GAP`, OPEN-DECISIONS X27),
+   uniformly at random. If there is none, nothing happens. She must be at the item: no item
    moves toward her.
 3. She counts the other brood items within `BROOD_SENSE_R` of it, through air,
    not counting carried items: `n`. This is document 19 step 7's "in contact
@@ -150,10 +151,11 @@ a male as its stage, as in v1.9.2.
     A male item takes its stage's length. All are keeper-level `[C]` defaults
     (research note 19) and are swept.
 13. Length is what the item occupies of the surface it rests on (document
-    16). Contact is still
-    measured centre to centre (`CONTACT_R`, about 4 mm), so length does not
-    change what counts as in contact, and steps 2 and 3 count items, not
-    area.
+    16), and it is the item's outline for contact: an item is in contact
+    when the gap between its outline and hers is at most `CONTACT_GAP`
+    (decided 2026-12-13, OPEN-DECISIONS X27), so a long larva or cocoon is
+    touched from further away (centre to centre) than an egg. Steps 2 and 3
+    still count items, not area.
 
 **Differences from document 19 step 8, declared.** Document 19 describes the
 put-down as a probability rising with the brood she touches and with how well
@@ -255,13 +257,13 @@ temperatures (it must not differ).
 | `BROOD_SETTLED` | 5, counting the item, per 16 px cell | 4 others within `BROOD_SENSE_R` | FREE |
 | `BROOD_PICK_FLOOR` *(new)* | 0.12 (`LITERAL_pick_probability_floor`) | 0.12 | FREE |
 | `BROOD_SENSE_R` *(new)* | 16 px x 16 px grid cell (`LITERAL_brood_density_cell`) = 8 mm x 8 mm, 64 mm2 | 4.5 mm: the radius of a disc of the same 64 mm2 | FREE |
-| `BROOD_SORT_RATE` | 2.4 per s, unused; effective 3.2 per s (`LITERAL_nursing_attempt_rate`) | per motion-second, activity-scaled; re-derived for `CONTACT_R` | FREE |
+| `BROOD_SORT_RATE` | 2.4 per s, unused; effective 3.2 per s (`LITERAL_nursing_attempt_rate`) | per motion-second, activity-scaled; re-derived for contact by `CONTACT_GAP` | FREE |
 | `BROOD_CARRY_MAX` | 1.6 s, fixed | 1.6 motion-seconds at activity 1, activity-scaled (35 mm of path at `SPEED` 22 mm/s; v1.x 70 px) | FREE |
 | `BROOD_T_LO`, `BROOD_T_HI` | 23, 26 degrees C | 23, 26 degrees C | `[C]` at best |
 | `BROOD_T_MARGIN` *(new)* | 0.4 (`LITERAL_thermal_preference_margin`) | 0.4 degrees C | FREE |
-| `LITERAL_sortable_reach` | 38 px | 19 mm on the new basis; removed, `CONTACT_R` | |
+| `LITERAL_sortable_reach` | 38 px | 19 mm on the new basis; removed, contact (`CONTACT_GAP`) | |
 | `LITERAL_brood_drop_radius` | 4 px | 2 mm on the new basis; removed, odometer | |
-| `CONTACT_R` | (38 px search) | document 16; near `BODY_LEN`, about 4 mm | FREE |
+| `CONTACT_GAP` | (38 px search) | 1 mm, swept 0 to 2; gap between body outlines (OPEN-DECISIONS X27; document 16) | FREE |
 | `LEAVE_BROOD_K` | none | document 19 | FREE |
 | `BROOD_ODOUR_R` | none | 0 (off); document 19 variant only | FREE |
 | `EGG_LEN` *(new)* | none (items were points) | 0.5 mm; swept; also trophic eggs | `[C]` (note 19) |
@@ -269,8 +271,8 @@ temperatures (it must not differ).
 | `COCOON_LEN` *(new)* | none | about 4 mm (worker length); swept | `[C]` (note 19; no cocoon length found) |
 
 **Plausibility on the new basis.** The egg carry, 3.5 mm mean (1.2 to 5.8 mm),
-is about one body length and at or under `CONTACT_R`: an egg is often set
-down still within reach of where it was lifted. The larval carry, 14 mm mean
+is about one body length: an egg is often set down still within her reach
+(her outline plus `CONTACT_GAP`) of where it was lifted. The larval carry, 14 mm mean
 and up to 23 mm, is as long as a whole *L. neoniger* chamber is wide. The
 v1.9.2 radii read as 16.5 mm (egg), 27 mm (pupa) and 50 mm (larva) from the
 centroid; a brood spread 100 mm across does not fit in one chamber 10 to 20 mm
@@ -282,7 +284,7 @@ swept, and its ratio, not its scale, is the claim.
 ## Senses used
 | Sense | Radius |
 |---|---|
-| Contact: brood items, and the kind of the one she examines | `CONTACT_R` (document 16), about 4 mm |
+| Contact: brood items, and the kind of the one she examines | gap between outlines ≤ `CONTACT_GAP` (document 16; X27) |
 | Brood items around the examined item | `BROOD_SENSE_R`, 4.5 mm, through air; at contact scale (she stands at the item) |
 | Local temperature, where she stands | none |
 | Own memory: `T0`, odometer, drawn `d` | none |
@@ -393,5 +395,8 @@ Not in `lessons.md`, proposed: `timeout_declares_its_clock`
    (`:1126`). Yet changelog v1.8 credits the band with holding brood about
    4 degrees C above ambient, which drives development and broke chamber
    chilling (document 13). A variant without step 7 shows how much.
-9. **`BROOD_SENSE_R` and `CONTACT_R`.** Both are near 4 to 5 mm. If document 16
-   sets `CONTACT_R` in that range, they may be one radius.
+9. **`BROOD_SENSE_R` and contact.** Contact is now a gap between outlines
+   (`CONTACT_GAP`, OPEN-DECISIONS X27), not a radius, so `BROOD_SENSE_R`
+   (4.5 mm through air around the item's centre) is no longer the same kind
+   of quantity. Whether it is restated as items touching the examined item
+   is not decided here (see also OPEN-DECISIONS D54).

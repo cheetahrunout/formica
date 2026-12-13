@@ -37,10 +37,13 @@ gradients that ants climb. The document is renamed accordingly.
 
 ## The v2 rule
 
-All lengths are in millimetres. "Contact" means within `CONTACT_R`, 4 mm
-centre to centre (OPEN-DECISIONS D5; document 16 step 17). For bodies much
-larger than a worker (the queen) and for extended items the measure is open
-(OPEN-DECISIONS X27). Every rate is per motion-second and passes
+All lengths are in millimetres. "Contact" means the gap between two body
+outlines (capsules for ants, declared shapes for brood and food items) is at
+most `CONTACT_GAP`, default 1 mm (document 16 step 17). One rule covers
+workers, the queen (her larger body), brood items (sizes from document 10)
+and food items (their extent): decided 2026-12-13 (OPEN-DECISIONS X27). For
+two workers it is about 4 mm centre to centre end to end and about 2 mm side
+by side, D5's intent. Every rate is per motion-second and passes
 through the activity rate of the one thermal curve.
 
 ### Contact recognition
@@ -173,10 +176,11 @@ and `research/16-movement-in-3d.md`, with how each was accessed.
 | `LEAVE_FORAGER_K` *(new)* | none | to be set | in foraging condition | FREE; direction [E] |
 | `QUEEN_WALK_SPEED` *(new; registry `LITERAL_queen_speed`)* | 3.5 px per motion-second, unscaled (`:1698`) | 1.75 at activity 1 | mm per motion-second | FREE |
 | `BROOD_ODOUR_R` *(new)* | none | 0 (off); variant swept 4.5 to 30 | mm, through air | FREE |
-| `Q_RETINUE_R` | 26 px | removed; `CONTACT_R` | | FREE |
+| `Q_RETINUE_R` | 26 px | removed; contact (`CONTACT_GAP`) | | FREE |
 | `Q_QP_INVEST`, `Q_QP_COST`, `Q_QP_RANGE` | 0.75, 0.25, 150 px | retired | | |
 | `LITERAL_qp_constants` | 0.25; 0.999 and 0.998 per tick | retired with `qp` | | |
-| `CONTACT_R` (document 16) | see below | 4 mm centre to centre (decided, OPEN-DECISIONS D5) | mm | FREE |
+| `CONTACT_GAP` (document 16) | see below | 1, swept 0 to 2; gap between body outlines (decided, OPEN-DECISIONS X27) | mm | FREE |
+| `CONTACT_R` | | ≈ 4 mm, worker–worker, derived from `CONTACT_GAP`; quoted only for worker–worker comparisons | mm | derived |
 | `BROOD_SENSE_R`, `BROOD_SETTLED`, `BROOD_SIGMA` | document 10 | document 10 | | FREE |
 
 `QUEEN_WALK_SPEED` at 1.75 mm per motion-second is 8% of the worker `SPEED`
@@ -192,12 +196,12 @@ basis every one of these is several body lengths, so none was contact:
 
 | v1.x | Value | New basis | Body lengths | Consequence in v2 |
 |---|---|---|---|---|
-| Queen feeding and begging radius `Q_RETINUE_R` (`:1084`, `:1089`) | 26 px | 13 mm | 3.3 | A disc of 13 mm holds about 10 times the area of one of 4 mm (531 against 50 mm2, our arithmetic). At equal density she meets about a tenth as many feeders, and her begging reaches a tenth as many workers. `TROPH_RATE` 2.2 per s and `QSOLICIT_GAIN` were set against the wide radius; only the queen term of step 4 can make up the difference |
+| Queen feeding and begging radius `Q_RETINUE_R` (`:1084`, `:1089`) | 26 px | 13 mm | 3.3 | A disc of 13 mm holds about 10 times the area of one of 4 mm (531 against 50 mm2, our arithmetic; under X27 her contact zone is her larger outline plus `CONTACT_GAP`, somewhat more than a 4 mm disc). At equal density she meets about a tenth as many feeders, and her begging reaches a tenth as many workers. `TROPH_RATE` 2.2 per s and `QSOLICIT_GAIN` were set against the wide radius; only the queen term of step 4 can make up the difference |
 | Trophallaxis partner search `neighbourOf` (`:1536-1550`) | 3 x 3 cells of 12 px | 18 mm square, partner up to about 17 mm | about 4 | Unloading by contact (document 18 step 11) and every bout find fewer partners: about 324 mm2 against 30 to 60 mm2 (our arithmetic). Document 05 owns the rate |
 | State-5 exit near the queen (`:1317`) | 34 px | 17 mm | 4 | Replaced by first accepting contact (document 18) |
 | Nurse pull dead band (`:1459`) | 16 px of the centroid | 8 mm | 2 | Replaced by steps 4 and 5 |
 | Retinue count (`:1851-1859`) | 7 x 7 cells of 12 px | 42 mm square | 10 | A statistic only; v2 counts workers in contact |
-| Queen brake and larder cue (`:1801`, `:1805`, `:1783`) | 170 px, 70 px | 85 mm, 35 mm | 21, 9 | Document 11 (`REACH`) |
+| Queen brake and larder cue (`:1801`, `:1805`, `:1783`) | 170 px, 70 px | 85 mm, 35 mm | 21, 9 | Document 11: contact (`Q_REACH` retired, X27) |
 
 Targets, fixed before any run: one stable nurse cluster against unstable
 forager groups; the 4 to 5 times marking ratio of document 18.
@@ -205,7 +209,7 @@ forager groups; the 4 to 5 times marking ratio of document 18.
 ## Senses used
 | Sense | Radius |
 |---|---|
-| Contact with brood, queen, nestmates | `CONTACT_R` (document 16), centre to centre; queen and extended items: X27 |
+| Contact with brood, queen, nestmates | gap between body outlines ≤ `CONTACT_GAP` (document 16; X27) |
 | Brood around an item she examines | `BROOD_SENSE_R` (document 10); must not exceed `SENS_D`, 4.5 mm |
 | Home mark | her own patch |
 | Local temperature | where she stands |
@@ -274,14 +278,12 @@ species; see *Open questions*.
    phase 3 it is removed from the model and kept as a statistic.
 3. **Stage thermal preferences** for document 10's thermal bias: no *L. niger*
    numbers were found. v1.x used a 23 to 26 C band for all brood.
-4. **Contact radius, and the v1.x rates that cannot carry over.** `CONTACT_R`
-   is "near body length" in document 16, with no number; documents 06 and 10
-   now read it as about 4 mm (06 withdrew its earlier 1.0 cm, 10 mm on the new
-   basis). Whether it is measured body to body or centre to centre changes the
-   contact area several-fold and is not yet stated. Every rate in the table under
-   *Parameters* was tuned at three to ten body lengths. Decided by fixing one
-   `CONTACT_R` and re-deriving those rates against literature targets, not
-   against v1.x.
+4. **The v1.x rates that cannot carry over.** How contact is measured is
+   decided 2026-12-13 (OPEN-DECISIONS X27): a gap between body outlines of at
+   most `CONTACT_GAP`, 1 mm, swept 0 to 2 mm. Every rate in the table under
+   *Parameters* was tuned at three to ten body lengths; each is re-derived at
+   this contact rule against literature targets, not against v1.x (OPEN-DECISIONS
+   D5, the rates).
 5. **Put-down rule.** Document 10 puts brood down after a kind-specific carry
    distance (the sorting rule); note 04 proposes a put-down that rises with the
    brood she touches (the cohesion rule). Decided in phase 3g by running note

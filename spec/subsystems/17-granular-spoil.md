@@ -65,7 +65,10 @@ many voxels, and no rule below mentions a voxel.
    crest of whatever is already there (*Pheidole oxyops*, research note 18,
    source 6). This decides where spoil piles form. On bare flat ground with
    nothing there yet there is no crest, and step 5 alone decides where the
-   first pellet lands.
+   first pellet lands. The ground outside is soil to the surface (no rock
+   cap; decided 2026-12-13, OPEN-DECISIONS X28; document 01), so spoil
+   rests on soil, and the crest is read on whatever surface is under her:
+   soil, spoil, or the rim of any entrance.
 7. She does not look for a least-loaded spot and knows no distance. Spreading
    comes from steps 5 and 6 and from the pile settling.
 
@@ -87,7 +90,10 @@ per-pellet term and step 6's crest take over.
 11. Spoil does not slide or fall into space occupied by an ant or brood item
     on that tick.
 12. Neither settling nor a dropped pellet is tested for topology or body
-    clearance (decision X6 / D8). Closures are allowed: if a slide or a drop
+    clearance (decision X6 / D8). With no cap (OPEN-DECISIONS X28) nothing
+    holds spoil off an entrance: spoil dropped at or sliding into an
+    entrance, the founding one or any extra one, goes down it until
+    supported, and may close it. Closures are allowed: if a slide or a drop
     closes a passage, ants whose way it blocks dig through it (obstruction
     digging, document 07). The run invariant is that no ant or item is ever
     inside solid (step 11); every closure is logged with its duration (log
@@ -102,7 +108,7 @@ per-pellet term and step 6's crest take over.
     `PELLET_VOL` of solid at the target. Nothing is filled from nothing.
 
 ## What should emerge
-- **A crater ring around the entrance**, set back from the hole, with a shape
+- **A crater ring around each entrance in use**, set back from the hole, with a shape
   set by the drop rule and the angle of repose. Measured as spoil volume and
   radial height profile against time.
 - **Mass balance**: soil volume dug equals volume carried, plus loose spoil
@@ -111,7 +117,10 @@ per-pellet term and step 6's crest take over.
 - **Spoil left below ground** as a fraction of volume dug, comparable with
   the published range.
 - **Spoil area grows with nest volume** in a tight monotonic relation.
-- **The entrance stays open** without a rule saying so. A hypothesis to test.
+- **Entrances stay open** without a rule saying so. A hypothesis to test:
+  with no cap (X28) spoil can slide into any entrance, so closures of
+  entrances, their durations, and the `entrances` count (document 01) are
+  reported.
 
 This document claims the crater. It does not claim the tall, cohesive,
 chambered mound *L. niger* builds in grassland, which is construction and not
@@ -169,8 +178,10 @@ the building rates hold for hauling underground is FREE (research note 18).
 
 ## Senses used
 - Contact with loose pellets: how many she touches, for pick-up and for the
-  drop hazard. The reach is document 16's substrate contact (OPEN-DECISIONS
-  D6, open); until it is set, `CONTACT_R` (about 4 mm, centre to centre, D5).
+  drop hazard. Touching is contact: loose spoil within `CONTACT_GAP` (1 mm)
+  of her body outline (document 16 step 17; decided 2026-12-13,
+  OPEN-DECISIONS X27). Whether substrate needs a reach of its own is
+  OPEN-DECISIONS D6, still open.
 - The slope of the surface under her (from her own posture; document 16).
 - Open sky: document 18's share of the upper hemisphere clear for
   `SKY_HEIGHT`, against `SKY_OPEN_FRAC` (decision X11).
@@ -241,8 +252,11 @@ much of internal deposition and plugging comes from aggregation.
 1. Decided 2026-12-13 (OPEN-DECISIONS D7): single real pellets; `DAY_SECONDS`
    3,000 motion-seconds per sim-day, checked against real-time runs.
 2. Bulking factor and repose angle for ant pellets: unsourced; swept.
-3. Whether the entrance stays open unaided. If not, the fix has to be a
-   behaviour with evidence behind it, not a protected region.
+3. Whether entrances stay open unaided. With no rock cap (OPEN-DECISIONS
+   X28) spoil can reach and close any entrance, the founding one included.
+   If they do not stay open, the fix has to be a behaviour with evidence
+   behind it (obstruction digging, document 07, is the one in place), not a
+   protected region.
 4. Whether pellets dropped inside by the hazard are a realistic internal
    deposit or an artefact; measured by where they end up, against the 2.5 to
    17% range.

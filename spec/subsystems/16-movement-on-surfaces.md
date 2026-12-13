@@ -37,24 +37,38 @@ voxel; all lengths are millimetres.
    surface smoothly from the voxels, giving at any point the distance to the
    nearest solid and the direction away from it (the surface normal). Walking
    therefore does not stair-step.
-2. Arena ground, gallery walls and ceilings, the mound and the glass of the
-   slab are all the same thing to an ant: surface.
+2. Arena ground (soil to the surface; no rock cap, OPEN-DECISIONS X28),
+   gallery walls and ceilings, the mound and the glass of the slab are all
+   the same thing to an ant: surface.
 
 ### The body
-3. An ant is a capsule of length `BODY_LEN` and radius `BODY_R`, with a
-   continuous position on the surface, a heading in the tangent plane there,
-   and the surface normal as her up.
+3. An ant is a capsule of length `BODY_LEN` and radius `BODY_R`: the set
+   of points within `BODY_R` of a segment along her heading, of length
+   `BODY_LEN - 2 * BODY_R`, so that tip to tip she is `BODY_LEN` long. She
+   has a continuous position (the segment's midpoint) on the surface, a
+   heading in the tangent plane there, and the surface normal as her up.
+   The capsule is her outline, for clearance, enclosure and contact
+   (step 17).
    The queen's capsule radius is `QUEEN_BODY_R` plus `QUEEN_GASTER_ALLOW`
    (document 01, from research note 19; decided 2026-12-13, OPEN-DECISIONS
    D3). Her capsule length is not set by any note (knowledge base 8 to
-   11 mm `[?]`).
+   11 mm `[?]`); open question 6.
 4. She fits where her capsule fits. A gap narrower than `2 * BODY_R` is
    impassable; she deflects as from a wall.
 4a. **Brood items are bodies of declared size.** Each egg, larva and cocoon
    has a length by stage: `EGG_LEN`, `LARVA_LEN` (growing from 1 to 4 mm),
    `COCOON_LEN` (decided 2026-12-13, OPEN-DECISIONS D9; document 10 owns the
    values and the shape). The enclosure test and resting on surfaces use
-   that size, not a point; contact (step 17) stays centre to centre.
+   that size, not a point, and contact (step 17) is measured to the item's
+   outline. Document 10 declares only a length so far; until it declares a
+   width, a brood item's outline is a segment of its length lying on the
+   surface (zero width; open question 7).
+4b. **Food items have an extent.** An aphid patch, a carcass, a carried
+   piece and a meal each have an outline, their extent on the surface,
+   declared by the document that owns them (document 15: patch disc 10 mm
+   and carcass disc 5.5 mm in radius; document 05: meals and carried
+   pieces). Contact (step 17) is measured to that extent (OPEN-DECISIONS
+   X27).
 5. Ants do not collide with each other in 2.0. Density is sensed (step 17).
    Tunnels are real widths, so the absence of collisions is now a visible
    simplification and is stated as one.
@@ -93,12 +107,36 @@ voxel; all lengths are millimetres.
 16. Antennal samples are taken at three points `SENS_D` ahead along the
     surface: straight ahead and at plus and minus `SENS_A`. Fields are read
     there, at the field's own resolution.
-17. Contact sensing returns the ants and items whose centres are within
-    `CONTACT_R` (4 mm, centre to centre; one value for every document,
-    decided 2026-12-13, OPEN-DECISIONS D5) of her centre. Rates that v1.x
-    tuned at its longer reach are re-derived per contact in their own
-    documents, never copied. Density is that count over the surface area within a
-    declared radius, counted by id and never by subtracting herself.
+17. **Contact is the gap between body outlines** (decided 2026-12-13,
+    OPEN-DECISIONS X27; it replaces D5's centre-to-centre radius). Two
+    bodies are in contact when the shortest distance between their
+    outlines is at most `CONTACT_GAP`: default 1 mm, about antennal reach
+    beyond the head, FREE, swept 0 to 2 mm. One rule for every pair and
+    every document. The outlines are:
+    - a worker: her capsule (step 3);
+    - the queen: her capsule, radius `QUEEN_BODY_R` plus
+      `QUEEN_GASTER_ALLOW` (step 3; documents 01 and 11). Her reach is her
+      outline plus `CONTACT_GAP`; `Q_REACH` (document 11) is retired;
+    - a brood item: its outline by stage from document 10's lengths
+      (`EGG_LEN`, `LARVA_LEN`, `COCOON_LEN`; step 4a);
+    - a food item: its extent (step 4b);
+    - a surface, for "in contact with" the substrate (a dig face, a deposit,
+      loose spoil; documents 07, 08, 17): the surface itself (a separate
+      substrate reach is OPEN-DECISIONS D6, still open).
+    Contact sensing returns the ants and items in contact with her, by id.
+    **Worker to worker** (our arithmetic): two 4 mm workers touch tip to tip
+    at 4 mm centre to centre, so they are in contact up to about 5 mm end
+    to end; side by side, up to `2 * BODY_R + CONTACT_GAP`, about 2 mm at a
+    body radius of about 0.5 mm (`BODY_R` is not yet set). `CONTACT_R`
+    ≈ 4 mm, worker–worker, derived from `CONTACT_GAP`, inside that 2 to
+    5 mm range and consistent with D5's intent, is kept only where a
+    document quotes one worker–worker distance (area arithmetic, comparison
+    with v1.x reach). It is not a parameter and no rule tests it. Rules
+    that said "within `CONTACT_R`" or "centre to centre" now say "in
+    contact (gap ≤ `CONTACT_GAP`)". Rates that v1.x tuned at its longer
+    reach are re-derived per contact in their own documents, never copied.
+    Density is a count of ants over the surface area within a declared
+    radius, counted by id and never by subtracting herself.
 18. "The way ahead is full" is one sense with one definition, used by both
     movement and the dig rule (document 07): the density of ants in a declared
     region in front of her.
@@ -108,7 +146,20 @@ voxel; all lengths are millimetres.
     2026-12-13, OPEN-DECISIONS X11): the share of the upper hemisphere above
     her along which no solid lies within `SKY_HEIGHT`, compared with
     `SKY_OPEN_FRAC`, exactly as document 18 defines it (glass counts as
-    solid). This document supplies only the geometry query.
+    solid). The hemisphere is about world up, against gravity, not about
+    her surface normal (decided 2026-12-13, OPEN-DECISIONS D53): an ant on
+    a wall under an overhang, or on a ceiling, reads covered; on a wall
+    with nothing above it she reads the same sky as on the ground beside
+    it. This document supplies only the geometry query.
+21. **Passages around her** is a geometry query for document 18's junction
+    memory (decided 2026-12-13, OPEN-DECISIONS X29): the number of separate,
+    body-wide passages that cross the boundary of the region within
+    `JUNCTION_R` of her, each with its turn rank about her surface normal
+    from the passage she arrived by and its vertical sense by gravity. It
+    reads only local geometry (distance to solid and body clearance, steps 2
+    and 3); it returns no position and no direction to anything beyond
+    `JUNCTION_R`. Document 18 owns `JUNCTION_R` and what is done with the
+    count.
 
 ## What should emerge
 Nothing at the colony level by itself. What must hold:
@@ -157,20 +208,24 @@ From `research/16-movement-in-3d.md`, with how each source was accessed.
 | `WANDER` | 2.3 | tick-independent form | heading diffusion | FREE |
 | `SENS_D` | 9 px | 4.5 | mm | FREE |
 | `SENS_A` | 0.62 rad | 0.62 | rad | FREE |
-| `CONTACT_R` *(new)* | 25 to 45 px in v1.x rules | 4, centre to centre | mm | FREE; decided (owner, OPEN-DECISIONS D5) |
+| `CONTACT_GAP` *(new)* | 25 to 45 px centre to centre in v1.x rules | 1, swept 0 to 2; gap between body outlines | mm | FREE; decided (owner, OPEN-DECISIONS X27) |
+| `CONTACT_R` | 25 to 45 px in v1.x rules | ≈ 4, worker–worker, derived from `CONTACT_GAP` (step 17); quoted only, never tested | mm | derived (D5's intent, X27) |
 | `SKY_HEIGHT`, `SKY_OPEN_FRAC` | none | owned by document 18 | mm; share | FREE |
 | `SLOPE_SLOW_ANGLE`, `SLOPE_SLOW_K` *(new)* | none | from the 60 degree result | degrees, factor | ? |
 | `GEOM_RES` *(new)* | 5 px cell | 0.2 | mm | declared, with convergence study |
 
 ## Senses used
 None of its own. It provides the geometry for every other subsystem's senses:
-antennal samples at `SENS_D` = 4.5 mm, contact at `CONTACT_R` = 4 mm centre
-to centre, and the open-sky geometry query up to `SKY_HEIGHT` (document 18).
+antennal samples at `SENS_D` = 4.5 mm, contact as a gap between body
+outlines of at most `CONTACT_GAP` = 1 mm (step 17; worker–worker about 2 to
+5 mm centre to centre, `CONTACT_R` ≈ 4 mm), and the open-sky geometry query
+up to `SKY_HEIGHT` over the hemisphere about world up (step 20; document 18),
+and the passages-around-her query within `JUNCTION_R` (step 21; document 18).
 
 ## Stores and budgets
 - **Ant count.** Movement never creates or destroys an ant.
-- **Enclosure.** Solid may not be placed where any part of an ant's body or a
-  brood item (at its declared size, step 4a) is. The test is by id over the bodies in that space.
+- **Enclosure.** Solid may not be placed where any part of an ant's outline
+  (step 3) or a brood or food item's outline (steps 4a, 4b) is. The test is by id over the bodies in that space.
 
 ## States and exits
 None of its own. It guarantees what every state's exit depends on: an ant
@@ -220,3 +275,15 @@ Not an emergence claim, so no rule variant beyond the slope variant in step
    step 16 builds them so), so they are supported, can fall, and are found by
    the same contact sense. Item size: decided 2026-12-13 (OPEN-DECISIONS D9):
    declared size per brood stage, values in document 10 (step 4a).
+   Contact: decided 2026-12-13 (OPEN-DECISIONS X27): a gap between outlines
+   of at most `CONTACT_GAP` (step 17). Open sky: decided 2026-12-13
+   (OPEN-DECISIONS D53): the hemisphere about world up (step 20).
+6. **The queen's capsule length.** X27 makes contact with her depend on her
+   outline, but no note gives her length (knowledge base 8 to 11 mm `[?]`;
+   mesosoma 3.01 mm `[E]`, note 19). A declared FREE value, swept, is
+   needed before phase 1's contact query; not decided here.
+7. **Brood item width.** Document 10 declares lengths only; contact and
+   enclosure need a width (or a declared shape). Until document 10 sets
+   one, step 4a's zero-width segment holds; a larva or cocoon of 4 mm is
+   then touched up to about `CONTACT_GAP` plus a worker's radius from its
+   axis.

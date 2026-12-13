@@ -150,7 +150,8 @@ only as the two gates above.
 
 6. An idle ant (state 0) with `crop > TROPH_MIN_CROP` offers at `TROPH_RATE`
    per motion-second, times `activity(T)`, **while at least one nestmate in
-   state 0 is in contact** (`CONTACT_R`, document 16). With nobody in contact
+   state 0 is in contact** (gap between body outlines at most `CONTACT_GAP`,
+   OPEN-DECISIONS X27; document 16). With nobody in contact
    there is no offer and no draw.
 7. The offer goes to **one nestmate in contact, chosen uniformly at random**
    among the idle ones. Before choosing, the donor senses only who is touching
@@ -167,8 +168,9 @@ only as the two gates above.
 
 **Feeding the queen**
 
-12. An idle ant with `crop > HUNGRY` in contact with the queen offers at the
-    same rate. `give = min(crop - Q_FEED_RESERVE, (Q_CROP - queen_crop)*TROPH_FRAC)`.
+12. An idle ant with `crop > HUNGRY` in contact with the queen (the gap
+    between her outline and the queen's larger body outline at most
+    `CONTACT_GAP`, X27) offers at the same rate. `give = min(crop - Q_FEED_RESERVE, (Q_CROP - queen_crop)*TROPH_FRAC)`.
     What the queen does with it, and what the worker learns in the bout
     (whether the queen begs), are documents 11 and 06's. How workers come to
     be in contact with her is document 19's arrestment rule; nothing steers a
@@ -179,8 +181,9 @@ only as the two gates above.
 13. In contact with a sugar source, a forager takes
     `min(CROP_MAX - crop, amount available)`, if that exceeds `INTAKE_MIN`.
     A source is an object with an extent on a surface (document 15); "in
-    contact" means her body within `CONTACT_R` of it (contact with an
-    extended object is open: OPEN-DECISIONS X27). The v1.x patch radii
+    contact" means the gap between her body outline and the source's extent
+    is at most `CONTACT_GAP` (decided 2026-12-13, OPEN-DECISIONS X27: one
+    gap rule for ants, the queen, brood and food items). The v1.x patch radii
     (20 px = 10 mm aphids, 11 px = 5.5 mm prey) are the sources' extents, not
     sense radii.
 14. In contact with prey, a forager without a carried item takes one piece as a
@@ -205,10 +208,12 @@ only as the two gates above.
 
 **Rates at contact range.** `TROPH_RATE` 2.2 per motion-second was tuned with
 a partner almost always somewhere in an 18 mm square block (324 mm2). At
-contact range (a disc of radius 4 mm, about 50 mm2, if `CONTACT_R` is near
-`BODY_LEN`) a uniform plane of ants gives a partner in reach about 0.15 times
-as often; the queen, reached at 13 mm in v1.x (531 mm2), about 0.09 times as
-often. The value is kept as a rate per motion-second **while a partner is in
+contact range (for two workers about 4 mm centre to centre, `CONTACT_R`
+derived from `CONTACT_GAP` (X27); a disc of about 50 mm2) a uniform plane of
+ants gives a partner in reach about 0.15 times as often; the queen, reached at
+13 mm in v1.x (531 mm2), about 0.09 times as often if counted with the same
+disc (her contact zone under X27 is her larger outline plus `CONTACT_GAP`, so
+somewhat more). The value is kept as a rate per motion-second **while a partner is in
 contact** (step 6), is `[FREE]`, and is re-swept against the unloading target,
 not scaled by those ratios: arrestment (document 19) makes contact far more
 likely than uniform density predicts in a cluster and less on gallery walls.
@@ -297,7 +302,8 @@ at v1.0 and reports no test.
 | `FAT_FROM` | 0.38 | same | crop | FREE |
 | `Q_CROP` | 2.5 | same | crop | FREE (document 11) |
 | `LARDER_PER_CARRY` | 3 | same | meals per piece | FREE |
-| `CONTACT_R` | 12 px cells in a 3 x 3 block; 26 px queen | 4 mm centre to centre (decided, OPEN-DECISIONS D5; document 16) | mm | FREE |
+| `CONTACT_GAP` | 12 px cells in a 3 x 3 block; 26 px queen | 1, swept 0 to 2; gap between body outlines (decided, OPEN-DECISIONS X27; document 16) | mm | FREE |
+| `CONTACT_R` | | ≈ 4 mm, worker–worker, derived from `CONTACT_GAP` (D5's intent); not a separate parameter | mm | derived |
 | `TROPH_MIN_CROP` *(new; `LITERAL_troph_min_crop`)* | 0.02 | 0.02 | crop | FREE |
 | `STARVE_RATE` *(new; `LITERAL_starvation_death_rate`)* | 0.020 | 0.020 | per sim-day at activity 1 | FREE |
 | `INTAKE_MIN` *(new; `LITERAL_min_sugar_take`)* | 0.01 | 0.01 | crop | FREE |
@@ -319,10 +325,10 @@ construction; state that when reading any starvation result.
 | Sense | Radius | Note |
 |---|---|---|
 | Own crop, fat, carried item | 0 | |
-| Nestmates in contact, and whether each is idle | `CONTACT_R` (document 16) | v1.9.2 read every crop up to 34 px (17 mm) |
+| Nestmates in contact, and whether each is idle | gap between outlines ≤ `CONTACT_GAP` (X27; document 16) | v1.9.2 read every crop up to 34 px (17 mm) |
 | Partner's crop, during a bout | contact | known by the act of transfer, not before choosing |
-| Queen in contact | `CONTACT_R` | v1.9.2: 26 px (13 mm) |
-| Food source, prey, meal, brood in contact | `CONTACT_R` from the item's extent | v1.9.2: patch radius 20 px (10 mm) for aphids, 11 px (5.5 mm) for prey |
+| Queen in contact | gap to her body outline ≤ `CONTACT_GAP` (X27) | v1.9.2: 26 px (13 mm) |
+| Food source, prey, meal, brood in contact | gap to the item's extent ≤ `CONTACT_GAP` (X27) | v1.9.2: patch radius 20 px (10 mm) for aphids, 11 px (5.5 mm) for prey |
 | Local temperature | 0 | `activity` |
 
 ## Stores and budgets
