@@ -1,0 +1,191 @@
+# 16 — Movement on surfaces
+
+## Purpose
+How an ant occupies and moves through a 3D world whose geometry is resolved
+finer than her body. Every other subsystem moves ants only through this one. It
+is new in v2 and is the largest engineering risk in the plan, so it is
+prototyped before anything depends on it.
+
+## What v1.9.2 does
+- An ant is a point `(x, y)` in pixels with a heading angle `a`, in a 2D grid of
+  5 px cells. `formica.html:1432-1441`.
+- Each tick she advances `SPEED * dt * thermNow` along her heading
+  (`:1433-1434`). If the target cell is `WALL` or `ROCK` she does not move and
+  turns by a random angle between 90 and 270 degrees (`:1435-1438`).
+- There is no gravity, no surface, no floor: any open cell is free space in
+  every direction. Open cells in the outworld (`OPEN`) and in the nest (`NEST`)
+  are walked identically.
+- There are no collisions between ants. Crowding is sensed from an occupancy
+  grid rebuilt once per tick (`buildOccupancy`, `:1523`; `localAnts`, `:1561`).
+- `localAnts` subtracts one for the caller. A caller that is not itself in the
+  queried cell therefore undercounts by one, which is how a lone ant can be
+  buried by a fill (`:1393`, `:1563`).
+- Steering toward a point is `headTo` (`:1464`), which turns at a rate per tick
+  that is not scaled by `thermNow` while step length is. When cold, the turning
+  circle shrinks below the distance needed to pass a target, and ants orbit it.
+  This is the suspected cause of the entrance-orbit trap; it was measured as an
+  effect, not isolated as a cause.
+
+## The v2 rule
+
+Geometry is 0.2 mm by default and a worker is about 4 mm long, so an ant is a
+body in a world she is much larger than a voxel of. No rule below mentions a
+voxel; all lengths are millimetres.
+
+### The surface
+1. Solid and open space meet at a surface. The engine reconstructs that
+   surface smoothly from the voxels, giving at any point the distance to the
+   nearest solid and the direction away from it (the surface normal). Walking
+   therefore does not stair-step.
+2. Arena ground, gallery walls and ceilings, the mound and the glass of the
+   slab are all the same thing to an ant: surface.
+
+### The body
+3. An ant is a capsule of length `BODY_LEN` and radius `BODY_R`, with a
+   continuous position on the surface, a heading in the tangent plane there,
+   and the surface normal as her up.
+4. She fits where her capsule fits. A gap narrower than `2 * BODY_R` is
+   impassable; she deflects as from a wall.
+5. Ants do not collide with each other in 2.0. Density is sensed (step 17).
+   Tunnels are real widths, so the absence of collisions is now a visible
+   simplification and is stated as one.
+
+### Moving
+6. Each tick she advances `speed * activity_rate(T) * dt` along her heading,
+   staying at standing height above the surface. Where the surface curves, her
+   heading is carried along it, so she walks up a wall, across a ceiling or
+   over an edge without a special case.
+7. If the way ahead is blocked for her body, she turns by a random angle.
+8. If the surface under her is removed (dug away, or spoil that slid), she
+   falls to the first surface below and continues. A fall has no cost unless
+   evidence is found that it should.
+9. She cannot enter space not connected to hers for a body of her size.
+
+### Slopes
+10. Speed does not differ between walking up and walking down.
+11. On an open surface steeper than a declared angle, speed is reduced. In a
+    tunnel, where walls are within reach on all sides, it is not.
+12. *Variant, off by default:* her turning probability depends on the angle
+    between her heading and the line of steepest slope, with longer
+    persistence when aligned.
+
+### Steering
+13. Turning toward a sensed direction is a rate in radians per motion-second,
+    multiplied by the same activity rate as speed. The turning circle is the
+    same size at every temperature.
+14. Arrival is a region or a sense, never a point (document 18).
+15. Wandering adds a zero-mean perturbation to heading, in a form that gives
+    the same diffusion at any tick length.
+
+### Sensing geometry
+16. Antennal samples are taken at three points `SENS_D` ahead along the
+    surface: straight ahead and at plus and minus `SENS_A`. Fields are read
+    there, at the field's own resolution.
+17. Contact sensing returns the ants and items whose bodies are within
+    `CONTACT_R` of hers. Density is that count over the surface area within a
+    declared radius, counted by id and never by subtracting herself.
+18. "The way ahead is full" is one sense with one definition, used by both
+    movement and the dig rule (document 07): the density of ants in a declared
+    region in front of her.
+19. Every sensing call takes a radius and fails if it exceeds the declared
+    maximum for that sense.
+
+## What should emerge
+Nothing at the colony level by itself. What must hold:
+- An unbiased random walk covers every reachable surface of a closed test
+  cavity with occupancy proportional to area.
+- Mean speed and turning circle are independent of tick length and of geometry
+  resolution: the same walk at 1, 0.5 and 0.2 mm gives the same statistics.
+- A tunnel narrower than a body is not entered; one wider is.
+- Targets fixed in advance from `research/16-movement-in-3d.md`, for
+  *L. niger*: no speed difference between up and down a slope; speed on a 60
+  degree open incline about one third of flat.
+
+## Evidence
+From `research/16-movement-in-3d.md`, with how each source was accessed.
+- *L. niger* shows no speed difference between ascending and descending `[E]`.
+- Speed is about one third on a 60 degree open incline, and headings align
+  with the line of steepest slope as tilt increases `[E]`.
+- On a sloped bridge *L. niger* made U-turns far more often descending than
+  ascending `[E]`. This is a foraging result and is not used in the nest.
+- Fire ants size tunnels to about one body length so the walls catch slips
+  `[E, other species]`. Not used; noted because 0.2 mm geometry could
+  represent it.
+- Tunnel width for two-way traffic is about 2 mm in *L. flavus* and
+  *L. niger* `[E]`.
+- Nothing was found on floor, wall or ceiling preference, or on trail
+  following in vertical tunnels. None is built in.
+- Worker length about 4 mm (research note 16, source 10).
+- Walking speed: v1.x `SPEED` is 44 px per motion-second. At 2.5 mm per cell
+  that is 22 mm per motion-second `[FREE]`; it was chosen with `DAY_SECONDS`
+  as the search budget and has not been compared with a measured speed.
+
+## Parameters
+| Name | v1.x value | v2 value | Unit | Class |
+|---|---|---|---|---|
+| `BODY_LEN` *(new)* | none | 4 | mm | E, approximate |
+| `BODY_R` *(new)* | none | to be set from worker width | mm | FREE until sourced |
+| `SPEED` | 44 px/s | 22 | mm per motion-second | FREE |
+| `TURN` | 3.4 per second | 3.4 | radians per motion-second, activity-scaled | FREE |
+| `WANDER` | 2.3 | tick-independent form | heading diffusion | FREE |
+| `SENS_D` | 9 px | 4.5 | mm | FREE |
+| `SENS_A` | 0.62 rad | 0.62 | rad | FREE |
+| `CONTACT_R` *(new)* | 25 to 45 px in v1.x rules | to be set near body length | mm | FREE |
+| `SLOPE_SLOW_ANGLE`, `SLOPE_SLOW_K` *(new)* | none | from the 60 degree result | degrees, factor | ? |
+| `GEOM_RES` *(new)* | 5 px cell | 0.2 | mm | declared, with convergence study |
+
+## Senses used
+None of its own. It provides the geometry for every other subsystem's senses:
+antennal samples at `SENS_D` = 4.5 mm, contact at `CONTACT_R`.
+
+## Stores and budgets
+- **Ant count.** Movement never creates or destroys an ant.
+- **Enclosure.** Solid may not be placed where any part of an ant's body or a
+  brood item is. The test is by id over the bodies in that space.
+
+## States and exits
+None of its own. It guarantees what every state's exit depends on: an ant
+steering toward something reachable makes progress at every temperature.
+
+## Lessons
+- `forager_exits_nest_when_cold`
+- `no_ant_is_buried`
+- `solidity_tests_cover_every_solid_material`
+- `homing_target_is_reachable`
+
+(Names to be reconciled with `lessons.md`.)
+
+## 3D notes
+This document is the 3D design. What the phase 1 prototype must settle:
+- **How the surface is represented.** Candidates: a distance field sampled
+  from the sparse voxels, or a mesh extracted per region. The prototype
+  measures cost and corner behaviour for both on a test cavity, a tunnel of
+  2 mm and the slab.
+- **Cost at 0.2 mm.** Distance queries per ant per tick are the inner loop of
+  the whole simulation. The prototype reports ticks per second against ant
+  count and resolution; that number decides whether lifetime runs at 0.2 mm
+  are possible or only the convergence study's coarser levels.
+- **Convergence.** The same seed at 1, 0.5 and 0.2 mm, comparing coverage,
+  speed and encounter rate.
+- **Connectivity.** Document 08 uses the (6,26) convention for the voxels.
+  For a body it is clearance that matters: two open regions are connected for
+  an ant only if her capsule passes.
+- **Traffic.** With real tunnel widths, ants passing through each other in a
+  2 mm tunnel is unphysical. Evidence says narrow-tunnel traffic limits flow
+  and that turning back at a crowded face regulates digging. Step 18 carries
+  the second; body-to-body exclusion is deferred and named as a known
+  omission.
+
+## Control
+Not an emergence claim, so no rule variant beyond the slope variant in step
+12. The acceptance tests under *What should emerge* stand in its place.
+
+## Open questions
+1. Surface representation: decided by the phase 1 prototype.
+2. Whether lifetime runs are affordable at 0.2 mm: decided by the prototype's
+   throughput figure and the convergence study.
+3. Body-to-body exclusion in tunnels: deferred; decide after the first
+   excavation runs show whether its absence distorts tunnel width.
+4. Whether a fall should have any cost: default none.
+5. Brood items and food rest on surfaces like ants (proposed: yes), so they
+   are supported, can fall, and are found by the same contact sense.

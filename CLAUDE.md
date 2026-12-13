@@ -1,5 +1,9 @@
 # CLAUDE.md — working context for Formica
 
+> **Formica 2 rebuild in progress (phase 0, on hold).** Read
+> `docs/HANDOFF.md` first, then `docs/FORMICA2-PLAN.md`. Everything below
+> describes the v1.x single-file build, which is now frozen as a control.
+
 Conventions learned expensively. `CHANGELOG.md` records what each one cost —
 read that entry before overriding the rule it produced.
 

@@ -1,0 +1,2467 @@
+# Formica 2 parameter registry, seeded from formica.html v1.9.2
+# (sha256 146bdc4d95587ef6...). Nothing here is tuned for v2; it is a record.
+#
+# class: "E" literature, "C" keeper consensus, "?" contested / tuned to a cited
+#   target without the value itself being sourced, "FREE" no stated basis,
+#   "unverified" asserted as biology in the source with no citation.
+#   The class describes the VALUE. Where the mechanism is cited but the number
+#   is invented the class is FREE and the note says "mechanism [E]: ...".
+# used: verified by searching formica.html for every read of the name outside
+#   the CFG block. false = declared and never read.
+# v2_unit / v2_value: only where the unit changes. Lengths: px / 5 = cm.
+#   Grid cells are already 1 cm = 1 voxel and are not converted.
+#   Per-tick factors are restated per motion-second (v1.x tick = 1/60 s).
+# sweep: given only where the changelog or source supplies a reason for the
+#   bounds; the reason is in the note. Omitted elsewhere, not forgotten.
+# Clocks: "motion-s" = motion seconds; "sim-day" = development days;
+#   14 motion-s per sim-day (DAY_SECONDS).
+# Nested CFG entries use quoted dotted keys ("SEASON.TMEAN") so every
+#   parameter is one top-level table.
+
+
+# ---- 01-world ----
+
+[GW]
+value = 160
+unit = "cells"
+subsystem = "01-world"
+class = "FREE"
+source = "none stated"
+v1_line = 207
+used = true
+note = "v2 default arena is 256 x 256 voxels (plan 3.1); world size is config, not a constant"
+
+[GH]
+value = 316
+unit = "cells"
+subsystem = "01-world"
+class = "?"
+source = "soil column ~2.35 m against ~2 m nest depth, knowledge base s3 [C]; formica.html:213"
+v1_line = 207
+used = true
+note = "78 sky + 3 cap + 235 soil rows. Tuned to a [C] depth; v2 default is 240 voxels of soil"
+
+[CELL]
+value = 5
+unit = "px per cell"
+v2_unit = "cm per voxel"
+v2_value = 1
+subsystem = "01-world"
+class = "FREE"
+source = "\"~1cm per cell\", formica.html:213; no basis stated for the scale"
+v1_line = 207
+used = true
+note = "the px/5 = cm conversion used throughout this file"
+
+[SKY_H]
+value = 78
+unit = "cells (rows of outworld)"
+subsystem = "01-world"
+class = "FREE"
+source = "none stated"
+v1_line = 220
+used = true
+note = "grew 22 -> 78 in v1.9.1; day-300 population fell 35 -> 18 (CHANGELOG v1.9.1)"
+
+[SLAB_H]
+value = 3
+unit = "cells"
+subsystem = "01-world"
+class = "FREE"
+source = "none stated"
+v1_line = 224
+used = true
+
+[ENTRANCE_W]
+value = 4
+unit = "cells"
+subsystem = "01-world"
+class = "FREE"
+source = "declared free: \"funnel width, not a biological claim\" (CHANGELOG v1.9)"
+v1_line = 225
+used = true
+sweep = [1, 8]
+note = "buildWorld cuts cx-half..cx+half inclusive with half=W>>1, so the seam is actually 5 cells wide (:604-606). Sweep lower bound is the \"pinhole\" the comment says is unfindable"
+
+[DAY_SECONDS]
+value = 14
+unit = "motion-s per sim-day"
+subsystem = "03-worker"
+class = "FREE"
+source = "none stated; \"a presentation compromise, not biology\" (:202)"
+v1_line = 234
+used = true
+sweep = [6, 28]
+note = "the forager search-budget knob (plan 3.8). At 6 the colony starved on geometry (:236-239). No subsystem id exists for time; filed under the worker because it sets her trip reach"
+
+
+# ---- storage ----
+
+[MAX_ANTS]
+value = 6000
+unit = "ants"
+subsystem = "storage"
+class = "FREE"
+source = "raised from 1200 with reference to ~5,500 mean mature colony [E] (Stradling 1970; Brian 1977; Beckers et al. 1989); the bound itself is storage"
+v1_line = 231
+used = true
+note = "1200 was \"an array bound masquerading as an ecological ceiling\" (:228-230). addAnt silently returns -1 at the cap (:999). v2: no silent cap (plan 3.5)"
+
+[MAX_BROOD]
+value = 4000
+unit = "brood items"
+subsystem = "storage"
+class = "FREE"
+source = "none stated"
+v1_line = 231
+used = true
+note = "addBrood silently returns -1 when full (:1034); the egg is lost but queen.fed/fat/sperm were already spent"
+
+
+# ---- presentation (not model) ----
+
+[NEST_SKY]
+value = 16
+unit = "cells"
+subsystem = "presentation"
+class = "FREE"
+source = "none stated"
+v1_line = 221
+used = true
+note = "render only (:2095)"
+
+[MAX_SUBSTEPS]
+value = 400
+unit = "ticks per frame"
+subsystem = "presentation"
+class = "FREE"
+source = "none stated"
+v1_line = 248
+used = true
+note = "40 silently capped speed at 16x (CHANGELOG v1.1)"
+
+[AUTOSAVE_EVERY]
+value = 20
+unit = "log samples"
+subsystem = "presentation"
+class = "FREE"
+source = "none stated"
+v1_line = 249
+used = true
+note = "~200 sim-days between checkpoints"
+
+[INSANE_MS]
+value = 11
+unit = "ms per frame"
+subsystem = "presentation"
+class = "FREE"
+source = "none stated"
+v1_line = 250
+used = true
+
+[EVAP_EVERY]
+value = 4
+unit = "motion ticks"
+subsystem = "presentation"
+class = "FREE"
+source = "none stated"
+v1_line = 247
+used = true
+note = "performance batching of field decay; slightly over-decays fresh marks (:1993-1997). v2: decay is a scheduled pass (plan 3.4)"
+
+
+# ---- 02-thermal ----
+
+[THERM_LO]
+value = 0.25
+unit = "rate multiplier (floor of thermNow)"
+subsystem = "02-thermal"
+class = "FREE"
+source = "mechanism [E]: Rathery et al., measured 15-30 C in L. flavus; \"the low end is an extrapolation beyond the data\" (:470-471)"
+v1_line = 472
+used = true
+note = "reached at ambient <= 10 C because of the hard-coded pivot, see LITERAL_therm_pivot_T"
+
+[THERM_REF]
+value = 25
+unit = "C"
+subsystem = "02-thermal"
+class = "FREE"
+source = "none stated"
+v1_line = 472
+used = true
+note = "thermNow = 1 at this ambient"
+
+[SURF_WARM]
+value = 6
+unit = "C above ambient at the surface"
+subsystem = "02-thermal"
+class = "FREE"
+source = "calibrated so the founding chamber keeps its pre-v1.9 offset (+2.14 vs +2.08 C)"
+v1_line = 359
+used = true
+
+[SOIL_TAU]
+value = 14
+unit = "cells (e-folding depth)"
+subsystem = "02-thermal"
+class = "FREE"
+source = "calibrated with SURF_WARM, as above"
+v1_line = 360
+used = true
+
+["SEASON.TMEAN"]
+value = 16
+unit = "C"
+subsystem = "02-thermal"
+class = "FREE"
+source = "none stated"
+v1_line = 463
+used = true
+note = "7 C midwinter, 25 C midsummer with TAMP"
+
+["SEASON.TAMP"]
+value = 9
+unit = "C"
+subsystem = "02-thermal"
+class = "FREE"
+source = "none stated"
+v1_line = 463
+used = true
+
+["SEASON.PEAK"]
+value = -25
+unit = "sim-day of warmest point"
+subsystem = "02-thermal"
+class = "FREE"
+source = "reasoned from founding after a midsummer nuptial flight (flights peak Jul-Aug, knowledge base s5 [E]); the 25 is not sourced"
+v1_line = 463
+used = true
+
+["SEASON.YEAR"]
+value = 365
+unit = "sim-days"
+subsystem = "02-thermal"
+class = "FREE"
+source = "experimental handle (CHANGELOG v1.9.2); 365 in every normal run"
+v1_line = 463
+used = true
+sweep = [200, 550]
+note = "sweep is the v1.9.2 thermal-year sweep; entrainment fails below ~300 and founding fails at 200"
+
+
+# ---- 03-worker ----
+
+[SPEED]
+value = 44
+unit = "px per motion-s at thermNow=1"
+v2_unit = "cm per motion-s"
+v2_value = 8.8
+subsystem = "03-worker"
+class = "FREE"
+source = "none stated"
+v1_line = 262
+used = true
+
+[TURN]
+value = 3.4
+unit = "rad per motion-s"
+subsystem = "03-worker"
+class = "FREE"
+source = "none stated"
+v1_line = 262
+used = true
+
+[WANDER]
+value = 2.3
+unit = "rad per motion-s (noise amplitude)"
+subsystem = "03-worker"
+class = "FREE"
+source = "none stated"
+v1_line = 262
+used = true
+
+[SENS_MIN]
+value = 0.15
+unit = "dimensionless trail sensitivity"
+subsystem = "03-worker"
+class = "FREE"
+source = "mechanism [E]: scouts respond least, recruits most (knowledge base s8)"
+v1_line = 269
+used = true
+
+[SENS_MAX]
+value = 1.0
+unit = "dimensionless trail sensitivity"
+subsystem = "03-worker"
+class = "FREE"
+source = "as SENS_MIN"
+v1_line = 269
+used = true
+
+[MEM_TRUST]
+value = 0.55
+unit = "route confidence 0..1"
+subsystem = "03-worker"
+class = "FREE"
+source = "mechanism [E]: private memory overrides pheromone when confident (knowledge base s8)"
+v1_line = 270
+used = true
+
+[MEM_DECAY]
+value = 0.45
+unit = "multiplier on confidence per empty visit"
+subsystem = "03-worker"
+class = "FREE"
+source = "none stated"
+v1_line = 366
+used = true
+
+[TRIP_MAX]
+value = 2.2
+unit = "sim-days (divided by thermNow at use)"
+subsystem = "03-worker"
+class = "FREE"
+source = "none stated"
+v1_line = 288
+used = true
+note = "timeout applies to states 2-4 only (:1053); state 5 and state 6 have none"
+
+[MATURE_DAYS]
+value = 2.5
+unit = "metabolic sim-days"
+subsystem = "03-worker"
+class = "FREE"
+source = "none stated"
+v1_line = 368
+used = true
+
+[EARLY_LIFE]
+value = 430
+unit = "metabolic sim-days"
+subsystem = "03-worker"
+class = "?"
+source = "source comment: \"measured cohort life expectancies\" (:369, :1977-1979), no citation"
+v1_line = 369
+used = true
+note = "contradicts knowledge base s4: nanitics ~3-6 months, later workers ~12-14 months [C]. Selected by a colony total, see LITERAL_nanitic_population_cutoff"
+
+[LATE_LIFE]
+value = 310
+unit = "metabolic sim-days"
+subsystem = "03-worker"
+class = "?"
+source = "as EARLY_LIFE"
+v1_line = 369
+used = true
+
+
+# ---- 04-pheromone ----
+
+[TRAIL_BASE]
+value = 0.55
+unit = "trail units per motion-s (before x8, see LITERAL_trail_deposit_gain)"
+subsystem = "04-pheromone"
+class = "FREE"
+source = "none stated"
+v1_line = 243
+used = true
+
+[TRAIL_FOOD_BOOST]
+value = 22
+unit = "multiplier"
+subsystem = "04-pheromone"
+class = "E"
+source = "up to 22x more within 10 cm of food (Czaczkes et al.; Devigne & Detrain 2006; Beckers et al. 1992; knowledge base s8)"
+v1_line = 244
+used = true
+
+[TRAIL_BOOST_RANGE]
+value = 34
+unit = "px (e-folding)"
+v2_unit = "cm"
+v2_value = 6.8
+subsystem = "04-pheromone"
+class = "?"
+source = "comment cites \"~10cm\" for the boosted zone (:244); 34 px is 6.8 cm and is an e-folding length, not that distance"
+v1_line = 245
+used = true
+
+[TRAIL_EVAP]
+value = 0.999
+unit = "fraction retained per motion tick (1/60 s)"
+v2_unit = "fraction retained per motion-s"
+v2_value = 0.94174
+subsystem = "04-pheromone"
+class = "FREE"
+source = "none stated; \"must outlast a round trip\""
+v1_line = 246
+used = true
+
+[TRAIL_MAX]
+value = 9
+unit = "trail units per cell"
+subsystem = "04-pheromone"
+class = "FREE"
+source = "none stated"
+v1_line = 251
+used = true
+
+[CROWD_K]
+value = 0.1
+unit = "per nestmate in the same 12 px occupancy cell"
+subsystem = "04-pheromone"
+class = "FREE"
+source = "mechanism [E]: deposition decreases on meeting nestmates (knowledge base s8)"
+v1_line = 253
+used = true
+
+[HOME_DEP]
+value = 0.03
+unit = "home units per motion tick walked"
+subsystem = "04-pheromone"
+class = "FREE"
+source = "mechanism [E]: passive CHC home-range marking (knowledge base s8)"
+v1_line = 259
+used = true
+note = "layHome deposits once per tick with no dt (:1483), so deposition is tick-rate dependent"
+
+[HOME_EVAP]
+value = 0.99955
+unit = "fraction retained per motion tick (1/60 s)"
+v2_unit = "fraction retained per motion-s"
+v2_value = 0.97336
+subsystem = "04-pheromone"
+class = "FREE"
+source = "none stated"
+v1_line = 259
+used = true
+
+[HOME_MAX]
+value = 3
+unit = "home units per cell"
+subsystem = "04-pheromone"
+class = "FREE"
+source = "none stated"
+v1_line = 259
+used = true
+
+[HOME_GAIN]
+value = 0.85
+unit = "trail-gain multiplier per home unit"
+subsystem = "04-pheromone"
+class = "FREE"
+source = "mechanism [E]: marking amplifies recruitment (knowledge base s8)"
+v1_line = 259
+used = true
+
+[SENS_D]
+value = 9
+unit = "px (antenna sample distance)"
+v2_unit = "cm"
+v2_value = 1.8
+subsystem = "04-pheromone"
+class = "FREE"
+source = "none stated"
+v1_line = 263
+used = true
+
+[SENS_A]
+value = 0.62
+unit = "rad (antenna half-angle)"
+subsystem = "04-pheromone"
+class = "FREE"
+source = "none stated"
+v1_line = 263
+used = true
+
+
+# ---- 05-nutrition ----
+
+[METAB]
+value = 0.018
+unit = "crop per ant per sim-day (x thermNow)"
+subsystem = "05-nutrition"
+class = "FREE"
+source = "none stated"
+v1_line = 284
+used = true
+
+[TROPH_FRAC]
+value = 0.45
+unit = "fraction of recipient empty crop per bout"
+subsystem = "05-nutrition"
+class = "FREE"
+source = "mechanism [E]: Greenwald et al. 2018, receiver fullness sets volume"
+v1_line = 285
+used = true
+
+[TROPH_RATE]
+value = 2.2
+unit = "attempts per ant per motion-s in nest"
+subsystem = "05-nutrition"
+class = "FREE"
+source = "none stated"
+v1_line = 286
+used = true
+
+[EXIT_CROP]
+value = 0.3
+unit = "crop"
+subsystem = "05-nutrition"
+class = "FREE"
+source = "mechanism [E]: Greenwald et al. 2018, donor leaves once unloaded"
+v1_line = 287
+used = true
+
+[HUNGRY]
+value = 0.4
+unit = "crop"
+subsystem = "05-nutrition"
+class = "FREE"
+source = "none stated"
+v1_line = 289
+used = true
+
+[CROP_MAX]
+value = 1.0
+unit = "crop (defines the unit)"
+subsystem = "05-nutrition"
+class = "FREE"
+source = "none stated"
+v1_line = 367
+used = true
+
+[LARDER_PER_CARRY]
+value = 3
+unit = "larval meals per carried prey piece"
+subsystem = "05-nutrition"
+class = "FREE"
+source = "granularity choice; PREY_UNITS divided to compensate (:361-364)"
+v1_line = 365
+used = true
+
+
+# ---- 06-larval-demand ----
+
+[LARVA_HUNGER]
+value = 0.3
+unit = "hunger per larva per sim-day (x thermNow)"
+subsystem = "06-larval-demand"
+class = "FREE"
+source = "none stated"
+v1_line = 297
+used = true
+
+[LARVA_MEAL]
+value = 1.0
+unit = "hunger removed per meal"
+subsystem = "06-larval-demand"
+class = "FREE"
+source = "none stated"
+v1_line = 298
+used = true
+
+[LARVA_PROTEIN]
+value = 0.55
+unit = "protein per larva per sim-day"
+subsystem = "06-larval-demand"
+class = "FREE"
+source = "none stated"
+v1_line = 375
+used = false
+note = "comment calls it \"the real cost\"; nothing reads it"
+
+[PDRIVE_GAIN]
+value = 0.35
+unit = "drive per motion-s of contact with an unfed larva"
+subsystem = "06-larval-demand"
+class = "FREE"
+source = "mechanism [E]: Portha et al., larvae act on mobilisation"
+v1_line = 299
+used = true
+
+[QSOLICIT_GAIN]
+value = 0.12
+unit = "drive per trophallaxis bout with a begging queen"
+subsystem = "06-larval-demand"
+class = "FREE"
+source = "none stated"
+v1_line = 300
+used = true
+
+[PDRIVE_DECAY]
+value = 1.1
+unit = "drive per sim-day"
+subsystem = "06-larval-demand"
+class = "FREE"
+source = "none stated"
+v1_line = 301
+used = true
+
+[PDRIVE_TRIGGER]
+value = 0.75
+unit = "drive"
+subsystem = "06-larval-demand"
+class = "FREE"
+source = "none stated"
+v1_line = 302
+used = true
+
+[LARDER_R]
+value = 26
+unit = "px"
+v2_unit = "cm"
+v2_value = 5.2
+subsystem = "06-larval-demand"
+class = "FREE"
+source = "none stated"
+v1_line = 303
+used = true
+
+[FETCH_R]
+value = 260
+unit = "px"
+v2_unit = "cm"
+v2_value = 52.0
+subsystem = "06-larval-demand"
+class = "FREE"
+source = "none stated"
+v1_line = 309
+used = true
+note = "a sense 52 cells long (plan s4 rule debt). Left undefined by a failed patch in v1.5 and every distance check silently passed"
+
+[FETCH_TMAX]
+value = 6
+unit = "motion-s (not thermally scaled)"
+subsystem = "06-larval-demand"
+class = "FREE"
+source = "none stated"
+v1_line = 310
+used = true
+note = "at SPEED 44 px/s she covers 264 px in 6 s only at thermNow=1; reach shrinks with temperature while FETCH_R does not"
+
+[PREY_UNIT]
+value = 1
+unit = "larval meals per prey item"
+subsystem = "06-larval-demand"
+class = "FREE"
+source = "none stated"
+v1_line = 507
+used = false
+note = "superseded by LARDER_PER_CARRY; nothing reads it"
+
+
+# ---- 07-excavation ----
+
+[DIG_RATE]
+value = 1.5
+unit = "attempts per ant per motion-s in nest"
+subsystem = "07-excavation"
+class = "FREE"
+source = "mechanism [E]: Rasse & Deneubourg 2001"
+v1_line = 320
+used = true
+
+[DIG_USE]
+value = 22
+unit = "ants, weeks-averaged, summed over 3x3 occupancy cells (36 x 36 px)"
+subsystem = "07-excavation"
+class = "FREE"
+source = "none stated; comment says it sets equilibrium cells-per-ant at ~52/threshold (:321-322)"
+v1_line = 323
+used = true
+note = "that comment names DIG_DENS_LO, which no longer exists"
+
+[DIG_USE_SPAN]
+value = 14
+unit = "ants (ramp width above DIG_USE)"
+subsystem = "07-excavation"
+class = "FREE"
+source = "none stated"
+v1_line = 324
+used = true
+
+[DIG_REFRACT]
+value = 0.9
+unit = "refractory recovered per sim-day"
+subsystem = "07-excavation"
+class = "FREE"
+source = "mechanism [E]: post-dig behavioural change, Rasse & Deneubourg 2001"
+v1_line = 325
+used = true
+
+[DIG_PATIENCE]
+value = 2.0
+unit = "motion-s (not thermally scaled)"
+subsystem = "07-excavation"
+class = "FREE"
+source = "none stated"
+v1_line = 326
+used = true
+
+[REMODEL_T]
+value = 12
+unit = "C"
+subsystem = "07-excavation"
+class = "FREE"
+source = "none stated"
+v1_line = 347
+used = true
+note = "shared with 08-backfill; also gates the occupancy memory on AMBIENT (:2034) while dig/fill gate on local tempAt (:1401, :1415)"
+
+
+# ---- 08-backfill ----
+
+[FILL_RATE]
+value = 1.2
+unit = "attempts per ant per motion-s in nest"
+subsystem = "08-backfill"
+class = "FREE"
+source = "none stated"
+v1_line = 342
+used = true
+
+[FILL_USE]
+value = 1.2
+unit = "ants, weeks-averaged, summed over 3x3 occupancy cells"
+subsystem = "08-backfill"
+class = "FREE"
+source = "none stated"
+v1_line = 343
+used = true
+
+[FILL_SPAN]
+value = 1.2
+unit = "ants (ramp width below FILL_USE)"
+subsystem = "08-backfill"
+class = "FREE"
+source = "none stated"
+v1_line = 344
+used = true
+
+[USE_TAU]
+value = 15
+unit = "sim-days"
+subsystem = "08-backfill"
+class = "FREE"
+source = "none stated"
+v1_line = 345
+used = true
+
+[CELL_COMMIT]
+value = 240
+unit = "sim-days"
+subsystem = "08-backfill"
+class = "FREE"
+source = "none stated; introduced to pull churn toward the ~2.5% traced-sediment benchmark (P. badius), CHANGELOG v1.4"
+v1_line = 346
+used = true
+sweep = [0, 240]
+note = "0 reproduces the pre-commitment leak (54% churn); raising it past 240 \"would fake the number and break shrink-tracking\" (CHANGELOG v1.4). Suspect in the nest-size ratchet"
+
+
+# ---- 09-brood-development ----
+
+[LTT]
+value = [12, 11, 13]
+unit = "C, lower threshold for egg, larva, pupa"
+subsystem = "09-brood-development"
+class = "?"
+source = "tuned to ~5 wk egg-to-worker at 24 C and ~8 wk at 20 C (:372-373); Kipyatkov & Lopatina 2004 fit LTT/SET but these values are not stated to be theirs"
+v1_line = 374
+used = true
+
+[SET]
+value = [130, 160, 140]
+unit = "degree-days for egg, larva, pupa"
+subsystem = "09-brood-development"
+class = "?"
+source = "as LTT"
+v1_line = 374
+used = true
+
+
+# ---- 10-brood-sorting ----
+
+[BROOD_SIGMA]
+value = [7, 28, 16]
+unit = "px carry distance for egg, larva, pupa"
+v2_unit = "cm"
+v2_value = [1.4, 5.6, 3.2]
+subsystem = "10-brood-sorting"
+class = "FREE"
+source = "mechanism [E]: Sendova-Franks et al. 2004, type-specific carry distance"
+v1_line = 388
+used = true
+
+[BROOD_SETTLED]
+value = 5
+unit = "brood items in the same 16 px brood cell"
+subsystem = "10-brood-sorting"
+class = "FREE"
+source = "none stated"
+v1_line = 389
+used = true
+
+[BROOD_SORT_RATE]
+value = 2.4
+unit = "pickup attempts per nurse per motion-s"
+subsystem = "10-brood-sorting"
+class = "FREE"
+source = "none stated"
+v1_line = 390
+used = false
+note = "the rate actually used is the shared nursing gate, LITERAL_nursing_attempt_rate (3.2/s)"
+
+[BROOD_CARRY_MAX]
+value = 1.6
+unit = "motion-s (not thermally scaled)"
+subsystem = "10-brood-sorting"
+class = "FREE"
+source = "none stated"
+v1_line = 391
+used = true
+
+[BROOD_T_LO]
+value = 23
+unit = "C"
+subsystem = "10-brood-sorting"
+class = "FREE"
+source = "none stated; knowledge base s12 gives active nest 22-25 (up to 26) C [C]"
+v1_line = 376
+used = true
+
+[BROOD_T_HI]
+value = 26
+unit = "C"
+subsystem = "10-brood-sorting"
+class = "FREE"
+source = "as BROOD_T_LO"
+v1_line = 376
+used = true
+
+
+# ---- 11-queen ----
+
+[Q_FAT0]
+value = 1.0
+unit = "fat (defines the unit)"
+subsystem = "11-queen"
+class = "FREE"
+source = "mechanism: fat body >40% of body mass (:395-397), uncited"
+v1_line = 405
+used = true
+
+[Q_MUSCLE0]
+value = 0.55
+unit = "muscle, in fat units"
+subsystem = "11-queen"
+class = "FREE"
+source = "none stated"
+v1_line = 405
+used = true
+
+[Q_HISTOLYSIS]
+value = 0.045
+unit = "fraction of remaining muscle per sim-day"
+subsystem = "11-queen"
+class = "FREE"
+source = "none stated; comment cites Janet: muscle fully replaced ~10 months after wing shedding (:399-401)"
+v1_line = 406
+used = true
+note = "0.045/day is a ~15-day half-life, which does not obviously match the 10 months the comment cites"
+
+[Q_BASAL]
+value = 0.006
+unit = "fat per sim-day (not thermally scaled)"
+subsystem = "11-queen"
+class = "FREE"
+source = "none stated"
+v1_line = 407
+used = true
+
+[Q_EGG_FAT]
+value = 0.0125
+unit = "fat per egg while founding"
+subsystem = "11-queen"
+class = "FREE"
+source = "none stated"
+v1_line = 408
+used = true
+
+[Q_LARVA_CROP]
+value = 0.0062
+unit = "queen crop per founding larva per sim-day"
+subsystem = "11-queen"
+class = "FREE"
+source = "none stated"
+v1_line = 409
+used = true
+note = "drawn by every larva at any distance (:1919-1922)"
+
+[Q_FOUND_BATCH]
+value = 22
+unit = "brood items (colony total)"
+subsystem = "11-queen"
+class = "FREE"
+source = "none stated"
+v1_line = 410
+used = true
+note = "compared with countBrood(), a colony total (:1720)"
+
+[Q_CANNIB]
+value = 0.03
+unit = "queen crop per egg recycled"
+subsystem = "11-queen"
+class = "FREE"
+source = "mechanism [E]: founding queens eat own eggs (knowledge base s7)"
+v1_line = 411
+used = true
+
+[Q_LAY_MAX]
+value = 24
+unit = "eggs per sim-day"
+subsystem = "11-queen"
+class = "FREE"
+source = "none stated"
+v1_line = 414
+used = true
+
+[Q_FEED_TARGET]
+value = 1.6
+unit = "crop held (queen.fed)"
+subsystem = "11-queen"
+class = "FREE"
+source = "none stated"
+v1_line = 415
+used = true
+
+[Q_CROP]
+value = 2.5
+unit = "crop capacity"
+subsystem = "11-queen"
+class = "FREE"
+source = "none stated"
+v1_line = 416
+used = true
+
+[Q_FEED_DECAY]
+value = 0.15
+unit = "fraction of queen.fed per sim-day"
+subsystem = "11-queen"
+class = "FREE"
+source = "none stated"
+v1_line = 417
+used = true
+
+[Q_RETINUE_R]
+value = 26
+unit = "px"
+v2_unit = "cm"
+v2_value = 5.2
+subsystem = "11-queen"
+class = "FREE"
+source = "none stated"
+v1_line = 418
+used = true
+
+[EGG_CROP]
+value = 0.05
+unit = "queen.fed per egg"
+subsystem = "11-queen"
+class = "FREE"
+source = "none stated"
+v1_line = 419
+used = true
+
+[DIAPAUSE_T]
+value = 14
+unit = "C at the queen"
+subsystem = "11-queen"
+class = "FREE"
+source = "none stated; knowledge base s12: above 15 C the colony does not properly enter diapause [?]"
+v1_line = 420
+used = true
+note = "also the zero of the laying thermal factor, a separate temperature curve (:1721, :1812)"
+
+[Q_QP_INVEST]
+value = 0.75
+unit = "0..1"
+subsystem = "11-queen"
+class = "FREE"
+source = "mechanism: 3-MeC31 honest signal that depresses own productivity (:487-490), uncited"
+v1_line = 491
+used = true
+
+[Q_QP_COST]
+value = 0.25
+unit = "fraction of fecundity at full investment"
+subsystem = "11-queen"
+class = "FREE"
+source = "as Q_QP_INVEST"
+v1_line = 492
+used = true
+note = "a constant x0.8125 on laying for a signal nothing in the model reads: a scripted penalty (plan s4)"
+
+[Q_QP_RANGE]
+value = 150
+unit = "px"
+v2_unit = "cm"
+v2_value = 30.0
+subsystem = "11-queen"
+class = "FREE"
+source = "none stated"
+v1_line = 493
+used = true
+note = "read only by the renderer (halo radius, :2208); no model code reads it or queen.qp"
+
+[Q_LIFE_DAYS]
+value = 3400
+unit = "metabolic sim-days"
+subsystem = "11-queen"
+class = "?"
+source = "scaled to ~15 calendar years at a ~0.62x seasonal mean (:500-502); knowledge base s4: commonly 10-15 years"
+v1_line = 502
+used = true
+
+[Q_SENESCE_AT]
+value = 0.7
+unit = "fraction of Q_LIFE_DAYS"
+subsystem = "11-queen"
+class = "unverified"
+source = "source comment: \"negligible until roughly 70% of lifespan\" (:496), no citation"
+v1_line = 503
+used = true
+
+[Q_SPERM]
+value = 14000
+unit = "fertilised eggs"
+subsystem = "11-queen"
+class = "FREE"
+source = "none stated"
+v1_line = 504
+used = true
+
+
+# ---- 12-sand-glass ----
+
+[GLASS_LEN]
+value = 195
+unit = "sim-days (not thermally scaled)"
+subsystem = "12-sand-glass"
+class = "FREE"
+source = "mechanism: Kipyatkov, endogenous-heterodynamic cycle; no source for 195"
+v1_line = 429
+used = true
+note = "v1.9.2 sweep: reactivation->onset 196.0 d in all 18 events"
+
+[CHILL_NEED]
+value = 55
+unit = "chill units (days at termRate 1)"
+subsystem = "12-sand-glass"
+class = "C"
+source = "keeper practice 8-10 weeks [C]; P. melete 50-60 d at 1-10 C (CHANGELOG v1.6)"
+v1_line = 437
+used = true
+
+[WAKE_T]
+value = 12
+unit = "C ambient"
+subsystem = "12-sand-glass"
+class = "FREE"
+source = "none stated"
+v1_line = 438
+used = true
+
+[CHILL_OPT_LO]
+value = 1
+unit = "C"
+subsystem = "12-sand-glass"
+class = "?"
+source = "Pieris quantitative diapause model; \"1-6 C optimum\" set against a measured 1-10 C (:439-443). Not an ant"
+v1_line = 446
+used = true
+
+[CHILL_OPT_HI]
+value = 6
+unit = "C"
+subsystem = "12-sand-glass"
+class = "?"
+source = "as CHILL_OPT_LO"
+v1_line = 446
+used = true
+
+[CHILL_DECAY_K]
+value = 5
+unit = "C (e-folding above the optimum)"
+subsystem = "12-sand-glass"
+class = "FREE"
+source = "shape from Pieris; no source for the constant"
+v1_line = 447
+used = true
+
+[CHILL_WARM_FLOOR]
+value = 0.1
+unit = "chill units per sim-day when warm"
+subsystem = "12-sand-glass"
+class = "FREE"
+source = "declared free (:444-448)"
+v1_line = 448
+used = true
+sweep = [0.03, 0.25]
+note = "v1.6 swept 0.03 / 0.10 / 0.25: at 0.25 the warm colony beats the seasonal one over three years; the un-floored curve gives ~0.04 at 22 C"
+
+
+# ---- 13-larval-diapause ----
+
+[GLASS_LARVA_AT]
+value = 0.76
+unit = "fraction of GLASS_LEN"
+subsystem = "13-larval-diapause"
+class = "FREE"
+source = "mechanism: larval diapause induced earlier than reproductive diapause (CHANGELOG v1.2); maternal induction marked [C] in source (:1881-1882)"
+v1_line = 430
+used = true
+note = "148.2 d; falls at 23.81 C, a temperature crossed on both limbs of the year"
+
+[LARVA_WINTER_DRAIN]
+value = 0.004
+unit = "hunger per sim-day in diapause"
+subsystem = "13-larval-diapause"
+class = "FREE"
+source = "declared free (:431-436)"
+v1_line = 436
+used = true
+sweep = [0.001, 0.01]
+note = "not yet swept. At 0.004 a 170-day winter costs 0.68 hunger; above ~0.0059 a normal winter crosses the 1.0 that blocks development"
+
+
+# ---- 14-overwintering ----
+
+[FAT_MAX]
+value = 1.6
+unit = "fat"
+subsystem = "14-overwintering"
+class = "FREE"
+source = "none stated"
+v1_line = 483
+used = true
+note = "fatMean sat at this cap in 26% of run-1 samples"
+
+[FAT_GAIN]
+value = 0.16
+unit = "fat per sim-day (x banking urge)"
+subsystem = "14-overwintering"
+class = "FREE"
+source = "none stated"
+v1_line = 483
+used = true
+
+[FAT_FROM]
+value = 0.38
+unit = "crop above which surplus is banked"
+subsystem = "14-overwintering"
+class = "FREE"
+source = "none stated"
+v1_line = 483
+used = true
+sweep = [0.38, 0.65]
+note = "at 0.65 ants almost never had surplus to bank (:481-482)"
+
+[DORMANT_T]
+value = 10
+unit = "C"
+subsystem = "14-overwintering"
+class = "FREE"
+source = "none stated"
+v1_line = 484
+used = false
+note = "\"below this she will not leave the nest at all\" - but nothing reads it, so no such gate exists in v1.9.2; only the eager floor of 0.05 slows departures"
+
+
+# ---- 15-environment ----
+
+["ENV.APHID_MIN"]
+value = 3
+unit = "standing patches at warmth 0"
+subsystem = "15-environment"
+class = "FREE"
+source = "none stated"
+v1_line = 519
+used = true
+
+["ENV.APHID_MAX"]
+value = 8
+unit = "standing patches at warmth 1"
+subsystem = "15-environment"
+class = "FREE"
+source = "none stated"
+v1_line = 519
+used = true
+
+["ENV.APHID_LIFE"]
+value = [90, 260]
+unit = "sim-days, uniform"
+subsystem = "15-environment"
+class = "FREE"
+source = "none stated"
+v1_line = 520
+used = true
+
+["ENV.APHID_RATE"]
+value = [7, 17]
+unit = "crop units per sim-day at peak, uniform"
+subsystem = "15-environment"
+class = "FREE"
+source = "none stated; \"species differ\" (honeydew rates differ ~19x across species, knowledge base s10 [E], in units unrelated to these)"
+v1_line = 521
+used = true
+
+["ENV.APHID_CAP"]
+value = 130
+unit = "crop units per patch"
+subsystem = "15-environment"
+class = "FREE"
+source = "none stated"
+v1_line = 522
+used = true
+
+["ENV.PREY_GAP"]
+value = [1.5, 4.0]
+unit = "sim-days between arrivals, uniform"
+subsystem = "15-environment"
+class = "FREE"
+source = "none stated"
+v1_line = 523
+used = true
+note = "comment says \"at 25C\"; the clock runs at 0.3+1.4*warmth, i.e. 1.7x at full warmth, so the stated gap holds at warmth 0.5 (18 C)"
+
+["ENV.PREY_MAX"]
+value = 9
+unit = "standing items"
+subsystem = "15-environment"
+class = "FREE"
+source = "none stated"
+v1_line = 524
+used = true
+
+["ENV.PREY_UNITS"]
+value = [9, 26]
+unit = "carries per carcass, uniform"
+subsystem = "15-environment"
+class = "FREE"
+source = "none stated; trimmed twice to keep the colony off its ceiling (:525-528)"
+v1_line = 529
+used = true
+
+["ENV.PREY_ROT"]
+value = 40
+unit = "sim-days"
+subsystem = "15-environment"
+class = "FREE"
+source = "none stated"
+v1_line = 530
+used = true
+
+["ENV.R_MIN"]
+value = 235
+unit = "px from entrance"
+v2_unit = "cm"
+v2_value = 47.0
+subsystem = "15-environment"
+class = "FREE"
+source = "none stated"
+v1_line = 531
+used = true
+note = "comment still says \"beyond the soil disc\", which v1.9 deleted"
+
+["ENV.R_MAX"]
+value = 330
+unit = "px from entrance"
+v2_unit = "cm"
+v2_value = 66.0
+subsystem = "15-environment"
+class = "FREE"
+source = "none stated"
+v1_line = 531
+used = true
+
+
+# ---- unlabelled literals in model logic ----
+# Invented numbers found in model code outside CFG. Render-only and UI-only
+# literals are not listed. Where one expression holds several constants the
+# value is an array in the order they appear.
+
+
+# ---- literals: 01-world ----
+
+[LITERAL_motion_tick]
+value = 0.016667
+unit = "motion-s per tick"
+subsystem = "01-world"
+class = "FREE"
+source = "none stated"
+v1_line = 2380
+used = true
+note = "`step(1/60)` — also :2385; every \"per tick\" quantity in the model depends on it"
+
+[LITERAL_spoil_target_rows_above_cap]
+value = 3
+unit = "cells"
+subsystem = "01-world"
+class = "FREE"
+source = "none stated"
+v1_line = 575
+used = true
+note = "`SURFACE_Y=(CFG.SKY_H-3)*CFG.CELL`"
+
+[LITERAL_founding_chamber_depth]
+value = 10
+unit = "cells below the cap"
+subsystem = "01-world"
+class = "FREE"
+source = "none stated"
+v1_line = 576
+used = true
+note = "`NEST_CY=(SOIL_TOP+10)*CFG.CELL`"
+
+[LITERAL_founding_chamber_semi_axes]
+value = [7, 6]
+unit = "cells (x, y)"
+subsystem = "01-world"
+class = "FREE"
+source = "none stated"
+v1_line = 610
+used = true
+note = "`dx=(gx-cx)/7, dy=(gy-chy)/6` — cuts the 142-cell founding nest that becomes nestMin"
+
+[LITERAL_homing_target_row]
+value = 1
+unit = "cells below SOIL_TOP"
+subsystem = "01-world"
+class = "FREE"
+source = "none stated"
+v1_line = 620
+used = true
+note = "`entranceY=(SOIL_TOP+1)*CFG.CELL` — must stay inside the passage"
+
+[LITERAL_world_edge_margin]
+value = 2
+unit = "px"
+v2_unit = "cm"
+v2_value = 0.4
+subsystem = "01-world"
+class = "FREE"
+source = "none stated"
+v1_line = 1435
+used = true
+note = "`nx<2||nx>W-2||ny<2||ny>H-2`"
+
+
+# ---- literals: 02-thermal ----
+
+[LITERAL_nest_cell_cooling]
+value = -0.8
+unit = "C"
+subsystem = "02-thermal"
+class = "FREE"
+source = "none stated"
+v1_line = 638
+used = true
+note = "`ambient + tempF[i] + (terrain[i]===NEST?-0.8:0)`"
+
+[LITERAL_therm_pivot_T]
+value = 10
+unit = "C"
+subsystem = "02-thermal"
+class = "FREE"
+source = "none stated"
+v1_line = 643
+used = true
+note = "`(ambient-10)/(CFG.THERM_REF-10)` — thermNow sits on THERM_LO at and below this"
+
+[LITERAL_therm_upper_clamp]
+value = 1.25
+unit = "rate multiplier"
+subsystem = "02-thermal"
+class = "FREE"
+source = "none stated"
+v1_line = 644
+used = true
+note = "`CFG.THERM_LO, 1.25);` — upper clamp of therm()"
+
+[LITERAL_eager_thermal_curve]
+value = [6, 16, 0.05, 1.1]
+unit = "C, C, multiplier, multiplier"
+subsystem = "02-thermal"
+class = "FREE"
+source = "none stated"
+v1_line = 1144
+used = true
+note = "`clamp((ambient-6)/16,0.05,1.1)` — a second temperature curve, outside thermNow"
+
+[LITERAL_queen_laying_thermal_curve]
+value = [10, 1.4, 1.5]
+unit = "C span, cap founding, cap established"
+subsystem = "02-thermal"
+class = "FREE"
+source = "none stated"
+v1_line = 1721
+used = true
+note = "`clamp((t-CFG.DIAPAUSE_T)/10,0,1.4)` — and :1812 `clamp((t-CFG.DIAPAUSE_T)/10, 0, 1.5)`; another curve outside thermNow, with two different caps"
+
+[LITERAL_environment_warmth_curve]
+value = [10, 16]
+unit = "C, C"
+subsystem = "02-thermal"
+class = "FREE"
+source = "none stated"
+v1_line = 2299
+used = true
+note = "`warmth=clamp((ambient-10)/16,0,1)` — the food supply on its own curve"
+
+[LITERAL_termrate_extreme_cold]
+value = 0.6
+unit = "chill units per sim-day below CHILL_OPT_LO"
+subsystem = "02-thermal"
+class = "FREE"
+source = "none stated"
+v1_line = 1683
+used = true
+note = "`if(T<CFG.CHILL_OPT_LO) return 0.6`"
+
+
+# ---- literals: 03-worker ----
+
+[LITERAL_lifespan_spread]
+value = [0.7, 0.6]
+unit = "multiplier (uniform 0.7..1.3)"
+subsystem = "03-worker"
+class = "FREE"
+source = "none stated"
+v1_line = 1004
+used = true
+note = "`(nanitic?CFG.EARLY_LIFE:CFG.LATE_LIFE)*(0.7+rnd()*0.6)`"
+
+[LITERAL_nanitic_population_cutoff]
+value = 18
+unit = "ants (colony total)"
+subsystem = "03-worker"
+class = "FREE"
+source = "none stated"
+v1_line = 1980
+used = true
+note = "`addAnt(brood.x[k],brood.y[k], antCount<18)` — reads a colony total to set a lifespan"
+
+[LITERAL_eclosion_crop]
+value = 0.7
+unit = "crop"
+subsystem = "03-worker"
+class = "FREE"
+source = "none stated"
+v1_line = 1014
+used = true
+note = "`ants.crop[i]=0.70` — sugar created from nothing at eclosion"
+
+[LITERAL_eclosion_fat]
+value = 0.25
+unit = "fat"
+subsystem = "03-worker"
+class = "FREE"
+source = "none stated"
+v1_line = 1015
+used = true
+note = "`ants.fat[i]=0.25`"
+
+[LITERAL_eager_hp_weighting]
+value = [0.1, 0.9]
+unit = "multiplier"
+subsystem = "03-worker"
+class = "FREE"
+source = "none stated"
+v1_line = 1144
+used = true
+note = "`(0.10+0.90*(1-S.hp[i]))`"
+
+[LITERAL_leave_rate_protein]
+value = 1.6
+unit = "per motion-s (x eager)"
+subsystem = "03-worker"
+class = "FREE"
+source = "none stated"
+v1_line = 1146
+used = true
+note = "`rnd()<dt*1.6*eager`"
+
+[LITERAL_leave_rate_sugar]
+value = 1.1
+unit = "per motion-s (x eager x crop deficit)"
+subsystem = "03-worker"
+class = "FREE"
+source = "none stated"
+v1_line = 1152
+used = true
+note = "`rnd()<dt*1.1*eager*(1-S.crop[i]/CFG.EXIT_CROP)`"
+
+[LITERAL_pdrive_cap]
+value = 2
+unit = "drive"
+subsystem = "03-worker"
+class = "FREE"
+source = "none stated"
+v1_line = 1089
+used = true
+note = "`Math.min(2,S.pd[i]+CFG.QSOLICIT_GAIN)` — also :1112"
+
+[LITERAL_explore_trail_gain]
+value = 0.35
+unit = "multiplier on sensitivity"
+subsystem = "03-worker"
+class = "FREE"
+source = "none stated"
+v1_line = 1183
+used = true
+note = "`senseTrail(i,dt,S.sens[i]*0.35*(1+g))`"
+
+[LITERAL_explore_radial_phase]
+value = 0.45
+unit = "fraction of TRIP_MAX (not thermally scaled, unlike the timeout)"
+subsystem = "03-worker"
+class = "FREE"
+source = "none stated"
+v1_line = 1187
+used = true
+note = "`S.trip[i] < 0.45*CFG.TRIP_MAX*CFG.DAY_SECONDS`"
+
+[LITERAL_explore_outbound_heading]
+value = [0.25, 2, 1.1]
+unit = "y weight, px dead zone, rad per motion-s"
+subsystem = "03-worker"
+class = "FREE"
+source = "none stated"
+v1_line = 1193
+used = true
+note = "`const away=Math.atan2((S.y[i]-entranceY)*0.25,` — :1194 `Math.abs(dxa)>2?dxa:Math.cos(S.a[i])`, :1195 `Math.min(1,1.1*dt)`; steers on the global entrance position"
+
+[LITERAL_trail_lost]
+value = [0.02, 1.5]
+unit = "trail units, per motion-s"
+subsystem = "03-worker"
+class = "FREE"
+source = "none stated"
+v1_line = 1210
+used = true
+note = "`trail[c]<0.02 && rnd()<dt*1.5`"
+
+[LITERAL_memory_in_nest_radius]
+value = 40
+unit = "px"
+v2_unit = "cm"
+v2_value = 8.0
+subsystem = "03-worker"
+class = "FREE"
+source = "none stated"
+v1_line = 1218
+used = true
+note = "`inNest && dist(S.x[i],S.y[i],S.mx[i],S.my[i])>40`"
+
+[LITERAL_memory_arrival_radius]
+value = 7
+unit = "px"
+v2_unit = "cm"
+v2_value = 1.4
+subsystem = "03-worker"
+class = "FREE"
+source = "none stated"
+v1_line = 1221
+used = true
+note = "`dist(S.x[i],S.y[i],S.mx[i],S.my[i])<7`"
+
+[LITERAL_memory_confidence_floor]
+value = 0.2
+unit = "confidence"
+subsystem = "03-worker"
+class = "FREE"
+source = "none stated"
+v1_line = 1223
+used = true
+note = "`if(S.conf[i]<0.2){ S.conf[i]=0; S.st[i]=2; }`"
+
+[LITERAL_return_arrival_radius]
+value = 34
+unit = "px around the queen"
+v2_unit = "cm"
+v2_value = 6.8
+subsystem = "03-worker"
+class = "FREE"
+source = "none stated"
+v1_line = 1317
+used = true
+note = "`inNest && dist(S.x[i],S.y[i],queen.x,queen.y)<34` — state 5 ends only here: arrival is a point at a global position, with no timeout"
+
+[LITERAL_nurse_role_split]
+value = 0.5
+unit = "hp threshold"
+subsystem = "03-worker"
+class = "FREE"
+source = "none stated"
+v1_line = 1455
+used = true
+note = "`S.hp[i]>0.5 || S.age[i]<CFG.MATURE_DAYS`"
+
+[LITERAL_nurse_centroid_pull]
+value = [16, 1.6]
+unit = "px, rad per motion-s"
+v2_unit = "cm, rad per motion-s"
+v2_value = [3.2, 1.6]
+subsystem = "03-worker"
+class = "FREE"
+source = "none stated"
+v1_line = 1459
+used = true
+note = "`if(d>16) S.a[i]+=angDelta(S.a[i],Math.atan2(ty-S.y[i],tx-S.x[i]))*dt*1.6;` — pulls toward the global brood centroid"
+
+[LITERAL_wander_gain]
+value = 4
+unit = "multiplier on WANDER"
+subsystem = "03-worker"
+class = "FREE"
+source = "none stated"
+v1_line = 1444
+used = true
+note = "`(rnd()-0.5)*CFG.WANDER*4*dt`"
+
+[LITERAL_headto_noise]
+value = 0.9
+unit = "rad per motion-s"
+subsystem = "03-worker"
+class = "FREE"
+source = "none stated"
+v1_line = 1466
+used = true
+note = "`(rnd()-0.5)*0.9*dt`"
+
+[LITERAL_wall_deflection]
+value = [0.5, 1.0]
+unit = "x pi rad (uniform 0.5..1.5)"
+subsystem = "03-worker"
+class = "FREE"
+source = "none stated"
+v1_line = 1437
+used = true
+note = "`S.a[i]+=Math.PI*(0.5+rnd())`"
+
+[LITERAL_occupancy_cell]
+value = 12
+unit = "px"
+v2_unit = "cm"
+v2_value = 2.4
+subsystem = "03-worker"
+class = "FREE"
+source = "none stated"
+v1_line = 1507
+used = true
+note = "`OCC_CELL=12` — defines \"contact\": neighbourOf, localDensity and useNear search 3x3 of these (36 px = 7.2 cm); localAnts one"
+
+[LITERAL_shortlist_cadence]
+value = 15
+unit = "motion ticks"
+subsystem = "03-worker"
+class = "FREE"
+source = "none stated"
+v1_line = 2038
+used = true
+note = "`(misplacedTick=(misplacedTick+1)%15)===0` — hungry list, sortable list, brood grid and centroid are up to 0.25 s stale"
+
+[LITERAL_walk_past_protein]
+value = 115
+unit = "threshold on an 8-bit hash (140/256 = 55% walk past)"
+subsystem = "03-worker"
+class = "FREE"
+source = "none stated"
+v1_line = 1576
+used = true
+note = "`t===1 && S.want[i]===0 && (hash2(i,fi)&255)>115`"
+
+[LITERAL_min_sugar_take]
+value = 0.01
+unit = "crop"
+subsystem = "03-worker"
+class = "FREE"
+source = "none stated"
+v1_line = 1582
+used = true
+note = "`if(take<=0.01) continue`"
+
+
+# ---- literals: 04-pheromone ----
+
+[LITERAL_trail_quality]
+value = [0.3, 0.4]
+unit = "multiplier with prey; base added to crop otherwise"
+subsystem = "04-pheromone"
+class = "FREE"
+source = "none stated"
+v1_line = 1502
+used = true
+note = "`q = S.load[i] ? 0.30 : 0.4+S.crop[i]` — comment calls 0.30 \"a quarter-strength mark\""
+
+[LITERAL_trail_deposit_gain]
+value = 8
+unit = "multiplier"
+subsystem = "04-pheromone"
+class = "FREE"
+source = "none stated"
+v1_line = 1503
+used = true
+note = "`CFG.TRAIL_BASE*boost*crowd*q*dt*8`"
+
+[LITERAL_trail_min_crop_to_deposit]
+value = 0.05
+unit = "crop"
+subsystem = "04-pheromone"
+class = "FREE"
+source = "none stated"
+v1_line = 1494
+used = true
+note = "`if(!S.load[i] && S.crop[i]<0.05) return`"
+
+[LITERAL_trail_follow_noise]
+value = 1.6
+unit = "offset"
+subsystem = "04-pheromone"
+class = "FREE"
+source = "none stated"
+v1_line = 1479
+used = true
+note = "`(rnd()-0.5)*CFG.WANDER*dt*(1.6-gain)`"
+
+
+# ---- literals: 05-nutrition ----
+
+[LITERAL_troph_min_crop]
+value = 0.02
+unit = "crop"
+subsystem = "05-nutrition"
+class = "FREE"
+source = "none stated"
+v1_line = 1069
+used = true
+note = "`S.crop[i]>0.02 && rnd()<CFG.TROPH_RATE*dt`"
+
+[LITERAL_queen_feed_reserve]
+value = 0.5
+unit = "fraction of HUNGRY the donor keeps"
+subsystem = "05-nutrition"
+class = "FREE"
+source = "none stated"
+v1_line = 1086
+used = true
+note = "`Math.min(S.crop[i]-CFG.HUNGRY*0.5, room*CFG.TROPH_FRAC)`"
+
+[LITERAL_larder_merge_radius]
+value = 18
+unit = "px"
+v2_unit = "cm"
+v2_value = 3.6
+subsystem = "05-nutrition"
+class = "FREE"
+source = "none stated"
+v1_line = 1657
+used = true
+note = "`dist(x,y,L.x,L.y)<18` — also :1274"
+
+[LITERAL_larder_pile_cap]
+value = 48
+unit = "piles (global cap)"
+subsystem = "05-nutrition"
+class = "FREE"
+source = "none stated"
+v1_line = 1658
+used = true
+note = "`if(larder.length<48) larder.push({x,y,n:add});` — :1659 `else larder[0].n+=add`: overflow teleports to pile 0; at :1275 `!merged && larder.length<48` the banked meal is silently destroyed instead"
+
+
+# ---- literals: 06-larval-demand ----
+
+[LITERAL_nursing_attempt_rate]
+value = 3.2
+unit = "per motion-s"
+subsystem = "06-larval-demand"
+class = "FREE"
+source = "none stated"
+v1_line = 1098
+used = true
+note = "`rnd()<dt*3.2` — gates feeding and brood pickup together; BROOD_SORT_RATE is not used"
+
+[LITERAL_nursing_propensity]
+value = [0.25, 0.6]
+unit = "probability = 0.25 + 0.6*hp"
+subsystem = "06-larval-demand"
+class = "FREE"
+source = "none stated"
+v1_line = 1098
+used = true
+note = "`S.age[i]<CFG.MATURE_DAYS || rnd()<0.25+0.6*S.hp[i]`"
+
+[LITERAL_hungry_list_threshold]
+value = 0.8
+unit = "hunger"
+subsystem = "06-larval-demand"
+class = "FREE"
+source = "none stated"
+v1_line = 1632
+used = true
+note = "`brood.hunger[k]>0.80`"
+
+[LITERAL_feed_threshold]
+value = 0.85
+unit = "hunger"
+subsystem = "06-larval-demand"
+class = "FREE"
+source = "none stated"
+v1_line = 1645
+used = true
+note = "`brood.hunger[k]<=0.85) continue` — two thresholds for one decision; a lower one \"was silently halving the colony's protein efficiency\" (:1642-1644)"
+
+[LITERAL_hungry_larva_reach]
+value = 44
+unit = "px"
+v2_unit = "cm"
+v2_value = 8.8
+subsystem = "06-larval-demand"
+class = "FREE"
+source = "none stated"
+v1_line = 1646
+used = true
+note = "`dist(x,y,brood.x[k],brood.y[k])>44`"
+
+[LITERAL_fetch_arrival_radius]
+value = 6
+unit = "px"
+v2_unit = "cm"
+v2_value = 1.2
+subsystem = "06-larval-demand"
+class = "FREE"
+source = "none stated"
+v1_line = 1250
+used = true
+note = "`dist(S.x[i],S.y[i],S.btx[i],S.bty[i])<6`"
+
+[LITERAL_fetch_take_radius]
+value = 14
+unit = "px"
+v2_unit = "cm"
+v2_value = 2.8
+subsystem = "06-larval-demand"
+class = "FREE"
+source = "none stated"
+v1_line = 1251
+used = true
+note = "`larderNear(S.x[i],S.y[i],14)`"
+
+[LITERAL_deliver_arrival_radius]
+value = 8
+unit = "px"
+v2_unit = "cm"
+v2_value = 1.6
+subsystem = "06-larval-demand"
+class = "FREE"
+source = "none stated"
+v1_line = 1267
+used = true
+note = "`dist(S.x[i],S.y[i],tx,ty)<8`"
+
+
+# ---- literals: 07-excavation ----
+
+[LITERAL_refractory_threshold]
+value = 0.5
+unit = "refractory (set to 1 on a dig or fill)"
+subsystem = "07-excavation"
+class = "FREE"
+source = "none stated"
+v1_line = 1414
+used = true
+note = "`S.pel[i] || S.dg[i]>0.5` — also :1400"
+
+[LITERAL_dig_seek_steering]
+value = [1.5, 1.8]
+unit = "rad per motion-s, noise rad per motion-s"
+subsystem = "07-excavation"
+class = "FREE"
+source = "none stated"
+v1_line = 1238
+used = true
+note = "`Math.min(1,1.5*dt)` — :1239 `+(rnd()-0.5)*1.8*dt`; steers away from the global brood centroid"
+
+[LITERAL_mound_cell_cap]
+value = 6
+unit = "pellets per surface cell"
+subsystem = "07-excavation"
+class = "FREE"
+source = "none stated"
+v1_line = 1303
+used = true
+note = "`if(mound[k]<6 && load<bl)` — :1306 `Math.min(6,mound[best]+1)`; the heap saturates and a hauler with no free cell never leaves state 6"
+
+[LITERAL_mound_drop_reach]
+value = [4, 2]
+unit = "cells (x, y)"
+subsystem = "07-excavation"
+class = "FREE"
+source = "none stated"
+v1_line = 1297
+used = true
+note = "`for(let dy=-2;dy<=2;dy++)for(let dx=-4;dx<=4;dx++)`"
+
+[LITERAL_mound_spread_weights]
+value = [0.2, 0.35]
+unit = "pellet-equivalents per cell of offset (x, y)"
+subsystem = "07-excavation"
+class = "FREE"
+source = "none stated"
+v1_line = 1302
+used = true
+note = "`mound[k]+Math.abs(dx)*0.20+Math.abs(dy)*0.35`"
+
+[LITERAL_mound_full_turn_noise]
+value = 2.4
+unit = "rad"
+subsystem = "07-excavation"
+class = "FREE"
+source = "none stated"
+v1_line = 1308
+used = true
+note = "`S.a[i]+=(rnd()-0.5)*2.4`"
+
+
+# ---- literals: 08-backfill ----
+
+[LITERAL_fill_guard_larder]
+value = 14
+unit = "px"
+v2_unit = "cm"
+v2_value = 2.8
+subsystem = "08-backfill"
+class = "FREE"
+source = "none stated"
+v1_line = 1390
+used = true
+note = "`larderNear(px,py,14)>=0`"
+
+[LITERAL_fill_guard_queen]
+value = 18
+unit = "px"
+v2_unit = "cm"
+v2_value = 3.6
+subsystem = "08-backfill"
+class = "FREE"
+source = "none stated"
+v1_line = 1391
+used = true
+note = "`dist(px,py,queen.x,queen.y)<18`"
+
+[LITERAL_fill_guard_entrance]
+value = 26
+unit = "px"
+v2_unit = "cm"
+v2_value = 5.2
+subsystem = "08-backfill"
+class = "FREE"
+source = "none stated"
+v1_line = 1392
+used = true
+note = "`dist(px,py,entranceX,entranceY)<26`"
+
+[LITERAL_occupancy_memory_initial]
+value = 3
+unit = "ants per occupancy cell"
+subsystem = "08-backfill"
+class = "FREE"
+source = "none stated"
+v1_line = 990
+used = true
+note = "`useF.fill(3)` — the whole world, soil included, starts \"saturated\""
+
+
+# ---- literals: 09-brood-development ----
+
+[LITERAL_larva_stall_hunger]
+value = 1.0
+unit = "hunger"
+subsystem = "09-brood-development"
+class = "FREE"
+source = "none stated"
+v1_line = 1968
+used = true
+note = "`if(brood.hunger[k]>1.0) continue` — also the queen-brake and logged \"stalled\" test (:1800, :675)"
+
+[LITERAL_larva_starve_hunger]
+value = 6.0
+unit = "hunger"
+subsystem = "09-brood-development"
+class = "FREE"
+source = "none stated"
+v1_line = 1963
+used = true
+note = "`if(brood.hunger[k]>6.0) starved=true` — also :1951"
+
+[LITERAL_starved_larva_death_rate]
+value = 0.1
+unit = "per sim-day"
+subsystem = "09-brood-development"
+class = "FREE"
+source = "none stated"
+v1_line = 1966
+used = true
+note = "`if(rnd()<dtDay*0.10)`"
+
+[LITERAL_trophic_egg_rescue]
+value = [3.0, 0.5]
+unit = "hunger trigger, hunger after"
+subsystem = "09-brood-development"
+class = "FREE"
+source = "none stated"
+v1_line = 1959
+used = true
+note = "`if(brood.hunger[k]>3.0 && eatTrophicEgg()) brood.hunger[k]=0.5` — eats any trophic egg anywhere in the nest"
+
+[LITERAL_brood_density_cell]
+value = 16
+unit = "px"
+v2_unit = "cm"
+v2_value = 3.2
+subsystem = "09-brood-development"
+class = "FREE"
+source = "none stated"
+v1_line = 1595
+used = true
+note = "`BCELL=16` — the radius of \"brood near\": one grid cell, not a distance"
+
+
+# ---- literals: 10-brood-sorting ----
+
+[LITERAL_pick_probability_floor]
+value = 0.12
+unit = "probability"
+subsystem = "10-brood-sorting"
+class = "FREE"
+source = "none stated"
+v1_line = 1120
+used = true
+note = "`clamp(1-nb/CFG.BROOD_SETTLED,0.12,1)`"
+
+[LITERAL_carry_distance_spread]
+value = [0.35, 1.3]
+unit = "multiplier (uniform 0.35..1.65)"
+subsystem = "10-brood-sorting"
+class = "FREE"
+source = "none stated"
+v1_line = 1123
+used = true
+note = "`sg*(0.35+1.3*rnd())`"
+
+[LITERAL_thermal_preference_margin]
+value = 0.4
+unit = "C"
+subsystem = "10-brood-sorting"
+class = "FREE"
+source = "none stated"
+v1_line = 1131
+used = true
+note = "`off(tempAt(mx2,my2))<off(tempAt(tx,ty))-0.4`"
+
+[LITERAL_sortable_reach]
+value = 38
+unit = "px"
+v2_unit = "cm"
+v2_value = 7.6
+subsystem = "10-brood-sorting"
+class = "FREE"
+source = "none stated"
+v1_line = 1612
+used = true
+note = "`let best=-1,bd=38`"
+
+[LITERAL_brood_drop_radius]
+value = 4
+unit = "px"
+v2_unit = "cm"
+v2_value = 0.8
+subsystem = "10-brood-sorting"
+class = "FREE"
+source = "none stated"
+v1_line = 1172
+used = true
+note = "`dist(S.x[i],S.y[i],S.btx[i],S.bty[i])<4`"
+
+
+# ---- literals: 11-queen ----
+
+[LITERAL_queen_start_offset]
+value = 16
+unit = "px below chamber centre"
+v2_unit = "cm"
+v2_value = 3.2
+subsystem = "11-queen"
+class = "FREE"
+source = "none stated"
+v1_line = 968
+used = true
+note = "`y:NEST_CY+16`"
+
+[LITERAL_queen_speed]
+value = 3.5
+unit = "px per motion-s (not thermally scaled)"
+v2_unit = "cm per motion-s"
+v2_value = 0.7
+subsystem = "11-queen"
+class = "FREE"
+source = "none stated"
+v1_line = 1698
+used = true
+note = "`queen.x+Math.cos(queen.a)*3.5*dt`"
+
+[LITERAL_queen_steering]
+value = [1.2, 1.2, 1.4]
+unit = "noise without brood; turn rate; noise, rad per motion-s"
+subsystem = "11-queen"
+class = "FREE"
+source = "none stated"
+v1_line = 1697
+used = true
+note = "`queen.a+=(rnd()-0.5)*1.2*dt` — :1841 `Math.min(1,1.2*dt)+(rnd()-0.5)*1.4*dt`; she heads for the global brood centroid"
+
+[LITERAL_phase_change_population]
+value = 0
+unit = "ants (colony total)"
+subsystem = "11-queen"
+class = "FREE"
+source = "none stated"
+v1_line = 1705
+used = true
+note = "`queen.phase===0 && antCount>0`"
+
+[LITERAL_founding_lay_fat_floor]
+value = 0.3
+unit = "fat"
+subsystem = "11-queen"
+class = "FREE"
+source = "none stated"
+v1_line = 1720
+used = true
+note = "`queen.fat>0.30 && countBrood()<CFG.Q_FOUND_BATCH` — also :1723"
+
+[LITERAL_founding_lay_rate]
+value = 6
+unit = "eggs per sim-day"
+subsystem = "11-queen"
+class = "FREE"
+source = "none stated"
+v1_line = 1721
+used = true
+note = "`queen.rate = 6*clamp((t-CFG.DIAPAUSE_T)/10,0,1.4)`"
+
+[LITERAL_trophic_egg_fraction]
+value = 0.18
+unit = "probability per founding egg"
+subsystem = "11-queen"
+class = "FREE"
+source = "none stated"
+v1_line = 1727
+used = true
+note = "`rnd()<0.18?2:0` — trophic eggs are laid only while founding"
+
+[LITERAL_egg_scatter]
+value = [14, 10, 16, 12]
+unit = "px box: founding x, y; established x, y"
+subsystem = "11-queen"
+class = "FREE"
+source = "none stated"
+v1_line = 1727
+used = true
+note = "`queen.x+(rnd()-.5)*14, queen.y+(rnd()-.5)*10` — :1834 uses 16, 12"
+
+[LITERAL_founding_cannibal_trigger]
+value = 0.015
+unit = "queen crop"
+subsystem = "11-queen"
+class = "FREE"
+source = "none stated"
+v1_line = 1734
+used = true
+note = "`queen.crop<0.015 && countLarvae()>0` — gated on a colony total"
+
+[LITERAL_founding_death_floor]
+value = 0.001
+unit = "fat and crop"
+subsystem = "11-queen"
+class = "FREE"
+source = "none stated"
+v1_line = 1735
+used = true
+note = "`queen.fat<=0.001 && queen.crop<=0.001` — the only way she starves; an established queen cannot"
+
+[LITERAL_cannibal_larva_multiplier]
+value = 2.2
+unit = "multiplier on Q_CANNIB"
+subsystem = "11-queen"
+class = "FREE"
+source = "none stated"
+v1_line = 1900
+used = true
+note = "`CFG.Q_CANNIB*(best===2?2.2:1)`"
+
+[LITERAL_qp_constants]
+value = [0.25, 0.999, 0.998]
+unit = "signal while founding; per-tick decay dormant; per-tick decay cold"
+subsystem = "11-queen"
+class = "FREE"
+source = "none stated"
+v1_line = 1736
+used = true
+note = "`queen.qp = 0.25` — :1754 `queen.qp*=0.999`, :1776 `queen.qp*=0.998`; per tick with no dt, and nothing reads qp"
+
+[LITERAL_solicit_decay]
+value = 1.4
+unit = "per sim-day"
+subsystem = "11-queen"
+class = "FREE"
+source = "none stated"
+v1_line = 1772
+used = true
+note = "`queen.solicit - dtDay*1.4`"
+
+[LITERAL_queen_fat_regain]
+value = [0.004, 1, 1]
+unit = "fat per sim-day; fed threshold; fat cap"
+subsystem = "11-queen"
+class = "FREE"
+source = "none stated"
+v1_line = 1774
+used = true
+note = "`queen.fat + 0.004*dtDay*(queen.fed>1?1:0)` — fat created without drawing on queen.fed: not conserved"
+
+[LITERAL_queen_larder_cue_radius]
+value = 70
+unit = "px"
+v2_unit = "cm"
+v2_value = 14.0
+subsystem = "11-queen"
+class = "FREE"
+source = "none stated"
+v1_line = 1783
+used = true
+note = "`dist(queen.x,queen.y,L.x,L.y)<70`"
+
+[LITERAL_queen_supply_saturation]
+value = 4
+unit = "meals within the cue radius"
+subsystem = "11-queen"
+class = "FREE"
+source = "none stated"
+v1_line = 1787
+used = true
+note = "`clamp(nearby/4, 0, 1)`"
+
+[LITERAL_queen_solicit_below]
+value = 0.4
+unit = "supply"
+subsystem = "11-queen"
+class = "FREE"
+source = "none stated"
+v1_line = 1788
+used = true
+note = "`if(supply<0.4) queen.solicit=1`"
+
+[LITERAL_queen_brake_radius]
+value = 170
+unit = "px"
+v2_unit = "cm"
+v2_value = 34.0
+subsystem = "11-queen"
+class = "FREE"
+source = "none stated"
+v1_line = 1801
+used = true
+note = "`dist(queen.x,queen.y,brood.x[k],brood.y[k])<170` — also :1805; described in the comment as \"purely local\""
+
+[LITERAL_queen_brake]
+value = [0.3, 14]
+unit = "egg weight, brood-equivalents at full stop"
+subsystem = "11-queen"
+class = "FREE"
+source = "none stated"
+v1_line = 1811
+used = true
+note = "`clamp(1 - (stalledNear + 0.30*eggsNear)/14, 0, 1)`"
+
+
+# ---- literals: 12-sand-glass ----
+
+[LITERAL_first_season_remaining]
+value = 45
+unit = "sim-days short of GLASS_LEN at founding"
+subsystem = "12-sand-glass"
+class = "FREE"
+source = "none stated"
+v1_line = 979
+used = true
+note = "`glass:CFG.GLASS_LEN-45`"
+
+[LITERAL_late_egg_eating]
+value = [0.6, 90, 0.02]
+unit = "per sim-day; px radius; queen.fed gained per egg"
+subsystem = "12-sand-glass"
+class = "FREE"
+source = "none stated"
+v1_line = 1763
+used = true
+note = "`if(rnd()<dtDay*0.6) eatLateEgg()` — :1887 `dist(queen.x,queen.y,brood.x[k],brood.y[k])>90`, :1888 `queen.fed+=0.02`; an egg cost EGG_CROP 0.05 to lay"
+
+
+# ---- literals: 14-overwintering ----
+
+[LITERAL_fat_banking_urge]
+value = [0.35, 1.3]
+unit = "multiplier = 0.35 + 1.3*(1-thermNow)"
+subsystem = "14-overwintering"
+class = "FREE"
+source = "none stated"
+v1_line = 2060
+used = true
+note = "`CFG.FAT_GAIN*(0.35+1.3*(1-thermNow))`"
+
+[LITERAL_fat_draw]
+value = [0.02, 2]
+unit = "crop threshold; multiple of daily burn"
+subsystem = "14-overwintering"
+class = "FREE"
+source = "none stated"
+v1_line = 2066
+used = true
+note = "`ants.crop[i]<=0.02 && ants.fat[i]>0` — :2067 `Math.min(ants.fat[i], burn*2)`"
+
+[LITERAL_starvation_death_rate]
+value = 0.02
+unit = "per sim-day (x thermNow)"
+subsystem = "14-overwintering"
+class = "FREE"
+source = "none stated"
+v1_line = 2072
+used = true
+note = "`rnd()<dtDay*0.020*thermNow`"
+
+
+# ---- literals: 15-environment ----
+
+[LITERAL_initial_food]
+value = [4, 2, 4]
+unit = "aphid patches anywhere; aphid patches close in; prey items"
+subsystem = "15-environment"
+class = "FREE"
+source = "none stated"
+v1_line = 991
+used = true
+note = "`for(let k=0;k<4;k++) spawnAphidPatch(true)` — :994 two more at close range, :995 four prey"
+
+[LITERAL_initial_close_patch_range]
+value = [80, 170]
+unit = "px from entrance"
+v2_unit = "cm"
+v2_value = [16.0, 34.0]
+subsystem = "15-environment"
+class = "FREE"
+source = "none stated"
+v1_line = 994
+used = true
+note = "`spawnAphidPatch(true,80,170)`"
+
+[LITERAL_aphid_patch_radius]
+value = 20
+unit = "px"
+v2_unit = "cm"
+v2_value = 4.0
+subsystem = "15-environment"
+class = "FREE"
+source = "none stated"
+v1_line = 2286
+used = true
+note = "`type:\"sugar\", r:20`"
+
+[LITERAL_prey_radius]
+value = 11
+unit = "px"
+v2_unit = "cm"
+v2_value = 2.2
+subsystem = "15-environment"
+class = "FREE"
+source = "none stated"
+v1_line = 2293
+used = true
+note = "`type:\"protein\", r:11`"
+
+[LITERAL_seeded_patch_state]
+value = [30, 0.5]
+unit = "starting crop units; max starting age as fraction of life"
+subsystem = "15-environment"
+class = "FREE"
+source = "none stated"
+v1_line = 2287
+used = true
+note = "`amount:seeded?30:0` — :2288 `age:seeded?life*rnd()*0.5:0`"
+
+[LITERAL_aphid_vigour_arc]
+value = [0.18, 0.72, 0.28]
+unit = "fractions of patch life: build-up end, senescence start, senescence span"
+subsystem = "15-environment"
+class = "FREE"
+source = "none stated"
+v1_line = 2307
+used = true
+note = "`t<0.18 ? t/0.18 : t>0.72 ? clamp((1-t)/0.28,0,1) : 1`"
+
+[LITERAL_honeydew_cold_floor]
+value = [0.35, 0.65]
+unit = "multiplier = 0.35 + 0.65*warmth"
+subsystem = "15-environment"
+class = "FREE"
+source = "none stated"
+v1_line = 2308
+used = true
+note = "`f.rate*f.vigour*(0.35+0.65*warmth)*dtDay`"
+
+[LITERAL_aphid_respawn_rate]
+value = 0.5
+unit = "per sim-day while below target"
+subsystem = "15-environment"
+class = "FREE"
+source = "none stated"
+v1_line = 2318
+used = true
+note = "`n<target && rnd()<dtDay*0.5`"
+
+[LITERAL_prey_clock_rate]
+value = [0.3, 1.4]
+unit = "multiplier = 0.3 + 1.4*warmth"
+subsystem = "15-environment"
+class = "FREE"
+source = "none stated"
+v1_line = 2322
+used = true
+note = "`preyClock-=dtDay*(0.3+1.4*warmth)`"
+
+[LITERAL_spawn_site_margins]
+value = [8, 14]
+unit = "px above the cap; px from the side edges"
+v2_unit = "cm"
+v2_value = [1.6, 2.8]
+subsystem = "15-environment"
+class = "FREE"
+source = "none stated"
+v1_line = 2276
+used = true
+note = "`CFG.SKY_H*CFG.CELL-8-Math.abs(Math.sin(ang))*rad` — :2277 `x<14||x>W-14`"
+
