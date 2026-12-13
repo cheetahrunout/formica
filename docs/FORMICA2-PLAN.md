@@ -198,16 +198,16 @@ needs a local replacement, and several need research before a design is chosen.
 | Any larva eats any trophic egg anywhere | Teleport | A trophic egg must be adjacent or carried by a nurse | No |
 | Founding larvae drain the queen's crop at any distance | Reads another individual's state | The queen feeds larvae within reach | No |
 | Queen changes phase when the colony has one worker | Reads a total | Phase changes when a worker first feeds her | No |
-| Newborn lifespan set by colony population | Reads a total | Body size and lifespan follow from how the larva was fed | Yes |
+| Newborn lifespan set by colony population | Reads a total | Adult size follows from how the larva was fed (sourced). The link from feeding to lifespan is unsourced and is a declared free parameter | Done: `spec/research/05` |
 | Workers refuse to backfill below a global nest volume | Reads a total | Occupied space is never abandoned space; the slow occupancy signal alone decides | No |
-| Brood pile location is a global average | Steers nurses, diggers and the queen | A brood odour field that ants climb | Yes |
-| Every worker knows where the queen is | Global position | Queen pheromone gradient (v1.x computed one and never used it) | Yes |
-| Every worker knows where the entrance is | Global position | The ant's own path memory outbound; home marking and trail inbound | Yes |
+| Brood pile location is a global average | Steers nurses, diggers and the queen | Contact rules only: nurses are slow to leave brood, isolated items are picked up. An odour field was proposed here and the literature does not support one for this species | Done: `spec/research/04`, spec 19 |
+| Every worker knows where the queen is | Global position | Contact only: her signal is of very low volatility. Attendants are workers slow to leave her; nothing homes on her. A gradient was proposed here and would be invention | Done: `spec/research/03`, spec 19 |
+| Every worker knows where the entrance is | Global position | Outside: her own route memory, then trail, then the home-marking gradient. Inside a dark nest the literature has no answer; the rule there is a declared design choice with two controls | Done: `spec/research/01`, `02`, spec 18 |
 | Nurse senses a food cache 52 cells away | Radius far beyond contact | Memory of where she last found one | No |
 | Larder limited to 48 piles, overflow teleports | Global cap | No cap; piles are items like any other | No |
-| Constant fecundity tax for a pheromone nothing reads | Scripted penalty | Either a resource cost of producing it, with ants that respond to it, or remove | Yes |
+| Constant fecundity tax for a pheromone nothing reads | Scripted penalty | Removed. No cost of the signal has been measured | Done: `spec/research/03` |
 | Worker eagerness on its own temperature curve | Second thermal scalar | Through `thermal` | No |
-| Food supply on its own temperature curve | Third curve | Allowed as environment, but named and declared as plant and prey phenology | Yes |
+| Food supply on its own temperature curve | Third curve | A declared seasonal phenology, not a function of temperature: aphids crash in midsummer when it is warmest | Done: `spec/research/06` |
 | Established queen cannot starve | Missing mechanism | Her stores obey the same budget as everyone's | No |
 | Spoil haulers never give up; mound saturates | Trap state | Section 3.3, plus exit conditions on every state | No |
 | Foragers orbit the entrance when cold | Trap state | Arrival is a region, not a point; covered by the dwell invariant | No |
@@ -280,7 +280,8 @@ Subsystems, following the Field Manual's fifteen plus what v2 adds:
 16. Movement on surfaces *(new)*
 17. Granular spoil *(new)*
 18. Homing and orientation *(new, replaces global positions)*
-19. Brood and queen odour fields *(new, pending research)*
+19. Contact signals and clustering *(new; planned as odour fields until the
+    research found no support for them)*
 
 Also produced in phase 0:
 
