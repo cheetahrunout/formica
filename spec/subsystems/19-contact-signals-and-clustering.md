@@ -37,8 +37,10 @@ gradients that ants climb. The document is renamed accordingly.
 
 ## The v2 rule
 
-All lengths are in millimetres. "Contact" means within `CONTACT_R` of her body,
-body to body (document 16 step 17). Every rate is per motion-second and passes
+All lengths are in millimetres. "Contact" means within `CONTACT_R`, 4 mm
+centre to centre (OPEN-DECISIONS D5; document 16 step 17). For bodies much
+larger than a worker (the queen) and for extended items the measure is open
+(OPEN-DECISIONS X27). Every rate is per motion-second and passes
 through the activity rate of the one thermal curve.
 
 ### Contact recognition
@@ -174,7 +176,7 @@ and `research/16-movement-in-3d.md`, with how each was accessed.
 | `Q_RETINUE_R` | 26 px | removed; `CONTACT_R` | | FREE |
 | `Q_QP_INVEST`, `Q_QP_COST`, `Q_QP_RANGE` | 0.75, 0.25, 150 px | retired | | |
 | `LITERAL_qp_constants` | 0.25; 0.999 and 0.998 per tick | retired with `qp` | | |
-| `CONTACT_R` (document 16) | see below | near body length | mm | FREE |
+| `CONTACT_R` (document 16) | see below | 4 mm centre to centre (decided, OPEN-DECISIONS D5) | mm | FREE |
 | `BROOD_SENSE_R`, `BROOD_SETTLED`, `BROOD_SIGMA` | document 10 | document 10 | | FREE |
 
 `QUEEN_WALK_SPEED` at 1.75 mm per motion-second is 8% of the worker `SPEED`
@@ -203,7 +205,7 @@ forager groups; the 4 to 5 times marking ratio of document 18.
 ## Senses used
 | Sense | Radius |
 |---|---|
-| Contact with brood, queen, nestmates | `CONTACT_R` (document 16), body to body |
+| Contact with brood, queen, nestmates | `CONTACT_R` (document 16), centre to centre; queen and extended items: X27 |
 | Brood around an item she examines | `BROOD_SENSE_R` (document 10); must not exceed `SENS_D`, 4.5 mm |
 | Home mark | her own patch |
 | Local temperature | where she stands |

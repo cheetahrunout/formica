@@ -4,9 +4,11 @@
 > The reference ensemble is complete (`experiments/reference-v192/REFERENCE.md`,
 > 24 lifetime runs and every thermal-year arm); specs 01–15, 18 and 19 are
 > reconciled and `spec/OPEN-DECISIONS.md` is written; `docs/VOXEL-ENGINE-STUDY.md`
-> is written. Next are steps 2–7 of section 5: `spec/targets.md`, revising the
-> plan from the voxel study, putting the open decisions to the owner, converting
-> `spec/parameters.toml`, and closing phase 0. The rest of this document is the
+> is written. The 13 before-phase-1 decisions are taken and written into the
+> specs and plan (`spec/OPEN-DECISIONS.md`, *Decided*); eight new items were
+> raised while doing so (X27–X30, D51–D54), four of them before phase 1. Next:
+> put X27, X28, X29 and D53 to the owner; `spec/targets.md`; revise the plan
+> from the voxel study; convert `spec/parameters.toml`; close phase 0. The rest of this document is the
 > handoff as written in the cloud session.
 
 Written at the end of a cloud session on 2026-12-13, so work can continue on

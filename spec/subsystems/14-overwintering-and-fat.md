@@ -117,6 +117,20 @@ as document 02 defines it.
 All stores are in crop units, the currency of document 05's sugar budget, with
 fat counted in it. Rates are per sim-day; `a` is dimensionless.
 
+**Two clocks (OPEN-DECISIONS D7).** `DAY_SECONDS` is 3,000 motion-seconds per
+sim-day (v1.x 14). Steps 1, 2, 5 and 9 are physiology on the development clock
+and do not change with it. Steps 6 and 7 are behaviour on the motion clock:
+the trip-start probability (document 03) and the turn-back act within trips
+measured in motion-seconds, and `COLD_MEMORY_DECAY`, though stated per
+sim-day, sets how many motion-seconds the block lasts (3,000 per sim-day of
+memory, against 14 in v1.x). They are re-derived on the new clock, never
+copied.
+
+**Temperature.** `T` is local. The damped soil wave (`soil_wave`) is on by
+default in v2.0 (OPEN-DECISIONS X9), so `a` for an ant at depth follows the
+annual wave damped and delayed by her depth (document 02 step 12); see
+*3D notes* for what that does to winter burn.
+
 **Differences from v1.9.2, and why**
 - Step 3 replaces draw-into-crop. It makes the comment at `:475` true and
   closes the leak (fault 4). Whether real workers share mobilised fat is
@@ -138,7 +152,11 @@ fat counted in it. Rates are per sim-day; `a` is dimensionless.
 - **Workers alive in spring with no winter foraging.** Measured: time-averaged
   share of workers outside the nest by season, which must not reproduce the
   v1.x figure of about half the colony (plan section 8); worker survival from
-  onset to reactivation.
+  onset to reactivation. The v1.x figure was made with trips lasting 2.2 to
+  8.8 sim-days on the 14 s clock; on the 3,000 s clock a trip is 0.010 to
+  0.041 sim-day, so the share outside is set by trip starts per motion-second
+  times trip length, and is compared with v1.x only as a share of time, never
+  as trips per sim-day.
 - **A seasonal fat cycle**: mean fat rises through autumn and falls through
   winter. Measured: windowed mean and distribution of fat, and the share of
   ants at `FAT_MAX`.
@@ -196,7 +214,7 @@ measurement of this subsystem, and it was not against a control.
 | `LITERAL_eclosion_crop`, `LITERAL_eclosion_fat` | 0.70, 0.25 (`:1014-1015`) | document 09 | crop units | FREE |
 | `DORMANT_T` | 10, never read | to be restated on sensed temperature | C | FREE |
 | `LITERAL_eager_thermal_curve` | pivot 6, span 16, floor 0.05, cap 1.1 (`:1144`) | removed; `thermal.activity` | | FREE |
-| `COLD_MEMORY_DECAY` *(new)* | none | to be swept | per sim-day | FREE |
+| `COLD_MEMORY_DECAY` *(new)* | none | to be swept on the 3,000 s clock: a memory of `1/COLD_MEMORY_DECAY` sim-days lasts 3,000 motion-seconds per sim-day | per sim-day | FREE |
 | `COLD_MEMORY_BLOCK` *(new)* | none | to be swept | threshold on memory | FREE |
 | `METAB` | 0.018 | document 05 | crop per sim-day | (document 05) |
 | `Q_BASAL` | 0.006 fat per sim-day, founding only, unscaled | document 11: every phase, times `a`; 0.024 crop units per sim-day if 1 queen-fat = 4 crop units | crop per sim-day | FREE |
@@ -239,8 +257,8 @@ over 170 days, against her 4 at founding. None of this is a run.
 ## States and exits
 | State | Exit | Longest plausible stay |
 |---|---|---|
-| Outbound in the cold (2, 3, 4) | step 7 turn-back; or the trip budget | one trip budget (document 03) |
-| At home with `cold_memory` set | memory decays below `COLD_MEMORY_BLOCK` | set by `COLD_MEMORY_DECAY`; days, not the winter, so she re-tests |
+| Outbound in the cold (2, 3, 4) | step 7 turn-back; or the trip budget | one trip budget (document 03): 678 mm of path, at 22 mm per motion-second times `a`, 30.8 motion-seconds at `a` = 1 and 123 at 0.25, so 0.010 to 0.041 sim-day on the 3,000 s clock (v1.x: 2.2 to 8.8 sim-days). A cold trip's burn is then about 0.0002 crop units at `a` = 0.25, against about 0.04 in v1.x (our arithmetic). Winter foraging costs through how many trips start, not how long one lasts |
+| At home with `cold_memory` set | memory decays below `COLD_MEMORY_BLOCK` | set by `COLD_MEMORY_DECAY`; days, not the winter, so she re-tests. One sim-day is 3,000 motion-seconds, about 24 cold trip budgets at `a` = 0.25 |
 | Living on fat | fed again; or fat exhausted then step 5 | `FAT_MAX / (METAB * a)`: 89 days at `a` = 1, 356 at 0.25 |
 | Starving | death by step 5; or fed | mean 50 days at `a` = 1 |
 | Queen with no workers (document 11) | starvation by step 5 | her stores over `Q_BASAL * a`; v1.9.2: unbounded until senescence |
@@ -272,11 +290,26 @@ queen's fat regain), `fat_does_not_leak_into_the_crop` (fault 4),
   from `ambient` (`:642-645`).
 - Step 7's turn-back needs a way home from wherever she is, which is document
   18's.
-- With the damped annual wave of research note 15 (document 02), deep soil is
-  warmer than the surface in winter. Ants wintering deep would then run at a
-  higher `a` and burn more, not less, than ants near the surface: depth would
-  cost reserves in winter. Whether that is right depends on where real colonies
-  winter, which no note found for *L. niger*.
+- The damped annual wave of research note 15 is on by default in v2.0
+  (OPEN-DECISIONS X9; document 02), so deep soil is warmer than the surface in
+  winter and cooler in summer. Our arithmetic from document 02 step 12, not a
+  run: at the winter minimum the 1 m floor is about 10 C and the surface 7 C,
+  both at or below `THERM_ZERO` (10 C), so mid-winter `a` is the `THERM_LO`
+  floor (0.25) at every depth and burn is the same. Depth costs reserves only
+  in the shoulders, mainly late autumn and early winter, when deep soil is
+  still above 10 C (lagging up to 26 to 31 days at 1 m) and shallow soil is
+  not; in summer depth saves them. Whether the net is a winter cost depends
+  on where workers sit, which is the nurses' and their own doing (documents 10
+  and 19), and on where real colonies winter, which no note found for
+  *L. niger*. Measured: time-averaged `a` and burn by depth band and season,
+  in both `soil_wave` arms.
+- Step 7 with the wave: in winter the soil cools upward, so an ant leaving
+  from depth meets her coldest soil near the surface and in the arena, and
+  the turn-back fires there. `DORMANT_T` is set on that sensed temperature
+  (open question 3), with the wave on.
+- Chilling (documents 12 and 13) reads `T_season` for v2.0 (OPEN-DECISIONS
+  D20), not the soil, so the wave changes worker burn but not when the queen
+  stops or larvae wake.
 
 ## Control
 Rule variant *no reserve*: `FAT_MAX = 0`, so nothing is banked. If a colony

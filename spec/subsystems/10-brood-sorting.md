@@ -139,6 +139,22 @@ All references are `formica.html`. Distances are v1.x pixels (5 px = one cell).
 `BROOD_SIGMA` is indexed by kind and stage: a trophic egg is carried as an egg,
 a male as its stage, as in v1.9.2.
 
+### Item size (decided 2026-12-13, OPEN-DECISIONS D9)
+12. Every brood item has a declared length by stage. This document owns the
+    values; document 09 owns the larva's growth.
+    - egg, and trophic egg: `EGG_LEN` 0.5 mm;
+    - larva: `LARVA_LEN` from 1 mm at hatching to 4 mm at pupation, growing
+      with its development through the stage (document 09 step 3a);
+    - pupa: *L. niger* larvae spin cocoons (no naked pupae), so the pupa is a
+      cocoon of `COCOON_LEN` about 4 mm, about worker length.
+    A male item takes its stage's length. All are keeper-level `[C]` defaults
+    (research note 19) and are swept.
+13. Length is what the item occupies of the surface it rests on (document
+    16). Contact is still
+    measured centre to centre (`CONTACT_R`, about 4 mm), so length does not
+    change what counts as in contact, and steps 2 and 3 count items, not
+    area.
+
 **Differences from document 19 step 8, declared.** Document 19 describes the
 put-down as a probability rising with the brood she touches and with how well
 the local temperature suits the stage. This document keeps the v1.x
@@ -202,6 +218,12 @@ temperatures (it must not differ).
   fire-ant identifications were judged inaccurate. The demonstrated channel is
   contact chemistry on the brood surface `[?]` for distance attraction, `[E]`
   for contact (note 04).
+- Brood sizes, keeper sources only: eggs about 0.5 mm; larvae from about
+  1 mm to about 4 mm over roughly three moults; *L. niger* larvae spin
+  cocoons before pupating (no naked pupae); no cocoon length was found, so
+  `COCOON_LEN` is taken as worker length, about 4 mm (workers 3 to 5 mm) `[C]`
+  (research note 19, source 9; implication 4). No peer-reviewed *L. niger*
+  brood dimensions were found.
 - Eggs are sticky and carried in clumps `[C]` (knowledge base section 6; note
   04 found no primary source). The rule carries one item at a time; see *Open
   questions*.
@@ -242,6 +264,9 @@ temperatures (it must not differ).
 | `CONTACT_R` | (38 px search) | document 16; near `BODY_LEN`, about 4 mm | FREE |
 | `LEAVE_BROOD_K` | none | document 19 | FREE |
 | `BROOD_ODOUR_R` | none | 0 (off); document 19 variant only | FREE |
+| `EGG_LEN` *(new)* | none (items were points) | 0.5 mm; swept; also trophic eggs | `[C]` (note 19) |
+| `LARVA_LEN` *(new)* | none | 1 mm at hatching to 4 mm at pupation, growth per document 09; both ends swept | `[C]` (note 19); growth form FREE |
+| `COCOON_LEN` *(new)* | none | about 4 mm (worker length); swept | `[C]` (note 19; no cocoon length found) |
 
 **Plausibility on the new basis.** The egg carry, 3.5 mm mean (1.2 to 5.8 mm),
 is about one body length and at or under `CONTACT_R`: an egg is often set
@@ -313,9 +338,11 @@ Not in `lessons.md`, proposed: `timeout_declares_its_clock`
 - **Depth.** Whether stages separate vertically is unsourced for any species
   (note 14); the v1.x rings are a horizontal result with no depth analogue.
   Brood thermotaxis by the carrier (note 14) is what step 7 approximates.
-- **Item size.** v1.x items were points. In the volume an item has a size and
-  occupies surface; no size is declared yet, and `BROOD_SETTLED` per 64 mm2
-  assumes items small enough to pack four around one.
+- **Item size.** Decided 2026-12-13 (OPEN-DECISIONS D9): declared length per
+  stage, `[C]` defaults from note 19, swept (step 12). Still open, with D9's
+  threshold part: `BROOD_SETTLED` (4 others within 4.5 mm) was set for points;
+  with 4 mm larvae and cocoons, whether four others fit that close around one
+  is a geometric check for phase 3, and the threshold may need restating.
 - **The slab.** The ordering is dimension-independent by argument, so the slab
   must show it too. A slab failure means the rule is wrong (plan section 8).
 

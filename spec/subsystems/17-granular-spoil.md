@@ -30,24 +30,53 @@ many voxels, and no rule below mentions a voxel.
 
 ### Pellets
 1. A dig removes soil of volume `PELLET_VOL` from the face (document 07 says
-   where and when) and puts it in the ant's mandibles as one pellet.
+   where and when) and puts it in the ant's mandibles as one pellet. A pellet
+   is one real pellet: no load stands for many (decision D7, with
+   `DAY_SECONDS` 3,000 motion-seconds per sim-day).
 2. A pellet is an item. Carried, it travels with the ant. Dropped, it rests on
    the surface where she stood, as loose spoil of volume
    `PELLET_VOL * SPOIL_BULK`.
-3. Any ant in contact with a loose pellet may pick it up. Pellets change hands
-   by being put down and picked up, never directly.
+3. **Pick-up.** An unladen worker in state 0, `inside` (document 03, H1), picks
+   up one pellet at rate `PICKUP_RATE_PER_PELLET * n` per motion-second,
+   multiplied by `activity(T)` where she stands, where `n` is the number of
+   loose pellets she touches (loose-spoil volume in contact with her, divided
+   by `PELLET_VOL * SPOIL_BULK`). She then holds it as a hauler in state 6.
+   Pellets change hands by being put down and picked up, never directly.
+   Outside, no pick-up by default: fetching surface spoil back in is
+   document 08's variant `fill_fetches_spoil` (OPEN-DECISIONS D32, open).
+   *Lasius niger* value, measured for building (research note 18, source 1).
 
 ### Where a hauler drops
 4. A hauler walks outward by the same cues as an outbound forager
    (document 18).
-5. Outside, she drops where the surface under her turns from rising to level
-   or falling: at the crest of whatever is already there. On flat ground with
-   nothing there yet she walks a short random distance first.
-6. She also drops, wherever she is, when her carry time exceeds
-   `PELLET_CARRY_MAX`. This is the exit v1.x lacked. A pellet dropped inside
-   stays there as loose spoil, where another ant may pick it up.
+5. **Drop hazard, everywhere.** There is no carry timeout. A laden ant puts her
+   pellet down where she is at rate
+   `(DROP_RATE_BASE + DROP_RATE_PER_PELLET * n) * activity(T)` per
+   motion-second, with `n` as in step 3. This is the measured *L. niger* rule
+   (0.025 s⁻¹ spontaneous, a mean carry of about 40 s, plus 0.11 s⁻¹ per
+   pellet touched; Khuong et al. 2016, via research note 18), measured for
+   building and used here for hauling as well. It is the exit v1.x lacked: it
+   fires in every place and at every temperature above zero activity, so no
+   hauler can hold a load indefinitely (OPEN-DECISIONS D31). A pellet dropped
+   inside stays there as loose spoil: backfill, or a relay that another ant
+   picks up by step 3.
+6. **Slope crest, outside.** Outside (open sky, document 18), she also drops
+   where the surface under her turns from rising to level or falling: at the
+   crest of whatever is already there (*Pheidole oxyops*, research note 18,
+   source 6). This decides where spoil piles form. On bare flat ground with
+   nothing there yet there is no crest, and step 5 alone decides where the
+   first pellet lands.
 7. She does not look for a least-loaded spot and knows no distance. Spreading
-   comes from step 5 and from the pile settling.
+   comes from steps 5 and 6 and from the pile settling.
+
+`DROP_FLAT_WALK` is removed. It existed only to give a hauler on bare flat
+ground a short random walk before dropping. A constant hazard does exactly
+that: the distance walked before a spontaneous drop is random and memoryless,
+with a mean of `SPEED / DROP_RATE_BASE` = 22 / 0.025 = 880 mm of path
+(arithmetic, not run), the same at every temperature because `activity` scales
+speed and hazard alike. A second parameter for the same behaviour would be a
+free knob with nothing to set it. Once one pellet lies there, step 5's
+per-pellet term and step 6's crest take over.
 
 ### Piling
 8. Loose spoil is solid for walking and for the surface, but unconsolidated:
@@ -57,13 +86,18 @@ many voxels, and no rule below mentions a voxel.
 10. Loose spoil with nothing beneath it falls until supported.
 11. Spoil does not slide or fall into space occupied by an ant or brood item
     on that tick.
-12. Settling is physics and is not subject to the topological safety test of
-    document 08. If a slide closes a shaft, that is something ants must dig
-    through; the topology invariant reports it.
+12. Neither settling nor a dropped pellet is tested for topology or body
+    clearance (decision X6 / D8). Closures are allowed: if a slide or a drop
+    closes a passage, ants whose way it blocks dig through it (obstruction
+    digging, document 07). The run invariant is that no ant or item is ever
+    inside solid (step 11); every closure is logged with its duration (log
+    column `closures`; document 08 defines it).
 
 ### Reuse
-13. Loose spoil is dug like soil, at a declared relative rate, yielding
-    pellets of the same volume.
+13. Loose spoil is dug like soil, yielding pellets of the same volume, but
+    faster: at `SPOIL_DIG_RATE` times the rate for undisturbed soil, with
+    `SPOIL_DIG_RATE` above 1 (research note 18: loose material is easier to
+    dig; value FREE).
 14. An ant refilling (document 08) must hold a pellet. Placing it restores
     `PELLET_VOL` of solid at the target. Nothing is filled from nothing.
 
@@ -101,6 +135,13 @@ From `research/12-digging-rules-3d.md`, `13-nest-volume-regulation.md` and
   logs) `[E, other genus]`.
 - Pellets are carried a short distance, may be dropped inside, and are picked
   up by other workers `[E, other genera]`.
+- *L. niger*, individual ants: a laden ant drops at 0.025 s⁻¹ plus 0.11 s⁻¹ per
+  neighbouring pellet; an unladen ant picks up at 0.029 s⁻¹ per pellet. No
+  carry-time limit exists in the model and none was found anywhere. Measured
+  for construction on a thin layer, not for excavation `[E]` (research
+  note 18, source 1, Khuong et al. 2016). Steps 3 and 5.
+- Ants dig out blockages; closing and reopening passages is normal behaviour
+  `[sec]`, mostly other genera (research note 18).
 - No pellet volume was found for *L. niger*. A fire-ant pellet is roughly 0.2
   to 0.3 mm3 by the research note's own arithmetic `[?, other genus]`.
 - The grassland mound of *L. niger* is a built structure about 27 cm high
@@ -113,26 +154,42 @@ From `research/12-digging-rules-3d.md`, `13-nest-volume-regulation.md` and
 | `PELLET_VOL` *(new)* | one cell | 0.25, from the fire-ant figure | mm3 | ?, other genus; swept |
 | `SPOIL_BULK` *(new)* | 1 (implicit) | 1.0 until sourced | loose volume per dug volume | FREE |
 | `SPOIL_REPOSE` *(new)* | none | 40, within 34 to 45 | degrees | ? |
-| `PELLET_CARRY_MAX` *(new)* | none (no exit) | to be set from haul distances | motion-seconds, activity-scaled | FREE |
-| `DROP_FLAT_WALK` *(new)* | 9 x 5 cell window | to be set | mm, on bare flat ground only | FREE |
-| `SPOIL_DIG_RATE` *(new)* | none | 1.0 | relative to soil | FREE |
+| `DROP_RATE_BASE` *(new)* | none (no exit) | 0.025 | per motion-second, times `activity` | E (*L. niger*, building; note 18); swept |
+| `DROP_RATE_PER_PELLET` *(new)* | none | 0.11 | per motion-second per pellet touched, times `activity` | E (*L. niger*, building; note 18); swept |
+| `PICKUP_RATE_PER_PELLET` *(new)* | none | 0.029 | per motion-second per pellet touched, times `activity` | E (*L. niger*, building; note 18); swept |
+| `SPOIL_DIG_RATE` *(new)* | none | above 1; value to be swept | relative to undisturbed soil | FREE |
+| `PELLET_CARRY_MAX` | none | removed: no timeout (decision on load drop) | | |
+| `DROP_FLAT_WALK` | 9 x 5 cell window | removed: the drop hazard covers it (step 7 note) | | |
 | mound cap | 6 per cell (`:1303`) | removed | | |
 
+The three rates were measured per real second of an ant's activity. A
+motion-second is a second of an ant's motion, so they apply unchanged;
+`DAY_SECONDS` decides only how many motion-seconds fall in a sim-day. Whether
+the building rates hold for hauling underground is FREE (research note 18).
+
 ## Senses used
-- Contact with a loose pellet, to pick it up.
+- Contact with loose pellets: how many she touches, for pick-up and for the
+  drop hazard. The reach is document 16's substrate contact (OPEN-DECISIONS
+  D6, open); until it is set, `CONTACT_R` (about 4 mm, centre to centre, D5).
 - The slope of the surface under her (from her own posture; document 16).
-- Open sky, as defined in document 18.
-- Nothing about the pile's size, shape or distance.
+- Open sky: document 18's share of the upper hemisphere clear for
+  `SKY_HEIGHT`, against `SKY_OPEN_FRAC` (decision X11).
+- Nothing about the pile's size, shape or distance, and no clock of how long
+  she has carried.
 
 ## Stores and budgets
 - **Soil volume.** Removed only by digging. Restored only by a fill or by
   spoil coming to rest. Everything between is a transfer.
 - **Enclosure**: steps 9 to 11 never put solid where an ant or brood item is.
+  No ant or item is ever inside solid (run invariant, decision X6).
 
 ## States and exits
 | State | Exit | Longest plausible stay |
 |---|---|---|
-| 6 haul spoil | dropped at a crest outside; or `PELLET_CARRY_MAX` reached, dropped in place | `PELLET_CARRY_MAX` |
+| 6 haul spoil | dropped at a crest outside (to 5); drop hazard fires, dropped where she is (to 0 if `inside`, else 5); death, dropped loose | No fixed limit. With nothing touched, the carry is exponential with mean 1 / (`DROP_RATE_BASE` × `activity`): 40 motion-seconds at activity 1, 160 at `THERM_LO` 0.25; 1% of carries exceed 184 and 737 motion-seconds (arithmetic, not run). In path, a mean of 880 mm at any temperature. |
+
+Entry: a dig (document 07, including obstruction digging), a pick-up by
+step 3, or a fill carrier (document 08 step 5).
 
 ## Lessons
 - `spoil_reaches_surface`
@@ -143,18 +200,28 @@ From `research/12-digging-rules-3d.md`, `13-nest-volume-regulation.md` and
 (Names to be reconciled with `lessons.md`.)
 
 ## 3D notes
-- **The trip count is now real, and that collides with the time compression.**
-  At 0.25 mm3 per pellet, a colony's 0.05 cm3 of void per worker is 200
-  pellets per worker. Real ants dig 1 to 3 mm3 per ant-hour early on, which is
-  4 to 12 pellets an hour. But a sim-day is 14 motion-seconds, in which an ant
-  walks about 300 mm. One real trip to the surface and back does not fit in
-  the motion time a day's digging is allotted. Either a pellet stands for many
-  real pellets (`PELLET_VOL` larger than real, a declared distortion like
-  `DAY_SECONDS`), or digging runs on a different clock from walking. This is
-  the most important open question in this document and it is the same
-  question as the time compression itself.
-- Spoil can accumulate inside galleries and chambers. Whether that produces
-  realistic internal deposits or clogs the nest is unknown until run.
+- **The trip count is real, on the new clock.** At 0.25 mm3 per pellet, a
+  colony's 0.05 cm3 of void per worker is 200 pellets per worker. Real ants
+  dig 1 to 3 mm3 per ant-hour early on, 96 to 288 pellets per ant-day. With
+  `DAY_SECONDS` 3,000 (decision D7; v1.x had 14) a sim-day gives an ant
+  3,000 motion-seconds, about 66 m of walking at `SPEED` 22 mm per
+  motion-second, and a 10 cm haul and back takes about 10 of them: up to about
+  300 such trips per sim-day if she did nothing else, and the measured rate
+  needs 960 to 2,880 motion-seconds of hauling, 32 to 96% of her day
+  (arithmetic, not run; v1.x allowed about one trip). Whether 3,000 is enough
+  is checked against real-time runs (`DAY_SECONDS` 86,400) of founding and
+  early digging; the clock is a convergence parameter.
+- **Haul length against the hazard.** With nothing touched, the chance of
+  carrying one pellet over a path `L` without a spontaneous drop is
+  exp(-`DROP_RATE_BASE` × `L` / `SPEED`): about 0.89 for 100 mm and 0.32 for
+  1 m (arithmetic, activity cancels). Hauls from depth are therefore relays:
+  pellets dropped on the way and picked up by others, as the relay transport
+  of other genera (research note 18).
+- Spoil can accumulate inside galleries and chambers. The per-pellet drop term
+  makes a laden ant drop sooner where pellets already lie, which aggregates
+  them (the building behaviour it was measured for). Whether that produces
+  realistic internal deposits or plugs passages is unknown until run; plugs
+  are allowed, dug through (document 07) and logged as `closures`.
 - Settling millions of fine voxels is a cost. It is confined to loose spoil
   that was disturbed that tick.
 
@@ -163,16 +230,22 @@ Rule variant *free spoil*: pellets vanish when dropped and fills need none.
 This is what v1.x effectively did. Comparing it isolates what conservation
 changes in nest volume and churn.
 
-Second variant *timed drop*: outside, drop after a random walk distance
-instead of at a crest. If the ring forms either way, step 5 is not what makes
-it.
+Second variant *hazard only*: outside, no crest rule; she drops by step 5
+alone. If the ring forms either way, step 6 is not what makes it.
+
+Third variant *no pellet term*: `DROP_RATE_PER_PELLET` and
+`PICKUP_RATE_PER_PELLET` set to 0 inside, the spontaneous drop kept. Shows how
+much of internal deposition and plugging comes from aggregation.
 
 ## Open questions
-1. Pellet volume against the time compression (see *3D notes*). Must be
-   decided before excavation is built.
+1. Decided 2026-12-13 (OPEN-DECISIONS D7): single real pellets; `DAY_SECONDS`
+   3,000 motion-seconds per sim-day, checked against real-time runs.
 2. Bulking factor and repose angle for ant pellets: unsourced; swept.
 3. Whether the entrance stays open unaided. If not, the fix has to be a
    behaviour with evidence behind it, not a protected region.
-4. Whether pellets dropped inside on timeout are a realistic internal deposit
-   or an artefact; measured by where they end up, against the 2.5 to 17%
-   range.
+4. Whether pellets dropped inside by the hazard are a realistic internal
+   deposit or an artefact; measured by where they end up, against the 2.5 to
+   17% range.
+5. Whether *L. niger* drops and picks up at the same rates when hauling
+   excavated soil underground as when building (research note 18: unknown;
+   FREE). Swept with the *no pellet term* variant.

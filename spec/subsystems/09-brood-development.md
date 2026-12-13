@@ -106,13 +106,23 @@ male exit (`:1976`) is an untested path.
 
 ### Every item
 1. A brood item has a stable id, a kind (worker-destined, male, trophic egg),
-   a stage, a degree-day total for its stage, and a position on a patch. It
-   rests on a surface like an ant and falls if unsupported (document 16).
+   a stage, a degree-day total for its stage, a length, and a position on a
+   patch. It rests on a surface like an ant and falls if unsupported
+   (document 16). Lengths by stage are document 10's (`EGG_LEN`, `LARVA_LEN`,
+   `COCOON_LEN`; decided 2026-12-13, OPEN-DECISIONS D9).
 2. Each development step it reads its local temperature and adds
    `thermal.degree_days(T, LTT[stage]) * dt_days`. The degree-day function
    lives in `thermal` beside the rate curve; no rule does arithmetic on a
    temperature.
 3. At `SET[stage]` it advances: egg to larva, larva to pupa, pupa to adult.
+   Its length becomes the new stage's: a hatched larva has the lower end of
+   `LARVA_LEN` (1 mm), a pupa `COCOON_LEN` (about 4 mm, a cocoon: *L. niger*
+   larvae spin cocoons, research note 19).
+3a. A larva grows: its length runs from the lower to the upper end of
+   `LARVA_LEN` (1 to 4 mm) in proportion to its degree-day total over
+   `SET[1]`. Linear is the default; the form is `[FREE]`. A stalled or
+   diapausing larva accumulates nothing (steps 5 and 8) and so does not grow.
+   Length is not adult size: step 15 reads the larval record.
 
 ### Larvae
 4. Hunger rises with development and falls with meals (document 06).
@@ -239,6 +249,10 @@ male exit (`:1976`) is an untested path.
   - ES head width 1.08 ± 0.07 mm (n = 57), IS 1.15 ± 0.06 mm (n = 50),
     p < 0.001, heavy overlap. The longer-lived cohort was the **smaller** one,
     and the authors doubt size drives the difference.
+- Brood sizes, keeper sources only: egg about 0.5 mm, larva about 1 to 4 mm
+  over roughly three moults, cocoon length not found (taken as worker length)
+  `[C]` (research note 19). The basis for step 3a; the values are document
+  10's.
 - **Adult size follows larval feeding in *L. niger*** `[E]` (note 05, source 4,
   Gutiérrez et al. 2020): diet protein:carbohydrate ratio and feeding
   frequency each affected head width of young workers, with an interaction;
@@ -287,7 +301,9 @@ male exit (`:1976`) is an untested path.
 | `MAX_BROOD`, `MAX_ANTS` | 4000, 6000 | removed as caps | |
 | `Q_SPERM` | 14000 | document 11 | FREE |
 
-No length parameter belongs to this document.
+No length parameter belongs to this document: brood lengths are document
+10's (`EGG_LEN`, `LARVA_LEN`, `COCOON_LEN`, `[C]` from research note 19,
+swept). This document owns only how a larva's length grows (step 3a).
 
 ## Senses used
 | Sense | Radius |

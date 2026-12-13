@@ -125,7 +125,8 @@ and its own items. It reads nothing about the colony.
    no establishment after week 28 (source 5). With `APHID_AUTUMN` on, a second,
    smaller establishment window opens 0.12 to 0.15 of a year after the peak.
 6. *Site.* Uniform over eligible ground: arena surface between `FOOD_R_MIN`
-   and `FOOD_R_MAX` from the entrance, in every direction, on open ground (not
+   and `FOOD_R_MAX` from the founding entrance at the arena centre
+   (OPEN-DECISIONS D2), in every direction, on open ground (not
    on spoil, document 17). `FOOD_R_MAX` absent is the open-field configuration.
 7. *A patch* has a position, `cap`, `rate` and `life`, drawn from their ranges,
    and starts empty.
@@ -180,10 +181,36 @@ What they imply on the v2 arena:
 | v1.x counts on a full ring 117.5 to 165 mm (`APHID_DENSITY` 71 to 190 per m2 of ring) | 3 to 8 | the v1.x foraging problem, in every direction; proposed default |
 | v1.x half-ring density over the whole arena | 930 to 2,480 | |
 
-**Reach.** A forager's path per trip is `SPEED * DAY_SECONDS * TRIP_MAX` =
+**Reach.** In v1.x a forager's path per trip is `SPEED * DAY_SECONDS * TRIP_MAX` =
 22 mm/s x 14 x 2.2 = 678 mm at any temperature, because the trip budget is
-thermally scaled (`:1055`; our arithmetic). The far corner of the v2 arena is
-1.81 m from a central entrance. v1.9.1 already recorded what more ground does:
+thermally scaled (`:1055`; our arithmetic). Document 03 carries `TRIP_MAX` into
+v2 as that path, 678 mm, not as 2.2 sim-days, so reach per trip does not
+change with the clock. The far corner of the v2 arena is 1.81 m from the
+central entrance (OPEN-DECISIONS D2).
+
+**Reach per sim-day (OPEN-DECISIONS D7).** `DAY_SECONDS` is 3,000
+motion-seconds per sim-day (v1.x 14). Our arithmetic, not a run, at 22 mm per
+motion-second times `activity`:
+
+| Per forager | v1.x (14 s) | v2 (3,000 s) |
+|---|---|---|
+| Path per sim-day at `activity` 1 | 308 mm | 66 m |
+| Path per sim-day at `activity` 0.25 | 77 mm | 16.5 m |
+| One 678 mm trip | 2.2 sim-days | 30.8 motion-seconds, 0.010 sim-day |
+| Trips per sim-day, at most, `activity` 1 | 0.45 | about 97 |
+| Ground swept per sim-day within `FOOD_SENSE_R` of her path, patch (20 mm wide), `activity` 1 | 0.006 m2 | 1.3 m2 |
+| The same for a carcass (11 mm wide) | 0.003 m2 | 0.73 m2 |
+
+Overlap is ignored, so the swept figures are upper bounds; the arena is
+6.55 m2 and the v1.x-count ring of the proposed default 0.042 m2. Per trip
+nothing changes (678 mm x 20 mm is 0.014 m2); per sim-day a forager has 214
+times the search and transport of v1.x. Every environment rate here (patch
+yield, establishment, prey arrival, rot) is per sim-day and so stays put:
+against it, a single forager at `activity` 1 could make more trips in a
+sim-day than a plateau patch yields crop-loads (7 to 17), and could carry a
+whole carcass (9 to 26 carries) long before it rots (40 sim-days). The
+balance of supply against transport that v1.x measured on 14 s is therefore
+not carried over (see *What should emerge*). v1.9.1 already recorded what more ground does:
 growing the outworld from 22 to 78 rows gave 18 workers at day 300 against 35
 (`harder_world_is_reported_not_tuned_away`). Total supply and reachable supply
 come apart on the large arena, and population is not comparable with v1.x on
@@ -194,8 +221,8 @@ this ground alone.
 | Yield, cap and life of one patch | properties of one aphid colony |
 | Size and rot time of one carcass | properties of one insect |
 | `FOOD_SENSE_R`, crop size, carry size | properties of one ant |
-| The trip budget (document 03) | set by speed, `TRIP_MAX` and `DAY_SECONDS` |
-| The number of entrances | one colony |
+| The trip budget (document 03) | a path length, `TRIP_MAX` 678 mm; per sim-day it is set by speed and `DAY_SECONDS` (3,000) |
+| The number of entrances | one founding entrance at the arena centre, `ENTRANCE_W` 3 mm (OPEN-DECISIONS D2); extra entrances that digging opens are kept and counted (log column `entrances`), and do not change the food field |
 
 ## What should emerge
 - **Sugar gaps where note 06 puts them**: none from `APHID_SEASON_END` to
@@ -211,7 +238,11 @@ this ground alone.
 - **Lumpy arrival makes population oscillate.** Measured against the *steady
   protein* control below. Unmeasured in v1.x (fact 8).
 - **Transport binds before supply** (`:525-528`). Measured: meals delivered
-  over meals that arrived, and meals lost to rot.
+  over meals that arrived, and meals lost to rot. This was a v1.x claim on a
+  14 s day, where one forager made under half a trip per sim-day. On the
+  3,000 s day a forager can make up to about 97 trips per sim-day against
+  per-sim-day supply (*Reach per sim-day*, our arithmetic), so supply may bind
+  first. It is measured, not assumed, and not tuned back.
 - **Budgets close**: honeydew produced = taken + lost at senescence + standing;
   meals arrived = carried + rotted + standing.
 
@@ -292,8 +323,10 @@ None by the environment. The one sense it defines for ants is `FOOD_SENSE_R`,
 the distance at which a forager detects a source: 10 mm for a patch and
 5.5 mm for a carcass (v1.x 20 and 11 px), where in v1.x it doubles as the
 item's size. Document 03 owns it. 10 mm is 2.5 body lengths, longer than
-contact range; document 03 must justify it as a sense or shrink it to the
-item's real size.
+`CONTACT_R` (about 4 mm centre to centre, OPEN-DECISIONS D5); document 03 must
+justify it as a sense or shrink it to the item's real size. On the 3,000 s
+clock the ground a forager sweeps within it per sim-day is 214 times v1.x
+(*Reach per sim-day*), so the choice weighs more per sim-day than it did.
 
 ## Stores and budgets
 | Quantity | Created | Moved | Destroyed |
@@ -316,7 +349,8 @@ No ant state is defined here.
 - `granularity_change_is_not_a_food_change` (`LARDER_PER_CARRY` and the
   trimmed carcass)
 - `clock_compression_does_not_starve_on_geometry` (`DAY_SECONDS` at 6; the
-  678 mm trip on a 2.56 m arena)
+  678 mm trip on a 2.56 m arena; v2's 3,000 runs the other way, 214 times the
+  motion time per sim-day)
 - `harder_world_is_reported_not_tuned_away` (v1.9.1 outworld growth; again for
   the v2 arena)
 - `one_temperature_curve_for_every_rate` (`warmth`)
@@ -339,6 +373,11 @@ Not in `lessons.md`: `declared_parameter_is_read` (`PREY_UNIT`,
   drawn on open ground only, not on loose spoil.
 - Plants have no height. Aphids on stems and root aphids underground are both
   outside this document.
+- The damped soil wave (`soil_wave`, on by default in v2.0, OPEN-DECISIONS X9)
+  changes temperature below the cap only; at the surface it equals ambient
+  (document 02 step 9). Nothing in this document reads soil temperature:
+  `prey_phenology` reads ambient degree-days and the aphid year reads the
+  calendar, so the wave changes no environment rate.
 
 ## Control
 - *Temperature food* (`food_phenology = temperature`): v1.x `warmth` driving
@@ -358,8 +397,11 @@ Not in `lessons.md`: `declared_parameter_is_read` (`PREY_UNIT`,
    (proposed; the v1.x foraging problem on a mostly empty arena), or a sourced
    density once one exists (research note 06 has none; research note 01
    found no *L. niger* foraging range in metres). Decided with the reference ensemble.
-2. **Where the entrance is on the arena.** v1.x has it on an edge. Document 01
-   proposes the centre.
+2. Decided 2026-12-13 (OPEN-DECISIONS D2): the founding entrance is at the
+   arena centre, tunnel-sized (`ENTRANCE_W` 3 mm, swept 2 to 5 mm); extra
+   entrances may emerge and are counted. Food sites are drawn from the
+   founding entrance, a fixed point of the world, since the environment reads
+   nothing about the colony.
 3. **Calendar or degree-days for the aphid year.** Note 06: with `YEAR`
    rescaled the patch calendar must be a fraction of the year or accumulated
    day-degrees, and that is a modelling decision, not a literature result.

@@ -117,8 +117,8 @@ geometry resolution is `GEOM_RES` (document 16).
 
 ### Trigger
 4. A worker in state 0, holding nothing, with `dg <= DIG_REFRACT_GATE`, tests
-   at `DIG_RATE` per motion-second, multiplied by `thermal.activity_rate(T)`
-   at her position.
+   at `DIG_RATE` per motion-second, multiplied by `activity(T)` at her
+   position.
 5. `drive = clamp((u - DIG_USE) / DIG_USE_SPAN, 0, 1)`. With probability `drive`
    she enters state 7 and stores `u` as `u_start`.
 
@@ -142,22 +142,58 @@ geometry resolution is `GEOM_RES` (document 16).
     chosen point first. Mass is conserved: the removed volume becomes the load
     she carries (document 17 step 1). She stamps dig age on the surface the
     dig exposes (document 08), sets `dg = 1`, and enters state 6 holding it.
-    Whether one dig is one real pellet or a load standing for many is *Open
-    questions* 1, and must be decided before this step is built.
+    One dig is one real pellet (decision D7; *Open questions* 1).
 11. If `DIG_PATIENCE` elapses first she returns to state 0, unladen.
 
 ### Refractory
-12. `dg` recovers at `DIG_REFRACT` per sim-day.
+12. `dg` recovers at `DIG_REFRACT` (clock and value to be re-derived under
+    decision D7; see *Parameters*).
+
+### Obstruction digging
+Decision X6 / D8: closures are allowed and nothing forbids narrowing or
+sealing a passage; an ant whose way is blocked digs through instead (research
+note 18). This rule is separate from the crowding trigger above and is not
+regulated by the use mark.
+
+13. **Blocked.** An unladen worker in a state that follows a direction cue
+    (2, 3, 4, 5 or 8; document 03) is blocked when the way her cue gives her
+    is closed by solid in contact ahead that is not undisturbed soil: loose
+    spoil (document 17), fill (document 08) or collapsed material. Rock,
+    glass and undisturbed soil never count; an ant meeting them is not
+    blocked, and her state's own budget governs what she does.
+14. **Dig.** While blocked she digs at rate
+    `OBSTRUCT_DIG_RATE * SPOIL_DIG_RATE` per motion-second, multiplied by
+    `activity(T)`, at the dig face of step 3 nearest the direction of her cue
+    (no other ant, brood item, food item or the queen in contact with the
+    volume removed). Each dig removes `PELLET_VOL` as in step 10, without the
+    use-mark conditions of steps 4 to 8 and without the `dg` gate, and she
+    enters state 6 holding the pellet. Her previous trip ends (its item, if
+    any, is already put down: she was unladen).
+15. **Loose material digs faster than undisturbed soil**, by
+    `SPOIL_DIG_RATE` (above 1; document 17 step 13). For the crowding dig of
+    steps 4 to 10, which has no duration yet (*Open questions* 7), the factor
+    applies to the dig time once one exists.
+16. A laden ant is not blocked in this sense. A hauler at a plug of loose
+    spoil touches many pellets and drops soon by document 17's hazard, after
+    which, unladen, she may dig.
+
+The trigger (what counts as blocked and at what rate she starts) and the rate
+are FREE: research note 18 found reports that ants dig out plugs and dig
+toward trapped nestmates, but no rule. Closures, whatever their cause, are
+logged with their duration (`closures`, document 08).
 
 ### What excavation needs from state 6 (documents 03 and 17)
-- A guaranteed exit: every hauler leaves state 6 within `PELLET_CARRY_MAX`.
+- A guaranteed exit without a timeout: the drop hazard of document 17
+  (`DROP_RATE_BASE` plus `DROP_RATE_PER_PELLET` per pellet touched, per
+  motion-second, times `activity`; research note 18). A hauler that touches
+  nothing carries for 40 motion-seconds on average at activity 1 (arithmetic).
 - She returns to the nest afterwards by her own means (document 18).
 - A load is never destroyed: an ant that dies holding one drops it as loose
   spoil.
 - A hauler may place her load in a fill site (document 08 step 6) instead of
   carrying it out.
-- Loose spoil left inside is picked up by any worker that meets it; document 17
-  owns that rule.
+- Loose spoil left inside is picked up by idle workers that touch it, at
+  `PICKUP_RATE_PER_PELLET` per pellet; document 17 owns that rule.
 
 ## What should emerge
 All targets are fixed here before any v2 output exists. Volumes in cm3 per
@@ -176,16 +212,26 @@ worker, never "cells per ant".
   onset (43 cells) 0.68 cm3.
 - **Dynamics for a fixed group.** Sigmoid growth, half of final volume within
   about 9 to 12 hours for 50 to 300 workers at 20 degrees C, then a near stop
-  (note 13, source 2, 2D). That is 0.4 to 0.5 sim-days, 5 to 7 motion-seconds
-  at the declared compression. Whether that is reachable at all depends on
-  *Open questions* 1.
+  (note 13, source 2, 2D). That is 0.4 to 0.5 sim-days, about 1,100 to 1,500
+  motion-seconds at `DAY_SECONDS` 3,000 (arithmetic, not run; v1.x gave 5 to
+  7). Real ants have 32,400 to 43,200 seconds of activity in that time, about
+  29 times more (86,400 / 3,000). Whether the model's curve matches in
+  sim-days is the convergence check of decision D7: real-time runs
+  (`DAY_SECONDS` 86,400) of founding and early digging against 3,000.
 - **Add-workers test.** Workers added to a settled nest make it grow again
   along the same curve and resettle at the new size (note 13, source 1, [sec]).
   This is the test that the rule regulates without a volume term.
 - **Group digging rate.** 1 to 3 mm3 per ant-hour early, declining, all ants
   counted (note 12, our arithmetic from three genera). In development time that
-  is 24 to 72 mm3 per ant per sim-day. A decaying rate alone is not evidence of
-  regulation: travel distance alone gives a t^(-1/2) decay (note 17, source 7).
+  is 24 to 72 mm3 per ant per sim-day: 96 to 288 pellets, or 960 to 2,880
+  motion-seconds of hauling at about 10 per 10 cm haul, 32 to 96% of a
+  3,000-second sim-day (arithmetic, not run; OPEN-DECISIONS D7). A decaying
+  rate alone is not evidence of regulation: travel distance alone gives a
+  t^(-1/2) decay (note 17, source 7).
+- **Closures are reopened.** Every closure logged in `closures` (document 08)
+  ends by obstruction digging once ants on either side are blocked by it.
+  Measured as the distribution of closure durations, against the
+  `no_obstruction_digging` control.
 - **Depth first, then chambers.** In *L. niger* soil columns maximum depth was
   reached by day 7 and did not change; volume was added afterwards as chambers
   (note 11, source 2). An emergent target, not a rule: nothing an ant senses
@@ -199,8 +245,8 @@ worker, never "cells per ant".
 - **Shape at real scale.** Tunnel thickness (largest inscribed sphere) 1.7 to
   3.7 mm, chamber thickness 4.4 to 7.6 mm, more void in chambers than tunnels,
   excavated volume falling with depth (note 11). Measurable only at
-  `GEOM_RES` 0.5 mm or finer, and only meaningful if the removed volume per dig
-  is small beside a tunnel (*Open questions* 1).
+  `GEOM_RES` 0.5 mm or finer. The removed volume per dig is one real pellet
+  (0.25 mm3), small beside a tunnel (*Open questions* 1, decided).
 - **Temperature rescales time, not shape.** Rate scales with the one thermal
   curve; tunnel length, width and meshedness unchanged between 15 and 30
   degrees C (note 12, source 17, *L. flavus*).
@@ -251,6 +297,13 @@ From research notes 11, 12, 13 and 17, with the access level each gives.
   on the order `[E]`, our arithmetic (note 12).
 - Turning back without a load at a crowded face prevents clogs
   `[E, other genus]` (note 16).
+- Ants dig out blockages: returning foragers pulled out a plug blocking a nest
+  entrance at once; *Camponotus fellah* digs until a collapsed volume is
+  restored; the founding *L. niger* queen's seal is removed by the first
+  workers. No study gives the trigger or the rate `[sec]`, mostly other
+  genera (research note 18, sources 7, 8 and 10). Steps 13 to 16.
+- Loose material is easier to dig than undisturbed soil: research note 18's
+  reading, no measurement for ants; `SPOIL_DIG_RATE` is FREE.
 - Nest depth to about 2 m in mature colonies `[C]` only; the nearest measured
   relative (*L. neoniger*) is concentrated in the top 0.3 m with shafts to
   0.7 m `[E]` (note 11).
@@ -266,15 +319,24 @@ v1.x areas are converted at 6.25 mm2 per cell (the 3 x 3 occupancy block is
 | `DIG_USE_SPAN` | 14 per block | 0.043 ants per mm2 of surface | FREE |
 | `USE_TAU` | 15 sim-days | 15 sim-days | FREE |
 | `REMODEL_T` | 12 degrees C | 12 degrees C, inside `thermal`, if kept (*Open questions* 4) | FREE |
-| `DIG_REFRACT` | 0.9 per sim-day | 0.9 per sim-day | FREE |
+| `DIG_REFRACT` | 0.9 per sim-day (a block of 0.56 sim-days, 7.8 motion-seconds) | to be re-derived (decision D7); starting value the v1.x motion-time block, 0.9 / 14 = 0.064 per motion-second (7.8 motion-seconds) | FREE |
 | `DIG_REFRACT_GATE` *(new)* | 0.5 (`:1414`), literal | 0.5 | FREE |
 | `DIG_PATIENCE` | 2.0 s, fixed | 2.0 motion-seconds, activity-scaled; 44 mm of path at `SPEED` (v1.x 88 px) | FREE |
 | `DIG_SEEK_MIN` *(new)* | none | mm of path; swept | FREE |
 | `USE_SENSE_R` *(new)* | 3 x 3 block reaching 12 to 24 px (6 to 12 mm) | 4.5 mm (`SENS_D`) | FREE |
 | `USE_INIT` *(new)* | 3 per 12 px square (`:990`), literal; 0.083 ants per mm2 | 0 | FREE |
 | `FACE_R` *(new)* | 3 x 3 cells around the candidate, 7.5 mm across | mm; swept from about the head scale to 4 mm | FREE |
-| `PELLET_VOL` | one cell (15.6 mm3 on the cube reading) | 0.25 mm3, document 17; may become a declared distortion (*Open questions* 1) | ?, other genus; swept |
-| `CONTACT_R` | 25 to 45 px in v1.x rules | near body length, document 16 | FREE |
+| `PELLET_VOL` | one cell (15.6 mm3 on the cube reading) | 0.25 mm3, document 17; one real pellet (decision D7) | ?, other genus; swept |
+| `CONTACT_R` | 25 to 45 px in v1.x rules | about 4 mm, centre to centre, document 16 (decision D5) | FREE |
+| `OBSTRUCT_DIG_RATE` *(new)* | none | per motion-second while blocked, times `activity`; swept | FREE |
+| `SPOIL_DIG_RATE` | none | above 1, relative to undisturbed soil (document 17) | FREE |
+| `DAY_SECONDS` | 14 motion-seconds per sim-day | 3,000 (decision D7); a convergence parameter | declared |
+
+`DIG_REFRACT` cannot be carried in sim-days. Under `DAY_SECONDS` 3,000 its
+v1.x value would block a digger for 0.56 sim-days, 1,667 motion-seconds,
+capping her at about 1.8 digs per sim-day against the 96 to 288 pellets per
+ant-day measured (arithmetic, not run). Re-derived on the motion clock and
+swept.
 
 `FACE_R` carried over from v1.x would be 7.5 mm, nearly two body lengths and
 far larger than anything a grabbing ant feels; the v1.x scale of "recessed"
@@ -294,7 +356,12 @@ gradient through document 16's turning rule.
 | "The way ahead is full" (document 16 step 18) | document 16's declared region |
 | Substrate within reach: material, and open volume around a candidate point | `CONTACT_R` from her head, plus `FACE_R` around the candidate |
 | Bodies and items in contact with the volume a dig would remove | `CONTACT_R` |
+| Blocked way: solid ahead in her cue's direction, and whether it is undisturbed soil or loose spoil, fill or collapse (obstruction digging) | contact, ahead of her head |
 | Local temperature | where she stands |
+
+Telling disturbed material from undisturbed soil by contact is assumed, not
+sourced; whether refilled soil differs to an ant is unknown (note 13;
+OPEN-DECISIONS D35, open; document 08 *Open questions* 7).
 
 v1.x read the mark over a block reaching 6 to 12 mm from her along each axis
 (17 mm to a corner): 1.5 to 3 body lengths, beyond antennal reach. Not kept;
@@ -312,7 +379,8 @@ generous: mandibles reach a fraction of a body length (*Open questions* 9).
 | State | Exit | Longest plausible stay |
 |---|---|---|
 | 7 seek dig face | dug (to 6); `DIG_PATIENCE` (to 0); death | `DIG_PATIENCE` |
-| 6 haul spoil | document 17 | `PELLET_CARRY_MAX` |
+| 2, 3, 4, 5, 8, blocked | obstruction dig (to 6); her state's own exits and budget | her state's budget (document 03) |
+| 6 haul spoil | document 17: dropped at a crest outside, or by the drop hazard | no fixed limit; mean 40 motion-seconds at activity 1 with nothing touched (document 17) |
 
 State 6 must not reproduce v1.9.2's 37% of lifetime worker time, 45% after the
 peak and 74% in the worst 100-day window (plan section 8: "must not
@@ -340,7 +408,8 @@ reproduce"). Occupancy and dwell per state are reported time-averaged.
   compression)
 - `free_parameter_is_swept_before_a_direction_is_claimed`
 - Missing from `lessons.md`: `comment_names_a_real_parameter` (`DIG_DENS_LO`,
-  `:321-322`).
+  `:321-322`); `blocked_ant_digs_through` (obstruction digging; closures
+  logged and reopened, decision X6 / D8).
 
 ## 3D notes
 - **Local crowding.** In v1.x it was ants per area of cross-section, soil
@@ -372,8 +441,12 @@ reproduce"). Occupancy and dwell per state are reported time-averaged.
   cross-section is not the same number per mm2 of surface (*Open questions* 3).
 - **Hot surface.** *L. niger* places chambers deeper under a hot surface at
   equal maximum depth (note 11). That needs the damped soil-temperature wave
-  (note 15) and carrier thermotaxis (note 14); it is a later target, not part
-  of this rule.
+  (note 15), on by default in v2.0 (decision X9), and carrier thermotaxis
+  (note 14); it is a later target, not part of this rule.
+- **Closures in a volume.** A single real pellet dropped in a 1.7 mm tunnel
+  narrows it; about ten, aggregated by document 17's per-pellet drop term,
+  plug 1 mm of it (a 1.7 mm tunnel holds about 2.3 mm3 per mm; arithmetic,
+  bulking ignored). Nothing prevents this; obstruction digging reopens it.
 
 ## Control
 - `dig_random`: the trigger ignores `u` and fires at a fixed per-ant rate.
@@ -385,30 +458,16 @@ reproduce"). Occupancy and dwell per state are reported time-averaged.
   in the Toffin model (note 17).
 - `dig_noninteracting`: the use mark is replaced by a constant. Shows how much
   of a decaying dig rate comes from travel distance alone (note 17, source 7).
+- `no_obstruction_digging`: steps 13 to 16 off. Closures then last until
+  crowding digging or chance reopens them; if closure durations and occupancy
+  do not differ from the default, the rule is not what reopens passages.
 
 ## Open questions
-1. **Pellet volume against the time compression. Must be decided before this
-   subsystem is built** (shared with document 17). At 0.25 mm3, 0.04 to
-   0.08 cm3 of void per worker is 160 to 320 pellets per worker. Real ants dig
-   1 to 3 mm3 per ant-hour, 96 to 288 pellets per ant-day. A sim-day gives an
-   ant 14 motion-seconds, about 300 mm of walking at `SPEED`, and one haul from
-   10 cm deep and back takes about 10 of them: roughly one trip per ant per
-   sim-day if she does nothing else (our arithmetic). A fixed group's nest is
-   half dug in 9 to 12 real hours (note 13), which at the declared compression
-   is 5 to 7 motion-seconds. Options:
-   (a) a load stands for many real pellets (`PELLET_VOL` larger than real, a
-   declared distortion beside `DAY_SECONDS`; v1.x carried about 62 real pellets
-   per trip on the cube reading); (b) digging and hauling run on a clock of
-   their own; (c) more motion-seconds per sim-day for everyone, at a cost in
-   throughput and with a changed forager search budget
-   (`clock_compression_does_not_starve_on_geometry`). Option (a) has a
-   geometric side effect: removed as one compact blob, a load of 1.3 mm3 is
-   already 1.7 mm across, the narrowest measured tunnel, and 13 mm3 is 3.7 mm,
-   the widest (our arithmetic, hemispherical cap). Tunnel width would then be
-   set by the load, not by where ants dig. If (a) is chosen, step 10 must take
-   the load as a thin layer from the face within a footprint
-   `DIG_FOOTPRINT_R` *(new)*, not as a blob. Recommended: (a) with layered
-   removal; record the real-pellet equivalent in every report.
+1. Decided 2026-12-13 (OPEN-DECISIONS D7): single real pellets, with
+   `DAY_SECONDS` 3,000 motion-seconds per sim-day (from 14); real-time runs
+   (86,400) of founding and early digging check convergence. A sim-day now
+   gives an ant about 66 m of walking at `SPEED`, about 300 hauls of 10 cm
+   (arithmetic). `DIG_FOOTPRINT_R` is not needed.
 2. **Fast or slow trigger.** v1.9.2 uses the slow signal; its documentation
    says fast. Kept slow here because v1.4 measured the alternative
    (`dig_and_fill_cannot_chase_each_other`). Note 12 proposes the ant's own
@@ -443,8 +502,9 @@ reproduce"). Occupancy and dwell per state are reported time-averaged.
    and a recess "attracts further digging"; swept, with the sign a named
    variant.
 7. **Dig duration.** v1.x digs instantly. An ant tries several grains before
-   one comes loose (note 12). A dig time in motion-seconds only means
-   something once *Open questions* 1 is decided.
+   one comes loose (note 12). With one real pellet per dig (*Open questions*
+   1, decided) a dig time in motion-seconds is now meaningful; no value is
+   sourced. Loose material's shorter time follows from `SPOIL_DIG_RATE`.
 8. **Slab target.** Plan section 8 says the slab diagnostic should land in the
    v1.x early band of 2.5 to 3.6 cells per ant. The reference ensemble shows
    v1.9.2 at about 6 early and 4 to the peak. The band is not what v1.9.2 does;
@@ -453,3 +513,11 @@ reproduce"). Occupancy and dwell per state are reported time-averaged.
    fraction of that. Plan 3.6 lists "substrate within reach" without a radius.
    A separate reach may be needed; if so it is declared with document 16.
 10. **Does the ratio hold downward?** Not by this document. See document 08.
+11. **Obstruction trigger and rate.** What makes an ant treat material ahead
+    as a blockage, and how fast she digs it, are FREE: research note 18 finds
+    the behaviour but no rule. Step 13 assumes she can tell loose spoil, fill
+    and collapse from undisturbed soil by contact; if fill is consolidated and
+    indistinguishable (document 08 *Open questions* 7; OPEN-DECISIONS D35),
+    a filled passage is not dug through by this rule and the trigger must read
+    something else, for example her cue continuing into the face. Decided by
+    the closure-duration log against `no_obstruction_digging`.

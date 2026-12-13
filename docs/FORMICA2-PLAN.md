@@ -82,6 +82,13 @@ These are the choices that would force a rewrite if made late.
   hierarchical by necessity: undisturbed soil and open air are implicit, and
   only voxels near a surface an ant has changed are stored. A mature colony's
   nest is of the order of tens of millions of stored voxels.
+- **Soil depth is 1 m (`SOIL_DEPTH` 1,000 mm).** Any dig that reaches the
+  floor or the sides of the soil block is logged, not prevented (OPEN-DECISIONS
+  D4).
+- **One founding entrance at the arena centre, tunnel-sized:** `ENTRANCE_W`
+  3 mm, swept 2–5 mm (research note 19; OPEN-DECISIONS D2). Extra entrances
+  may emerge where digging breaks through to the surface: they are kept and
+  counted (log column `entrances`), never prevented.
 - **Materials:** air, soil (diggable), rock, loose spoil, glass (undiggable,
   transparent to the viewer).
 - **Nest thickness is a parameter.** The default is the full volume. A thin
@@ -113,8 +120,24 @@ These are the choices that would force a rewrite if made late.
 - A dig removes one pellet of soil, a blob of real pellet volume (a declared
   parameter in mm3, many voxels). Mass is conserved: soil volume is only
   removed by digging and only restored by spoil or fill.
+- **Loads are single real pellets.** A load never stands for many pellets;
+  the extra hauling time comes from the clock (section 3.8; OPEN-DECISIONS D7).
+- **No carry timeout.** A laden ant drops her pellet with a per-second hazard:
+  `DROP_RATE_BASE` 0.025 s⁻¹ plus `DROP_RATE_PER_PELLET` 0.11 s⁻¹ for each
+  pellet she touches, per motion-second, times `activity`; an unladen ant picks
+  up at `PICKUP_RATE_PER_PELLET` 0.029 s⁻¹ per pellet (Khuong et al. 2016,
+  *L. niger*, measured for building; research note 18). Outside, the
+  slope-crest rule (spec 17) still decides where spoil piles form. Drops inside
+  are backfill or relay, picked up again by others.
 - Dropped pellets accumulate into loose spoil voxels that settle to an angle of
   repose by a local cellular rule.
+- **Closures are allowed.** Spoil drops and settling are not tested, and fills
+  have no body-clearance guard: nothing forbids narrowing or sealing a passage.
+  An ant whose way is blocked by loose spoil, fill or collapse digs through it
+  (obstruction digging, spec 07; loose material digs faster than undisturbed
+  soil). Closures are logged with their duration (log column `closures`;
+  OPEN-DECISIONS X6, D8; research note 18). The topology test on digs and fills
+  stays only where a spec needs it for the engine.
 - The crater mound around the entrance is therefore emergent, and cannot
   saturate the way the v1.x per-cell cap did.
 - Backfill takes real spoil, from wherever a pellet is found.
@@ -128,8 +151,12 @@ These are the choices that would force a rewrite if made late.
 - Evaporation and decay are scheduled passes, never per-tick multipliers
   hidden in a rule.
 - Temperature is analytic in v2.0: ambient curve plus surface warmth decaying
-  with depth, as v1.x. Seasonal damping with depth and real heat conduction are
-  a later, separately controlled change (phase 10).
+  with depth, as v1.x, plus the damped soil temperature wave (closed form,
+  research note 15), **on by default** (`soil_wave`; OPEN-DECISIONS X9). v2.0 is
+  therefore not directly comparable with v1.9.2 on anything depth- or
+  temperature-dependent: every comparison with the v1.9.2 reference carries a
+  `soil_wave = off` arm. Real heat conduction remains a later, separately
+  controlled change (phase 10).
 
 ### 3.5 Agents
 
@@ -150,9 +177,19 @@ fn queen (me: &QueenState, senses: &Senses, rng: &mut Rng) -> Action
 - A program reads its own state and its senses. It returns an action
   (move, deposit, pick up, drop, transfer, dig, fill, lay). The engine applies
   actions and resolves conflicts deterministically.
-- `Senses` offers: contact neighbours, field samples at antenna points,
-  substrate within reach, items within reach, local temperature, and the ant's
-  own memory. Nothing else exists to be read.
+- `Senses` offers: contact neighbours (within `CONTACT_R`, 4 mm centre to
+  centre, one radius for every document; OPEN-DECISIONS D5), field samples at
+  antenna points, substrate within reach, items within reach, local
+  temperature, the open-sky read (the share of the upper hemisphere clear for
+  `SKY_HEIGHT`, as spec 18 defines; `SKY_OPEN_FRAC`; OPEN-DECISIONS X11), and
+  the ant's own memory. Nothing else exists to be read.
+- In-nest navigation is memory plus contact marks (OPEN-DECISIONS X17;
+  research note 02, addendum on Heyman et al. 2019): spec 18's place memory, a
+  coarse remembered direction to a few known places, sets the approach;
+  non-volatile, task-specific junction marks read by contact decide entry;
+  gravity gives up and down. Borrowed from *Camponotus fellah* and declared as
+  such, with `place_memory_off` and `junction_marks_off` controls. Spec 18 owns
+  the rule.
 - The ten v1.x states become an explicit state machine with one transition
   table in one place.
 
@@ -170,10 +207,23 @@ fn queen (me: &QueenState, senses: &Senses, rng: &mut Rng) -> Action
 
 ### 3.8 Time
 
-- Fixed motion tick. Development in sim-days. The compression between them
-  (14 motion-seconds per sim-day in v1.x) is one declared parameter.
+- Fixed motion tick. Development in sim-days. The compression between them,
+  `DAY_SECONDS`, is one declared parameter: **3,000 motion-seconds per
+  sim-day** in v2 (14 in v1.x; OPEN-DECISIONS D7). That gives an average ant
+  enough motion time to haul single real pellets at measured *Lasius* dig
+  rates. Every v1.x rate per sim-day on the motion clock is re-derived, never
+  copied: there is 214 times more motion time per sim-day.
+- **The clock is a convergence parameter, like resolution.** Real-time runs
+  (`DAY_SECONDS` 86,400) of founding and the first weeks of digging check that
+  3,000 reproduces nest growth and behaviour; if it does not, the value steps
+  up.
 - The spec records what that compression distorts: it is the forager's search
   budget, and v1.x starved on geometry when it was 6.
+- **Run-time consequence** (estimates, OPEN-DECISIONS D7): one 15-year
+  lifetime at 5,000 workers is about 2–5 weeks on one thread (against 2–4 h at
+  14), about 3–9 days with 8 threads; a 24-run matched experiment is about
+  5–12 weeks on 16 threads. Flagship runs get all threads; ensembles run one
+  thread per run.
 - Timeouts are stated in the clock they belong to. v1.x mixed fixed-second
   timeouts with thermally scaled speed; here each timeout declares whether it
   scales with temperature.
@@ -217,14 +267,14 @@ needs a local replacement, and several need research before a design is chosen.
 | Workers refuse to backfill below a global nest volume | Reads a total | Occupied space is never abandoned space; the slow occupancy signal alone decides | No |
 | Brood pile location is a global average | Steers nurses, diggers and the queen | Contact rules only: nurses are slow to leave brood, isolated items are picked up. An odour field was proposed here and the literature does not support one for this species | Done: `spec/research/04`, spec 19 |
 | Every worker knows where the queen is | Global position | Contact only: her signal is of very low volatility. Attendants are workers slow to leave her; nothing homes on her. A gradient was proposed here and would be invention | Done: `spec/research/03`, spec 19 |
-| Every worker knows where the entrance is | Global position | Outside: her own route memory, then trail, then the home-marking gradient. Inside a dark nest the literature has no answer; the rule there is a declared design choice with two controls | Done: `spec/research/01`, `02`, spec 18 |
-| Nurse senses a food cache 52 cells away | Radius far beyond contact | Memory of where she last found one | No |
+| Every worker knows where the entrance is | Global position | Outside: her own route memory, then trail, then the home-marking gradient. Inside a dark nest: spec 18's place memory sets the approach, junction marks read by contact decide entry, gravity gives up and down; borrowed from *Camponotus fellah* and declared, with `place_memory_off` and `junction_marks_off` controls (decided 2026-12-13, OPEN-DECISIONS X17) | Done: `spec/research/01`, `02` (addendum), spec 18 |
+| Nurse senses a food cache 52 cells away | Radius far beyond contact | Spec 18's place memory (where she last found one) plus junction marks read by contact (decided 2026-12-13, OPEN-DECISIONS X17) | Done: `spec/research/02` addendum |
 | Larder limited to 48 piles, overflow teleports | Global cap | No cap; piles are items like any other | No |
 | Constant fecundity tax for a pheromone nothing reads | Scripted penalty | Removed. No cost of the signal has been measured | Done: `spec/research/03` |
 | Worker eagerness on its own temperature curve | Second thermal scalar | Through `thermal` | No |
 | Food supply on its own temperature curve | Third curve | A declared seasonal phenology, not a function of temperature: aphids crash in midsummer when it is warmest | Done: `spec/research/06` |
 | Established queen cannot starve | Missing mechanism | Her stores obey the same budget as everyone's | No |
-| Spoil haulers never give up; mound saturates | Trap state | Section 3.3, plus exit conditions on every state | No |
+| Spoil haulers never give up; mound saturates | Trap state | Section 3.3: the measured drop hazard (no timeout), the slope-crest rule outside, obstruction digging through closures, plus exit conditions on every state (decided 2026-12-13, OPEN-DECISIONS X6) | Done: `spec/research/18` |
 | Foragers orbit the entrance when cold | Trap state | Arrival is a region, not a point; covered by the dwell invariant | No |
 | Idle ants drift onto the surface with no way home | Missing behaviour | Follows from homing by gradient | No |
 
@@ -331,7 +381,10 @@ Section 6. No engine code.
 7. Snapshots and replay.
 8. Granular spoil.
 9. The 3D topological safety test, with a slab-mode check against the v1.x
-   2D rule on generated cases.
+   2D rule on generated cases, kept only where a spec needs it for the
+   engine: closures are allowed (section 3.3), so it forbids no narrowing or
+   sealing of a passage.
+10. The damped soil wave (`soil_wave`, on by default; section 3.4).
 
 Exit: a world of ants doing a random walk, digging at random and piling spoil,
 replays identically natively and in the browser, and conserves mass.
@@ -360,7 +413,7 @@ target. Each step is also run once in the slab as a diagnostic (section 8).
 | 3c | Foraging, trails, memory, environment | Trails form and decay; no trap states; cold-season occupancy sane |
 | 3d | Larval demand and fetch | Hunger propagates by contact; fetch fire rate reported |
 | 3e | Excavation and spoil | Volume tracks population; mound mass equals digs |
-| 3f | Backfilling | Connectivity never broken; churn against the 2.5% benchmark |
+| 3f | Backfilling | Closures logged with their duration and dug through (obstruction digging); churn against the 2.5% benchmark |
 | 3g | Brood sorting | Egg inside pupa inside larva, as shells; type-blind control collapses |
 | 3h | Sand-glass, larval diapause, overwintering | Double dissociation against the thermal-gate variant |
 | 3i | Senescence and death | Lifetime runs end; nothing immortal |
@@ -402,8 +455,8 @@ Fit free parameters to literature targets with uncertainty, using ensembles and
 a learned surrogate.
 
 ### Phase 10 — Absent biology (open-ended)
-Middens and corpse removal, depth stratification with real soil temperature,
-relocation, alates and nuptial flight, pathogens. Middens first: they are the
+Middens and corpse removal, real heat conduction in the soil (the damped
+soil wave itself is on from v2.0, section 3.4), relocation, alates and nuptial flight, pathogens. Middens first: they are the
 leading explanation for the churn gap.
 
 ### Dependencies
@@ -436,7 +489,7 @@ Run on frozen v1.9.2 through the existing harness, many seeds per arm:
 | Thermal-gate control | onset temperature holds, interval slides | Same, as a rule variant |
 | Entrainment failure | below about 300 days | Same boundary, within one sweep step |
 | Active fraction where entrained | sits on 195/year | Same |
-| Gallery connectivity | never broken | Never broken |
+| Gallery connectivity | never broken | Not a target: closures are allowed and dug through (OPEN-DECISIONS X6). Closures and their durations are reported |
 | Brood budget | closes exactly | Closes exactly, plus sugar, protein and soil budgets |
 | Cells per ant, early | 2.5 to 3.6 | Volume tracks population. The number itself will differ in 3D; the slab diagnostic should land in the v1.x band |
 | Cells per ant, late | ratchets to 86 | **Must not reproduce.** Open defect |
@@ -473,7 +526,13 @@ what keeps lifetime ensembles affordable at a 0.2 mm default.
 ## 9. Invariants checked on every run
 
 - **Budgets:** brood, sugar, protein, soil mass, ant count.
-- **Topology:** every open voxel reachable from the entrance.
+- **Solidity:** no ant or item is ever inside solid.
+- **Closures:** every closure of a passage (by spoil, fill or collapse) is
+  logged with its duration (`closures`); closures are allowed, not failures.
+- **Entrances:** the number of openings to the surface is counted
+  (`entrances`); extra entrances are kept, never prevented.
+- **Soil bounds:** any dig reaching the floor or sides of the 1 m soil block
+  is logged.
 - **State health:** time-averaged occupancy per state; dwell distribution
   per state; flags on declared limits.
 - **Rule health:** fire count per rule against precondition count.
@@ -588,6 +647,7 @@ All free and open source.
 | Building straight in the volume removes the v1.9.2 comparison as a gate | A rebuild error and a genuine 3D effect look the same | The slab diagnostic in section 8; controls as rule variants; nest-architecture targets set from literature in phase 0 |
 | A long build before anything is visible | Loss of momentum | The viewer starts at the end of phase 1 on a random-walk world |
 | Tuning until targets pass | False validation | Targets and tolerances fixed in the spec beforehand |
+| `DAY_SECONDS` 3,000 makes runs long | Run time is weeks per lifetime (about 2–5 weeks on one thread, 3–9 days on 8) and months per matched experiment (about 5–12 weeks for 24 runs on 16 threads); estimates, OPEN-DECISIONS D7 | Two-phase threading with identical results at any thread count; flagship runs on all threads, ensembles one thread per run; resolution and clock convergence studies to run ensembles at the cheapest setting that passes; short real-time runs only for founding and early digging |
 
 ---
 
@@ -599,3 +659,32 @@ All free and open source.
 | New biology to replace global positions (homing, brood odour, queen pheromone) | In scope. Each mechanism is researched and cited before it is designed |
 | Slab first or straight to the volume | Straight to the volume. The slab is a test configuration and diagnostic only |
 | Where it lives | This repository, under the layout in section 5; the v1.x builds move to `controls/` |
+
+### 2026-12-13 decisions
+
+Taken before phase 1; full entries, evidence and arithmetic in
+`spec/OPEN-DECISIONS.md` (Decided section).
+
+- **D5** One contact radius, `CONTACT_R` about 4 mm centre to centre; every
+  v1.x rate re-derived per contact (section 3.6).
+- **D7** `DAY_SECONDS` 3,000 (from 14), single real pellets, real-time
+  (86,400) convergence runs; the clock is a convergence parameter (sections
+  3.3, 3.8, 14).
+- **X11** Open-sky sense: share of the upper hemisphere clear for
+  `SKY_HEIGHT` (section 3.6; spec 18).
+- **X17** In-nest navigation by place memory plus junction contact marks,
+  gravity for up and down; *Camponotus fellah* borrowed and declared; spec 18
+  owns the rule (sections 3.6, 4).
+- **Load drop** Measured *L. niger* drop hazard, no carry timeout;
+  slope-crest rule outside (section 3.3; research note 18).
+- **X6 / D8** Closures allowed and dug through; no body-clearance guard;
+  closures logged; invariant replaced (sections 3.3, 9).
+- **X9** Damped soil wave on by default in v2.0; `soil_wave = off` arm for
+  comparisons with v1.9.2 (section 3.4).
+- **D2** Entrance at the arena centre, `ENTRANCE_W` 3 mm (2–5 swept); extra
+  entrances may emerge and are counted (section 3.1; research note 19).
+- **D3** Queen size from Seifert 1992 (research note 19).
+- **D4** 1 m of soil, floor and side contact logged (section 3.1).
+- **D9** Brood size declared per stage, [C] defaults, swept.
+- **X10** The thermal rate function is `activity` everywhere.
+- **D11** `MARK_STRIP_W` 2.5 mm default, body width swept.

@@ -29,6 +29,9 @@ D45.
 
 **Can wait** — X20–X26; D15, D22, D24, D25, D26, D35, D38, D40, D43, D46–D49.
 
+**Raised 2026-12-13 while applying the decisions** — before phase 1: X27, X28,
+X29, D53; before phase 3: D51, D52, D54; can wait: X30.
+
 **Answered in this pass** — D31.
 
 ---
@@ -1043,6 +1046,109 @@ in `formica.html:351` and the v1.9 changelog (checked by running `buildWorld`).
 - **Documents:** 02, 15.
 - **Note:** `THERM_ZERO` / `THERM_REF` anchors, and Poisson against renewal prey
   arrival, are open questions inside those documents; both can wait.
+
+## Raised while applying the decisions (2026-12-13)
+
+Found by the five passes that wrote the decisions into the specs and plan.
+None is decided.
+
+### X27. Contact for bodies much larger than a worker, and for extended items
+- **Kind:** contradiction.
+- **Documents:** 16 (step 17), 05, 11, 19; D5.
+- **Question:** D5 fixed one `CONTACT_R` of 4 mm, centre to centre. That fits
+  two workers (about 4 mm long). It does not fit the queen (8–11 mm long [?]):
+  a worker touching her gaster can be outside 4 mm of her centre. Nor does it
+  fit food sources with an extent (aphid patch about 10 mm), where spec 05
+  measures from the item's extent. `Q_REACH` (8 mm, spec 11) is a second
+  radius for the queen.
+- **Options:** (a) contact is a gap between body surfaces (capsules), with one
+  value chosen so worker–worker contact stays about 4 mm centre to centre;
+  (b) centre to centre for workers and brood, surface distance for the queen
+  and extended items; (c) one 4 mm centre-to-centre rule everywhere and accept
+  the queen effect.
+- **Recommended:** (a) — one rule that reduces to D5 for workers.
+- **Decide:** before phase 1 (the engine's contact query).
+
+### X28. The rock cap forbids the extra entrances D2 allows
+- **Kind:** contradiction.
+- **Documents:** 01 (step 5a, open question 7), 07, 15; D2.
+- **Evidence:** the rock cap carried from v1.9 covers the whole arena except the
+  entrance seam and is never dug, so no extra entrance can form in the default
+  world. The cap was a v1.x device to keep the seam the only way in, not
+  biology; *L. neoniger* colonies add entrances as they forage (note 19).
+- **Options:** (a) remove the cap (soil to the surface), so entrances can open
+  anywhere; (b) a diggable cap (a harder surface crust); (c) keep the cap and
+  drop the "extra entrances may emerge" part of D2.
+- **Recommended:** (a) or (b); (c) undoes an owner decision.
+- **Decide:** before phase 1 (world geometry).
+
+### X29. Place memory is a direction the engine computes
+- **Kind:** contradiction (principle).
+- **Documents:** 18 (cue E), 03, 06; proposed lesson
+  `no_ant_knows_a_coordinate`.
+- **Evidence:** X17's place memory gives the ant a coarse sector toward a
+  remembered place, which the engine computes from stored positions. The
+  *C. fellah* study shows ants remember several places but not how (note 02);
+  path integration fits only 52% of its returns.
+- **Options:** (a) accept it as a declared engine-supplied sense, with the
+  `place_memory_off` control, and word the lesson to allow it; (b) derive the
+  direction from something the ant could hold herself (e.g. a remembered
+  sequence of turns at junctions — "motor learning", one of the study's
+  candidates).
+- **Recommended:** (a) for v2.0, with (b) as a later variant.
+- **Decide:** before phase 1 (it is a sense the engine provides).
+
+### X30. `lessons.md` rows that contradict the decisions
+- **Kind:** contradiction.
+- **Documents:** `lessons.md` (`fill_never_breaks_connectivity`,
+  `no_global_brood_centroid`); X6, D8, X20.
+- **Recommended:** reword when `lessons.md` is next edited (with the Appendix A
+  names). Not edited in this pass.
+- **Decide:** can wait.
+
+### D51. Can ants tell fill from undisturbed soil?
+- **Documents:** 07 (obstruction digging, open question 11), 08, 17; D35.
+- **Question:** obstruction digging assumes a blocked ant can tell loose spoil
+  or fill from undisturbed soil by contact. If fill is consolidated and
+  indistinguishable (D35 is open), filled passages are never dug through.
+- **Options:** (a) fill stays loose spoil until re-consolidated over a FREE
+  time; (b) a digger's mark on fill (D35 option a) marks it as recent;
+  (c) an obstructed ant digs any soil.
+- **Recommended:** decide with D35; (b) reuses its mechanism.
+- **Decide:** before phase 3.
+
+### D52. Behavioural rates written per sim-day under the new clock
+- **Documents:** 06 (`PDRIVE_DECAY`), 11 (`Q_SOLICIT_DECAY`), 07
+  (`DIG_REFRACT`), 14 (`COLD_MEMORY_DECAY`), 03 (trip-start rates); D7.
+- **Evidence:** at 3,000 motion-seconds per sim-day, a decay of 1.1 per sim-day
+  is 0.00037 per motion-second (0.079 at 14); `DIG_REFRACT` carried in
+  sim-days would cap a digger at about 1.8 digs per sim-day against 96–288
+  measured; one beg would stay readable for about 2,100 motion-seconds.
+- **Question:** which behavioural rates move to the motion clock, and from what
+  evidence are they re-derived?
+- **Recommended:** every behaviour rate on the motion clock; physiology stays
+  per sim-day (spec 14's split). Re-derive each against its owner's target.
+- **Decide:** before phase 3.
+
+### D53. Open sky: hemisphere about world up or about the surface normal?
+- **Documents:** 18 (cue D), 16 (step 20); X11.
+- **Options:** (a) world up (gravity), so an ant on a wall under an overhang
+  reads covered; (b) her surface normal.
+- **Recommended:** (a) — "sky" is above, and gravity is already a sense.
+- **Decide:** before phase 1.
+
+### D54. Brood thresholds with sized items
+- **Documents:** 10 (`BROOD_SETTLED`, 3D notes), 16; D9.
+- **Question:** with larvae and cocoons about 4 mm long, "4 others within
+  4.5 mm" may be unreachable. The threshold part of D9 was not decided.
+- **Recommended:** restate `BROOD_SETTLED` as a covered share of the surface
+  around the item, swept.
+- **Decide:** before phase 3.
+
+Also noted, not separate decisions: the new clock gives a forager about 97 trips
+per sim-day (v1.x 0.45), so v1.x's "transport binds before supply" may reverse
+(spec 15; measure it, do not tune it back); spec 03's winter `DORMANT_T`
+arithmetic was done without the soil wave and needs redoing.
 
 ---
 

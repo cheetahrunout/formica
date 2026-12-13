@@ -44,18 +44,30 @@ voxel; all lengths are millimetres.
 3. An ant is a capsule of length `BODY_LEN` and radius `BODY_R`, with a
    continuous position on the surface, a heading in the tangent plane there,
    and the surface normal as her up.
+   The queen's capsule radius is `QUEEN_BODY_R` plus `QUEEN_GASTER_ALLOW`
+   (document 01, from research note 19; decided 2026-12-13, OPEN-DECISIONS
+   D3). Her capsule length is not set by any note (knowledge base 8 to
+   11 mm `[?]`).
 4. She fits where her capsule fits. A gap narrower than `2 * BODY_R` is
    impassable; she deflects as from a wall.
+4a. **Brood items are bodies of declared size.** Each egg, larva and cocoon
+   has a length by stage: `EGG_LEN`, `LARVA_LEN` (growing from 1 to 4 mm),
+   `COCOON_LEN` (decided 2026-12-13, OPEN-DECISIONS D9; document 10 owns the
+   values and the shape). The enclosure test and resting on surfaces use
+   that size, not a point; contact (step 17) stays centre to centre.
 5. Ants do not collide with each other in 2.0. Density is sensed (step 17).
    Tunnels are real widths, so the absence of collisions is now a visible
    simplification and is stated as one.
 
 ### Moving
-6. Each tick she advances `speed * activity_rate(T) * dt` along her heading,
+6. Each tick she advances `speed * activity(T) * dt` along her heading,
    staying at standing height above the surface. Where the surface curves, her
    heading is carried along it, so she walks up a wall, across a ceiling or
    over an edge without a special case.
 7. If the way ahead is blocked for her body, she turns by a random angle.
+   Where the block is loose spoil, fill or collapse across her way, document
+   07's obstruction digging decides whether she digs through it instead
+   (OPEN-DECISIONS X6/D8).
 8. If the surface under her is removed (dug away, or spoil that slid), she
    falls to the first surface below and continues. A fall has no cost unless
    evidence is found that it should.
@@ -71,7 +83,7 @@ voxel; all lengths are millimetres.
 
 ### Steering
 13. Turning toward a sensed direction is a rate in radians per motion-second,
-    multiplied by the same activity rate as speed. The turning circle is the
+    multiplied by the same `activity(T)` as speed. The turning circle is the
     same size at every temperature.
 14. Arrival is a region or a sense, never a point (document 18).
 15. Wandering adds a zero-mean perturbation to heading, in a form that gives
@@ -81,14 +93,22 @@ voxel; all lengths are millimetres.
 16. Antennal samples are taken at three points `SENS_D` ahead along the
     surface: straight ahead and at plus and minus `SENS_A`. Fields are read
     there, at the field's own resolution.
-17. Contact sensing returns the ants and items whose bodies are within
-    `CONTACT_R` of hers. Density is that count over the surface area within a
+17. Contact sensing returns the ants and items whose centres are within
+    `CONTACT_R` (4 mm, centre to centre; one value for every document,
+    decided 2026-12-13, OPEN-DECISIONS D5) of her centre. Rates that v1.x
+    tuned at its longer reach are re-derived per contact in their own
+    documents, never copied. Density is that count over the surface area within a
     declared radius, counted by id and never by subtracting herself.
 18. "The way ahead is full" is one sense with one definition, used by both
     movement and the dig rule (document 07): the density of ants in a declared
     region in front of her.
 19. Every sensing call takes a radius and fails if it exceeds the declared
     maximum for that sense.
+20. **Open sky** is an environment read, not a contact sense (decided
+    2026-12-13, OPEN-DECISIONS X11): the share of the upper hemisphere above
+    her along which no solid lies within `SKY_HEIGHT`, compared with
+    `SKY_OPEN_FRAC`, exactly as document 18 defines it (glass counts as
+    solid). This document supplies only the geometry query.
 
 ## What should emerge
 Nothing at the colony level by itself. What must hold:
@@ -117,31 +137,40 @@ From `research/16-movement-in-3d.md`, with how each source was accessed.
   following in vertical tunnels. None is built in.
 - Worker length about 4 mm (research note 16, source 10).
 - Walking speed: v1.x `SPEED` is 44 px per motion-second. At 2.5 mm per cell
-  that is 22 mm per motion-second `[FREE]`; it was chosen with `DAY_SECONDS`
-  as the search budget and has not been compared with a measured speed.
+  that is 22 mm per motion-second `[FREE]`; it was chosen with v1.x's
+  `DAY_SECONDS` (14) as the search budget and has not been compared with a
+  measured speed. v2 sets `DAY_SECONDS` to 3,000 (OPEN-DECISIONS D7). Our
+  arithmetic, not run: at `activity` 1 a sim-day is then 66 m of path
+  (3,000 × 22 mm) against 308 mm in v1.x, 214 times more; the budget is no
+  longer what limits search, so `SPEED` is free to be compared with a
+  measured speed.
 
 ## Parameters
 | Name | v1.x value | v2 value | Unit | Class |
 |---|---|---|---|---|
 | `BODY_LEN` *(new)* | none | 4 | mm | E, approximate |
+| `QUEEN_BODY_R`, `QUEEN_GASTER_ALLOW` | none | see document 01 | mm | E (note 19) plus FREE |
+| `EGG_LEN`, `LARVA_LEN`, `COCOON_LEN` | none (points) | owned by document 10 (0.5; 1 to 4 with growth; about 4) | mm | C (note 19), swept |
 | `BODY_R` *(new)* | none | to be set from worker width | mm | FREE until sourced |
 | `SPEED` | 44 px/s | 22 | mm per motion-second | FREE |
 | `TURN` | 3.4 per second | 3.4 | radians per motion-second, activity-scaled | FREE |
 | `WANDER` | 2.3 | tick-independent form | heading diffusion | FREE |
 | `SENS_D` | 9 px | 4.5 | mm | FREE |
 | `SENS_A` | 0.62 rad | 0.62 | rad | FREE |
-| `CONTACT_R` *(new)* | 25 to 45 px in v1.x rules | to be set near body length | mm | FREE |
+| `CONTACT_R` *(new)* | 25 to 45 px in v1.x rules | 4, centre to centre | mm | FREE; decided (owner, OPEN-DECISIONS D5) |
+| `SKY_HEIGHT`, `SKY_OPEN_FRAC` | none | owned by document 18 | mm; share | FREE |
 | `SLOPE_SLOW_ANGLE`, `SLOPE_SLOW_K` *(new)* | none | from the 60 degree result | degrees, factor | ? |
 | `GEOM_RES` *(new)* | 5 px cell | 0.2 | mm | declared, with convergence study |
 
 ## Senses used
 None of its own. It provides the geometry for every other subsystem's senses:
-antennal samples at `SENS_D` = 4.5 mm, contact at `CONTACT_R`.
+antennal samples at `SENS_D` = 4.5 mm, contact at `CONTACT_R` = 4 mm centre
+to centre, and the open-sky geometry query up to `SKY_HEIGHT` (document 18).
 
 ## Stores and budgets
 - **Ant count.** Movement never creates or destroys an ant.
 - **Enclosure.** Solid may not be placed where any part of an ant's body or a
-  brood item is. The test is by id over the bodies in that space.
+  brood item (at its declared size, step 4a) is. The test is by id over the bodies in that space.
 
 ## States and exits
 None of its own. It guarantees what every state's exit depends on: an ant
@@ -187,5 +216,7 @@ Not an emergence claim, so no rule variant beyond the slope variant in step
 3. Body-to-body exclusion in tunnels: deferred; decide after the first
    excavation runs show whether its absence distorts tunnel width.
 4. Whether a fall should have any cost: default none.
-5. Brood items and food rest on surfaces like ants (proposed: yes), so they
-   are supported, can fall, and are found by the same contact sense.
+5. Brood items and food rest on surfaces like ants (proposed: yes; document 01
+   step 16 builds them so), so they are supported, can fall, and are found by
+   the same contact sense. Item size: decided 2026-12-13 (OPEN-DECISIONS D9):
+   declared size per brood stage, values in document 10 (step 4a).

@@ -75,6 +75,11 @@ shorter than the active `GLASS_LEN`.
 ## The v2 rule
 State on the queen: `glass` (sim-days), `chill` (chill units), `dormant`.
 `T_season` is the temperature the chilling curve reads; see *Senses used*.
+For v2.0 it is ambient, as v1.x (OPEN-DECISIONS D20, option (a) for v2.0; the
+rest of D20 is open). The damped soil wave (`soil_wave`) is on by default in
+v2.0 (OPEN-DECISIONS X9); it changes her local temperature, not `T_season`
+(document 02 step 13), so this clock reads no depth while everything she does
+on local temperature does (step 8; *3D notes*).
 
 1. At founding `glass = Q_GLASS0`, `chill = 0`, `dormant = false`.
 2. While not dormant, in every phase, founding included:
@@ -109,6 +114,11 @@ State on the queen: `glass` (sim-days), `chill` (chill units), `dormant`.
 - A dormant queen pays upkeep (step 8). In v1.9.2 her dormancy is free apart
   from ageing, so a warm winter costs her half of what the source claims
   (document 11). This changes what the warm arm measures.
+- Comparability. With `soil_wave` on by default, v2.0 is not directly
+  comparable with v1.9.2 on anything depth- or temperature-dependent
+  (OPEN-DECISIONS X9). The clock itself is not (it reads `T_season`), but the
+  thermal stop, her ageing and her upkeep are. Every v1.9.2 figure in
+  *What should emerge* is a v2 target only against a `soil_wave = off` arm.
 - `termRate` moves into the thermal module as a second named curve. The plan
   says one thermal curve for every rate; chilling cannot be the activity curve
   (it peaks cold), so this needs to be accepted as the one exception
@@ -182,6 +192,17 @@ Separate what the rule asserts from what was found.
   result.
 - The thermal-gate control is measured the same way, so the two arms share one
   definition.
+- With `soil_wave` on, the thermal stop and the control read local
+  temperature at her depth, which lags `T_season` by up to 26 to 31 days at
+  1 m and swings about 0.6 as far (research note 15). So the share of onsets
+  attributed to the thermal stop, and the control's onset temperature when
+  expressed in `T_season`, now depend on where she sits. Her depth at onset is
+  logged with every event, and the v1.9.2 sweep is repeated in a
+  `soil_wave = off` arm for comparison.
+- Rescaled years with the wave: `DAMP_DEPTH` grows with the square root of
+  `YEAR` (document 02 step 10), so rescaling the year also reshapes the depth
+  profile. The rescale experiment states this; the double dissociation as
+  measured in v1.9.2 (no depth term) is reproduced in the `off` arm.
 
 **Not claims:** 300 days is not an optimum (it is the largest duty cycle that
 entrains); nothing here is a lifetime result (2.7 to 5 cycles, not matched on
@@ -242,8 +263,9 @@ cycles lived).
 
 `T_season` is an environment read, which the one rule allows. It is not a
 temperature she could measure where she sits: in v1.x nothing in the world is
-at `ambient`. v2.0 keeps the read so the measured results stay comparable, and
-declares it. Document 13 sets out what would replace it; the decision is shared
+at `ambient`. v2.0 keeps the read (OPEN-DECISIONS D20, option (a) for v2.0),
+and declares it, so the clock's timing stays comparable with v1.9.2 even with
+the soil wave on; what reads local temperature does not. Document 13 sets out what would replace it; the decision is shared
 (*Open questions* 6).
 
 ## Stores and budgets
@@ -288,24 +310,44 @@ Not in `lessons.md`: `founding_year_excluded_from_steady_state`,
 - The rule has no geometry, so the interval and the dissociation are expected
   to hold in the slab and the volume alike. A failure in the slab means the
   rule is wrong (plan section 8).
-- `T_season` is where geometry enters. With the damped annual wave of research
-  note 15, a queen at 1 m sees about 0.6 of the surface swing a month late, and
-  a deep chamber stays near the annual mean (16 C in the default season), where
-  the termination rate is 0.135 per day and 55 units take about 407 days. A
+- `T_season` is where geometry would enter if chilling read her soil
+  (OPEN-DECISIONS D20 option (c); not decided). With the damped annual wave of
+  research note 15, now on by default (X9), a queen at 1 m sees about 0.6 of
+  the surface swing a month late. A chamber held near the annual mean (16 C in
+  the default season) would chill at 0.135 per day and take about 407 days for
+  55 units; at the 1 m floor the winter minimum is about 10 C (D20). A
   founding queen 25 mm down (the v1.x cavity depth on the new basis) sees
   essentially the surface wave; her v1.x offset from `ambient` is the static
   `SURF_WARM` term, not damping. Reading a surface scalar from a deep chamber
   has no physical account. Document 13 has the same problem and the same
   decision.
 - Where the queen sits in a volume changes her local temperature, hence
-  `DIAPAUSE_T`, her ageing and her upkeep, but not this clock.
+  `DIAPAUSE_T`, her ageing and her upkeep, but not this clock. With the wave
+  on by default, consequences, our arithmetic from document 02 step 12, not a
+  run:
+  - Spring: she is woken by `T_season` crossing `WAKE_T` (12 C), but lays only
+    when her own soil passes `DIAPAUSE_T` (14 C). Deep soil lags, so a deep
+    queen has a gap between reactivation and first egg that grows with depth
+    (up to about a month at 1 m); at the founding chamber (25 mm) there is
+    none measurable.
+  - Autumn: deep soil stays warm longer, so a deep queen's thermal stop comes
+    later and more onsets are attributed to the clock.
+  - Winter: at 1 m her soil is about 10 C at the minimum, against 7 C at the
+    surface; both are at or below `THERM_ZERO`, so her winter ageing and
+    upkeep stay on the `THERM_LO` floor either way.
+  - The warm arm at a constant temperature is unchanged: the wave of a
+    constant surface is that constant (document 02 step 9).
 
 ## Control
 Rule variant *thermal-gate dormancy* (the v1.1 rule): no `glass`, no `chill`.
 She is halted exactly while her local temperature is below `DIAPAUSE_T`, and
 larvae carry no diapause state (document 13). Prediction, as measured in the
 frozen v1.1 build: onset temperature holds, the interval slides with the year,
-and it entrains at every year length. If the variant and the sand-glass cannot
+and it entrains at every year length. With `soil_wave` on (the v2.0 default)
+the variant's halt reads the damped, delayed soil at her depth, so its onset
+temperature holds on local temperature, not on `T_season`; it is run in both
+`soil_wave` arms, and only the `off` arm is compared with the frozen v1.1
+figures. If the variant and the sand-glass cannot
 be told apart under rescaled years, measured on the last egg, the claim of an
 endogenous clock fails.
 
@@ -330,11 +372,16 @@ endogenous clock fails.
    accept it.
 5. **`GLASS_LEN` has no source for 195.** The mechanism is cited, the number is
    not. Literature on the length of the active period, by latitude.
-6. **Ambient or chamber for chilling, and `WAKE_T` against what.** 12 C is
-   calibrated to `ambient`, which is 6 C under the v1.x surface; any change to
-   `T_season` moves it. Chamber chilling failed in v1.8 because nurses held
-   brood warm (document 13); with the damped wave (research note 15) a deep
-   chamber may not chill within a year. Shared with document 13.
+6. **Ambient or chamber for chilling, and `WAKE_T` against what.** For v2.0:
+   ambient (OPEN-DECISIONS D20, option (a)). The rest is open: D20 recommends
+   re-deciding with option (c), soil temperature at her depth, now that the
+   wave is on (X9 asks for D20 to be revisited), using document 13's measured
+   brood chill sums. 12 C is calibrated to `ambient`, which is 6 C under the
+   v1.x surface; any change to `T_season` moves it. Chamber chilling failed in
+   v1.8 because nurses held brood warm (document 13); with the wave, at the
+   1 m floor the winter minimum is about 10 C, where the termination rate is
+   about 0.43 per day against 0.82 at 7 C (OPEN-DECISIONS D20, arithmetic).
+   Shared with document 13.
 7. **The warm arm's definition.** At a constant 22 C from founding the colony
    never becomes a colony, at floor 0.03 or 0.10, so the lifetime pair compares
    a colony with a founding failure. Floor 0.25 is unmeasured over a lifetime.

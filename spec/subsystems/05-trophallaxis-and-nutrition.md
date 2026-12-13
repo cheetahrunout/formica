@@ -179,7 +179,8 @@ only as the two gates above.
 13. In contact with a sugar source, a forager takes
     `min(CROP_MAX - crop, amount available)`, if that exceeds `INTAKE_MIN`.
     A source is an object with an extent on a surface (document 15); "in
-    contact" means her body within `CONTACT_R` of it. The v1.x patch radii
+    contact" means her body within `CONTACT_R` of it (contact with an
+    extended object is open: OPEN-DECISIONS X27). The v1.x patch radii
     (20 px = 10 mm aphids, 11 px = 5.5 mm prey) are the sources' extents, not
     sense radii.
 14. In contact with prey, a forager without a carried item takes one piece as a
@@ -296,7 +297,7 @@ at v1.0 and reports no test.
 | `FAT_FROM` | 0.38 | same | crop | FREE |
 | `Q_CROP` | 2.5 | same | crop | FREE (document 11) |
 | `LARDER_PER_CARRY` | 3 | same | meals per piece | FREE |
-| `CONTACT_R` | 12 px cells in a 3 x 3 block; 26 px queen | document 16, near `BODY_LEN` 4 mm | mm | FREE |
+| `CONTACT_R` | 12 px cells in a 3 x 3 block; 26 px queen | 4 mm centre to centre (decided, OPEN-DECISIONS D5; document 16) | mm | FREE |
 | `TROPH_MIN_CROP` *(new; `LITERAL_troph_min_crop`)* | 0.02 | 0.02 | crop | FREE |
 | `STARVE_RATE` *(new; `LITERAL_starvation_death_rate`)* | 0.020 | 0.020 | per sim-day at activity 1 | FREE |
 | `INTAKE_MIN` *(new; `LITERAL_min_sugar_take`)* | 0.01 | 0.01 | crop | FREE |

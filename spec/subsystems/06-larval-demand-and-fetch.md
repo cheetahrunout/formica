@@ -154,9 +154,11 @@ All references are `formica.html`. The tick is fixed at `dt = 1/60` s
 8. If she carries a meal, she feeds it. Done.
 9. Else if a meal item (cached prey unit or trophic egg) lies within
    `CONTACT_R` of her, she picks it up and feeds it. She records this place as
-   her **cache memory** with confidence 1.
+   her **cache memory** with confidence 1: a place of kind `food` in document
+   18's place memory (part E).
 10. Else if she has a cache memory with confidence above `MEM_TRUST`, she
-    records the larva's place as her **return memory** and enters state 8.
+    records the larva's place as her **return memory** (a place of kind
+    `brood`, document 18 part E) and enters state 8.
 11. Else she gains `PDRIVE_GAIN` once, for this contact event. The gain is per
     event and never multiplied by tick length (lesson
     `per_tick_reroll_does_not_change_a_probability`).
@@ -164,9 +166,11 @@ All references are `formica.html`. The tick is fixed at `dt = 1/60` s
     state, refreshes her cache memory.
 
 ### State 8, fetch
-13. She walks to her cache memory using the in-nest steering of document 18
-    (home and forager marks). Document 18 offers no in-nest route memory, so
-    in practice she retraces her own recent path; see *Open questions* 4.
+13. She walks to her cache memory by document 18 step 13: the coarse
+    direction from spec 18's place memory sets her approach, and `food`
+    junction marks, read by contact, decide which passage she enters; gravity
+    gives up and down. She does not retrace a path: no in-nest path memory
+    exists (decided 2026-12-13, OPEN-DECISIONS X17).
 14. On arrival (a region of radius `CONTACT_R`, document 16 step 14), if a
     meal item is within contact she takes it and enters state 9.
 15. If none is there, confidence is multiplied by `MEM_DECAY`, she gains
@@ -174,7 +178,8 @@ All references are `formica.html`. The tick is fixed at `dt = 1/60` s
 16. On `FETCH_TMAX` she returns to state 0 with memory unchanged.
 
 ### State 9, deliver
-17. She walks to her return memory. It is a place, not a handle on a larva.
+17. She walks to her return memory by document 18 step 13, with `brood`
+    junction marks. It is a place, not a handle on a larva.
 18. On arrival, or on any contact with a begging larva on the way, she feeds a
     begging larva in contact (step 7).
 19. If she arrives and none begs, or on `FETCH_TMAX`, she puts the meal down
@@ -191,7 +196,13 @@ All references are `formica.html`. The tick is fixed at `dt = 1/60` s
     begging larvae with no meal in reach, the expected gain rate exceeds the
     decay rate: `PDRIVE_GAIN x (step-11 events per motion-second) >
     PDRIVE_DECAY / DAY_SECONDS`. `PDRIVE_GAIN` is swept subject to this
-    inequality; a value that violates it reproduces the v1.9.2 fault.
+    inequality; a value that violates it reproduces the v1.9.2 fault. At
+    `DAY_SECONDS` 3,000 (OPEN-DECISIONS D7) the right side is
+    1.1 / 3,000 = 0.00037 per motion-second, against 0.079 at v1.x's 14
+    (arithmetic). The bound is about 214 times lower, but encounter rates per
+    motion-second are not changed by the clock, so the inequality is easier to
+    meet than in v1.x; it must still be checked with `NURSE_RATE` re-derived
+    for `CONTACT_R`.
 
 ## What should emerge
 - **Protein foraging tracks larval demand** with no ant knowing the larval
@@ -243,6 +254,11 @@ All references are `formica.html`. The tick is fixed at `dt = 1/60` s
   source comment (`:1635-1638`), no citation. `[unverified]`, so not in the rule.
 - Worker length about 4 mm (`BODY_LEN`, document 16; note 16); the basis for
   `CONTACT_R`.
+- Fetch navigation (steps 13 and 17) is borrowed from *Camponotus fellah*:
+  memories of several places set the approach and surface marks read by
+  contact decide corridor entry `[E, other genus]` (research note 02,
+  addendum, source 14; document 18). Nothing comparable is known for
+  *Lasius*.
 
 ## Parameters
 | Name | v1.x value | v2 value and unit | Class |
@@ -281,7 +297,8 @@ in real units. Neither is carried over. Other literals: pile cap 48
 |---|---|
 | Contact: brood items, whether a larva begs, meal items | `CONTACT_R` (document 16), about 4 mm |
 | Contact: the queen, and whether she begs (document 11) | `CONTACT_R` |
-| Own memory: cache place and confidence, return place | none |
+| Own memory: cache place and confidence, return place | none; as places in document 18's place memory, which gives her only a coarse direction to each |
+| Junction marks `food` and `brood` (document 18 part F) | antennal samples, touching the surface (document 18) |
 | Own state: age, `hp`, inside (document 18) | none |
 | Local temperature (larva, through `thermal`) | at the item |
 
@@ -339,12 +356,17 @@ death in state 9).
   at the first accepting contact, which for prey is a brood item or cache. The
   larva-to-meal distance is therefore emergent, and it decides whether fetch
   matters. Unknown until run.
-- Returning to a remembered place inside a dark nest has no in-nest memory
-  mechanism in document 18 (route memory is recorded only outside, in light).
+- Returning to a remembered place inside a dark nest uses document 18's
+  place memory and junction marks (step 13); route memory stays outside, in
+  light. Whether a coarse direction plus marks reaches a cache in another
+  chamber of a deep nest is unknown until run.
 
 ## Control
 - `no_fetch`: step 10 is skipped; step 11 applies instead. Falsifies "fetch
   reduces stalling".
+- Document 18's `place_memory_off` and `junction_marks_off`, read on the fetch
+  measures under *What should emerge* (fetches completed, abandoned by cause,
+  path length).
 - `no_contact_signal`: steps 11 and 15 never raise `pd`. If protein trips and
   emergence are unchanged, demand is not propagating by larval contact.
 - `no_queen_signal`: the queen-bout source of step 22 never raises `pd`.
@@ -361,10 +383,9 @@ death in state 9).
    constraint of step 23.
 3. **Which begging larva is fed.** Random (the rule) or largest in contact
    (v1.x). Needs a source for brood triage; until then it is a variant.
-4. **Navigation to a remembered place inside the nest.** Document 18 has no
-   in-nest route memory and records waypoints only in light. If none is added,
-   fetch is limited to retracing her own recent path, and step 13 must say how
-   long that path memory is.
+4. **Navigation to a remembered place inside the nest.** Decided 2026-12-13
+   (OPEN-DECISIONS X17): document 18's place memory plus junction marks
+   (steps 13 and 17); fetch is kept.
 5. **Do diapausing larvae beg?** Step 2 says no, following document 13 step 4.
 6. **`CONTACT_R`.** This document earlier proposed 1.0 cm; on the new basis
    that is 10 mm, two and a half body lengths, and is withdrawn. Document 16

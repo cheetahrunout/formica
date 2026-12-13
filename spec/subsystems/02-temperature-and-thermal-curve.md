@@ -134,10 +134,15 @@ Depth `z` is in mm below the underside of the cap, zero at and above it.
    - `ambient(day)`, the season: `TMEAN + TAMP*cos(2*pi*(day - PEAK)/YEAR)`,
      or the constant `AMBIENT_FIXED` in a warm scenario. This is the scalar
      documents 12 and 13 call `T_season`.
-   - `local(position, day) = ambient(day) + SURF_WARM*exp(-z/SOIL_TAU) - NEST_OFFSET`,
-     with `NEST_OFFSET` applied only below the cap. `SOIL_TAU` is 35 mm (v1.x
-     14 cells), so the founding chamber at `FOUND_DEPTH` 25 mm (document 01)
-     reads ambient +2.14, as in v1.9.2.
+   - `local(position, day) = ambient_at(z, day) + SURF_WARM*exp(-z/SOIL_TAU) - NEST_OFFSET`,
+     with `NEST_OFFSET` applied only below the cap. `ambient_at` is the damped
+     soil wave of step 9, **on by default in v2.0** (`soil_wave`; decided
+     2026-12-13, OPEN-DECISIONS X9). In the `soil_wave = off` arm
+     `ambient_at(z, day) = ambient(day)` at every depth, as in v1.9.2.
+     `SOIL_TAU` is 35 mm (v1.x 14 cells), so the founding chamber at
+     `FOUND_DEPTH` 25 mm (document 01) reads ambient +2.14 in the off arm, as
+     in v1.9.2, and within the wave's damping at 25 mm (step 12: amplitude
+     0.99, lag under a day) with it on.
    - Both are analytic; no temperature field is stored (plan 3.4).
 2. **The scenario is configuration.** Seasonal or constant is set in the
    experiment file and written to the run manifest. Nothing changes it mid-run
@@ -198,15 +203,16 @@ Depth `z` is in mm below the underside of the cap, zero at and above it.
 8. **Lint.** Subtracting, comparing or scaling a temperature outside `thermal`
    fails the build.
 
-**Proposal, not the default: the damped soil wave** (variant `soil_wave`, off
-in v2.0).
+**The damped soil wave** (switch `soil_wave`, **on by default in v2.0**;
+decided 2026-12-13, OPEN-DECISIONS X9).
 
-9. With `soil_wave` on, the seasonal part of `local` is replaced by the
-   conduction solution for a sinusoidal surface over uniform soil (research
-   note 15, source 1):
+9. With `soil_wave` on, the seasonal part of `local` is the conduction
+   solution for a sinusoidal surface over uniform soil (research note 15,
+   source 1):
    `ambient_at(z, day) = TMEAN + TAMP*exp(-z/DAMP_DEPTH)*cos(2*pi*(day - PEAK)/YEAR - z/DAMP_DEPTH)`,
    and `local = ambient_at(z, day) + SURF_WARM*exp(-z/SOIL_TAU) - NEST_OFFSET`.
-   At `z` = 0 and in a constant scenario it equals the v2.0 default exactly.
+   At `z` = 0, and in a constant scenario at any depth, it equals the
+   `soil_wave = off` arm exactly.
 10. `DAMP_DEPTH = sqrt(SOIL_DIFFUSIVITY * YEAR_seconds / pi)`, with
     `YEAR_seconds = YEAR * 86,400` because a sim-day is a real day of
     development time. At `SOIL_DIFFUSIVITY` 0.5 x 10^-6 m2/s and `YEAR` 365 it
@@ -223,27 +229,32 @@ in v2.0).
     0.99, lag under a day); at 0.2 m amplitude about 0.91 and lag about 5 days;
     at 1 m, the soil floor, amplitude 0.58 to 0.64 and lag 26 to 31 days, so
     the floor swings about 10 to 22 C instead of 7 to 25 C and is warmer than
-    the surface in winter. Below about 70 mm the v2.0 field is colder than
-    ambient all year (step 1); with the wave, deep soil is warmer than the
+    the surface in winter. Below about 70 mm the `soil_wave = off` field is
+    colder than ambient all year (step 1); with the wave, deep soil is warmer than the
     surface in winter and cooler in summer, the gradient reversing twice a
     year (note 15).
 13. Chilling keeps reading `T_season` until documents 12 and 13 decide
     otherwise. The wave changes `local` only.
 
-**Why it is a proposal.** Plan 3.4 keeps v2.0 analytic and undamped, and
-defers seasonal damping with depth to phase 10 together with real heat
-conduction. Note 15 recommends splitting them: the wave is closed-form, costs
-nothing, and is the only sourced driver for the depth questions of phase 6
-(notes 11 and 14: with the v2.0 field no downward winter migration can emerge).
-Both positions are recorded; the tension is open question 5. Building the
-function in phase 1 with the switch off satisfies both until it is decided.
+**Why it is on by default.** The owner decided it (X9). The wave is
+closed-form, costs nothing, and is the only sourced driver for the depth
+questions of phase 6 (notes 11 and 14: without it no downward winter migration
+can emerge). Real heat conduction stays in phase 10 (plan 3.4). The cost is
+comparability: v2.0 is not directly comparable with v1.9.2 on anything depth-
+or temperature-dependent, so every comparison with the reference ensemble
+runs a `soil_wave = off` arm (*Control*). OPEN-DECISIONS asks for D15 and D20
+to be revisited in that light; this document does not decide them.
 
 **Differences from v1.9.2, declared:**
+- The annual swing is damped and delayed with depth (`soil_wave` on, step 9);
+  v1.9.2 applies the full swing at every depth. The `soil_wave = off` arm
+  restores v1.9.2's depth profile.
 - Activity reads local temperature, not ambient. With `SURF_WARM` 6 the arena
   runs 6 C above ambient and the founding chamber 2.14 C above, so foragers are
   faster in summer than in v1.9.2 (cap 1.25 at an ambient of 24) and the nest
   leaves the 0.25 floor earlier in spring. The variant `activity_input =
-  ambient` reproduces v1.9.2 and is run alongside to attribute the change.
+  ambient` with `soil_wave = off` reproduces v1.9.2 and is run alongside to
+  attribute the change.
 - Eagerness loses its own ramp (0.0625 at the 7 C minimum) and inherits
   `THERM_LO` 0.25, so midwinter departures are about four times likelier than
   in v1.9.2 unless the cold turn-back fires (document 14; open question 3).
@@ -261,7 +272,7 @@ function in phase 1 with the switch off satisfies both until it is decided.
 - **Rate consistency.** Path length per trip, turning circle, and transfers per
   mm walked are independent of temperature. Measured directly; v1.9.2 fails all
   three.
-- **With `soil_wave` on only:** the mean depth of brood and nurses follows the
+- **With `soil_wave` on (the default), and absent in the off arm:** the mean depth of brood and nurses follows the
   soil temperature profile through the year (note 14, other genus, direction
   only), and chamber centroids sit deeper under a hotter surface (note 14, *L.
   niger*, 76 / 131 / 169 mm for 22 / 36 / 48 C daytime surfaces). Requires
@@ -328,9 +339,9 @@ function in phase 1 with the switch off satisfies both until it is decided.
 | `CHILL_DECAY_K` | 5 | same | C | FREE |
 | `CHILL_WARM_FLOOR` | 0.10 | same; binds at 22 C only above 0.041 | chill units per sim-day | FREE, swept 0.03 to 0.25 |
 | `CHILL_COLD_RATE` (`LITERAL_termrate_extreme_cold`, `:1683`) | 0.6 | same | chill units per sim-day | FREE |
-| `SOIL_DIFFUSIVITY` *(new)* | none | 0.5 x 10^-6; swept 0.35 to 0.8 x 10^-6 | m2/s | E (note 15); used only with `soil_wave` |
+| `SOIL_DIFFUSIVITY` *(new)* | none | 0.5 x 10^-6; swept 0.35 to 0.8 x 10^-6 | m2/s | E (note 15); used whenever `soil_wave` is on (the default) |
 | `DAMP_DEPTH` *(new, derived)* | none | 2.24 at the defaults | m | derived from `SOIL_DIFFUSIVITY` and `YEAR`; target 1.85 to 2.24 (note 15) |
-| `soil_wave` *(new, switch)* | off | off in v2.0 | | proposal |
+| `soil_wave` *(new, switch)* | off (no wave in v1.9.2) | on in v2.0; `off` arm for comparison with v1.9.2 | | decided (owner, OPEN-DECISIONS X9) |
 | `activity_input` *(new, switch)* | ambient | local | | control variant |
 | `DORMANT_T` | 10, never read | owned by document 14, on local temperature | C | FREE |
 | `LITERAL_environment_warmth_curve` | 10, 16 (`:2299`) | deleted (document 15) | C | FREE |
@@ -375,7 +386,8 @@ length.
   `CHILL_WARM_FLOOR`; the 0.25 arm is still owed on v1.9.2)
 - `every_rule_fires` (`DORMANT_T` read nowhere; and a cold turn-back on local
   temperature that the surface never triggers)
-- `one_mechanism_per_change` (`soil_wave` is its own controlled change)
+- `one_mechanism_per_change` (`soil_wave` is on from v2.0, so its effect is
+  attributed only by the matched `soil_wave = off` arm)
 
 Not in `lessons.md`: `declared_parameter_is_read` (`DORMANT_T` declared and
 never read; also `PREY_UNIT`, `LARVA_PROTEIN` in document 15);
@@ -383,16 +395,18 @@ never read; also `PREY_UNIT`, `LARVA_PROTEIN` in document 15);
 `workerless_queen_is_reported` (the warm arm and one seasonal seed).
 
 ## 3D notes
-- Depth is a single coordinate in both versions, so the v2.0 field itself does
-  not change with dimension.
+- Depth is a single coordinate in both versions, so the temperature field
+  itself does not change with dimension.
 - A 3D nest can go deeper per ant than a cross-section. Below about 70 mm
   (`SURF_WARM*exp(-z/SOIL_TAU) < NEST_OFFSET`, our arithmetic; v1.x: 28 cells)
-  nest air is colder than ambient all year, in both versions. Young *L. niger*
+  nest air is colder than ambient all year in v1.9.2 and in the
+  `soil_wave = off` arm; with the wave on (the default) deep air is colder
+  than the surface in summer and warmer in winter (step 12). Young *L. niger*
   nests reach 140 to 190 mm in a week (note 11), so most of a real-sized v2 nest
   lies in that zone. Whether brood then gets carried upward is a document 10
   outcome and is unknown.
 - With local activity, ants at different depths run at different rates. v1.9.2
-  never had this. With `soil_wave` on, deep ants are warmer and so more active
+  never had this. With `soil_wave` on (the default), deep ants are warmer and so more active
   than surface ants in winter, and slower in summer.
 - The slab has the same depth profile as the volume; `soil_wave` changes both
   alike.
@@ -401,8 +415,9 @@ never read; also `PREY_UNIT`, `LARVA_PROTEIN` in document 15);
 - `activity = 1` at all temperatures: the winter lull must disappear. If it
   does not, something other than the curve is producing it.
 - `activity_input = ambient`: the v1.9.2 behaviour, to attribute differences.
-- `soil_wave` off against on, matched seeds: the control for every depth and
-  seasonal-migration claim, and a re-run of the dormancy dissociation
+- `soil_wave = off` against the default (on), matched seeds: the control for
+  every depth and seasonal-migration claim, the arm every comparison with
+  v1.9.2 needs, and a re-run of the dormancy dissociation
   (document 12) with the thermal-gate variant, because that variant reads
   temperature directly (note 15).
 - Each threshold in step 3 has a "gate off" variant in its owning document.
@@ -423,16 +438,15 @@ never read; also `PREY_UNIT`, `LARVA_PROTEIN` in document 15);
    season (surface minimum 13 C), a mechanism that never fires. Value and
    input decided by the cold-season occupancy target (plan 3c).
 4. **Ambient or chamber temperature for chilling.** v2.0 keeps `T_season`
-   (documents 12 and 13). With `soil_wave` on a deep chamber's winter is later
+   (documents 12 and 13). With `soil_wave` on (the default) a deep chamber's winter is later
    and shallower (at 1 m the minimum is about 10 C, where `chill_rate` is
    about 0.43 against 0.82 at 7 C). Decided by document 13's criteria.
-5. **When the damped wave comes in.** Plan 3.4 defers it to phase 10 with real
-   conduction; note 15 says split it off and bring it in with the 3D nest.
-   Proposed: build `soil_wave` in phase 1, off; turn it on as its own
-   controlled change before any depth-distribution claim (phase 6).
+5. **When the damped wave comes in.** Decided 2026-12-13 (OPEN-DECISIONS X9):
+   `soil_wave` is on by default in v2.0, with a `soil_wave = off` arm for
+   comparisons with v1.9.2.
 6. **`SURF_WARM` and `SOIL_TAU` in real units.** Kept for comparability. A
-   35 mm e-folding static excess is not soil physics. If `soil_wave` is
-   adopted, decide whether the excess stays (it is what fixes the brood
+   35 mm e-folding static excess is not soil physics. With `soil_wave` on by
+   default, decide whether the excess stays (it is what fixes the brood
    offset) or goes.
 7. **The warm arm's definition.** At constant 22 C v1.9.2 never becomes a
    colony (13 to 16 workers at floors 0.03 and 0.10); the 0.25 floor is
@@ -445,5 +459,5 @@ never read; also `PREY_UNIT`, `LARVA_PROTEIN` in document 15);
 9. **Should the queen's laying factor be `activity`?** It was the one rate with
    an evidence-shaped zero (no laying below `DIAPAUSE_T`). Decided in
    document 11.
-10. **Function names.** Document 16 calls the curve `activity_rate(T)`; this
-    document calls it `activity(T)`, as documents 07 to 14 do. One name.
+10. **Function names.** Decided 2026-12-13 (OPEN-DECISIONS X10): the curve is
+    `activity(T)` in every document.

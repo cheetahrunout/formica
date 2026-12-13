@@ -219,8 +219,9 @@ converted at the v1.x reference speed, `SPEED` 44 px = 22 mm per motion-second.
 where anything is. It reads, each as a local sense or her own memory, what
 document 18 defines:
 
-- **H1 `inside`**: no open sky within `SKY_HEIGHT` and the home mark under her
-  above `NEST_MARK_THRESHOLD` (18, step 8).
+- **H1 `inside`**: no open sky (document 18's share of the upper hemisphere
+  clear for `SKY_HEIGHT` below `SKY_OPEN_FRAC`; decision X11) and the home
+  mark under her above `NEST_MARK_THRESHOLD` (18, step 8).
 - **H2 outward cue**: trail followed away from the denser home mark; else the
   forager mark climbed; else wander (18, steps 1 to 3).
 - **H3 homeward cue**: her route memory retraced; else trail toward the denser
@@ -229,8 +230,14 @@ document 18 defines:
 - **H5 site memory**: her route memory of the way to a food source (18, part
   A). Recorded only outside, in light. It is not a home vector: path
   integration was not found for *L. niger* (research note 01), so none is
-  used. There is no mechanism for remembering a place inside the nest; see
-  open question 7.
+  used. **Inside the nest** (state 8, fetch, and any walk to a known place
+  inside) she uses document 18's place memory and junction marks (decision
+  X17): a coarse remembered direction to a few known places sets her
+  approach; non-volatile, task-specific surface marks read by contact at
+  junctions decide which passage she enters; gravity gives up and down.
+  Borrowed from *Camponotus fellah* and declared as such (research note 02,
+  addendum); document 18 owns the rule, its parameters and its controls
+  (place memory off, junction marks off).
 - **H6 search**: a defined behaviour when a cue is "none", that covers ground
   (wander, document 16).
 
@@ -238,8 +245,8 @@ No state may steer at a coordinate. Arrival is always a region, a sense or a
 contact (document 16, step 14).
 
 **Contact replaces reach.** Every rule below that involves another individual
-or an item acts only on what is within `CONTACT_R` (document 16; FREE, to be
-set near `BODY_LEN` 4 mm). The v1.x rules acted at several body lengths, and
+or an item acts only on what is within `CONTACT_R` (document 16; about 4 mm,
+centre to centre, one value for every document: decision D5). The v1.x rules acted at several body lengths, and
 their rates were tuned with a partner almost always in reach. At contact range
 a partner is in reach far less often, so a v1.x rate kept unchanged delivers
 far fewer events. The table gives, for each, the planar area ratio at uniform
@@ -254,7 +261,7 @@ where the partners are, so the real ratio is higher, and in 3D lower again.
 | Nursing a hungry larva | 44 px (22 mm) | 0.03 | nursing roll 3.2 per motion-s; `PDRIVE_GAIN` per roll | 06 | Re-derived per contact event (document 06 `NURSE_RATE`); no v1.x value transfers |
 | Picking up loose brood | 38 px (19 mm) | 0.04 | nursing roll 3.2 per motion-s; `pPick` | 10 | Re-derived per contact (document 10) |
 | Feeding from a cache in place | `LARDER_R` 26 px (13 mm) | 0.09 | | 05, 06 | Removed: a meal is carried, never moved at a distance |
-| Fetch target | `FETCH_R` 260 px (130 mm) | | `FETCH_TMAX` | 06 | Removed: no remembered cache position exists (open question 7) |
+| Fetch target | `FETCH_R` 260 px (130 mm) | | `FETCH_TMAX` | 06, 18 | Removed as a coordinate: state 8 navigates by document 18's place memory plus junction marks (decision X17); the meal is taken on contact |
 | Return arrival | 34 px of the queen (17 mm) | | | 18 | Replaced by contact with an accepting nestmate (18, step 10) |
 | Crowding for trail deposit | one 12 px cell (6 mm, 36 mm2) | 1.4 | `CROWD_K` 0.10 | 04 | Carries over nearly unchanged: the v1.x cell was already about contact-sized |
 
@@ -283,6 +290,8 @@ protein foragers (fault 11), and it loses most at contact range.
 | 0 | mature; `cold_memory <= COLD_MEMORY_BLOCK`; `pd > PDRIVE_TRIGGER`; at rate `LEAVE_RATE_P*ready` | 4 if she trusts a protein memory, else 2 | 06 |
 | 0 | mature; `cold_memory <= COLD_MEMORY_BLOCK`; `crop < EXIT_CROP`; at rate `LEAVE_RATE_S*ready*(1-crop/EXIT_CROP)` | 4 if she trusts a sugar memory; else 3 with probability `sens`; else 2 | 05 |
 | 0 | dig drive (local crowding) and roll | 7 | 07 |
+| 0 | `inside`, unladen, touching `n` loose pellets; at rate `PICKUP_RATE_PER_PELLET*n`: picks one up | 6 | 17 |
+| 2, 3, 4, 5, 8 | unladen; her way ahead blocked by loose spoil, fill or collapse; obstruction-digging roll of document 07: digs one pellet from it | 6 | 07 |
 | 1 | item gone | 0 | |
 | 1 | within `BROOD_DROP_R` of her chosen drop point, or carry budget spent: puts the item down | 0 | 10 |
 | 2, 3, 4 | `inside` and outbound budget spent | 0 | |
@@ -295,8 +304,8 @@ protein foragers (fault 11), and it loses most at contact range.
 | 5 | carrying sugar, `inside`, and in contact with a nestmate in state 0 | 0 | 05 |
 | 5 | carrying prey, `inside`, and the drop condition of document 05 is met | 0 | 05 |
 | 5 | `inside` and inward budget spent: prey is put down | 0 | |
-| 6 | outside, at a crest (or after `DROP_FLAT_WALK` on bare flat ground): pellet dropped | 5 | 17 |
-| 6 | `PELLET_CARRY_MAX` spent: pellet dropped where she is | 0 if `inside`, else 5 | 17 |
+| 6 | outside, at a crest: pellet dropped | 5 | 17 |
+| 6 | drop hazard, at rate `DROP_RATE_BASE + DROP_RATE_PER_PELLET*n` (`n` loose pellets touched): pellet dropped where she is | 0 if `inside`, else 5 | 17 |
 | 7 | a diggable face in contact: digs | 6 | 07 |
 | 7 | dig-search budget spent | 0 | |
 | 8 | in contact with a meal item: takes one | 9 | 06 |
@@ -323,7 +332,10 @@ in v1.9.2, and with fat paying metabolism directly (document 05, step 2)
 every fat-fed mature ant has an empty crop all winter and the sugar trigger
 at its maximum.
 
-Where she feels the cold matters. Under v2.0's analytic temperature (ambient
+Where she feels the cold matters. The figures in this paragraph were worked
+without the damped soil wave, which is now on by default in v2.0 (decision
+X9); with it, deep soil is warmer than the surface in winter, and they must be
+redone. Under the analytic temperature without the wave (ambient
 plus `SURF_WARM` 6 C decaying with depth over `SOIL_TAU` 14 cells = 35 mm,
 minus 0.8 C in the nest), the arena never falls below 13 C with the v1.x
 seasonal curve (ambient minimum 7 C), so `DORMANT_T` 10 C never fires
@@ -366,7 +378,15 @@ temperature she senses; until it is, the 10 C value has never been exercised.
   counter makes it visible. An idle ant that senses open sky becomes state 5
   here, where document 18 (step 11) keeps her in state 0 under the homing
   rule; state 5 is used so that she has a budget and a counter.
-- **6, 7, 8, 9.** As the table; details in documents 17, 07 and 06.
+- **6, haul spoil.** No timer. She leaves by dropping: at a crest outside, or
+  wherever the drop hazard of document 17 fires (the measured *L. niger*
+  rates, research note 18). A drop inside is backfill or a relay, picked up
+  again by an idle ant (the 0 to 6 pick-up row).
+- **8, fetch.** She steers by document 18's place memory and the junction
+  marks she touches (H5, decision X17), within `FETCH_TMAX`.
+- **7, 9.** As the table; details in documents 07 and 06. Obstruction digging
+  (document 07) is not a state: an unladen ant whose way is blocked digs one
+  pellet and becomes a hauler.
 
 **Differences from v1.9.2, declared.**
 
@@ -376,7 +396,9 @@ temperature she senses; until it is, the 10 C value has never been exercised.
 | States 2 to 4 give up inside after an outbound budget | removes the orbit as a trap even if steering fails (fault 3) |
 | Trip budget starts outside | a deep nest must not eat the search budget (fault 8) |
 | State 5 ends on contact or budget, not near the queen | no global position (fault 5) |
-| State 6 ends on budget and leads to 5 | faults 1 and 2 |
+| State 6 ends by a measured drop hazard, not a timeout; leads to 5 outside, 0 inside | faults 1 and 2; research note 18 |
+| Idle ants pick up loose pellets inside (to 6) | relay and backfill, research note 18 |
+| State 8 navigates by place memory and junction marks, not a coordinate | fault 15; decision X17 |
 | All walk timeouts are path budgets in mm | faults 6 and 7 |
 | Leaving hazards use `activity` on local temperature, not `eager`'s ambient ramp | document 02 |
 | `DORMANT_T` read, as document 14's cold turn-back | fault 10; proposal, open question 8 |
@@ -413,7 +435,15 @@ temperature she senses; until it is, the 10 C value has never been exercised.
   few visits; no path-integration study was found for the species `[E]` for
   the first, `[?]` for the second (research note 01).
 - In darkness route learning is poor or absent `[E]` (research note 01,
-  source 7). Hence no site memory underground.
+  source 7). Hence no route memory underground.
+- Inside a dark nest, *Camponotus fellah* reaches targets by self-referenced
+  memories of several places for the approach and non-volatile surface marks
+  read by contact at decision points for entry, with gravity as the only
+  long-range cue `[E, other genus]` (research note 02, addendum, source 14).
+  No *Lasius* study was found; H5 inside the nest is borrowed (decision X17).
+- A laden *L. niger* drops at a constant per-second rate plus a term per
+  pellet touched; no carry-time limit is known `[E]` (research note 18,
+  source 1; measured for building).
 - *L. niger* brood-tenders form one dense, stable cluster and foragers small
   unstable ones, because brood-tenders are less likely to leave; starvation
   does not change this `[E]` (research note 02, sources 2, 3).
@@ -458,7 +488,9 @@ temperature she senses; until it is, the 10 C value has never been exercised.
 | `READY_FLOOR` *(new; `LITERAL_eager_hp_weighting`)* | 0.10 | 0.10 | factor | FREE |
 | `BROOD_DROP_R` *(new; `LITERAL_brood_drop_radius`)* | 4 px | 2 | mm | FREE |
 | `MEM_ARRIVE_R` *(new; `LITERAL_memory_arrival_radius`)* | 7 px | 3.5 | mm | FREE |
-| `CONTACT_R` | 25 to 45 px in v1.x rules | document 16, near `BODY_LEN` | mm | FREE |
+| `CONTACT_R` | 25 to 45 px in v1.x rules | about 4, centre to centre (document 16; decision D5) | mm | FREE |
+| `DROP_RATE_BASE`, `DROP_RATE_PER_PELLET`, `PICKUP_RATE_PER_PELLET` *(new)* | none (state 6 had no exit) | 0.025, 0.11, 0.029: document 17 | per motion-s (the last two per pellet touched), times `activity` | E (*L. niger*, building; research note 18) |
+| `PELLET_CARRY_MAX` | none | removed: no haul timeout | | |
 | `LEAVE_BASE`, `LEAVE_BROOD_K`, `LEAVE_QUEEN_K`, `LEAVE_MARK_K`, `LEAVE_FORAGER_K` | none | document 19 | | FREE |
 | `EARLY_LIFE`, `LATE_LIFE` | 430, 310 | document 09 | metabolic days | ? |
 
@@ -486,8 +518,10 @@ protein walk-past 115 of 256 (`:1576`).
 | `inside` (H1) | document 18: open sky to `SKY_HEIGHT`; home mark at contact | 0 to 5, outbound and return phases |
 | Direction cues H2, H3, H4 | document 18: trail at `SENS_D` 4.5 mm; marks at contact | steering only |
 | Route memory H5 | own memory | state 4 |
-| Contact: nestmates, queen, brood, items | `CONTACT_R` (document 16), near 4 mm | 0 to 1, 0 to 8, 5 to 0, 8 to 9, 9 to 0; arrestment |
-| Substrate in contact | `CONTACT_R`; face geometry is document 07's | state 7 |
+| Place memory and junction marks H5 inside (document 18) | own memory; marks by contact | state 8 |
+| Contact: nestmates, queen, brood, items | `CONTACT_R` (document 16), about 4 mm | 0 to 1, 0 to 8, 5 to 0, 8 to 9, 9 to 0; arrestment |
+| Loose pellets touched | document 17 (substrate contact) | 0 to 6 pick-up; the state-6 drop hazard |
+| Substrate in contact | `CONTACT_R`; face geometry is document 07's | state 7; obstruction digging |
 
 v1.9.2 radii replaced: hungry larva 44 px (22 mm), sortable brood 38 px
 (19 mm), queen 26 px (13 mm) and 34 px (17 mm), trophallaxis block 36 px
@@ -513,7 +547,7 @@ motion-second; divide by 4 for the reference rate.
 | 1 brood-carry | put down at drop point; budget; item gone | 35.2 mm: 6.4 motion-s |
 | 2, 3, 4 outbound | food; trip budget; outbound budget | `OUTBOUND_MAX` + 678 mm: over 123 motion-s |
 | 5 return | arrival by contact or inward budget | `RETURN_MAX` + `RETURN_INWARD_MAX`; beyond it she is counted lost |
-| 6 haul spoil | dropped outside; `PELLET_CARRY_MAX` | document 17 |
+| 6 haul spoil | dropped at a crest outside; drop hazard; death | no fixed limit: carry time is exponential, mean 160 motion-s at 0.25 (40 at activity 1) with nothing touched; 1% exceed 737 motion-s (arithmetic; document 17) |
 | 7 seek dig face | dug; budget | 44 mm: 8 motion-s |
 | 8 fetch | took a meal; search ended; budget | 132 mm: 24 motion-s |
 | 9 deliver | fed a larva; budget | 132 mm: 24 motion-s |
@@ -560,9 +594,10 @@ document 18), `walk_timeouts_scale_with_speed`, `one_budget_one_scaling`,
   and every rate in the contact table depends on density; unknown until run.
   The slab diagnostic separates a density effect from a rule error.
 - Where idle ants rest in winter decides what the `DORMANT_T` turn-back does
-  (above); with depth damping of the seasonal wave (research note 15, plan
-  phase 10) deep soil is warmer than the surface in winter, which would reverse
-  which ants it holds.
+  (above); with depth damping of the seasonal wave (research note 15), now on
+  by default in v2.0 (decision X9), deep soil is warmer than the surface in
+  winter, which reverses which ants it holds. Comparisons with v1.9.2 need a
+  `soil_wave` off arm.
 
 ## Control
 - **One threshold for all.** Every ant gets the same `hp` and the same `sens`.
@@ -596,26 +631,22 @@ document 18), `walk_timeouts_scale_with_speed`, `one_budget_one_scaling`,
 6. **Update order.** v1.9.2 is sequential in index order. Plan 3.7 makes
    results order-independent; two-party actions need the engine's conflict rule
    (document 05, step 6).
-7. **No memory of a place inside the nest.** State 8 in v1.9.2 steers to a
-   pile's coordinates; document 18 records no route memory underground and
-   research note 01 found no path integration for *L. niger*. Options: (a)
-   state 8 becomes a local search with a budget and no remembered place;
-   (b) a short in-nest vector memory, declared invention; (c) fetch is removed,
-   since prey is put down in contact with brood (document 05, step 14) and
-   v1.9.2's fetch was nearly always idle. Decided with document 06; (a) is
-   proposed.
+7. Decided 2026-12-13 (OPEN-DECISIONS X17): place memory plus junction marks,
+   borrowed from *Camponotus fellah*, owned by document 18, with memory-off
+   and marks-off controls (H5 above).
 8. **What stops winter foraging.** Options: document 14's cold turn-back with
    memory (proposed, above); a plain gate on the leaving triggers at the
    departure point (`local T < DORMANT_T`: no departure); deletion
    (departures fall only to the `THERM_LO` floor); or the sugar trigger
    changed to read crop and fat together. Under the v1.x season and
-   v2.0's analytic field `DORMANT_T` 10 C never fires on the arena, so its
+   the analytic field without the soil wave (now on by default, decision X9,
+   which changes this) `DORMANT_T` 10 C never fires on the arena, so its
    value must be restated before any of the first two is tested. Decided by
    the cold-season occupancy target (plan 3c) against the no-turn-back
    control. Shared with documents 02 (open question 2) and 14.
 9. **Nursing condition.** Document 19 says document 06 defines it; this
    document defines it here because it owns the per-ant scalars. One of the two
    must hold the definition.
-10. **`CONTACT_R`.** Document 16 leaves it "near body length"; document 06
-    proposes 1.0 cm on the old basis. Every rate in the contact table is swept
-    after it is fixed, not before.
+10. Decided 2026-12-13 (OPEN-DECISIONS D5): one `CONTACT_R` of about 4 mm,
+    centre to centre; every rate in the contact table is re-swept, never
+    copied.

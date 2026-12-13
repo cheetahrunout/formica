@@ -1,10 +1,12 @@
-# 08 — Backfilling and the topological safety test
+# 08 — Backfilling and closures
 
 ## Purpose
 How space is closed again. Space that has stood unused is filled with spoil,
 so that nest volume can follow population down as well as up, if the soil to
-do it exists. A fill must never cut the nest in two, seal it, enclose anything
-alive, or leave a passage too narrow for a body.
+do it exists. A fill must never put solid where an ant or item is. It may
+narrow or seal a passage: closures are allowed, dug through by the ants they
+block (document 07, obstruction digging) and logged with their duration
+(decision X6 / D8, after research note 18).
 
 ## What v1.9.2 does
 All references are `formica.html`. Units are v1.x: px, and cells of 5 px.
@@ -95,8 +97,7 @@ of:
 
 Lengths in mm, volumes in mm3. No rule below mentions a voxel; geometry
 resolution is `GEOM_RES` (document 16). A fill places one load of volume
-`PELLET_VOL` (document 17 step 14); whether a load is one real pellet or many
-is document 07 *Open questions* 1.
+`PELLET_VOL` (document 17 step 14); a load is one real pellet (decision D7).
 
 ### Sensing
 1. The **use mark** of document 07: mean per mm2 over the surface within
@@ -113,68 +114,62 @@ is document 07 *Open questions* 1.
       `CELL_COMMIT`;
    c. no ant, brood item, food item or the queen intersects the deposit or is
       in contact with it, tested by id with no self-subtraction, and she is not
-      in it herself (document 16, *Enclosure*);
-   d. the deposit passes the safety test below.
+      in it herself (document 16, *Enclosure*).
+   There is no topology or body-clearance condition: a fill may narrow or
+   close a passage (decision X6 / D8).
 
 ### Acting
 4. A worker in state 0 with `dg <= DIG_REFRACT_GATE` tests at `FILL_RATE` per
-   motion-second, multiplied by `thermal.activity_rate(T)` at her position,
+   motion-second, multiplied by `activity(T)` at her position,
    with probability `clamp((FILL_USE - u) / FILL_SPAN, 0, 1)`.
 5. If she passes and loose spoil lies within `CONTACT_R`, she picks up one load
-   of it (document 17 step 3) and enters state 6 as a fill carrier.
+   of it at once (not at document 17's pick-up rate) and enters state 6 as a
+   fill carrier.
 6. An ant holding a load, by step 5 or as a hauler in state 6 who passes
    step 4's test, puts it into a fill site in reach if there is one. Otherwise
    a step-5 carrier walks down the use-mark gradient for up to
    `FILL_SEEK_MAX` and then drops it as loose spoil; a hauler continues out.
-7. Placing the load turns the deposit into solid at once, after conditions 3c
-   and 3d are tested again at that moment. If either fails she keeps the load
-   and step 6 continues. The ant who placed it gets `dg = 1` and returns to
-   state 0.
+   Either may drop it sooner by document 17's drop hazard, which applies to
+   every laden ant.
+7. Placing the load turns the deposit into solid at once, after condition 3c
+   is tested again at that moment. If it fails she keeps the load and step 6
+   continues. The ant who placed it gets `dg = 1` and returns to state 0.
 8. No ant counts open volume. There is no floor on nest size. The founding
    chamber is protected only by being occupied.
 
-### The safety test
-9. What must hold after a fill, compared with before:
-   - **Enclosure.** No body and no item intersects the new solid (3c).
-   - **Air stays one piece.** Open space that was connected is still
-     connected; no open space is cut off from the rest, and no sealed pocket is
-     created.
-   - **No loop is closed and no free-standing solid is created.** This is the
-     full simple-point condition; whether it is needed is *Open questions* 2.
-   - **Bodies can still pass.** Every place a body of radius `BODY_R` could
-     reach before, except the deposit itself and the space within `BODY_R` of
-     it, a body can still reach. In particular no ant or item is left in a
-     pocket whose only way out is narrower than `2 * BODY_R`.
-10. The first three are topology of open space and are decided locally and
-    exactly by building the deposit one element at a time, accepting each only
-    if it is a simple point for open space at that moment (implementation:
-    *3D notes*). A sequence of topology-preserving additions preserves
-    topology. If the full `PELLET_VOL` cannot be placed that way, the point is
-    not a fill site.
-11. The fourth is not topology and the step-10 test does not see it: a fill can
-    narrow a 2 mm tunnel to 0.5 mm without changing its topology, which seals
-    it for every ant. The proposed check: within a ball of radius
-    `FILL_CHECK_R` around the deposit, the space where a body's axis can lie
-    (clearance at least `BODY_R`, from document 16's distance to the nearest
-    solid) is labelled before and after; every pair of places on the ball's
-    boundary that this space connected before must still be connected inside
-    the ball, and every body or item inside the ball must still be connected to
-    the boundary. That is sufficient for passability outside the ball and
-    exact inside it. Its cost, its radius and how many fills it refuses are
-    unresolved (*Open questions* 3).
-12. Every conversion of open space to solid by an ant placing a fill goes
-    through steps 9 to 11. Loose spoil dropped by a hauler (document 17 steps 2
-    and 6) and spoil settling (document 17 steps 9 to 12) do not; document 17
-    step 12 makes settling exempt. Whether drops should be is *Open
-    questions* 4.
+### Enclosure and closures
+9. **Enclosure is the one guard.** No body and no item intersects the new
+   solid (3c). This is the run invariant for every conversion of open space
+   to solid, by fills, drops and settling alike: no ant or item is ever
+   inside solid (decision X6; plan section 9).
+10. **No passage is protected.** Nothing tests whether a fill, a dropped
+    pellet (document 17 step 5) or settling spoil (document 17 steps 9 to 12)
+    disconnects open space, closes a loop or narrows a passage below a body
+    (decision X6 / D8: closures are allowed; no body-clearance guard). A
+    blocked ant digs through (document 07, obstruction digging).
+11. **Closures are logged.** A closure is open space that stops being
+    reachable from every entrance: through air, or for a body of `BODY_R`
+    (a narrowing below a body); the two kinds are logged separately. The
+    engine may evaluate the local simple-point test of
+    *3D notes* on each element of a deposit, not to refuse it but to flag
+    that a closure may have begun; the observer confirms it by flood-fill
+    and logs each closure in the `closures` column: when it began, its cause
+    (fill, drop, settling or collapse), the volume and the ants and items cut
+    off, and when it ended, with its duration.
+
+The body-clearance check (`FILL_CHECK_R`) and the topology guard of the
+earlier draft are removed, by decision X6 / D8.
 
 ## What should emerge
 Targets fixed before any v2 output exists.
 
-- **A fill never breaks connectivity.** The observer flood-fills open space
-  from the entrance on every sample, for air and for a body of `BODY_R`.
-  Target for fills: no failure, ever. Closures by drops or settling are
-  reported separately (document 17).
+- **Closures happen and end.** The observer flood-fills open space from every
+  entrance on every sample, for air and for a body of `BODY_R`, and logs each
+  closure with its cause and duration (`closures`). Fills, drops and settling
+  may all close passages; the target is that closures are transient (ended by
+  obstruction digging, document 07) and that no ant or item is ever inside
+  solid. A closure that never ends while ants are cut off is a failure to
+  report, not a guard to add.
 - **The nest stops growing when the colony shrinks.** After a sustained fall in
   population, open volume per worker does not rise beyond its pre-decline
   value plus the population loss alone; continued digging while the colony
@@ -205,9 +200,9 @@ Targets fixed before any v2 output exists.
   about 75% of below-ground deposits lay in the top 30 cm; by weight 42%
   backfilled chambers and 40% lined chamber floors.
 - **The rule fires and says why not.** Per run: fill tests passed at step 4,
-  and for each candidate the first condition that rejected it (3a, 3b, 3c, the
-  topology part of 3d, the clearance part of 3d, no load in reach). This is the
-  instrument for the ratchet.
+  and for each candidate the first condition that rejected it (3a, 3b, 3c, no
+  load in reach), and how many fills began a closure. This is the instrument
+  for the ratchet.
 
 ## Evidence
 From research notes 13 and 07, with the access level each gives.
@@ -233,6 +228,11 @@ From research notes 13 and 07, with the access level each gives.
 - Refilling "with pellets previously removed": *Acromyrmex lundii*, as reported
   by another paper; the abstract seen does not mention it `[?, other genus,
   sec]` (note 13, source 17). The only source found for fetching spoil back in.
+- Closing a passage is normal ant behaviour and ants dig closures out: the
+  founding *L. niger* queen seals the nest and the first workers remove the
+  seal; *Temnothorax* builds entrance walls; other genera re-excavate after
+  collapse or rain `[sec]` (research note 18). A guard forbidding every
+  narrowing would forbid these too; this is why the clearance check is gone.
 - **No experiment shows a nest shrinking after population loss** (note 13).
   Every volume-regulation experiment adds ants or lets them grow. The ratchet
   has no field datum against it or for it.
@@ -260,9 +260,10 @@ v1.x areas at 6.25 mm2 per cell (the 3 x 3 occupancy block is 324 mm2).
 | `REMODEL_T` | 12 degrees C | document 07 *Open questions* 4 | FREE |
 | `DIG_REFRACT_GATE` *(new)* | 0.5 literal | 0.5 (document 07) | FREE |
 | `FILL_SEEK_MAX` *(new)* | none | motion-seconds, activity-scaled | FREE |
-| `FILL_CHECK_R` *(new)* | none | mm; at least `BODY_R` plus the deposit's radius | FREE (numerical) |
-| `PELLET_VOL` | one cell | 0.25 mm3 (document 17) | ?, other genus |
-| `BODY_R` | none | document 16 | FREE until sourced |
+| `FILL_CHECK_R` | none | removed (decision D8: no body-clearance guard) | |
+| `PELLET_VOL` | one cell | 0.25 mm3 (document 17), one real pellet (D7) | ?, other genus |
+| `BODY_R` | none | document 16; used here only by the closure log | FREE until sourced |
+| `DROP_RATE_BASE`, `DROP_RATE_PER_PELLET`, `PICKUP_RATE_PER_PELLET` | none | document 17 | E (*L. niger*, building; note 18) |
 | `nestMin` | 142 cells, global | removed | |
 
 `FILL_USE` carried over is implausible as a threshold. If ants were spread
@@ -276,9 +277,9 @@ a count of pellets per storage element.
 
 Unlabelled literals found in `fillTip`: cache 14 px, queen 18 px, entrance
 26 px (`:1390-1392`; registry `LITERAL_fill_guard_*`); brood grid `BCELL`
-16 px (`:1595`). All replaced by condition 3c and the safety test. The entrance
-guard has no v2 equivalent: the test and the plan's topology invariant carry
-it.
+16 px (`:1595`). All replaced by condition 3c. The entrance guard has no v2
+equivalent: a filled entrance is a closure, logged and dug through; extra
+entrances that digging opens are kept and counted (decision D2).
 
 ## Senses used
 | Sense | Radius |
@@ -286,21 +287,17 @@ it.
 | Use mark | `USE_SENSE_R`, 4.5 mm |
 | Dig age of the surface a deposit would cover | `CONTACT_R` |
 | Bodies and items in or touching a deposit | `CONTACT_R` |
-| Substrate around the deposit, open or solid, for the topology test | the deposit plus one `GEOM_RES` |
-| Clearance (distance to nearest solid) for the body test | `FILL_CHECK_R` around the deposit |
-| Loose spoil | `CONTACT_R` |
+| Loose spoil | `CONTACT_R` (about 4 mm, decision D5) |
 | Local temperature | where she stands |
 
-The clearance read of step 11 is the widest substrate read in the model and
-is declared as such. It is a geometric check the engine performs on her
-action, not a sense she has; whether that is acceptable under "local" is
-recorded in *Open questions* 3.
+The closure flag and flood-fill of step 11 are engine and observer checks,
+not senses; no ant reads them.
 
 ## Stores and budgets
 - **Soil volume.** A fill consumes one load and creates `PELLET_VOL` of solid.
   Nothing else destroys a load. v1.x created the soil.
 - **Enclosure.** No living thing and no item is ever inside solid created by a
-  fill.
+  fill, a drop or settling (run invariant, decision X6).
 
 ## States and exits
 Filling adds no state in the rule above. A step-5 carrier is in state 6 with a
@@ -308,13 +305,15 @@ shorter limit:
 
 | State | Exit | Longest plausible stay |
 |---|---|---|
-| 6 haul spoil, carrying to fill | placed in a fill site; `FILL_SEEK_MAX`, dropped loose; death, dropped loose | `FILL_SEEK_MAX` |
+| 6 haul spoil, carrying to fill | placed in a fill site; `FILL_SEEK_MAX`, dropped loose; document 17's drop hazard, dropped loose; death, dropped loose | `FILL_SEEK_MAX`, or sooner by the hazard |
 
 Whether this deserves its own state number is for document 03.
 
 ## Lessons
 - `fill_rule_fires` (v1.3: tip-only rule, 5 fills in 1,100 days)
-- `fill_never_breaks_connectivity` (v1.3)
+- `fill_never_breaks_connectivity` (v1.3). Overtaken by decision X6 / D8:
+  fills may close passages; what the lesson still requires in v2 is that
+  closures are logged and dug through, and that nothing is buried
 - `fill_never_buries_occupants` (`localAnts` self-subtraction)
 - `winter_vacancy_is_not_abandonment` (v1.4 step 1: 92% to 40%)
 - `dig_and_fill_cannot_chase_each_other` (v1.4 step 2)
@@ -330,14 +329,18 @@ Whether this deserves its own state number is for document 03.
   a design goal)
 - `claims_about_code_are_checked` (the comment at `:1407` says the opposite of
   the code)
-- Missing from `lessons.md`: `fill_keeps_body_clearance` (a fill must not leave
-  a passage narrower than a body; see *Open questions* 3).
+- Missing from `lessons.md`: `closures_are_logged_with_duration` (the
+  `closures` column, decision X6).
 
 ## 3D notes
-- **Implementation of step 10.** Open space is **6-connected**, solid
+- **The local topology test (step 11's closure flag).** It no longer refuses
+  anything (decision X6 / D8); it is kept only if the engine wants a cheap,
+  exact flag at the moment a deposit may begin a closure, instead of waiting
+  for the observer's next flood-fill. Open space is **6-connected**, solid
   **26-connected**: the (6, 26) convention, which matches walking, since two
   open voxels that touch only along an edge or at a corner have no opening
-  between them. A storage element may be made solid only if the open voxels in
+  between them. A storage element is a simple point (its addition changes no
+  topology) only if the open voxels in
   its 18-neighbourhood form exactly one 6-connected component 6-adjacent to it,
   and the solid voxels in its 26-neighbourhood form exactly one 26-connected
   component. Rock, glass, soil and spoil are all solid; outside the world is
@@ -346,9 +349,9 @@ Whether this deserves its own state number is for document 03.
 - **A deposit is many elements.** At 0.2 mm a 0.25 mm3 deposit is about 31
   voxels, added in order of distance from the surface. At 1 mm it is a quarter
   of one, and the test cannot be applied without fill fractions (document 07,
-  *3D notes*). A scaled load (document 07 *Open questions* 1) of 13 mm3 would
-  plug 1.2 mm of a 3.7 mm tunnel (our arithmetic): fills in through-tunnels are
-  refused by the test; dead ends shorten.
+  *3D notes*). Loads are single real pellets (decision D7), so no scaled load
+  plugs a tunnel in one placement; repeated fills in one place can, and are
+  allowed.
 - **The slab check** (plan phase 1 item 9). The slab is a few mm thick, many
   voxels deep at 0.2 mm, so the slab no longer reduces the 3D test to an
   in-plane one. The comparison with the v1.x 2D rule is made on a fixture one
@@ -360,15 +363,17 @@ Whether this deserves its own state number is for document 03.
   preserve connectivity by flood-fill on generated nests. Counts from an
   earlier session's enumeration, the 56 rechecked; (a) is expected and not yet
   demonstrated.
-- **Brute-force check in the volume.** For random 3 x 3 x 3 neighbourhoods,
-  compare step 10 with a direct count of open components, solid components and
-  tunnels before and after. Property test, native and browser.
-- **Loops.** A simple-point test keeps every loop gallery forever. In 3D a nest
-  has far more loops than a cross-section (*L. niger* tunnels branch and
-  anastomose; note 11), so far more of it is unfillable. This may make the
-  ratchet worse.
+- **Brute-force check in the volume** (if the flag is kept; the slab check
+  above likewise). For random 3 x 3 x 3 neighbourhoods, compare the flag with
+  a direct count of open components, solid components and tunnels before and
+  after. Property test, native and browser.
+- **Loops.** A simple-point guard would have kept every loop gallery forever,
+  and in 3D a nest has far more loops than a cross-section (*L. niger* tunnels
+  branch and anastomose; note 11). With no guard, loops can be filled; a fill
+  that cuts one is logged only if it leaves space unreachable.
 - **Pellet supply.** v1.x fills were free. Here a colony that is not digging
-  has loads only where haulers timed out or died (document 17 step 6). Digging
+  has loads only where haulers' drop hazard put them down inside, or where
+  they died (document 17 step 5), plus what idle ants pick up from it. Digging
   a load from one wall and placing it in another is volume-neutral. The open
   volume of the nest can fall only by as much soil as enters it from outside or
   was already loose inside (*Open questions* 1).
@@ -381,10 +386,10 @@ Whether this deserves its own state number is for document 03.
   does to churn and to the ratchet.
 - `fill_fast_signal`: condition 3a reads instantaneous local density. Should
   reproduce the v1.3 churn; falsifies "the slow signal is what keeps churn low".
-- `fill_untested`: steps 10 and 11 are skipped. Connectivity should fail; shows
-  the invariant can detect it.
-- `fill_topology_only`: step 11 is skipped. Measures how often a
-  topology-preserving fill seals a passage for a body.
+- `fill_guarded`: fills that would begin a closure (by the local topology
+  test of *3D notes*) are refused, as the earlier draft did. Measures what
+  allowing closures changes in churn, the ratchet and closure durations.
+  Spoil drops and settling stay untested in this arm too (decision X6).
 - Variant, not a control: `fill_fetches_spoil`. An unladen worker re-entering
   the nest who touches loose spoil near the entrance picks up a load with
   probability `FILL_FETCH_P` *(new, FREE)*, then follows step 6. Tests whether
@@ -405,28 +410,13 @@ Whether this deserves its own state number is for document 03.
    colony shrinks" the target, with shrinking a reported design goal.
    Recommended: (a) as the rule, (b) as a named variant, and (d) for the
    targets in plan section 8.
-2. **Full simple point, or open-space connectivity only?** Dropping the second
-   component condition still guarantees reachability and additionally allows
-   pillars and bridges; it does nothing for existing loops. Cutting a loop
-   safely needs a reachability check that is not local. Decide after measuring
-   how much open volume sits on loops.
-3. **Body clearance.** Step 11 is a proposal. Unresolved: its cost per fill at
-   0.2 mm (a ball of a few mm is tens of thousands of elements), the radius
-   `FILL_CHECK_R`, how many fills it refuses (`fill_rule_fires`), whether it
-   belongs to the engine as a check on an action or must be something an ant
-   senses, and what to do with crevices narrower than a body that remain open
-   but that no ant can reach. Depends on document 16's surface representation
-   and on `BODY_R`, which is not yet set. Document 16 *3D notes*
-   ("Connectivity") raises the same point for movement.
-4. **Do drops and settling have to pass the test?** Document 17 step 12 says
-   settling does not and that the topology invariant reports any closure; plan
-   section 9 says every open voxel is reachable from the entrance, always. A
-   loose drop on timeout is an ant's action that puts solid in open space; if
-   it had to pass the test the timeout exit would not be guaranteed
-   (`haul_spoil_state_has_an_exit`). Recommended: drops and settling exempt;
-   the invariant becomes "reachable through open space or loose spoil", with
-   loose spoil diggable at `SPOIL_DIG_RATE`. With a scaled load a dropped load
-   can block a tunnel, which makes this sharper.
+2. Decided 2026-12-13 (OPEN-DECISIONS X6 / D8): no topology guard on fills;
+   the local simple-point test survives only as an optional closure flag.
+3. Decided 2026-12-13 (OPEN-DECISIONS D8): no body-clearance guard
+   (`FILL_CHECK_R` removed); ants dig through closures instead.
+4. Decided 2026-12-13 (OPEN-DECISIONS X6): spoil drops and settling are not
+   tested; closures are allowed, dug through and logged with their duration;
+   the invariant is that no ant or item is ever inside solid.
 5. **`CELL_COMMIT` and the hysteresis band** are the declared suspects for the
    ratchet. The fill onset carried from v1.x sits at 8 to 17 times the measured
    void per worker. Swept together, with the rejection counters, before either
@@ -438,7 +428,10 @@ Whether this deserves its own state number is for document 03.
    digger lays that decays over `CELL_COMMIT`.
 7. **Fill product.** Spoil (diggable at `SPOIL_DIG_RATE`, but loose and liable
    to fall from a ceiling under document 17 step 10) or consolidated soil. No
-   source says whether refilled soil differs to an ant (note 13).
+   source says whether refilled soil differs to an ant (note 13). Obstruction
+   digging (document 07 step 13) assumes ants can tell fill from undisturbed
+   soil; if fill is consolidated and indistinguishable, a filled passage is
+   not dug through by that rule (document 07 *Open questions* 11).
 8. **Churn benchmark.** Plan step 3f says "churn against the 2.5% benchmark".
    The research gives 2.5% as a lower bound of a range to 17%, measured by a
    definition the model must reproduce (deposit in a different depth band).

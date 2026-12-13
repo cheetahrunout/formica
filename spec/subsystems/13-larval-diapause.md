@@ -76,7 +76,12 @@ zero on day 701 (207 starved), and the run ended.
 ## The v2 rule
 State on each brood item: `glass`, `chill`, `diap`; `hunger` as documents 06
 and 09. `T_season` is as in document 12 and document 02 (the ambient seasonal
-scalar, exposed and named).
+scalar, exposed and named); for v2.0 chilling and the wake trigger read it
+(OPEN-DECISIONS D20, option (a) for v2.0; the rest of D20 is open).
+`T_local` is the temperature where the item lies. The damped soil wave
+(`soil_wave`) is on by default in v2.0 (OPEN-DECISIONS X9), so `T_local`
+follows the annual wave damped and delayed by depth (document 02 step 12),
+while `T_season` does not.
 
 1. At laying the mother writes her `glass` into the item. This is the only
    transfer; the item never reads her again.
@@ -122,7 +127,12 @@ separate parameter controls first-year larval diapause.
   what a cold one does, which hides a cost that should come from mechanics.
   `LARVA_WINTER_DRAIN` then needs restating at activity 1 so that a default
   winter still costs about 0.68; that needs a measured winter mean of the
-  activity factor at brood positions.
+  activity factor at brood positions, measured with `soil_wave` on (the
+  default), since the wave sets brood temperature at depth. At the winter
+  minimum the 1 m floor is about 10 C and the surface 7 C, both at or below
+  `THERM_ZERO`, so mid-winter drain is on the `THERM_LO` floor at any depth;
+  deep brood pays more in the autumn shoulder, when deep soil is still above
+  10 C (our arithmetic from document 02 step 12, not a run).
 - Steps 6 and 7 keep v1.9.2's input (the season, not the chamber) and v1.9.2's
   curve, now `thermal.termination` with its cold factor named
   `CHILL_COLD_RATE` (document 02).
@@ -133,7 +143,13 @@ separate parameter controls first-year larval diapause.
 - **By construction:** all larvae of one queen halt together,
   `GLASS_LEN * (1 - GLASS_LARVA_AT)` = 46.8 days before she does, and wake on
   the day `T_season` crosses `WAKE_T` once armed. Stated so that it is not
-  reported as a finding (lesson `result_is_not_true_by_construction`).
+  reported as a finding (lesson `result_is_not_true_by_construction`). The
+  soil wave does not change this: halting and waking read no depth.
+- **Spring resumption depends on depth.** Development after waking reads
+  `T_local` (document 09). With the wave on, deep soil lags the surface by up
+  to 26 to 31 days at 1 m, so larvae woken by `T_season` at depth develop
+  slowly at first, shallow larvae at once. Measured: days from waking to
+  pupation against depth at waking, in both `soil_wave` arms.
 - **A cohort overwinters and resumes.** Measured: halted larvae alive at
   reactivation over halted larvae at onset; workers eclosing in the first 60
   days of spring from overwintered larvae.
@@ -192,7 +208,7 @@ No length parameter belongs to this document.
 | Sense | Radius | Note |
 |---|---|---|
 | `T_season` | none: a property of the world | chilling and the spring trigger (steps 6, 7) |
-| Local temperature | where it lies | drain (step 5) and development (document 09) |
+| Local temperature | where it lies | drain (step 5) and development (document 09); follows the damped soil wave at its depth (`soil_wave` on by default, X9) |
 | Own state | none | `glass`, `chill`, `diap`, `hunger` |
 
 **Why `T_season` and not the chamber, and why that is not settled.** Reading
@@ -246,21 +262,27 @@ feeds and counts diapausing larvae as stalled), `founding_cohort_escapes_the_fir
 ## 3D notes
 - The rule has no geometry while it reads `T_season`, so timing should match
   the slab exactly. The drain (step 5) does depend on where the larva lies.
-- It stops being defensible when temperature depends on depth in a real way.
-  With the damped annual wave of note 15 (proposed in document 02 to come in
-  with the 3D nest rather than at phase 10), a deep chamber stays near the
-  annual mean: about 16 C in the default season, where the termination rate is
-  0.135 per day and 55 units take about 407 days (document 12). Shallow
+- It stops being defensible when temperature depends on depth in a real way,
+  and in v2.0 it does: the damped annual wave of note 15 is on by default
+  (OPEN-DECISIONS X9). Chilling still reads `T_season` for v2.0 (D20), so the
+  halt and the wake are unchanged; only drain (step 5) and development after
+  waking (document 09) see the wave. If chilling read the chamber instead
+  (D20 option (c), open): at the 1 m floor the winter minimum is about 10 C,
+  where the termination rate is about 0.43 per day against 0.82 at 7 C
+  (OPEN-DECISIONS D20, arithmetic); a chamber held near the annual mean (16 C)
+  would chill at 0.135 per day and take about 407 days (document 12). Shallow
   chambers swing with the surface. Where the brood is in winter then decides
-  whether it can chill at all, and that is the nurses' doing (document 10's
-  thermal bias and document 19's put-down), not the larva's.
+  how fast it chills, and that is the nurses' doing (document 10's thermal
+  bias and document 19's put-down), not the larva's.
 - **What would decide between season and chamber:**
   1. Literature: at what depth and temperature *L. niger* brood overwinters,
      and whether workers move it seasonally. Note 14 found no measurement;
      knowledge base s12 gives a keeper diapause range of 5 to 10 C `[?]`,
      which is not a chamber at 23 C.
-  2. A v2 measurement: the time-averaged local temperature at brood positions
-     through winter, per seed, and the chill sum that history gives. If it
+  2. A v2 measurement, made in the default (`soil_wave` on) arm: the
+     time-averaged local temperature at brood positions through winter, per
+     seed, and the chill sum that history gives (logged alongside the
+     `T_season` sum the rule uses). If it
      reaches `CHILL_NEED` before spring in every seed, the rule can read the
      chamber and `T_season` can go.
   3. Whether the brood-placement rule keeps a year-round warm band. If nurses
@@ -276,15 +298,19 @@ feeds and counts diapausing larvae as stalled), `founding_cohort_escapes_the_fir
 - *Queen-read diapause* (the v1.7 rule) as a negative control for the
   invariants: with the queen killed mid-season the liveness check must fire. If
   it does not, the check is broken.
-- *Chamber chilling* (the failed fix): steps 6 and 7 read `T_local`. In the
-  v2.0 temperature field the dwell flag on "halted, chilling" must fire; with
-  the damped wave it is the candidate replacement and is measured as such.
+- *Chamber chilling* (the failed fix): steps 6 and 7 read `T_local`. In a
+  `soil_wave = off` arm the dwell flag on "halted, chilling" must fire, as in
+  v1.8; with the wave on (the v2.0 default) it is the candidate replacement
+  (OPEN-DECISIONS D20 option (c)) and is measured as such.
 
 ## Open questions
 1. **Season or chamber** for chilling and the wake trigger, above. Shared with
-   document 12 (its question 6) and document 02 (its question 1). Blocks
-   nothing in the v2.0 temperature field; must be settled before the damped
-   soil-temperature wave is introduced.
+   document 12 (its question 6) and document 02. For v2.0: season (`T_season`,
+   OPEN-DECISIONS D20 option (a)). The wave is on by default in v2.0 (X9), so
+   the earlier condition "settled before the wave is introduced" no longer
+   holds; X9 asks for D20 to be revisited, and D20 recommends re-deciding with
+   option (c) from the brood chill sums of *3D notes* item 2. Not decided
+   beyond v2.0.
 2. **Endogenous or thermal induction.** The knowledge base's `[E]` claim is
    thermal; the model's is inherited and `[C]` by analogy. They could both
    hold (a clock that temperature modifies). Decided by reading Kipyatkov and

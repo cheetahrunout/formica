@@ -94,8 +94,9 @@ Anything undecided, and what would decide it.
   2.5 mm**, so a v1.x pixel distance is multiplied by 0.5 to get millimetres.
   (v1.x claimed about 1 cm per cell; `docs/FORMICA2-PLAN.md` section 3.1 gives
   the evidence for 2.5 mm.) Development time in sim-days. Motion time in
-  motion-seconds, with 14 motion-seconds per sim-day as the declared
-  compression. Temperatures in degrees C. State which clock every duration is
+  motion-seconds, with 3,000 motion-seconds per sim-day (`DAY_SECONDS`; v1.x
+  used 14) as the declared compression, a convergence parameter checked
+  against real-time runs (OPEN-DECISIONS D7). Temperatures in degrees C. State which clock every duration is
   in.
 - **Worker states** keep their v1.x numbers for traceability: 0 in nest,
   1 brood-carry, 2 explore, 3 follow trail, 4 recall memory, 5 return,

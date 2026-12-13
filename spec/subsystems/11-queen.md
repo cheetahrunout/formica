@@ -150,7 +150,26 @@ The queen has stores `fat`, `muscle`, `crop`; counters `sperm`, `age`, `lay`;
 a begging level `solicit`; a flag `established`; and the clock of document 12.
 `crop` is one store in both phases (v1.x used `crop` then `fed`). All three
 stores are in one currency, the crop unit of document 05 (see *Stores and
-budgets*). `Q_REACH` is her contact reach, declared under *Senses used*.
+budgets*). `Q_REACH` is her reach for brood items and meals, declared under
+*Senses used*. Contact with another ant (a worker feeding her, a worker reading
+`solicit`, the retinue) is at `CONTACT_R`, about 4 mm centre to centre, the one
+contact radius of every document (OPEN-DECISIONS D5).
+
+**Body.** Her body for movement and clearance (document 16) is
+`QUEEN_BODY_R` about 1.0 mm plus a FREE `QUEEN_GASTER_ALLOW` for the gaster,
+which is unmeasured and swells with egg production. `QUEEN_HEAD_W` is
+1.62 mm. Both rest on Seifert 1992 via research note 19: head width 1.62 mm,
+mesosoma length 3.01 mm, mesosoma height about 1.80 mm `[E]`; mesosoma width
+about 1.9 mm is an estimate from another species' ratio, not a measurement.
+Decided 2026-12-13 (OPEN-DECISIONS D3).
+
+**Temperature.** `T` in every step is local temperature where she stands
+(document 02). The damped soil wave (`soil_wave`) is on by default in v2.0
+(OPEN-DECISIONS X9), so `T` follows the annual wave damped and delayed by her
+depth: at the founding chamber (25 mm) nothing measurable; at 0.2 m about 0.91
+of the surface amplitude, 5 days late; at 1 m 0.58 to 0.64, 26 to 31 days
+late (document 02 step 12; research note 15). Her ageing, upkeep, laying gate
+and walking speed all read it. Her dormancy clock does not (document 12).
 
 **Physiology, every tick, own state only, in every phase (founding,
 established active, established dormant)**
@@ -210,7 +229,24 @@ established active, established dormant)**
 17. *Stay with company.* If she is in contact with brood or with workers she
     stays. If she is in contact with neither, she walks slowly at random, at
     `QUEEN_WALK_SPEED * thermal.activity(T)`, until she is (document 19,
-    step 10). She climbs no gradient and knows no brood position.
+    step 10). She climbs no gradient and knows no brood position. "In
+    contact" is `CONTACT_R`.
+
+**The clock (OPEN-DECISIONS D7).** `DAY_SECONDS` is 3,000 motion-seconds per
+sim-day (v1.x 14). Her physiology (steps 1 to 7) and her laying (steps 11 and
+16) are on the development clock, per sim-day, and do not change with it.
+What runs on the motion clock changes by a factor of 214 per sim-day, our
+arithmetic, not a run:
+- Step 17's walk: 1.75 mm per motion-second is 5,250 mm of path per sim-day
+  at activity 1 (v1.x: 24.5 mm per sim-day at 14 motion-seconds). A queen out
+  of contact searches over a far larger distance per sim-day than in v1.x,
+  so the share of her life spent out of contact (document 19) is not
+  comparable with v1.x.
+- `Q_SOLICIT_DECAY` 1.4 per sim-day is 0.1 per motion-second at 14 and about
+  0.00047 per motion-second at 3,000: one beg stays readable for about 2,100
+  motion-seconds instead of about 10, and every attendant contact in that time
+  can read it. It is a signal read on the motion clock, so its value is
+  re-derived with document 06's gain, never copied.
 
 **Differences from v1.9.2, and why**
 - Steps 3 and 4 apply once established and while dormant. v1.9.2 charges an
@@ -288,6 +324,11 @@ established active, established dormant)**
   (knowledge base s4, s7). Co-founding is not modelled.
 - Protein drives queen fecundity `[E]` (knowledge base s9).
 - Queen body length 8 to 11 mm, some sources 7 to 9 `[?]` (knowledge base s2).
+  Research note 19 retrieved no total length.
+- Queen head width 1.62 mm (n 37), mesosoma length 3.01 mm (n 122), mesosoma
+  height about 1.80 mm (from height over length 0.598) `[E]` (Seifert 1992,
+  research note 19). Mesosoma width about 1.9 mm is an estimate from one
+  *L. lasioides* ratio; the gaster is unmeasured (note 19).
 - Queen lifespan commonly 10 to 15 years; record 28 to 29 years `[E]`
   (knowledge base s4, s16). The source comment at `:498-499` calls that record
   folklore. The two disagree; see *Open questions* 8.
@@ -344,7 +385,7 @@ established active, established dormant)**
 | `DIAPAUSE_T` | 14 | same, inside `thermal.can_oviposit` | C | FREE |
 | `LITERAL_queen_laying_thermal_curve` | /10, caps 1.4 and 1.5 | removed; `thermal.activity` | | FREE |
 | `LITERAL_queen_fat_regain` (`Q_FAT_REGAIN`, `Q_FAT_REGAIN_AT`) | 0.004, above `fed` 1 (`:1774`), not debited | same, debited from crop | per sim-day; crop | FREE |
-| `LITERAL_solicit_decay` (`Q_SOLICIT_DECAY`) | 1.4 (`:1772`) | same, every phase | per sim-day | FREE |
+| `LITERAL_solicit_decay` (`Q_SOLICIT_DECAY`) | 1.4 (`:1772`), 0.1 per motion-second at 14 | re-derived on the 3,000 s clock with document 06's gain (1.4 per sim-day would be 0.00047 per motion-second); every phase | per sim-day | FREE |
 | `LITERAL_queen_solicit_below` (`Q_SOLICIT_BELOW`) | 0.4 (`:1788`) | same | supply | FREE |
 | `LITERAL_queen_larder_cue_radius` | 70 px [35 mm] (`:1783`) | `Q_REACH` | mm | FREE |
 | `LITERAL_queen_supply_saturation` (`Q_SUPPLY_SAT`) | 4 (`:1787`) | to be re-derived | meals | FREE |
@@ -358,7 +399,11 @@ established active, established dormant)**
 | `Q_LIFE_DAYS` | 3400 | same; one number or drawn, *Open questions* 7 | metabolic sim-days | ? |
 | `Q_SENESCE_AT` | 0.70 | same | fraction of `Q_LIFE_DAYS` | unverified |
 | `Q_SPERM` | 14000 | same | fertilised eggs | FREE |
-| `LITERAL_queen_speed` (`QUEEN_WALK_SPEED`, document 19) | 3.5 px per motion-second (`:1698`), unscaled | 1.75, times `thermal.activity` | mm per motion-second | FREE |
+| `LITERAL_queen_speed` (`QUEEN_WALK_SPEED`, document 19) | 3.5 px per motion-second (`:1698`), unscaled; 24.5 mm per sim-day | 1.75, times `thermal.activity`; 5,250 mm per sim-day at activity 1 on the 3,000 s clock | mm per motion-second | FREE |
+| `QUEEN_HEAD_W` *(new)* | none | 1.62 | mm | E (Seifert 1992, note 19) |
+| `QUEEN_BODY_R` *(new)* | none | about 1.0 (mesosoma height 1.80 mm measured, width about 1.9 mm estimated) | mm | E for the mesosoma, estimate for the width |
+| `QUEEN_GASTER_ALLOW` *(new)* | none | to be swept; unmeasured | mm added to `QUEEN_BODY_R` for the gaster | FREE |
+| `CONTACT_R` (document 16) | 26 px [13 mm] retinue, other cue radii larger | about 4, centre to centre (OPEN-DECISIONS D5) | mm | FREE |
 | `LITERAL_queen_steering` | 1.2, 1.2, 1.4 (`:1697`, `:1841`) | removed; she does not steer (step 17) | | FREE |
 | `LITERAL_phase_change_population` | 0 (`:1705`) | removed; step 8 | | FREE |
 
@@ -366,15 +411,20 @@ established active, established dormant)**
 22-item founding pile, which v1.x scatters over a 7 x 5 mm box. The earlier
 draft's "2 cm" was set on the superseded 1 cm cell, where that box read as
 2.8 x 2.0 cm. The v1.x cue radii it replaces (35 to 85 mm) are 4 to 10 of her
-body lengths: they are not contact at any basis.
+body lengths: they are not contact at any basis. `Q_REACH` is a sense of
+brood items and meals, not contact: contact with an ant is `CONTACT_R`
+(OPEN-DECISIONS D5). Centre to centre, 4 mm is less than half her body length
+(8 to 11 mm `[?]`), so a worker touching her gaster tip may sit outside
+`CONTACT_R` of her centre; how contact is measured on a body this long is for
+document 16 (see *Open questions* 11).
 
 ## Senses used
 | Sense | Radius | Note |
 |---|---|---|
 | Brood items, meals, by kind and stage | `Q_REACH`, proposed 8 mm | About her body length; see *Parameters*. `[FREE]` |
 | Larval begging | `Q_REACH` | As a nurse senses it (document 06) |
-| Workers in contact; workers offering food | `CONTACT_R` (document 16) | |
-| Local temperature | where she stands | |
+| Workers in contact; workers offering food | `CONTACT_R`, about 4 mm centre to centre (document 16; OPEN-DECISIONS D5) | |
+| Local temperature | where she stands | Follows the damped soil wave at her depth (`soil_wave` on by default, OPEN-DECISIONS X9; document 02) |
 | Own state | | Including the leaky `supply` memory |
 
 She senses no brood odour and no other queen-related field (document 19). She
@@ -448,10 +498,32 @@ phase-1 energy finding), `per_tick_decay_is_stated_per_unit_time` (fault 11),
   young colonies; no claustral cell size was found. This rule needs only that
   the cavity holds her and a founding pile within `Q_REACH`.
 - Her ageing and upkeep read local temperature (steps 1, 3), so where she sits
-  in a volume changes both. With a depth-damped soil temperature (research note
-  15; document 02) a deep queen would age and respire on a flatter year than a
-  shallow one, which gives lifespan a seed-dependent spread even if
-  `Q_LIFE_DAYS` is one number.
+  in a volume changes both. The damped soil wave is on by default in v2.0
+  (OPEN-DECISIONS X9; research note 15; document 02), so a deep queen ages and
+  respires on a flatter, later year than a shallow one: at 1 m her soil swings
+  about 10 to 22 C against 7 to 25 C at the surface (document 02 step 12). At
+  the winter minimum both sit at or below `THERM_ZERO` (10 C), so both are on
+  the `THERM_LO` floor; the difference is in summer (deep is cooler, she ages
+  slower) and in the autumn and spring shoulders (deep lags by up to a month).
+  Lifespan in calendar days therefore depends on her depth history and gets a
+  seed-dependent spread even if `Q_LIFE_DAYS` is one number. This does not
+  decide *Open questions* 7; it changes what the default arm measures.
+- `Q_LIFE_DAYS` 3400 was set against v1.x ageing on `ambient` (3400 / 5881 =
+  0.578 mean `thermNow`). The v1.9.2 figure "dies on day 5,881 in every
+  seasonal seed" is a target only against a `soil_wave = off` arm; with the
+  wave on, a queen founded at 25 mm and staying shallow should be close to it
+  (nothing measurable at that depth), and one that moves deep will not.
+- Her laying gate (`thermal.can_oviposit(T)`, `DIAPAUSE_T` 14 C) reads her
+  soil, so with the wave a deep queen woken in spring by `T_season`
+  (document 12) may wait for her soil to pass 14 C before she lays, up to the
+  26 to 31 day lag at 1 m; in autumn her thermal stop comes later than a
+  shallow queen's. Consequence for document 12's onset attribution.
+- Body clearance: her cross-section is about 1.6 to 1.9 mm (head width,
+  mesosoma height, estimated mesosoma width) plus the gaster allowance.
+  `ENTRANCE_W` 3 mm (swept 2 to 5 mm, OPEN-DECISIONS D2) and document 01's
+  4 mm shaft pass her at 2 x `QUEEN_BODY_R`; at the 2 mm end of the entrance
+  sweep, any positive `QUEEN_GASTER_ALLOW` makes her wider than the entrance.
+  Whether she ever needs to pass it is document 01's and 16's.
 
 ## Control
 Rule variant *global queen*: steps 9 to 11 and 16 read colony totals as v1.9.2
@@ -507,5 +579,11 @@ how much of any warm-winter cost comes from her upkeep rather than her ageing.
     had a queen alone from day 4,670 to 5,881. Decided by the *free queen*
     control and the reference ensemble.
 11. **`Q_REACH`.** 8 mm is a proposal from her body length `[?]`. It is larger
-    than a worker's `CONTACT_R` because she is about twice as long. Decided by
-    a sweep of 4 to 12 mm against founding outcome (target 3a).
+    than `CONTACT_R` (about 4 mm, OPEN-DECISIONS D5) because she is about twice
+    as long as a worker. Decided by a sweep of 4 to 12 mm against founding
+    outcome (target 3a). D5 sets one contact radius for every document; if
+    `Q_REACH` is read as contact rather than as a separate sense of brood
+    items, D5 fixes it at 4 mm, the bottom of the sweep. Not decided here.
+    Separately, 4 mm centre to centre on a body 8 to 11 mm long leaves her
+    gaster outside her own contact disc; document 16 owns how contact is
+    measured.

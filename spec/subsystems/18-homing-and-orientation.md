@@ -43,10 +43,11 @@ worker program of document 03 reads.
 All lengths are in millimetres. Fields are read on surface patches at their
 own resolution (about 1 mm, plan 3.4); antennal samples are the three points
 `SENS_D` ahead of document 16 step 16. "Climbing" a field means the
-three-sample comparison of document 04 steps 14 and 15 applied to that field.
+three-sample comparison of document 04 steps 20 and 21 applied to that field.
 "Up" means against gravity, whatever surface she is on.
 
-An ant has four things to steer by, and no coordinates.
+An ant has four things to steer by outside and on the way out (A to D), two
+more inside the nest (E and F), and no coordinates.
 
 **A. Her own route memory.** Supported for *L. niger* as visual route memory
 (note 01), so it is recorded only in light.
@@ -76,12 +77,12 @@ well as outside (this answers document 04, open question 5).
 
 **C. Substrate marks**, non-volatile, read by antennal contact with the
 surface:
-- *home mark*, left by every walking ant in every state (document 04 step 8);
+- *home mark*, left by every walking ant in every state (document 04 step 13);
 - *forager mark*, defined here because document 04 does not: an ant that has
   sensed open sky within the last `FORAGER_MARK_MEMORY` sim-days deposits
   `FORAGER_MARK_DEP` per mm walked on the patch she is on, inside and outside,
   in addition to the home mark. It uses the home mark's storage, resolution and
-  cap (`HOME_MAX`), and decays like it (document 04 steps 9 to 13) with its
+  cap (`HOME_MAX`), and decays like it (document 04 steps 15 to 19) with its
   own time constant `FORAGER_MARK_TAU`. Borrowed from *Camponotus fellah*
   (note 02) and declared as such.
 
@@ -93,7 +94,62 @@ not air: soil, rock, loose spoil and glass. A single vertical ray would not do:
 it would call every vertical shaft, and any chamber under one, open sky. With
 the share, in a 3 mm shaft and `SKY_HEIGHT` 20 mm only rays within about 9
 degrees of vertical escape, about 1% of the hemisphere (our arithmetic); on open
-ground the share is 1; at the lip of the mouth about one half.
+ground the share is 1; at the lip of the mouth about one half. (Decided
+2026-12-13, OPEN-DECISIONS X11: this is the open-sky sense, an environment
+read.)
+
+**E. Place memory**, inside the nest only. Borrowed from *Camponotus fellah*
+(research note 02, addendum, source 14: Heyman et al. 2019) and declared as
+such; no study of reaching an in-nest target was found for *Lasius*.
+- She remembers at most `PLACE_MEM_N` *places*, each with a *kind* (one of
+  `JUNCTION_KINDS`, cue F) and a confidence. A place is recorded, with
+  confidence 1, where she performs an act of that kind: for `brood`, a brood
+  contact while nursing, a brood item put down, or a larva fed (documents 06,
+  10); for `food`, a meal item taken, put down or passed within contact of
+  (document 06 steps 9 and 12), or food unloaded at the end of state 5
+  (document 05). A new place within `CONTACT_R` of a
+  remembered one of the same kind refreshes it instead. When the memory is
+  full the oldest place is replaced. Confidence follows document 06 (a visit
+  that finds nothing of the kind multiplies it by `MEM_DECAY`; below
+  `MEM_TRUST` the place is not used).
+- What a place gives her is a **coarse direction, never a position or a
+  distance**: the direction from where she stands to the place, horizontal
+  part rounded to one of `PLACE_DIR_SECTORS` equal sectors of the horizontal
+  plane, after an angular error drawn once when the place is recorded,
+  uniform within `PLACE_DIR_ERR`; vertical part one of up, level or down
+  against gravity, level meaning within `PLACE_LEVEL_TOL`. The engine supplies
+  it. It stands for the "self-referenced memories of multiple locations" of
+  *C. fellah*, whose mechanism is unknown: the authors found it is not simple
+  path integration and offer motor learning as one candidate (note 02,
+  addendum). It is not path integration here either: no vector is
+  integrated, nothing gives distance, and it is never used outside.
+- It sets her approach, not her entry: while she has a target place she adds
+  a turn of `PLACE_STEER` toward its sector to her heading each step, and
+  prefers the up or down way at a choice (document 16 gives "up" against
+  gravity). Walls deflect her as always. Cue F overrides it (step 13b).
+- She has arrived when she is within `CONTACT_R` of the place or in contact
+  with an item of its kind, whichever comes first.
+
+**F. Junction marks**, inside the nest only, non-volatile and task-specific,
+read by contact. Borrowed from the same study (note 02, addendum) and
+declared as such: in *C. fellah*, surface hydrocarbons at decision points,
+read by tactile contact, decide whether an ant enters a corridor.
+- There is one junction mark per kind in `JUNCTION_KINDS` (default `brood`,
+  `food`). Each is stored by document 04 as a mark field like the home mark.
+- *Deposit.* An ant that has made an act of kind k (as recorded in cue E)
+  deposits `JUNCTION_DEP` of mark k per mm walked, in addition to the home
+  mark, until she has walked `JUNCTION_DEP_PATH` mm since that act. Marks of
+  kind k therefore lie on the passages leading away from places of kind k,
+  densest near them, including on every junction on the way. Only ants who
+  have done the task lay its mark. The mark is capped at `JUNCTION_MAX` and
+  decays with `JUNCTION_MARK_TAU`, no shorter than the home mark's (clock:
+  OPEN-DECISIONS D42, not decided here).
+- *Read.* She reads mark k at the three antennal samples, touching the
+  surface, as for the home and forager marks (cue C).
+
+**Gravity** gives up and down only (document 16). It is the one long-range
+cue found in *C. fellah*, used for general direction, and it did not override
+tactile cues (note 02, addendum).
 
 **Where she is.** *Outside*: she senses open sky. *Inside*: she does not, and
 the home mark on her patch is at least `NEST_MARK_THRESHOLD`. Anywhere else
@@ -105,7 +161,7 @@ This is a **declared design choice**: the literature found has no account of
 how any ant finds the exit of a dark nest (note 02). It reuses the evidenced
 fields and is judged against the two controls under *Control*.
 1. If trail pheromone is detectable at any antennal sample, she follows it
-   (document 04 steps 14 to 17) in the direction in which the home mark
+   (document 04 steps 20 to 24) in the direction in which the home mark
    falls: if the home mark at her centre sample is higher than on her own
    patch, she turns about. No polarity of the trail itself is known (note 01).
 2. Otherwise she climbs the forager mark.
@@ -138,14 +194,32 @@ fields and is judged against the two controls under *Control*.
 12. An idle ant (state 0) that senses open sky goes to state 5 (document 03)
     and applies steps 6 to 9. This is the rule v1.x lacked.
 
-### Places inside the nest
-13. This document provides no memory of places inside the nest. An ant inside
-    reaches a place only by the fields above and by contact. Documents 03 (H5)
-    and 06 (step 12) ask for one; see *Open questions*.
+### Places inside the nest (decided 2026-12-13, OPEN-DECISIONS X17)
+13. An ant inside with a task that names a place kind (fetch and deliver,
+    document 06; any other rule of document 03 that asks for H5 inside) and a
+    remembered place of that kind with confidence at least `MEM_TRUST` goes
+    there as follows. With several, she takes the one with highest
+    confidence, ties to the most recent.
+    a. *Approach.* She walks by cue E: the coarse direction of the place,
+       with up or down by gravity, biasing her wandering walk (document 16
+       step 15).
+    b. *Entry.* If mark k of the place's kind exceeds `JUNCTION_MARK_MIN` at
+       any antennal sample, she turns toward the sample with the most of it
+       (document 04 steps 20 and 21 applied to mark k), whatever cue E says.
+       Contact marks decide which passage she enters; memory only sets the
+       approach.
+    c. Where no sample carries mark k she follows (a) alone.
+    d. She stops at arrival (cue E). On `FETCH_TMAX` or her rule's own budget
+       she gives up as that rule says. A place reached with nothing of its kind
+       there loses confidence (cue E).
+    An ant with no usable place of the kind searches with (b) and (c) only:
+    she climbs mark k where present and otherwise wanders.
 
 ### Arrival
-14. Nothing in this document is a point. Leaving is a sense (open sky). Home is
-    a sense and a threshold. Unloading is a contact.
+14. Nothing an ant steers at is a point. Leaving is a sense (open sky). Home is
+    a sense and a threshold. Unloading is a contact. A remembered place
+    (cue E) is kept by the engine, but she receives only its coarse direction,
+    and she arrives by radius or contact.
 
 ### What document 03 reads from this one
 | Cue in 03 | Provided by |
@@ -154,7 +228,7 @@ fields and is judged against the two controls under *Control*.
 | H2 outward cue | steps 1 to 3 |
 | H3 homeward cue | steps 6 to 8 |
 | H4 inward cue | step 10 |
-| H5 site memory | outside: her food route (cue A). Inside: none (step 13) |
+| H5 site memory | outside: her food route (cue A). Inside: place memory and junction marks (cues E, F; step 13) |
 | H6 search | wandering, document 16 step 15 |
 
 ## What should emerge
@@ -169,6 +243,14 @@ fields and is judged against the two controls under *Control*.
   length over straight-line distance on the way home, by number of previous
   visits to the source.
 - **No ant remains outside and idle** for longer than a declared dwell.
+- **In-nest targets are reached by memory and marks together.** Measured per
+  fetch and deliver (document 06): share reaching the place before
+  `FETCH_TMAX`, path length over through-air distance, and the share of
+  passage entries at choice points made where her own kind's mark was absent.
+  *C. fellah* entered unmarked corridors "around 5%" of the time `[E, other
+  genus]` (note 02, addendum): a target for comparison, not an input. Both
+  controls (*Control*) must do worse on one of these, or the cue they remove
+  is not doing work.
 
 ## Evidence
 Sources are in `research/01-homing-outside.md`, `02-orientation-inside-nest.md`
@@ -194,6 +276,16 @@ and `16-movement-in-3d.md`, with how each was accessed.
 - Task-specific marking of nest areas, with chamber "road-signs" that steer
   ants back to their chambers, is shown in *Camponotus fellah* `[E, other
   species]` (note 02, source 6). The forager mark is borrowed from it.
+- Reaching a target inside a dark nest, *C. fellah* (note 02, addendum,
+  source 14, Heyman et al. 2019) `[E, other genus]`: the approach is set by
+  memories of several locations, and entry into a corridor by non-volatile
+  surface hydrocarbons read by tactile contact at decision points; about 5% of
+  entries were into corridors without the marking; no volatile beacons and no
+  magnetic compass; 52% of returning ants approached the corridor they had
+  left by (25% expected), which fits simple path integration for only part of
+  them; gravity was the only long-range cue and did not override tactile cues.
+  Cues E and F and step 13 are borrowed from it. Nothing comparable is known
+  for *Lasius* (note 02, addendum).
 - Path integration was not found for *L. niger* (note 01). A home vector would
   be invention and is not used; v1.x state 4's straight steering at a stored
   point is not kept.
@@ -223,12 +315,24 @@ and `16-movement-in-3d.md`, with how each was accessed.
 | home mark: `HOME_DEP`, `HOME_EVAP`, `HOME_MAX`, `HOME_GAIN` | 0.03 per tick, 0.99955 per tick, 3, 0.85 | document 04 (restated per mm walked and as a time constant) | | FREE |
 | `FORAGER_MARK_DEP` *(new)* | none | to be set | field units per mm walked | FREE |
 | `FORAGER_MARK_MEMORY` *(new)* | none | to be set | sim-days since she last sensed open sky | FREE |
-| `FORAGER_MARK_TAU` *(new; was `FORAGER_MARK_DECAY` per sim-day)* | none | to be set; no shorter than the home mark's | motion-seconds, e-folding, as document 04 step 9 | FREE |
+| `FORAGER_MARK_TAU` *(new; was `FORAGER_MARK_DECAY` per sim-day)* | none | to be set; no shorter than the home mark's | e-folding, on the clock of document 04 step 15 (OPEN-DECISIONS D42) | FREE |
 | `NEST_MARK_THRESHOLD` *(new)* | none (`inNest` was a cell type) | to be set, between the arena and nest-wall levels | home-mark field units | FREE |
 | `SKY_HEIGHT` *(new)* | none (`OPEN` was a cell type) | to be set; at least five tunnel widths, about 20 | mm of clear air | FREE |
 | `SKY_OPEN_FRAC` *(new)* | none | 0.5 proposed | share of the upper hemisphere | FREE |
 | `OUTBOUND_MAX`, `RETURN_MAX`, `RETURN_INWARD_MAX` (document 03) | none; 34 px of the queen (`:1317`) | document 03 | mm of path | FREE |
 | `SENS_D`, `SENS_A` (document 16) | 9 px, 0.62 rad | 4.5 mm, 0.62 rad | | FREE |
+| `PLACE_MEM_N` *(new)* | none (v1.x state 8 aimed at a pile by global search) | to be set; swept; "a few" (note 02, addendum) | places per ant | FREE |
+| `PLACE_DIR_SECTORS` *(new)* | none | to be set; swept | equal horizontal sectors | FREE |
+| `PLACE_DIR_ERR` *(new)* | none | to be set; swept including 0 | radians, half-width of the error drawn at recording | FREE |
+| `PLACE_LEVEL_TOL` *(new)* | none | to be set | mm of height within which a place counts as level | FREE |
+| `PLACE_STEER` *(new)* | none | to be set | turn toward the place's sector per step, as a share of `TURN` | FREE |
+| `JUNCTION_KINDS` *(new)* | none | `brood`, `food` | list of mark kinds | FREE |
+| `JUNCTION_DEP` *(new)* | none | to be set | field units per mm walked | FREE |
+| `JUNCTION_DEP_PATH` *(new)* | none | to be set | mm of path after a task act during which she marks | FREE |
+| `JUNCTION_MAX` *(new)* | none | to be set; as `HOME_MAX` until shown otherwise | field units per mm2 | FREE |
+| `JUNCTION_MARK_TAU` *(new)* | none | to be set; no shorter than the home mark's | e-folding, clock as OPEN-DECISIONS D42 | FREE |
+| `JUNCTION_MARK_MIN` *(new)* | none | to be set; above `FIELD_EPS` | field units per mm2 | FREE |
+| `MEM_TRUST`, `MEM_DECAY` | 0.55, 0.45 | reused for place confidence (document 06) | | FREE |
 
 Retired: the entrance point `(entranceX, entranceY)` (`:620`); the in-nest
 memory radius 40 px (`:1218`, 20 mm on the new basis); the state-5 exit radius
@@ -243,6 +347,9 @@ trail alone; memory dominant after one visit; nest-wall to arena mark ratio of
 |---|---|
 | Trail pheromone | antennal: three samples at `SENS_D` 4.5 mm (document 16). More than a body length; whether an antenna reaches that far is unsourced |
 | Home and forager mark | the same three antennal samples, touching the surface (the marks are non-volatile, notes 01, 02), and her own patch for the inside test |
+| Junction marks (cue F) | the same three antennal samples, touching the surface |
+| Up and down | gravity (document 16) |
+| Place memory (cue E) | memory: a coarse direction to each remembered place, supplied by the engine; no position or distance. Its justification is the *C. fellah* evidence (note 02, addendum), not a sense |
 | Open sky | `SKY_HEIGHT`, about 20 mm, over the upper hemisphere. Beyond contact, and justified as light: an environment fact like temperature, not a read of any individual or position |
 | Nestmates and items, for unloading | `CONTACT_R` (document 16) |
 | Own routes, odometer, time since last outside | memory |
@@ -250,8 +357,9 @@ trail alone; memory dominant after one visit; nest-wall to arena mark ratio of
 ## Stores and budgets
 Marks are deposited and decay; they are not conserved quantities, but every
 change is accounted as document 04 does (deposited, decayed, refused by the cap,
-lost with a patch). Route memory is bounded: at most `ROUTE_WAYPOINTS` per
-route, one current route and one food route per food type.
+lost with a patch), per kind for the junction marks. Route memory is bounded:
+at most `ROUTE_WAYPOINTS` per route, one current route and one food route per
+food type. Place memory is bounded at `PLACE_MEM_N` places.
 
 ## States and exits
 | Situation | Exit | Longest plausible stay |
@@ -269,15 +377,19 @@ route, one current route and one food route per food type.
 - `degenerate_heading_has_no_default_direction` (no outbound heading is
   computed from a position; she follows fields or wanders)
 - `entrance_width_is_a_declared_free_parameter` (step 3 is a deflecting walk)
-- `spoil_reaches_surface` (haulers leave by steps 1 to 4 and drop only
-  outside)
+- `spoil_reaches_surface` (haulers leave by steps 1 to 4; under the drop
+  hazard of document 17 some loads are dropped inside and relayed, so spoil
+  reaches the surface over several carries, not one)
 - `solidity_test_covers_every_solid_material` (open sky treats rock, spoil and
   glass as solid)
 - `model_reads_no_colony_total`
 
 Not in `lessons.md`, proposed: `idle_ant_outside_goes_home` (the name document
 03 uses), `no_ant_knows_a_coordinate`,
-`return_does_not_depend_on_queen_position`.
+`return_does_not_depend_on_queen_position`. Place memory (cue E) is the one
+engine-supplied direction an ant holds; `no_ant_knows_a_coordinate` must allow
+a coarse direction without position or distance, inside only, or name it as
+the declared exception.
 
 ## 3D notes
 - In a branching 3D nest the forager mark has to lead to the entrance and not
@@ -296,14 +408,24 @@ Not in `lessons.md`, proposed: `idle_ant_outside_goes_home` (the name document
   then, so this should work, and must be measured. If the founding shaft is
   plugged (document 01, open question 2), no rule here opens it: the first
   workers must dig out (document 07).
-- Scale on the new basis: `TRIP_MAX` 2.2 sim-days at 14 motion-seconds per
-  sim-day and 22 mm per motion-second is about 680 mm of path outside (v1.x
-  1,355 px; our arithmetic), against a 2.56 m arena and the *L. neoniger*
-  150 to 200 mm retrieval zone. `ROUTE_WAYPOINTS * ROUTE_SPACING` must cover the
-  outward half of such a trip after loop cuts.
+- Scale on the new basis: v1.x `TRIP_MAX` 2.2 sim-days at 14 motion-seconds
+  per sim-day and 22 mm per motion-second was about 680 mm of path outside
+  (v1.x 1,355 px). At `DAY_SECONDS` 3,000 (OPEN-DECISIONS D7) the same 2.2
+  sim-days would be 6,600 motion-seconds, about 145 m of path, some 57 arena
+  widths (arithmetic, not run): `TRIP_MAX` (document 03) must be re-derived on
+  the motion clock, not copied. Against it stand a 2.56 m arena and the
+  *L. neoniger* 150 to 200 mm retrieval zone. `ROUTE_WAYPOINTS * ROUTE_SPACING`
+  must cover the outward half of a trip after loop cuts.
 - One entrance by world build (document 01). *L. neoniger* has many (note 01);
   the cues here do not assume one, but nothing creates a second.
 - A future corpse carrier (note 07, plan phase 10) would leave by steps 1 to 4.
+- Place memory is a direction in 3D: a horizontal sector plus up, level or
+  down by gravity. On a wall or ceiling the sector is still measured in the
+  horizontal plane and turned into her surface's heading by document 16.
+  *C. fellah* was studied in a modular artificial nest (note 02, addendum);
+  how far its scheme carries to a deep 3D nest is unknown.
+- Junction marks sit on whatever surface was walked, as all marks do
+  (document 04); a choice point in 3D can open on a wall or ceiling.
 
 ## Control
 The exit rule (steps 1 to 3) is a declared design choice and has two controls,
@@ -324,6 +446,15 @@ A third variant tests the route-memory claim: *no route memory* (cue A
 removed). The straightness difference between experienced and naive foragers
 should vanish; if foraging intake does not change, memory is not doing work.
 
+In-nest navigation (step 13, borrowed from *C. fellah*) has two controls, run
+on matched seeds and judged on the measures under *What should emerge* and on
+document 06's fetch measures:
+- `place_memory_off`: cue E removed; step 13 uses (b) and (c) only.
+- `junction_marks_off`: cue F removed (no junction mark deposited or read);
+  step 13 uses (a) only.
+If either removal leaves fetch success and path length unchanged, the cue it
+removes is unnecessary and is dropped.
+
 ## Open questions
 1. **Whether steps 1 to 3 get ants out of a mature 3D nest in reasonable
    time.** Decided by measurement in phase 3c against the two controls. If the
@@ -334,22 +465,21 @@ should vanish; if foraging intake does not change, memory is not doing work.
 2. **Home mark persistence and saturation.** Note 01 says the home mark lasts
    much longer than the ~47 min trail; document 04 has `HOME_TAU` 37
    motion-seconds against `TRAIL_TAU` 16.7, a ratio of about 2, and a cap
-   that may saturate the nest. Homing by gradient needs a persistent,
+   that may saturate the nest. At `DAY_SECONDS` 3,000, 37 motion-seconds is
+   about 0.012 sim-days, against 2.6 sim-days at 14 (arithmetic); which
+   clock the marks run on is OPEN-DECISIONS D42. Homing by gradient needs a persistent,
    unsaturated field. Decided with document 04.
 3. **Form and capacity of route memory.** Waypoints with loop cuts are one
    honest form; swept. Accuracy should degrade in dim light (note 01), which
    v2.0 does not have.
-4. **Places inside the nest.** Document 06 (fetch) and document 03 (H5) ask
-   for navigation to a remembered place inside the nest; this document gives
-   none, because route memory needs light and path integration is not sourced.
-   Document 06 step 13 now assumes she "retraces her own recent path" inside;
-   that is an in-nest path memory this document does not define. Options: (a)
-   none, fetch relies on marks and contact; (b) a short path memory recorded in
-   the dark, declared `[FREE]` with its length; (c) task marks of the *C. fellah*
-   kind near caches.
-5. **Open sky.** The hemisphere share is a design choice; `SKY_HEIGHT` and
-   `SKY_OPEN_FRAC` are swept. Plan section 3.6 lists no light or sky sense in
-   `Senses`; documents 17 and 18 both need it.
+4. **Places inside the nest.** Decided 2026-12-13 (OPEN-DECISIONS X17):
+   memory plus contact marks, borrowed from *C. fellah* (note 02, addendum) —
+   cues E and F and step 13, with `place_memory_off` and `junction_marks_off`
+   controls. Still open within it: the values of every `PLACE_*` and
+   `JUNCTION_*` parameter, and which acts count for each kind.
+5. **Open sky.** Decided 2026-12-13 (OPEN-DECISIONS X11): the hemisphere
+   open-sky sense of cue D, an environment read. `SKY_HEIGHT` and
+   `SKY_OPEN_FRAC` remain swept.
 6. **Trail polarity.** None is known; the home mark gives it in step 1. Where
    the home mark is flat, a trail inside the nest gives no direction.
 7. **Day and night.** The literature says light matters; v2.0 has permanent

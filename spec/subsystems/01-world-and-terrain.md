@@ -110,7 +110,8 @@ that resolution.
 
 1. Space is a box with axes `x`, `y` horizontal and `z` up. Geometry is
    resolved at `GEOM_RES`.
-2. From the bottom: `SOIL_DEPTH` (1,000 mm) of soil; `CAP_THICKNESS` of rock;
+2. From the bottom: `SOIL_DEPTH` (1,000 mm; decided 2026-12-13,
+   OPEN-DECISIONS D4) of soil; `CAP_THICKNESS` of rock;
    `AIR_HEIGHT` of air. The horizontal extent is `ARENA_X` by `ARENA_Y`
    (2,560 mm square).
 3. The arena floor is the top face of the rock cap. It is a full 2D surface at
@@ -118,9 +119,26 @@ that resolution.
 4. The soil volume is enclosed below and on all four sides by rock. Nothing
    diggable touches the world boundary, so a gallery cannot break out.
 5. **The entrance** is a vertical round hole through the cap, of diameter
-   `ENTRANCE_W` (10 mm), centred at `ENTRANCE_POS` (the arena centre). The
-   built hole has the declared diameter to within `GEOM_RES`; this is checked
-   when the world is built.
+   `ENTRANCE_W` (3 mm, swept 2 to 5 mm), centred at `ENTRANCE_POS`, the arena
+   centre (decided 2026-12-13, OPEN-DECISIONS D2). It is tunnel-sized, not a
+   funnel: the nearest measured proxy is gallery width, 1.5 to 5 mm
+   (research note 19). The built hole has the declared diameter to within
+   `GEOM_RES`; this is checked when the world is built. Whether it would pass
+   the queen is recorded with the run but not enforced, because she starts in
+   the chamber and never uses it in the model: at 3 mm it passes her with a
+   gaster allowance up to 0.5 mm; at 2 mm it is just wider than her measured
+   mesosoma height (about 1.80 mm) and estimated width (about 1.9 mm) and
+   equals `2 * QUEEN_BODY_R`, so it passes her only with no gaster allowance
+   (our arithmetic, step 6).
+5a. **Extra entrances may emerge** (decided 2026-12-13, OPEN-DECISIONS D2;
+   research note 19: *L. neoniger* opens more entrances as it forages
+   `[sec]`, another species). An entrance is any opening where air under the
+   arena floor meets the arena's air. No rule builds one and no rule
+   prevents one: if digging breaks through to the surface the opening is
+   kept, and every entrance is counted, with the position and day each
+   opens or closes (log column `entrances`). In the default world none can
+   form, because the cap is rock over the whole arena (step 2) and rock is
+   never dug (step 8); see open question 7.
 6. **The founding cavity** is the space a claustral queen is given at the
    start (plan 3.1; research note 11 for the bounds):
    - a chamber: an oblate ellipsoid of horizontal diameter
@@ -130,6 +148,13 @@ that resolution.
    - a shaft: a vertical cylinder of diameter `FOUND_SHAFT_D` (4 mm) from the
      bottom of the entrance hole to the top of the chamber, 22 mm long.
      Volume about 280 mm3;
+   - **the shaft and chamber must pass the queen** (OPEN-DECISIONS D3,
+     research note 19). When the world is built, `FOUND_SHAFT_D` and
+     `FOUND_CHAMBER_H` are each checked to be at least
+     `2 * (QUEEN_BODY_R + QUEEN_GASTER_ALLOW)` and at least `QUEEN_HEAD_W`
+     (1.62 mm); a world that fails does not run. At the defaults the 4 mm
+     shaft passes a 1.0 mm body radius with a gaster allowance up to 1.0 mm,
+     and the 6 mm chamber up to 2.0 mm (our arithmetic);
    - total about 1,080 mm3 (1.1 cm3). All dimensions are `[FREE]`; see
      *Evidence* for the ranges they were chosen inside.
    - Whether the shaft is open or plugged is `FOUND_PLUG_LEN`. Default 0
@@ -199,11 +224,15 @@ that resolution.
 17. **Limits are loud.** Spoil reaching the top of the air column, or agent
     storage reaching its configured limit, ends the run with an error.
 18. **Boundary contact is reported.** Any dig that exposes rock at the soil
-    floor or sides is logged with its depth and day. A nest shaped by the
+    floor or sides is logged with its depth and day (decided 2026-12-13,
+    OPEN-DECISIONS D4: 1 m of soil, floor and side contact logged). A nest shaped by the
     floor of the world is an artefact of the world, not a result.
 
 **Differences from v1.9.2, declared:**
-- The entrance is `ENTRANCE_W` across, not `ENTRANCE_W` + one cell.
+- The entrance is `ENTRANCE_W` across, not `ENTRANCE_W` + one cell, and
+  3 mm by default against v1.9.2's 12.5 mm built seam: tunnel-sized, not a
+  funnel (note 19).
+- Extra entrances are allowed and counted (step 5a); v1.9.2 has one seam.
 - The soil has explicit rock sides and floor in place of an index test.
 - There is no `NEST` cell type.
 - The arena is square with the entrance at its centre, where v1.9.2 has a strip
@@ -219,9 +248,13 @@ that resolution.
 ## What should emerge
 Nothing at colony level. What must hold on every run:
 
-- Every air space below the cap is connected to the arena, and only through
-  the entrance. v1.9.2's check was "0 cap cells excavated, 0 nest cells in the
-  sky band" (changelog v1.9).
+- Every air space below the cap is connected to the arena through an
+  entrance (step 5a), except while a closure cuts it off; closures are
+  allowed and logged with their duration (OPEN-DECISIONS X6). v1.9.2's check
+  was "0 cap cells excavated, 0 nest cells in the sky band" (changelog v1.9).
+- No ant or item is ever inside solid (OPEN-DECISIONS X6, plan section 9).
+- The `entrances` count is reported with every result; in the default world
+  (rock cap) it stays at 1.
 - Soil volume changes only by dig, fill and settle, and matches the soil budget
   of document 17.
 - Memory in use scales with excavated volume, not with world volume.
@@ -248,9 +281,15 @@ Nothing at colony level. What must hold on every run:
   inside the ranges above: chamber height 6 mm inside 4.4 to 7.6 mm; diameter
   16 mm between the 12 mm mound chambers and the 10 to 20 mm *L. neoniger*
   ones; shaft 4 mm, just above the worker tunnel range because the queen must
-  pass and her size is not in any note. At 0.04 to 0.06 cm3 per worker the
+  pass (next item). At 0.04 to 0.06 cm3 per worker the
   800 mm3 chamber is room for 13 to 20 workers (our arithmetic), the size of
   the first brood v1.9.2 raises. That is a consistency check, not a source.
+- **Queen size** (Seifert 1992, *L. niger* queens; note 19): head width
+  1.62 mm, mesosoma length 3.01 mm, mesosoma height about 1.80 mm `[E]`;
+  mesosoma width about 1.9 mm is an estimate from another species' ratio;
+  the gaster, which swells with egg production, is unmeasured; total length
+  8 to 11 mm stays `[?]` (knowledge base 2). `QUEEN_BODY_R` about 1.0 mm is
+  half the measured height and estimated width.
 - Fully claustral founding, queen sealed in `[E]` (knowledge base 7). No
   research note covers it; spec 18 assumes a sealed or nearly sealed start.
 - Nests in soil, under stones, slabs and paving (knowledge base 3, stated
@@ -265,22 +304,29 @@ Nothing at colony level. What must hold on every run:
 - 2.5 mm per v1.x cell is the plan's mapping (plan 3.1); v1.x's "about 1 cm per
   cell" (`:213`) was not a measurement.
 - `ENTRANCE_W` is "the funnel width, not a biological claim" `[FREE]`
-  (`:225-227`). No entrance diameter for *L. niger* is in any note.
+  (`:225-227`). No measured *L. niger* entrance diameter or entrance count
+  was found (note 19). The nearest proxy is gallery width: 1.5 to 5.0 mm in
+  *L. neoniger* `[sec]` (note 19) and 1.7 to 3.7 mm *Lasius* tunnels `[E]`
+  (note 11). *L. neoniger* colonies have many entrances, about 38 cm apart,
+  more with more foraging `[sec]`, another species (note 19).
 
 ## Parameters
 | Name | v1.9.2 | v2 value | Unit | Class |
 |---|---|---|---|---|
 | `GEOM_RES` *(new; defined in 16)* | 5 px cell (2.5 mm) | 0.2 | mm | declared, convergence study at 1, 0.5, 0.2 |
 | `ARENA_X`, `ARENA_Y` (`GW`, `SKY_H`) | 160, 78 cells (400, 195 mm) | 2,560, 2,560 | mm | FREE (plan 3.1) |
-| `SOIL_DEPTH` (`GH` less sky and cap) | 235 cells (587.5 mm) | 1,000 | mm | FREE (plan 3.1); covers sourced *Lasius* depths (note 11), not the `[C]` 2 m |
+| `SOIL_DEPTH` (`GH` less sky and cap) | 235 cells (587.5 mm) | 1,000 | mm | FREE; decided (owner, OPEN-DECISIONS D4); covers sourced *Lasius* depths (note 11), not the `[C]` 2 m |
 | `CAP_THICKNESS` (`SLAB_H`) | 3 cells (7.5 mm) | 7.5 | mm | FREE |
 | `AIR_HEIGHT` *(new)* | none; 2D plane | 320 | mm | FREE; must exceed `SKY_HEIGHT` (document 18) and any mound |
 | `NEST_THICKNESS` *(new)* | none (cross-section) | 2,560 (full); slab 5, swept 3 to 10 | mm | configuration; slab value FREE |
-| `ENTRANCE_W` | 4 cells declared (10 mm), 5 built (12.5 mm) (`:604-606`) | 10, swept 2.5 to 20 (v1.x sweep 1 to 8 cells) | mm, diameter | FREE |
-| `ENTRANCE_POS` *(new)* | middle of the outworld's lower edge | arena centre | position | FREE |
+| `ENTRANCE_W` | 4 cells declared (10 mm), 5 built (12.5 mm) (`:604-606`) | 3, swept 2 to 5 (v1.x sweep 1 to 8 cells) | mm, diameter | FREE; decided (owner, OPEN-DECISIONS D2); tunnel-sized (note 19) |
+| `ENTRANCE_POS` *(new)* | middle of the outworld's lower edge | arena centre | position | FREE; decided (owner, OPEN-DECISIONS D2) |
 | `FOUND_DEPTH` (`LITERAL_founding_chamber_depth`) | 10 cells (25 mm) (`:576`) | 25 | mm, cap underside to chamber centre | FREE; fixes the founding-chamber temperature offset (document 02) |
 | `FOUND_CHAMBER_D`, `FOUND_CHAMBER_H` *(new; replace `LITERAL_founding_chamber_semi_axes`)* | semi-axes 7 by 6 cells (35 by 30 mm across), 127 cells (`:608-611`) | 16, 6 (about 800 mm3) | mm | FREE, inside note-11 ranges |
-| `FOUND_SHAFT_D` *(new)* | 5 cells (12.5 mm), the seam width (`:613-614`) | 4 | mm | FREE; must pass the queen |
+| `FOUND_SHAFT_D` *(new)* | 5 cells (12.5 mm), the seam width (`:613-614`) | 4 | mm | FREE; must pass the queen, checked at build (step 6) |
+| `QUEEN_HEAD_W` *(new)* | none | 1.62 | mm | E (Seifert 1992, note 19) |
+| `QUEEN_BODY_R` *(new)* | none | about 1.0 | mm, radius of her capsule without gaster | E-derived: half of mesosoma height 1.80 mm `[E]` and width about 1.9 mm (estimate) (note 19) |
+| `QUEEN_GASTER_ALLOW` *(new)* | none | to be set; swept | mm added to `QUEEN_BODY_R` | FREE (gaster unmeasured, note 19) |
 | `FOUND_PLUG_LEN` *(new)* | 0 (open) | 0 (open); plugged variant to be set | mm of loose spoil at the top of the shaft | FREE; open question 2 |
 | `MAX_ANTS`, `MAX_BROOD` | 6000, 4000 (`:231`) | a configured limit that ends the run | count | implementation |
 | `CHUNK` | none | owned by the voxel-engine study | implementation | not a model parameter |
@@ -334,7 +380,8 @@ cells, `:1408`); `world_boundary_contact_is_reported` (step 18).
 - v1.9.2 is one plane drawn in two projections. In v2 both are parts of one
   volume and the cap hole is a real hole: a point target in a plane, where
   v1.9.2's seam was a gap in a line (5 cells of a 160-cell line, 3%). The
-  10 mm hole is about 1.2 x 10^-5 of the arena's area. Finding it by a
+  3 mm hole is about 1.1 x 10^-6 of the arena's area (our arithmetic:
+  7.07 mm2 of 6.55 x 10^6 mm2). Finding it by a
   deflecting random walk is hopeless, which is why homing (document 18) has to
   exist before foraging does.
 - Storage arithmetic (our arithmetic, plan 3.1): the world at 0.2 mm is
@@ -359,7 +406,8 @@ cells, `:1408`); `world_boundary_contact_is_reported` (step 18).
   added. Open air is implicit, so the height costs no storage.
 - In the slab, glass is a walkable surface but not sky (document 18).
 - Unknown: whether an open founding shaft is right (open question 2), and the
-  queen's own dimensions, which the shaft and chamber must pass.
+  queen's gaster size (`QUEEN_GASTER_ALLOW`, note 19), which the shaft and
+  chamber must pass.
 
 ## Control
 Not an emergence claim. The slab (`NEST_THICKNESS` 5 mm) is the geometric
@@ -381,15 +429,20 @@ diagnostic for every other document: same rules, a v1.x-like cross-section
 3. **Arena edge.** Deflection at an immaterial boundary (step 15) or a glass
    wall ants can climb. Decided with document 16; a climbable wall needs a
    barrier, which keepers provide with Fluon `[C]` (knowledge base 12).
-4. **Entrance position.** Centre of the arena (proposed) or an edge. Changes
-   the search geometry and the distance to the far corner (1.81 m from the
-   centre, 2.86 m from an edge midpoint); decided with document 15.
-5. **Soil depth.** 1 m (plan) against the `[C]` 2 m. Step 18 reports any nest
-   that reaches the floor; if one does, the world is too shallow for that run.
-6. **Queen size.** The founding shaft and chamber must pass her body, and no
-   note gives it. Document 11 or 16 needs `QUEEN_BODY_LEN` and `QUEEN_BODY_R`;
-   until then `FOUND_SHAFT_D` and `FOUND_CHAMBER_H` are unchecked against her.
+4. **Entrance position and size.** Decided 2026-12-13 (OPEN-DECISIONS D2):
+   arena centre, `ENTRANCE_W` 3 mm swept 2 to 5 mm; extra entrances may
+   emerge and are counted, never prevented (steps 5, 5a).
+5. **Soil depth.** Decided 2026-12-13 (OPEN-DECISIONS D4): 1 m, with floor and
+   side contact logged (step 18).
+6. **Queen size.** Decided 2026-12-13 (OPEN-DECISIONS D3): Seifert 1992 via
+   note 19; `QUEEN_HEAD_W` 1.62 mm, `QUEEN_BODY_R` about 1.0 mm plus a FREE
+   `QUEEN_GASTER_ALLOW`, checked against shaft and chamber (step 6).
 7. **Cap thickness and material.** 7.5 mm of rock over the whole arena is the
    v1.x paving slab converted. Note 15 points out rock conducts heat
-   differently from soil; this matters only if the damped soil wave
-   (document 02) measures depth from the arena surface.
+   differently from soil. The damped soil wave is on by default (document 02;
+   OPEN-DECISIONS X9) and measures depth from the underside of the cap with
+   no thermal thickness for it (document 02 step 11), so this simplification
+   applies to every default run. A cap of undiggable rock everywhere also
+   means the extra entrances of step 5a cannot form; whether any of the
+   arena floor away from the entrance should be diggable soil is not
+   decided.
