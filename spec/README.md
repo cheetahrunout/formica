@@ -4,7 +4,7 @@ This directory is what Formica 2 is built from. Nothing in `formica.html` is
 ported; a rule exists in v2 because it is written here.
 
 The plan this serves is `docs/FORMICA2-PLAN.md`. The decisions that shape every
-document are in its sections 2 to 4 and 15: a 3D voxel world at 1 cm, behaviour
+document are in its sections 2 to 4 and 15: a 3D voxel world at 0.2 mm, behaviour
 built in the full volume, local senses only, one thermal curve, conserved
 stores, and new researched mechanisms wherever v1.x read a global.
 
@@ -89,10 +89,14 @@ Anything undecided, and what would decide it.
 
 ## Conventions
 
-- **Units.** Lengths in cm (1 voxel = 1 cm; a v1.x cell is 5 px = 1 voxel, so
-  divide v1.x pixel distances by 5). Development time in sim-days. Motion time
-  in motion-seconds, with 14 motion-seconds per sim-day as the declared
-  compression. Temperatures in degrees C. State which clock every duration is in.
+- **Units.** Lengths in millimetres. No rule may mention a voxel: geometry
+  resolution is a parameter (default 0.2 mm). **A v1.x cell is 5 px and maps to
+  2.5 mm**, so a v1.x pixel distance is multiplied by 0.5 to get millimetres.
+  (v1.x claimed about 1 cm per cell; `docs/FORMICA2-PLAN.md` section 3.1 gives
+  the evidence for 2.5 mm.) Development time in sim-days. Motion time in
+  motion-seconds, with 14 motion-seconds per sim-day as the declared
+  compression. Temperatures in degrees C. State which clock every duration is
+  in.
 - **Worker states** keep their v1.x numbers for traceability: 0 in nest,
   1 brood-carry, 2 explore, 3 follow trail, 4 recall memory, 5 return,
   6 haul spoil, 7 seek dig face, 8 fetch meal, 9 deliver meal.

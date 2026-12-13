@@ -68,36 +68,51 @@ These are the choices that would force a rewrite if made late.
 
 ### 3.1 Space
 
-- **Voxel grid, 1 cm per voxel**, matching the v1.x "about 1 cm per cell".
-- **Default world:** 256 x 256 arena on top (2.56 m square), a rock cap,
-  240 voxels of soil below (2.4 m). About 16 million voxels, stored in 32-cubed
-  chunks so untouched soil costs almost nothing.
+- **Voxel grid at 0.2 mm.** Chosen after the nest-architecture research
+  (`spec/research/11`): real *Lasius* tunnels are 1.7 to 3.7 mm across,
+  chambers 4.4 to 7.6 mm thick, and nests hold 0.04 to 0.08 cm3 of void per
+  worker. At 0.2 mm a tunnel is 9 to 18 voxels wide and a worker about 20
+  voxels long, so tunnel and chamber shape are resolved, not implied.
+- **Resolution is a parameter, and no rule may mention a voxel.** Every
+  length in a rule is in millimetres. The same colony can be run at 0.2, 0.5
+  or 1 mm, and a convergence study (section 8) shows which results depend on
+  resolution. Ensembles run at the coarsest resolution that passes it.
+- **Default world:** 2.56 m square arena, a rock cap, 1 m of soil. That is
+  12,800 x 12,800 x 5,000 voxels, about 8 x 10^11, so storage is sparse and
+  hierarchical by necessity: undisturbed soil and open air are implicit, and
+  only voxels near a surface an ant has changed are stored. A mature colony's
+  nest is of the order of tens of millions of stored voxels.
 - **Materials:** air, soil (diggable), rock, loose spoil, glass (undiggable,
   transparent to the viewer).
-- **Nest thickness is a parameter.** The default is the full volume.
-  Thickness 1 is the slab: soil one voxel thick between two glass sheets, the
-  v1.x cross-section and a real keeper's formicarium. It is kept as a fast
-  test configuration and a diagnostic, not as a release.
-- **The arena is always a full 2D surface**, at every thickness. v1.x already
-  treated it that way.
-- World size and voxel scale are config, not constants; nothing in a rule may
-  assume them.
+- **Nest thickness is a parameter.** The default is the full volume. A thin
+  slab between glass sheets (a keeper's formicarium, and the v1.x
+  cross-section) is kept as a fast test configuration and a diagnostic, not as
+  a release. The slab is a few millimetres thick, not one voxel.
+- **The arena is always a full 2D surface.**
+- **The v1.x grid maps to 2.5 mm per cell, not 1 cm.** v1.x claimed about
+  1 cm; at that scale its 3 cells per ant is about 100 times the measured void
+  per worker. At 2.5 mm, 3 cells per ant is 0.047 cm3, inside the measured
+  range, and its soil column is 59 cm, inside the sourced 0.3 to 0.7 m. Every
+  v1.x distance is converted on that basis.
 
 ### 3.2 Movement
 
-- Ants walk on surfaces in any orientation: floor, wall, ceiling.
-- An ant has a continuous position, a heading in the tangent plane of the
-  surface she is on, and that surface's normal.
-- In the slab the glass is always within reach, so free movement in the
-  cross-section falls out without a special case.
-- No hard collisions between ants; crowding is sensed, as in v1.x.
+- An ant is a body of real size (about 4 mm long) with a continuous position
+  and orientation, held to the surface she walks on. She needs clearance: a
+  gap narrower than her body is impassable.
+- She walks on any surface in any orientation: floor, wall, ceiling.
+- Geometry is read as a smooth surface reconstructed from the voxels, so
+  walking does not stair-step at 0.2 mm.
+- No hard collisions between ants in 2.0; crowding is sensed. Tunnel traffic
+  with real bodies is a later, separately controlled change.
 - **This is the largest engineering risk in the plan** and gets a throwaway
   prototype before anything depends on it (phase 1).
 
 ### 3.3 Granular matter
 
-- An excavated voxel becomes a carried pellet. Mass is conserved: pellets
-  are only created by digging and only destroyed by becoming spoil or fill.
+- A dig removes one pellet of soil, a blob of real pellet volume (a declared
+  parameter in mm3, many voxels). Mass is conserved: soil volume is only
+  removed by digging and only restored by spoil or fill.
 - Dropped pellets accumulate into loose spoil voxels that settle to an angle of
   repose by a local cellular rule.
 - The crater mound around the entrance is therefore emergent, and cannot
@@ -106,8 +121,8 @@ These are the choices that would force a rewrite if made late.
 
 ### 3.4 Fields
 
-- Trail pheromone and home-range marking are stored on surfaces, sparse per
-  chunk.
+- Trail pheromone and home-range marking are stored on surfaces, sparsely, at
+  their own resolution (about 1 mm, a parameter), coarser than the geometry.
 - Long-term occupancy (the slow signal that drives backfill) and dig age are
   per-voxel fields with the same storage.
 - Evaporation and decay are scheduled passes, never per-tick multipliers
@@ -438,6 +453,12 @@ interval, brood ordering, budgets) fails in the slab, the rule is wrong, not
 the geometry. Tuning to make the slab pass is not allowed; the volume is the
 product.
 
+### Resolution convergence
+Each phase 3 step is run at 1, 0.5 and 0.2 mm on matched seeds. A result that
+changes between 0.5 and 0.2 mm is resolution-dependent and is reported as
+such; a result that does not is run at 0.5 mm or coarser in ensembles. This is
+what keeps lifetime ensembles affordable at a 0.2 mm default.
+
 ### Method
 - Metrics, tolerances and ensemble sizes are written into the spec before
   the v2 runs exist, so nothing is tuned to pass.
@@ -563,7 +584,7 @@ All free and open source.
 | Replacing global reads changes behaviour | v1.x results do not reappear | Section 8 attributes every difference; controls as variants |
 | A lesson lives only in v1.x code | An old bug returns | Lessons list in phase 0; reference ensemble; frozen build to consult |
 | Research overturns a proposed direction in section 4 | Spec rework | It has happened before and is the point of doing research first |
-| 3D costs too much per tick | Lifetime runs slow | Chunked sparse storage; phase 8; parallelism is already safe |
+| 0.2 mm geometry costs too much | Lifetime ensembles become impractical; large nests exceed browser memory | Resolution is a parameter with a convergence study; sparse hierarchical storage; large nests are desktop-only; phase 8 |
 | Building straight in the volume removes the v1.9.2 comparison as a gate | A rebuild error and a genuine 3D effect look the same | The slab diagnostic in section 8; controls as rule variants; nest-architecture targets set from literature in phase 0 |
 | A long build before anything is visible | Loss of momentum | The viewer starts at the end of phase 1 on a random-walk world |
 | Tuning until targets pass | False validation | Targets and tolerances fixed in the spec beforehand |
@@ -574,7 +595,7 @@ All free and open source.
 
 | Question | Decision |
 |---|---|
-| Voxel scale and default world | 1 cm voxels; 256 x 256 arena over 240 voxels of soil |
+| Voxel scale and default world | 0.2 mm voxels, resolution a parameter; 2.56 m arena over 1 m of soil, stored sparsely. Revised from 1 cm after the nest-architecture research |
 | New biology to replace global positions (homing, brood odour, queen pheromone) | In scope. Each mechanism is researched and cited before it is designed |
 | Slab first or straight to the volume | Straight to the volume. The slab is a test configuration and diagnostic only |
 | Where it lives | This repository, under the layout in section 5; the v1.x builds move to `controls/` |
