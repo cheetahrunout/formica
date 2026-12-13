@@ -1,6 +1,6 @@
 # CLAUDE.md — working context for Formica
 
-> **Formica 2 rebuild in progress (phase 0, on hold).** Read
+> **Formica 2 rebuild in progress (phase 0 closed 2026-12-13; phase 1 next).** Read
 > `docs/HANDOFF.md` first, then `docs/FORMICA2-PLAN.md`. Everything below
 > describes the v1.x single-file build, which is now frozen as a control.
 
@@ -121,8 +121,9 @@ parameters in source and swept, not defended.
 ## Housekeeping
 
 **The Field Manual is the long-form reference and it is not in this repo.** It
-lives as a published artifact — *Formica Field Manual*, currently v1.9.2 — and
-covers the governing constraint, architecture, all fifteen subsystems, method,
+lives as a published artifact — *Formica Field Manual*, v1.9.2, revised for
+the phase-0 close with the audit's corrections — and covers the governing
+constraint, architecture, all fifteen subsystems, method,
 measured results with their controls, free parameters and open items, at far
 more length than anything here. Read it before redesigning a subsystem, and
 update it in the same session you change one, or it silently goes stale: it sat

@@ -28,8 +28,9 @@ it. Everything below is on `main`.
   against the source.
 - **`spec/OPEN-DECISIONS.md`**: every contradiction and open question with
   options, evidence and a recommendation. All items due before phase 1 are
-  decided by the owner — among them a 4 mm contact rule measured as the gap
-  between body outlines, `DAY_SECONDS` 3,000 for real digging rates, the
+  decided by the owner — among them a contact rule measured as the gap
+  between body outlines (at most 1 mm; about 4 mm centre to centre for two
+  workers), `DAY_SECONDS` 3,000 for real digging rates, the
   measured *L. niger* drop hazard instead of a carry timeout, closures dug
   through instead of forbidden, no rock cap, place memory as remembered
   junction choices, the soil temperature wave on by default, and a
