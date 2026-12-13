@@ -502,6 +502,14 @@ in `formica.html:351` and the v1.9 changelog (checked by running `buildWorld`).
   of a 3,000 s day (10–29% at 10,000; 1–3% in real time). Estimated run time
   for one 15-year lifetime, 5,000 workers, one thread, population-weighted,
   from the voxel study's throughput: 2–5 weeks at 3,000 (against 2–4 h at 14).
+  With the study's two-phase threading (parallel sense-and-decide, serial
+  apply in ant-id order; estimated 4–6× on 8 cores, phase-1 gate ≥ 4× and
+  identical results at 1, 4 and 8 threads) one run is about 3–9 days. The
+  serial apply phase (a few edits per tick at real dig rates, 0.1–0.3 ms each
+  at 0.2 mm) may cap the gain; region-parallel edits in a fixed order are the
+  remedy to test. Ensembles are bounded by total compute, not threads: a
+  24-run matched experiment is about 5–12 weeks on 16 threads either way
+  (estimate). Flagship runs get all threads; ensembles one thread per run.
   Treated as a convergence parameter: short real-time runs (`DAY_SECONDS`
   86,400) of founding and early digging check that 3,000 reproduces nest
   growth and behaviour; if not, step up. Loads are single real pellets; no
