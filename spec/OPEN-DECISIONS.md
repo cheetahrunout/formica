@@ -1,0 +1,1129 @@
+# Open decisions — Formica 2, phase 0
+
+Every open question and cross-document contradiction found while reconciling
+subsystem documents 01–15, 18 and 19 with the 0.2 mm geometry and the research
+notes. Compiled from six parallel reconciliation passes plus the v1.9.2
+reference ensemble, on the workstation, 2026-12-13. Covers every item in
+`docs/HANDOFF.md` section 7.
+
+How to read an entry: **Kind** is *contradiction* (two documents, or a document
+and the evidence, disagree) or *open* (nothing decides it yet). **Decide**
+is when it must be settled: *before phase 1*, *before phase 3*, or *can wait*.
+Where reconciliation passes recommended different options, every
+recommendation is recorded; none was resolved silently. Evidence classes
+follow `spec/README.md`; "FREE" means no source decides it. Arithmetic marked
+as such was not run.
+
+Contradictions come first, then open questions by theme. The table below
+indexes everything by when it must be decided, which is the order to put them
+to the owner.
+
+## Index by deadline
+
+**Before phase 1** — X6, X9, X10, X11, X17; D2, D3, D4, D5 (the definition),
+D7, D8, D9, D11.
+
+**Before phase 3** — X1–X5, X7, X8, X12–X16, X18, X19; D1, D5 (the rates), D6,
+D10, D12–D14, D16–D21, D23, D27–D30, D32–D34, D36, D37, D39, D41, D42, D44,
+D45.
+
+**Can wait** — X20–X26; D15, D22, D24, D25, D26, D35, D38, D40, D43, D46–D49.
+
+**Answered in this pass** — D31.
+
+---
+
+## Contradictions
+
+### X1. The established queen has no energy budget
+- **Kind:** contradiction — v1.x comments (`formica.html:1748-1752`,
+  `:2046-2049`) say a warm winter costs the queen "full metabolic rate"; the
+  code charges her nothing after founding.
+- **Documents:** 11, 14, 05, 12; plan §4 ("her stores obey the same budget as
+  everyone's").
+- **Question:** What does v2 charge an established and a dormant queen, and
+  from which store?
+- **Evidence:** `queen.fat` is written at `:1716` and `:1724` (founding only)
+  and at `:1774`, which only increases it. A phase-1 queen cannot starve. The
+  warm arm's queen lives alone from about day 700 to day 3990; in the seasonal
+  arm one of 12 seeds lost its last worker on day 4670 and its queen lived
+  alone to day 5881. No measurement of queen metabolic rate; `Q_BASAL` is FREE
+  and was set for founding.
+- **Options:** (a) `Q_BASAL` × activity, from crop then fat, in every phase,
+  with the worker starvation hazard; (b) the same with fat paying first;
+  (c) the v1.x behaviour, kept only as a *free queen* control.
+- **Recommended:** (a), with (c) as the control that attributes upkeep against
+  ageing.
+- **Decide:** before phase 3.
+
+### X2. The published dormancy interval was read from a flag that flips by construction
+- **Kind:** contradiction — presented as a finding; true by construction.
+- **Documents:** 12, 13; plan §8 targets; `lessons.md`
+  (`dormancy_interval_survives_rescaled_year`).
+- **Question:** How is dormancy onset measured, in v2 and in the reference?
+- **Evidence:** 195.0 d in all 180 seasonal lifetime events and 196.0 d in every
+  thermal-year arm (`experiments/reference-v192/REFERENCE.md`), all read from
+  `queen.dormant`. At years of 300 days and below the thermal stop had already
+  ended laying before the flag flipped (HANDOFF §6), so the double dissociation
+  is clean only at 365, 450 and 550 days.
+- **Options:** (a) the flag, as v1.9.2; (b) the last egg before a halt of 5 or
+  more days, each onset attributed to the clock or to the thermal stop, with
+  the flag kept as an invariant only.
+- **Recommended:** (b) — the only measure under which the clock claim can fail.
+  The reference events at 300 days and below must be re-measured before they
+  become a target.
+- **Decide:** before phase 3.
+
+### X3. "The nest must not ratchet" is a design goal, not biology
+- **Kind:** contradiction.
+- **Documents:** 08, 07; plan §8 ("cells per ant, late: must not reproduce");
+  `lessons.md` (`nest_volume_tracks_population_both_ways`).
+- **Evidence:** research note 13: every published experiment adds ants; none
+  shows a nest shrinking after population loss. The ratchet has no field datum
+  either way.
+- **Options:** (a) keep shrink-tracking as a pass/fail target; (b) split it:
+  "no growth while the colony shrinks" is the target, "returns toward its
+  earlier volume" is reported.
+- **Recommended:** (b).
+- **Decide:** before phase 3. See D32 for where fill could come from.
+
+### X4. The early cells-per-ant target is not what v1.9.2 does, and depends on slab thickness
+- **Kind:** contradiction.
+- **Documents:** 07, 01; plan §3.1 and §8 ("cells per ant, early 2.5 to 3.6";
+  "the slab lands in the v1.x band").
+- **Evidence:** the reference ensemble gives 6.38 cells per ant in years 0–2,
+  4.08 from year 2 to the peak and 14.06 more than a year past it — never
+  2.5–3.6. A v1.x cell is 15.625 mm³ in plan §3.1 but 31.25 mm³ as a footprint
+  in a 5 mm slab, so "cells per ant" changes meaning with slab thickness.
+  Research note 11: 0.04–0.08 cm³ of void per worker.
+- **Options:** (a) the v1.x claimed band; (b) restate the target in mm³ per
+  worker against note 11; (c) the ensemble's values; (d) a 2.5 mm slab to match
+  plan §3.1 (barely clears a 4 mm worker).
+- **Recommended:** (b).
+- **Decide:** before phase 3.
+
+### X5. The churn benchmark is a range, not 2.5%
+- **Kind:** contradiction.
+- **Documents:** 08; plan phase 3f ("churn against the 2.5% benchmark");
+  `lessons.md`.
+- **Evidence:** note 13: 2.5% in *P. badius* (Tschinkel, Rink & Kwapich 2015) is
+  a minimum, counting colour-boundary sand only; 17% in *T. septentrionalis*.
+- **Options:** (a) 2.5% alone; (b) 2.5–17%, reported under both definitions.
+- **Recommended:** (b).
+- **Decide:** before phase 3.
+
+### X6. Do spoil drops and settling pass the topology safety test?
+- **Kind:** contradiction.
+- **Documents:** 08, 17 (step 12); plan §9 ("every open voxel reachable from
+  the entrance").
+- **Question:** Settling (exempt under 17) and timeout drops can close a
+  passage; plan §9 says that never happens.
+- **Options:** (a) drops and settling pass the test — which removes the
+  guaranteed exit from state 6; (b) they are exempt, and the invariant becomes
+  "reachable through open space or loose spoil".
+- **Recommended:** (b).
+- **Decide:** before phase 1.
+
+### X7. Dig at recessed or projecting faces?
+- **Kind:** contradiction — v1.x and research note 12 disagree internally.
+- **Documents:** 07; note 12.
+- **Evidence:** v1.x digs the soil with the fewest open neighbours (recessed).
+  Note 12 renders Sudd (1969) as "more open neighbours raises grab
+  probability" (projecting); the source supports both.
+- **Options:** (a) recessed; (b) projecting; (c) the sign swept as a variant.
+- **Recommended:** (a) as default, with (c).
+- **Decide:** before phase 3.
+
+### X8. Founding shaft open or plugged
+- **Kind:** contradiction.
+- **Documents:** 01 (open, as v1.9.2), 18 ("sealed or nearly so"), 07, 11.
+- **Evidence:** claustral founding with the queen sealed in is [E] (knowledge
+  base §7). No research note covers the plug. A plug cannot be dug through
+  before excavation exists (phase 3e), and foraging (3c) comes first.
+- **Options:** (a) open; (b) plugged with loose spoil the first workers must
+  dig through; (c) open until phase 3e, then (b) as default if it founds as
+  reliably.
+- **Recommended:** spec 01 recommends (c); spec 18 recommends (a) with (b) as a
+  standing test. Compatible: open by default, plugged tested from 3e.
+- **Decide:** before phase 3.
+
+### X9. Damped soil wave: phase 10 or now
+- **Kind:** contradiction.
+- **Documents:** 02, 10, 12, 13, 14; plan §3.4 and phase 10.
+- **Evidence:** plan §3.4 defers seasonal damping to phase 10 with real
+  conduction. Note 15: the analytic wave is closed-form (damping depth
+  1.85–2.24 m, lag 26–31 d per metre) and the only sourced driver for depth
+  questions. Note 14: no downward winter migration can emerge without it.
+- **Options:** (a) phase 10, as the plan says; (b) build `soil_wave` in phase 1,
+  switched off, and turn it on as its own controlled change before phase 6
+  depth claims; (c) on by default in v2.0.
+- **Recommended:** (b) — costs little and keeps v2.0 comparable with v1.9.2.
+- **Decide:** before phase 1 (that the function exists); the switch can wait.
+
+### X10. Thermal function name: `activity` or `activity_rate`
+- **Kind:** contradiction.
+- **Documents:** 16 (`activity_rate(T)`), 07 and 08 (`thermal.activity_rate`),
+  02, 03–06, 09–14 (`activity(T)`).
+- **Recommended:** `activity` everywhere — one word in 16, 07 and 08. Spec 16
+  was not edited in this pass, by instruction.
+- **Decide:** before phase 1.
+
+### X11. Open sky is read as a sense but the plan has no such sense
+- **Kind:** contradiction.
+- **Documents:** plan §3.6 (`Senses`), 17, 18.
+- **Evidence:** 17 and 18 both read "open sky"; plan §3.6 lists no light or sky
+  sense. The earlier single upward ray reported open sky inside any vertical
+  shaft and any chamber beneath one. Note 01: light changes *L. niger*
+  orientation and route learning.
+- **Options:** (a) add a light / open-sky environment read to `Senses`, defined
+  as spec 18's share of the upper hemisphere clear for `SKY_HEIGHT`;
+  (b) a material or region flag (what v1.x did, and what produced the
+  `entranceY` trap).
+- **Recommended:** (a).
+- **Decide:** before phase 1.
+
+### X12. Put brood down by path length or by brood contact
+- **Kind:** contradiction.
+- **Documents:** 10, 19 (step 8; 19 now defers to 10, but the question stands).
+- **Evidence:** type-specific carry distance (Sendova-Franks et al. 2004,
+  [unverified] for the species) is what produces the measured ordering;
+  note 04 proposes the classic touched-brood put-down (cohesion, no
+  *L. niger* data); Lenoir 1981 [E, secondary] supports type discrimination.
+- **Options:** (a) spec 10's path length, with arrestment for cohesion;
+  (b) note 04's contact rule; (c) a minimum path length, then contact-weighted.
+- **Recommended:** (a) as default; `drop_on_brood_contact` run in phase 3g.
+- **Decide:** before phase 3.
+
+### X13. Who owns worker lifespan
+- **Kind:** contradiction.
+- **Documents:** 03 (`EARLY_LIFE`/`LATE_LIFE`, "beyond lifespan"), 09 (a
+  Gompertz hazard replaces lifespan).
+- **Evidence:** note 05 recommends a hazard, not a fixed age.
+- **Recommended:** 09 owns the hazard; 03 reads it.
+- **Decide:** before phase 3.
+
+### X14. Newborn stores
+- **Kind:** contradiction — three documents, three answers.
+- **Documents:** 05 (eclose empty; v1.x endowment only as the
+  `eclosion_endowment` variant), 09 (counted source `ECLOSION_CROP` 0.70 /
+  `ECLOSION_FAT` 0.25, swept including 0), 14 (stores come from larval feeding,
+  though larvae receive no sugar).
+- **Evidence:** v1.9.2 creates 0.95 units per eclosion from nothing
+  (`:1014-1015`; the only caller is eclosion, `:1980`), about 1,800 units over a
+  seasonal colony's life. No data on callow stores: FREE. Spec 05 estimates
+  about 5% of a donorless founding cohort would starve before maturity if
+  workers eclose empty (not run).
+- **Options:** (a) eclose empty, fed by contact; (b) a counted, declared source;
+  (c) a larval reserve passed on, which needs a new larval sugar rule.
+- **Recommended:** spec 05 recommends (a) with (b) as control; spec 09
+  recommends (b) with 0 as a swept arm; (c) only with evidence. **The 05 and
+  09 defaults currently disagree (0 vs 0.70/0.25) and must be made one.**
+- **Decide:** before phase 3.
+
+### X15. Home-mark persistence and saturation
+- **Kind:** contradiction.
+- **Documents:** 04, 18, 19.
+- **Evidence:** homing by gradient needs a persistent, unsaturated home mark.
+  04 carries `HOME_EVAP` 37 motion-s against `TRAIL_EVAP` 16.7 (a ratio near 2)
+  and a cap (`HOME_MAX`) that may saturate the whole nest. Note 01: non-volatile,
+  "much slower" than the ~47-minute trail; nest walls carry 4–5 times the
+  arena's marking (71.0 / 15.6 / 17.1 ng walls / entrance / arena).
+- **Options:** (a) a much longer home-mark lifetime, with the cap above any
+  reachable equilibrium; (b) keep 04's values, accept no gradient inside and
+  declare the ratio target met by construction.
+- **Recommended:** (a), with the 4–5× ratio as the target.
+- **Decide:** before phase 3.
+
+### X16. "Inside", the idle-ant trigger, and exit bookkeeping (03 vs 18)
+- **Kind:** contradiction.
+- **Documents:** 03, 18.
+- **Evidence:** 18 now has a "between" region (passage, freshly dug gallery
+  not yet marked). 03 sends state 0 to state 5 when "not inside", which would
+  send idle ants already in the nest homeward. Three bookkeeping mismatches:
+  a failed exit (18: trip budget, back to 0; 03: `OUTBOUND_MAX`, trip budget
+  starting outside); state 5 inside (18: a carry time; 03: a path budget); an
+  idle ant outside (18: stays in 0 under homing; 03: becomes state 5).
+- **Options:** for the trigger, (a) "senses open sky" or (b) "not inside"; for
+  bookkeeping, (a) 03's versions or (b) 18's.
+- **Recommended:** trigger "senses open sky"; 03's bookkeeping (every walk
+  timeout is a path budget, and state 5 has a budget and a lost counter).
+- **Decide:** before phase 3.
+
+### X17. Navigating to a remembered place inside the nest (fetch)
+- **Kind:** contradiction — and the reconciliation passes disagree on the fix.
+- **Documents:** 06 (step 13: "retraces her own recent path"), 03 (state 8
+  steers to a remembered cache), 18 (no in-nest memory; route memory is
+  recorded only under open sky).
+- **Evidence:** note 01: route learning is poor or absent in darkness; no path
+  integration found for *L. niger*. Note 02: *C. fellah* chamber road-signs
+  (other genus). In v1.9.2 fetch does fire: state 8 holds 0.9% and state 9
+  0.1% of seasonal worker time.
+- **Options:** (a) no place memory — fetch relies on marks and contact, or
+  becomes a local search with a budget; (b) a short in-nest path memory,
+  declared as an invention, FREE, with its own control; (c) task marks near
+  caches; (d) remove fetch.
+- **Recommended:** spec 18 recommends (a) with (b) as a named variant; spec 06
+  recommends (b) as default, keeping fetch only if a `no_fetch` control shows
+  benefit; spec 03 recommends (a) as local search, with (d) if its fire rate
+  stays near zero.
+- **Decide:** before phase 1. This is a sense the engine must provide or not.
+
+### X18. Crop-to-fat conversion: lossless or lossy
+- **Kind:** contradiction.
+- **Documents:** 05 (lossless), 14 (`FAT_EFF`, remainder respired).
+- **Recommended:** `FAT_EFF` as a swept parameter with default 1; 05's budget
+  already carries the named loss term.
+- **Decide:** before phase 3 (cheap to fix now; harmless to defer).
+
+### X19. Who defines the nursing condition
+- **Kind:** contradiction (minor).
+- **Documents:** 19 (says 06 defines it), 06 and 03 (both now define it, the
+  same way: state 0, inside, not carrying, and immature or
+  `hp > NEST_BOUND_HP`).
+- **Evidence:** note 02, source 3: starvation did not change *L. niger*
+  aggregation, which argues against a crop-based condition.
+- **Recommended:** 03 owns the definition; 06 and 19 point to it.
+- **Decide:** before phase 3.
+
+### X20. `lessons.md` row `no_global_brood_centroid` prescribes a climbed field
+- **Kind:** contradiction.
+- **Documents:** `lessons.md`, 10, 19; plan §4 table (now contact rules only).
+- **Evidence:** the row says brood location is "a field ants climb, after
+  research". Research notes 03 and 04 found none for this species.
+- **Recommended:** reword to "no rule reads a position no individual could
+  sense; the pile is held by contact rules". One pass put this before phase 1,
+  two said it can wait; it is wording only.
+- **Decide:** can wait.
+
+### X21. Haul-spoil figures in the plan and lessons are out of date
+- **Kind:** contradiction.
+- **Documents:** plan §8, `lessons.md` (`haul_spoil_state_has_an_exit`), 03, 17.
+- **Evidence:** those cite 23–35% from one late-run seed. The reference
+  ensemble (12 seasonal seeds) measures 37.7% over the colony's life, 45.5%
+  after the peak and 73.6% in the worst 100-day window. Measured in this pass
+  from the same logs: post-peak state 6 is stuck haulers, not digging — see
+  D31.
+- **Recommended:** update the "must not reproduce" figures to the ensemble's.
+- **Decide:** can wait.
+
+### X22. Queen signal dynamics (11 vs 19)
+- **Kind:** contradiction (minor).
+- **Documents:** 11 ("any decay of the signal is a scheduled pass"), 19 (a
+  readout with no dynamics, because nothing reads it in v2.0).
+- **Recommended:** readout only; design dynamics when a reader is added.
+- **Decide:** can wait.
+
+### X23. `spec/README.md` asks for sense radii in cm
+- **Kind:** contradiction.
+- **Documents:** README ("Senses used … in cm"), its own units convention (mm),
+  every revised document.
+- **Recommended:** change the README to mm. Not edited in this pass, by
+  instruction.
+- **Decide:** can wait.
+
+### X24. `parameters.toml` header still states the old basis
+- **Kind:** contradiction.
+- **Documents:** `parameters.toml` (px / 5 = cm, one cell = one voxel); README
+  and every revised document (px × 0.5 = mm, one cell = 2.5 mm).
+- **Evidence:** two registry literals are in old-basis cm:
+  `LITERAL_queen_speed` 0.7 (now 1.75 mm per motion-s) and
+  `LITERAL_queen_start_offset` 3.2 (now 8 mm).
+- **Recommended:** handled by HANDOFF step 5 (convert the registry to mm, or
+  add v2 units alongside); register the names in Appendix B at the same time.
+- **Decide:** can wait (but before step 5 closes phase 0).
+
+### X25. The 29-year queen record
+- **Kind:** contradiction.
+- **Documents:** 11; knowledge base (marks the record [E]); `formica.html:498-499`
+  (calls it folklore).
+- **Recommended:** research before correcting either; it changes no parameter.
+- **Decide:** can wait.
+
+### X26. Keeper report that warmth prevents dormancy
+- **Kind:** contradiction.
+- **Documents:** 12, 02; knowledge base §12 (colonies above 15 °C "do not
+  properly enter diapause" [?]) against the endogenous sand-glass.
+- **Recommended:** read Kipyatkov before treating it as unrecognised warm
+  dormancy.
+- **Decide:** can wait.
+
+### Resolved during this pass
+Recorded so they are not reopened: spec 03's brood-odour climb and spec 11's
+queen gradient are replaced by spec 19's arrestment and random walk; spec 03's
+H5 "path integration" is now spec 18's route memory; the forager mark now has
+a home (04 owns storage and decay, 18 owns the rule); spec 05's lesson name is
+now `queen_is_not_an_unbounded_sink`; leftover old-basis cm values in 02
+(`SOIL_TAU`), 03 (`DIG_PATIENCE`) and 19 (`QUEEN_WALK_SPEED`,
+`BROOD_ODOUR_R`) are converted. The founding cavity is 152 cells, not the 142
+in `formica.html:351` and the v1.9 changelog (checked by running `buildWorld`).
+
+---
+
+## Open questions
+
+### World and founding
+
+#### D1. Founding cavity dimensions
+- **Documents:** 01, 11; plan §3.1.
+- **Evidence:** note 11 has no claustral-chamber measurement; it gives chamber
+  thickness 4.4–7.6 mm, widths about 12 mm (*L. niger* mound) and 10–20 mm
+  (*L. neoniger*), tunnels 1.7–3.7 mm and 0.04–0.06 cm³ per worker. The v1.x
+  cavity read as lengths in 3D is about 19 cm³ — more than the whole 14 cm³
+  nest of a 250-worker colony at day 88; read as volume, 2.4 cm³.
+- **Options:** (a) chamber 16 × 6 mm (about 800 mm³) with a 4 mm shaft, about
+  1.1 cm³ in all; (b) v1.x lengths in 3D; (c) v1.x cells as volume.
+- **Recommended:** (a), FREE inside the measured ranges, swept against (c) at
+  phase 3a.
+- **Decide:** before phase 3.
+
+#### D2. Arena layout and entrance
+- **Documents:** 01, 15, 18.
+- **Evidence:** none on *L. niger* entrance size: FREE. The far corner is
+  1.81 m from the centre, 2.86 m from an edge midpoint; one trip covers about
+  678 mm of path.
+- **Options:** (a) arena centre, 10 mm hole; (b) edge midpoint, as v1.x;
+  (c) centre, diameter swept 2.5–20 mm.
+- **Recommended:** (c).
+- **Decide:** before phase 1 (it fixes the world the engine builds).
+
+#### D3. Queen body size
+- **Documents:** 01, 11, 16.
+- **Evidence:** knowledge base §2 gives 8–11 mm [?]; no research note gives her
+  width. The founding shaft and chamber must pass her.
+- **Options:** (a) a research note on queen length and width; (b) FREE
+  `QUEEN_BODY_LEN` and `QUEEN_BODY_R`, with the cavity checked against them.
+- **Recommended:** (a), then (b) as the fallback.
+- **Decide:** before phase 1 (body clearance, D8).
+
+#### D4. Soil depth: 1 m against the keepers' 2 m
+- **Documents:** 01; plan §3.1.
+- **Evidence:** note 11: young *L. niger* nests 14–19 cm; *L. neoniger* top
+  0.3 m, shafts to 0.7 m; 2 m is [C] only.
+- **Options:** (a) 1 m, with any dig that exposes the floor or sides reported;
+  (b) 2 m; (c) per experiment.
+- **Recommended:** (a).
+- **Decide:** before phase 1 (world size); low risk.
+
+### Units, geometry and contact
+
+#### D5. Contact radius, and the v1.x rates that cannot carry over
+- **Documents:** 16, 03, 04, 05, 06, 07, 08, 10, 11, 18, 19.
+- **Question:** What is `CONTACT_R` — one value, body to body or centre to
+  centre — and what happens to the rates tuned at v1.x reach?
+- **Evidence:** every v1.x "contact" was 3–10 body lengths on the new basis:
+  queen feeding 13 mm, trophallaxis block about 17 mm, state-5 arrival 17 mm,
+  nurse pull 8 mm, hungry-larva reach 22 mm, brood search 19 mm. A 4 mm contact
+  disc covers 0.03–0.15 of those areas, so `TROPH_RATE`, `QSOLICIT_GAIN`,
+  `NURSE_RATE`, the 3.2/s nursing roll and `BROOD_SORT_RATE` lose 5–10× their
+  partners at equal density. The queen-begging path — the only working protein
+  trigger (D16) — loses most. Spec 06's earlier "1.0 cm" is 10 mm on the new
+  basis (2.5 body lengths) and is withdrawn. Values FREE.
+- **Options:** (a) one `CONTACT_R` near `BODY_LEN` (about 4 mm,
+  centre to centre), every rate re-swept per contact against its own target;
+  (b) body to body, about a 1 mm gap; (c) per-sense radii; (d) keep the rates
+  and scale them by the inverse area ratio.
+- **Recommended:** one value in spec 16 for every document — (a) or (b) — with
+  rates re-derived, never copied. (d) assumes uniform density, which spec 19's
+  arrestment is designed to break.
+- **Decide:** before phase 1 (the definition); before phase 3 (the rates).
+
+#### D6. Substrate reach for digging
+- **Documents:** 07, 08, 16; plan §3.6 ("substrate within reach" has no
+  radius).
+- **Evidence:** `CONTACT_R` as mandible reach is generous; v1.x's use block read
+  6–12 mm away. FREE.
+- **Options:** (a) use `CONTACT_R`; (b) declare a separate substrate-reach
+  radius in spec 16.
+- **Recommended:** (b).
+- **Decide:** before phase 3 (spec 16 must name it before phase 1 code reads
+  it).
+
+#### D7. Pellet volume against the time compression
+- **Documents:** 07, 08, 17; plan §3.3, §3.8.
+- **Evidence:** at 0.25 mm³ a nest is 160–320 pellets per worker and real ants
+  dig 96–288 pellets per ant-day (notes 12 and 13, our arithmetic). A sim-day
+  gives an ant 14 motion-seconds, about one 10 cm haul. v1.x carried about 62
+  real pellets per trip. A 1.3 mm³ compact load is already 1.7 mm across (the
+  narrowest tunnel); 13 mm³ is 3.7 mm (the widest).
+- **Options:** (a) a load stands for many real pellets — a declared distortion;
+  (b) digging and hauling run on their own clock; (c) more motion-seconds per
+  sim-day for everyone.
+- **Recommended:** (a), with the load removed as a thin layer within
+  `DIG_FOOTPRINT_R`, so tunnel width is set by where ants dig, not by the load.
+  This changes spec 17 step 1's "one pellet".
+- **Decide:** before phase 1 — HANDOFF §6 marks it as needed before
+  excavation is built, and it sets the edit size the voxel engine must serve.
+
+#### D8. Body clearance in the fill safety test
+- **Documents:** 08, 16; plan §9.
+- **Evidence:** topology alone does not see a passage narrowed below body width:
+  a fill can take a 2 mm tunnel to 0.5 mm with no topology change. `BODY_R` is
+  unset; note 11 gives head widths of 0.5–1.0 mm.
+- **Options:** (a) a ball check on the body-clearance space before and after
+  the fill (`FILL_CHECK_R`); (b) topology only, clearance failures reported;
+  (c) no fill where clearance after it would be under `2·BODY_R`.
+- **Recommended:** (a), prototyped with spec 16's distance field, with a
+  `fill_topology_only` control.
+- **Decide:** before phase 1 (cost of the edit path).
+
+#### D9. Brood item size and the settled-density threshold
+- **Documents:** 10, 16, 09.
+- **Evidence:** v1.x brood were points; in the volume they occupy surface.
+  `BROOD_SETTLED` (4 others within 4.5 mm) may no longer make sense. FREE.
+- **Options:** (a) declared per-stage radii, FREE; (b) points.
+- **Recommended:** (a), with spec 16's open question 5.
+- **Decide:** before phase 1 (what the engine stores per item).
+
+#### D10. `BROOD_SIGMA` scale in real units
+- **Documents:** 10; plan §8.
+- **Evidence:** on the 2.5 mm basis the larval carry is 14 mm (up to 23) and
+  the v1.9.2 rings span about 100 mm — more than one real chamber (note 11:
+  *L. neoniger* chambers 10–20 × 30–50 mm; *L. niger* 4.4–7.6 mm thick).
+- **Options:** (a) keep the ratios, sweep the scale, claim the ordering and not
+  the radii; (b) keep v1.x values; (c) set from Sendova-Franks distances once
+  read.
+- **Recommended:** (a).
+- **Decide:** before phase 3.
+
+#### D11. Width of the strip a passing ant marks
+- **Documents:** 04, 16, 18.
+- **Evidence:** fields are now surface densities; one pass's density depends
+  on `MARK_STRIP_W`. Head width 1.08–1.15 mm (note 05). FREE.
+- **Options:** (a) 2.5 mm, reproducing v1.x density per pass; (b) `2·BODY_R`,
+  about 1 mm (2.5× denser against every threshold).
+- **Recommended:** (a) as default, (b) swept; decided by the branch-accuracy
+  target and `FIELD_RES` convergence.
+- **Decide:** before phase 1 (field storage at `FIELD_RES`).
+
+### Temperature
+
+#### D12. Which temperature drives worker activity
+- **Documents:** 02, 03, 05, 14, 16; plan §3.6.
+- **Evidence:** in v1.9.2 every worker rate reads ambient (`therm()`,
+  `formica.html:642-645`; `eager`, `:1144`); local temperature is read only by
+  the dig/fill gate, brood and the queen. Plan §3.6 offers only local. In
+  v2.0's field the arena is the warmest place; with the damped wave deep soil
+  is warmer than the surface in winter. No study of worker thermal response
+  specifically; Rathery et al. is [unverified].
+- **Options:** (a) local, as spec 02; (b) ambient, as v1.9.2; (c) local, with
+  the anchors shifted so mean annual activity stays near 0.62.
+- **Recommended:** (a), with an `activity_input = ambient` control and (c)
+  tested.
+- **Decide:** before phase 3 — spec 02 asks for it before phase 1 because it
+  fixes the thermal module's signature; the signature can take the input as an
+  argument and defer the choice.
+
+#### D13. What "one thermal curve" means
+- **Documents:** 02, 07–15.
+- **Evidence:** development is [E] (Kipyatkov); the chilling shape is [?] from
+  *Pieris*; the `REMODEL_T` dig/fill stop is not supported by the Rathery
+  mechanism (FREE).
+- **Options:** (a) `activity` is the one rate curve; degree-days, `chill_rate`
+  and `prey_phenology` are named, separately evidenced curves; every threshold
+  is a declared gate with a gate-off control; (b) force everything through
+  `activity`.
+- **Recommended:** (a).
+- **Decide:** before phase 3.
+
+#### D14. The dig/fill temperature gate (`REMODEL_T`)
+- **Documents:** 07, 08, 02.
+- **Evidence:** v1.x's switch at 12 °C reads local temperature while the
+  occupancy-memory gate reads ambient. Note 12 source 17 (*L. flavus*): the
+  activation energy of digging matches walking; shape unchanged; no threshold.
+  Lesson `winter_vacancy_is_not_abandonment`.
+- **Options:** (a) a declared gate inside `thermal`; (b) the one curve only,
+  with the winter lull left to emerge; (c) the curve for rates, with mark decay
+  gated.
+- **Recommended:** (b), tested against the winter-vacancy lesson; fall back to
+  (a) if it fails.
+- **Decide:** before phase 3.
+
+#### D15. `SURF_WARM` and `SOIL_TAU` in real units
+- **Documents:** 02, 01, 10.
+- **Evidence:** a 6 °C excess decaying over 35 mm is a calibration, not soil
+  physics (note 15: in the conduction solution the mean is the same at every
+  depth). Below about 70 mm the nest is colder than ambient all year — most of
+  a real-sized nest.
+- **Options:** (a) keep for comparability; (b) drop it when `soil_wave` comes
+  in; (c) re-derive from a measured surface-to-soil offset.
+- **Recommended:** (a) in v2.0, revisited with (b).
+- **Decide:** can wait.
+
+### Dormancy and diapause
+
+#### D16. Does larval contact mobilise foragers in v1.9.2?
+- **Documents:** 03, 05, 06, 11; `CLAUDE.md` and the Field Manual ("larval
+  hunger propagates nurse by nurse").
+- **Evidence (arithmetic from the file, not run):** a larval contact event
+  adds `PDRIVE_GAIN·dt` ≈ 0.0058 at most 3.2 times a second (`:1098`, `:1112`):
+  at most 0.019 per motion-second. Decay is a constant 1.1 per sim-day, 0.079
+  per motion-second, at every temperature (`:2070`). Only the queen's begging
+  (`QSOLICIT_GAIN`, `:1089`) reaches `PDRIVE_TRIGGER`. The larval route also
+  raises the drive only when no cache lies within 260 px. Main session
+  re-checked every line and the arithmetic.
+- **Options:** (a) confirm with a matched v1.9.2 arm with `QSOLICIT_GAIN = 0`
+  set by the harness `transform` — confirmed if protein departures fall to
+  zero; (b) a headless run logging `pd` increments by source; (c) assume it.
+- **Recommended:** (a), in the reference ensemble, before spec 06's rule is
+  tuned — one cheap run against a headline claim. If confirmed, correct
+  `CLAUDE.md` and the Field Manual.
+- **Decide:** before phase 3.
+
+#### D17. `PDRIVE_GAIN` reachability in v2
+- **Documents:** 06, 03.
+- **Options:** (a) sweep subject to gain × contact-event rate > decay per
+  motion-second; (b) proportional (exponential) decay instead of linear;
+  (c) drop the larval channel and keep only queen begging.
+- **Recommended:** (a), with spec 06's fire counter as acceptance.
+- **Decide:** before phase 3.
+
+#### D18. The warm arm's definition
+- **Documents:** 02, 12, 11, 14, 15; plan §8 and phase 5.
+- **Evidence:**
+  - At a constant 22 °C v1.9.2 never becomes a colony: 12 reference seeds made
+    13–15 workers; on the workstation, 4 seeds each at `CHILL_WARM_FLOOR` 0.03
+    and 0.10 made 13–16. The floor changed only how long the lone queen stays
+    dormant (time-weighted share 0.88 vs 0.74; last worker or brood alive near
+    day 1470 vs 690).
+  - `termRate(22)` = 0.041, so floor 0.03 never binds at 22 °C. Predicted steady
+    dormant shares are 0.87 / 0.74 / 0.53 for floors 0.03 / 0.10 / 0.25
+    (arithmetic); the measured two match. Dormancy lasts about 1349 / 550 / 220
+    days, so only 0.25 is shorter than `GLASS_LEN`. Floor 0.25 — where v1.6's
+    three-year sweep had warm beating seasonal — has never been run over a
+    lifetime.
+  - The v1.9.2 warm arm also holds **food** constant (`warmth` 0.75, about 7
+    patches all year), so the pair differs in temperature and food at once.
+  - The workerless-queen state is not confined to the warm arm (X1).
+  - Knowledge base §12 gives 20–22 °C as a founding temperature [C].
+- **Options:** (a) constant 22 °C from founding, reported as a founding result;
+  (b) seasonal through founding and the first winter, then constant warmth
+  from a recorded event such as the first reactivation; (c) the seasonal curve
+  with a raised winter minimum; (d) run floor 0.25 over a lifetime before
+  choosing.
+- **Recommended:** (d), then (b) for the owed lifetime pair, with (a) kept as
+  its own result; the food calendar held seasonal in every arm so the arms
+  differ only in temperature.
+- **Decide:** before phase 3 (targets are fixed before any v2 output).
+
+#### D19. `Q_GLASS0` and first-year larval diapause
+- **Documents:** 12, 13, 11.
+- **Evidence:** the glass now runs during founding. The first-season larval
+  halt falls on day 148.2 − `Q_GLASS0` (clocks are inherited copies). At 80 the
+  halt is day 68: the founding cohort (pupated by about day 54 at 20 °C)
+  escapes and later year-1 brood overwinters. At 0 it is day 148; at about 143
+  the founding cohort halts on day 5. Eidmann 1926 [E]: field queens often
+  overwinter before laying; knowledge base §13 [C]: the first diapause may be
+  skipped. No evidence on first-year larval diapause.
+- **Options:** (a) 80; (b) 0; (c) about 143, the natal colony's phase; (d) 150
+  with a founding pause, which needs a `queen.phase` exemption v2 does not port.
+- **Recommended:** (a) as default, swept 0–150 against target 3a at 20 and
+  24 °C, with zero founding larvae halted.
+- **Decide:** before phase 3.
+
+#### D20. Ambient or chamber temperature for chilling and the wake trigger
+- **Documents:** 02, 12, 13.
+- **Evidence:** v1.8's chamber chilling failed (brood held about 4 °C above
+  ambient; a cohort took two winters). Note 15: amplitude 0.58–0.64 of the
+  surface at 1 m, lag 26–31 days; a deep chamber near the 16 °C mean would take
+  about 407 days to chill (arithmetic); with the wave, the 1 m winter minimum
+  is about 10 °C and `chill_rate` about 0.43 against 0.82 at 7 °C. Note 14: no
+  *L. niger* overwintering depth is known.
+- **Options:** (a) ambient (`T_season`), as v1.x — the only variant that has
+  passed a run; (b) local at the queen or larva; (c) soil temperature at her
+  depth, without the brood-care excess, once `soil_wave` exists.
+- **Recommended:** (a) for v2.0; re-decide with (c) when the damped wave is
+  switched on, using spec 13's measured brood chill sums.
+- **Decide:** before phase 3 for (a); the rest can wait.
+
+#### D21. What stops winter foraging (`DORMANT_T`)
+- **Documents:** 02, 03, 05, 14.
+- **Evidence:** `DORMANT_T` is declared (`:484`) and read nowhere; the "no
+  leaving below 10 °C" gate in the changelog and Field Manual does not exist.
+  Fat is drawn into the crop only at crop ≤ 0.02 (`:2066-2068`), so a fat-fed
+  ant sits below `EXIT_CROP` all winter with the sugar trigger near maximum.
+  Replacing `eager` with `activity` makes winter departures about four times
+  likelier. Under v2.0's analytic field and the v1.x season the arena never
+  falls below 13 °C, so 10 °C never fires outside; at the 7 °C minimum it fires
+  only more than about 16 mm below the soil top. One v1.9.2 seed had 57–73% of
+  workers in states 2–5 in winter. No source gives a no-foraging temperature.
+- **Options:** (a) spec 14's cold turn-back with `cold_memory` (now carried in
+  03); (b) a plain gate on the leaving triggers; (c) delete `DORMANT_T` and
+  accept the `THERM_LO` floor; (d) the sugar trigger reads crop plus fat;
+  (e) a worker clock.
+- **Recommended:** (a), with `DORMANT_T` restated for local temperature and set
+  against the phase-3c cold-season occupancy target, plus a no-turn-back
+  control.
+- **Decide:** before phase 3.
+
+#### D22. Thermal or endogenous induction of larval diapause
+- **Documents:** 13, 12.
+- **Evidence:** knowledge base §6 [E]: low temperature induces larval diapause
+  (Kipyatkov & Lopatina 2004); maternal induction [C]. v1.8 rejected a thermal
+  gate for a model reason (the threshold is crossed twice a year).
+- **Options:** (a) the inherited clock (current); (b) thermal; (c) the clock
+  modified by temperature.
+- **Recommended:** (a) until the paper is read.
+- **Decide:** can wait.
+
+#### D23. `LARVA_WINTER_DRAIN` scaling
+- **Documents:** 13, 14.
+- **Evidence:** FREE; mean worker fat sits at its cap in 45% of seasonal
+  reference samples, a suspected sign the starvation mechanism is idle.
+- **Options:** (a) activity-scaled, re-anchored at activity 1, swept
+  0.001–0.01; (b) flat, as v1.x.
+- **Recommended:** (a).
+- **Decide:** before phase 3.
+
+#### D24. Do diapausing larvae beg or get fed?
+- **Documents:** 13, 06.
+- **Evidence:** v1.9.2 feeds halted larvae and counts them as stalled, which
+  contaminates the 18.3% stalled-larva readout (`:675`). None found.
+- **Options:** (a) no begging or feeding while halted, excluded from the
+  stalled readout; (b) fed, as v1.x.
+- **Recommended:** (a).
+- **Decide:** can wait.
+
+### Queen
+
+#### D25. Deterministic queen lifespan
+- **Documents:** 11, 14; plan §8.
+- **Evidence:** the queen dies on day 5881 in every seasonal seed — metabolic
+  age depends only on the temperature curve (mean `thermNow` 0.578, 16.1 years,
+  against the source comment's "about 15 years at 0.62×"). Knowledge base §4:
+  10–15 years [E]. Note 05 recommends a hazard over a fixed lifespan, for
+  workers; nothing for queens.
+- **Options:** (a) keep one number and declare no variance; (b) draw it per
+  queen with a FREE spread, as workers' 0.7–1.3; (c) a Gompertz-type hazard on
+  metabolic age; (d) rely on emergent spread from local-temperature ageing in
+  3D.
+- **Recommended:** (b).
+- **Decide:** can wait (before phase 5).
+
+#### D26. One currency for queen and worker stores
+- **Documents:** 11, 14, 05, 09.
+- **Evidence:** queen fat (`Q_FAT0` = 1) and worker crop and fat are on
+  different scales; v1.x never converts. FREE.
+- **Options:** (a) 1 queen-fat unit = 4 crop units, implied by `Q_EGG_FAT`
+  0.0125 against `EGG_CROP` 0.05 (makes `Q_BASAL` 0.024 crop per sim-day, 1.33×
+  a worker's `METAB`); (b) a real unit for every store (mg of sugar
+  equivalent); (c) separate scales with a declared efficiency.
+- **Recommended:** (a) for v2.0.
+- **Decide:** can wait *(but X1 needs it; settle the two together)*.
+
+#### D27. The queen's reach (`Q_REACH`)
+- **Documents:** 11, 16, 19.
+- **Evidence:** queen 8–11 mm [?]. The earlier 2 cm proposal was an artefact of
+  the 1 cm cell; v1.x cue radii of 35–85 mm are not contact on any basis.
+- **Options:** (a) 8 mm, about her body length; (b) `CONTACT_R`; (c) swept
+  4–12 mm.
+- **Recommended:** (a), with (c).
+- **Decide:** before phase 3.
+
+#### D28. Can the queen be fed through contact alone?
+- **Documents:** 19, 05, 11.
+- **Evidence:** at equal density a contact disc gives about a tenth of v1.x's
+  13 mm feeding reach. Note 03: no *L. niger* retinue or attraction study.
+- **Options:** (a) spec 19's arrestment alone; (b) a stronger queen term in the
+  leave rate; (c) a retinue behaviour with evidence; never a wider radius.
+- **Recommended:** (a), measured in phases 3b and 3g, with (b) as the first
+  remedy.
+- **Decide:** before phase 3.
+
+#### D29. Conservation leaks in egg handling
+- **Documents:** 11, 09.
+- **Evidence (verified in the file):** a late egg refunds 0.02 (`:1888`)
+  against `EGG_CROP` 0.05 (`:419`); a full brood table drops a paid-for egg
+  (`addBrood` returns −1 at `:1034` after fat or crop and sperm were taken at
+  `:1724` or `:1829`).
+- **Options:** (a) refund equals content or a named digestion loss; the egg is
+  paid only in the action that creates it, and a failed creation ends the run;
+  (b) leave both as declared losses.
+- **Recommended:** (a).
+- **Decide:** before phase 3.
+
+### Nutrition
+
+#### D30. Trophallaxis partner choice
+- **Documents:** 05, 03.
+- **Evidence:** v1.9.2 reads every crop in an 18 mm block and picks the
+  emptiest. Greenwald et al. ([unverified]) covers volume and departure, not
+  choice. FREE.
+- **Options:** (a) uniform among idle contacts, crops known only during the
+  bout; (b) the emptiest among contacts; (c) the v1.x block.
+- **Recommended:** (a) default, (b) as `pick_emptiest`, (c) only as a non-local
+  reference. At contact range (a) and (b) should barely differ.
+- **Decide:** before phase 3.
+
+### Excavation and filling
+
+#### D31. Is v1.9.2's post-peak hauling continued digging or stuck haulers? — answered
+- **Documents:** 07, 08, 03.
+- **Answer (measured in this pass from `experiments/reference-v192/lifetime`,
+  12 seasonal seeds, 100-day windows with at least 20 workers):** each dig is
+  exactly one entry to state 6 (`:1232` counts it, `:1234` sets the state), so
+  state-6 worker-days per dig is the mean time one pellet is carried.
+  - Before the peak: a median of 15.7 sim-days per pellet; 0.010 digs per
+    worker-day; 0.28 fills per dig.
+  - After the peak: a median of 259 sim-days per pellet (214–309, every seed);
+    0.002 digs per worker-day; 1.45 fills per dig.
+- **Reading:** post-peak state 6 is stuck haulers, not digging. The colony
+  backfills on balance after the peak, but slowly; the nest stays large per
+  ant because about 45% of the workforce carries one pellet for most of its
+  life while fill is tried only from state 0. Even before the peak a 16-day
+  haul is far beyond any plausible trip. The v2 haul exit (spec 17) and the
+  `haul_spoil_state_has_an_exit` lesson carry this; no decision remains.
+
+#### D32. Where fill material comes from, and whether the nest can shrink
+- **Documents:** 08, 07, 17; plan §8; `lessons.md`.
+- **Evidence:** relocating soil inside the nest is volume-neutral, so a nest can
+  shrink only by soil from outside, loose soil already inside, or collapse.
+  Note 13: fill uses pellets in transit; *Acromyrmex* refills with removed
+  pellets [sec]. Note 07: *L. niger* puts refuse outside and tolerates unused
+  chambers — undercutting the changelog's "middens inside" explanation of
+  churn. *L. niger* refilling is [E] (García Ibarra 2024).
+- **Options:** (a) only loose spoil already inside, plus haulers placing loads
+  at fill sites — the nest stops growing but cannot shrink much; (b) workers
+  fetch surface spoil back in (`fill_fetches_spoil`); (c) collapse of unused
+  galleries; (d) the target becomes "no growth while the colony shrinks" (X3).
+- **Recommended:** (a) as the rule, (b) as a variant, (d) for the targets.
+- **Decide:** before phase 3.
+
+#### D33. Crowding unit and the carried dig/fill thresholds
+- **Documents:** 07, 08, 16 (step 17).
+- **Evidence:** v1.x thresholds are per area of cross-section, soil included;
+  v2 is per mm² of surface. Carried over, the fill onset sits at 0.68 cm³ per
+  worker, 8–17× the measured void. Note 12: the crowding cue is unknown for
+  *Lasius*; fire ants use collision rate (note 17).
+- **Options:** (a) carry 0.068 and 0.0037 ants/mm² and sweep; (b) re-derive from
+  measured void per worker; (c) density per mm³.
+- **Recommended:** (a), swept together with `CELL_COMMIT`, with no tuning to the
+  slab.
+- **Decide:** before phase 3.
+
+#### D34. Fast or slow dig trigger
+- **Documents:** 07, 16 (step 18).
+- **Evidence:** v1.x code uses the slow mark while its comments say fast. Note
+  12 proposes contact rate; note 13 stop by dilution; lesson
+  `dig_and_fill_cannot_chase_each_other`.
+- **Options:** (a) slow trigger; (b) fast (her own contact rate); (c) both.
+- **Recommended:** (a), with the fast sense used only for turning back unladen;
+  judged by the add-workers test and the slab's shape transition.
+- **Decide:** before phase 3.
+
+#### D35. Dig age and the fill product
+- **Documents:** 08, 17.
+- **Evidence:** note 17: the only time-stamp analogue is a building pheromone
+  lasting 800–1,200 s; note 13: unknown whether refilled soil is
+  distinguishable.
+- **Options:** dig age as (a) a digger's mark decaying over `CELL_COMMIT` or
+  (b) a time-stamp field; the fill product as loose spoil (can fall from a
+  ceiling) or consolidated soil.
+- **Recommended:** (a); fill consolidated and diggable at `SPOIL_DIG_RATE`.
+- **Decide:** can wait.
+
+### Brood
+
+#### D36. Pile cohesion without a centroid
+- **Documents:** 10, 19, 03, 11.
+- **Evidence:** note 04: no *L. niger* orientation to brood beyond contact;
+  brood pheromones contested. Nurse clusters are stable by a low leaving
+  probability [E] (note 02).
+- **Options:** (a) arrestment plus isolation-biased pickup only;
+  (b) `BROOD_ODOUR_R` > 0, spec 19's variant; (c) a known pile, as a control
+  only.
+- **Recommended:** (a), decided by the phase-3g controls (`no_isolation_bias`,
+  uniform leaving, known pile).
+- **Decide:** before phase 3.
+
+#### D37. Which brood-ring statistic is the target
+- **Documents:** 10; plan §8; `targets.md`.
+- **Evidence:** the reference measures distance to the unweighted mean of all
+  live brood, every 5 sim-days with at least 12 items, in 100-day windows with
+  at least 50 of each stage: egg 33.0 < pupa 54.4 < larva 100.1 px, ordered in
+  216 of 231 windows (12 seeds). The published 34.8 / 65.9 / 70.3 used an
+  unrecorded method and is not comparable number for number.
+- **Options:** (a) v2 reports the centroid statistic and a medoid / pairwise
+  ordering, and the slab is compared on the centroid statistic; (b) medoid
+  only.
+- **Recommended:** (a).
+- **Decide:** before phase 3.
+
+#### D38. What happens to males
+- **Documents:** 09, 11; plan §3.5.
+- **Evidence:** v1.9.2 lays males only after 14,000 fertilised eggs; reference
+  lifetimes lay about 4,700, so no reference run produced a male (inferred; no
+  male counter). Worker-produced males [E] are not modelled.
+- **Options:** (a) removed at emergence through a named, counted sink;
+  (b) kept as consuming non-working adults.
+- **Recommended:** (a), with a male test fixture so the path is exercised.
+- **Decide:** can wait.
+
+#### D39. Adult size and lifespan from the larval record
+- **Documents:** 09, 03; `targets.md`.
+- **Evidence:** note 05: Kramer et al. 2016 (early cohort 434 ± 44 d against
+  309 ± 36 d; "early" means callows from about 8-month colonies of 18 ± 8
+  workers, **not** founding nanitics; the smaller cohort lived longer and the
+  authors doubt size is causal); Gutiérrez et al. 2020 (feeding frequency and
+  P:C set head width). No feeding-to-lifespan experiment; comparative data run
+  the other way.
+- **Options:** (a) size from feeding rate [E direction], hazard through a FREE
+  mapping with default sign matching Kramer, swept through zero and the
+  opposite sign; (b) hazard from size; (c) one hazard curve for all workers.
+- **Recommended:** (a).
+- **Decide:** before phase 3.
+
+### Signals and orientation
+
+#### D40. Day and night
+- **Documents:** 18.
+- **Evidence:** v2.0 has permanent daylight outside; light changes route
+  learning and trail laying (note 01).
+- **Options:** (a) later, as a separately controlled change; (b) now.
+- **Recommended:** (a).
+- **Decide:** can wait.
+
+#### D41. Exit from a dark nest is a design choice
+- **Documents:** 18, 03, 17.
+- **Evidence:** note 02: no literature answer for how an ant finds the exit of
+  a dark nest. *L. niger* senses gravity but its tunnels show no gravity
+  orientation [?] (notes 16, 02). No trail polarity is known (note 01).
+- **Options:** (a) spec 18 steps 1–3 (trail read with home-mark polarity, then
+  forager mark, then wandering); (b) add memory of the way in; (c) "go up" by
+  gravity. Each judged against the *known entrance* and *no forager mark*
+  controls.
+- **Recommended:** (a), decided in phase 3c by metrics pre-registered in
+  `targets.md` (share of outbound ants not out after `OUTBOUND_MAX`, median exit
+  path by temperature band, intake per worker, cold-season occupancy at the
+  mouth).
+- **Decide:** before phase 3.
+
+#### D42. Which clock trail evaporation runs on
+- **Documents:** 04, 18; plan §3.8.
+- **Evidence:** a real trail lasts about 47 minutes (note 01; Beckers et al.
+  1993, abstract) — about 2,800 motion-seconds on the motion clock (170× v1.x)
+  or about 0.46 on the development clock (36× shorter). v1.x's 16.7 s is
+  justified only as outlasting a round trip. Spec 18 writes forager-mark decay
+  per sim-day.
+- **Options:** (a) motion clock; (b) development clock; (c) FREE, fitted to the
+  70% branch-accuracy target.
+- **Recommended:** (c) until the time compression (D7) is decided, with all
+  three marks on one clock.
+- **Decide:** before phase 3.
+
+#### D43. Does a resting ant mark?
+- **Documents:** 04, 18, 19.
+- **Evidence:** deposit per mm walked means a still cluster marks nothing, yet
+  note 02 attributes nest-wall marking to body contact. Rate FREE.
+- **Options:** (a) per mm only; (b) per mm plus a rate while standing.
+- **Recommended:** (a), switching to (b) if the 4–5× wall-to-arena ratio is
+  not reached.
+- **Decide:** can wait.
+
+#### D44. `TRAIL_BOOST_RANGE` on the 2.5 mm basis
+- **Documents:** 04.
+- **Evidence:** 34 px is now 17 mm, about four body lengths; the evidence is
+  up to 22× more pheromone "within 10 cm of the food", and by 100 mm the v1.x
+  boost has fallen to 1.06.
+- **Options:** (a) 17 mm; (b) about 50 mm; (c) about 100 mm.
+- **Recommended:** sweep 17–100 mm, without defending the v1.x value.
+- **Decide:** before phase 3.
+
+### Environment and food
+
+#### D45. Food on a calendar or on degree-days, and rescaled years
+- **Documents:** 15, 02, 12.
+- **Evidence:** note 06: aphid colonies crash in midsummer while it is warmest
+  [E]; how food follows a rescaled year is "a declared modelling decision, not
+  a literature result". Prey may follow accumulated heat [sec].
+- **Options:** (a) aphids on a fraction of the thermal year; (b) accumulated
+  degree-days; (c) instantaneous temperature (v1.x, kept as a control).
+- **Recommended:** (a) for aphids and degree-days for prey, so a rescaled year
+  rescales food and temperature together.
+- **Decide:** before phase 3.
+
+#### D46. Environment scaling with arena area
+- **Documents:** 15, 01, 03.
+- **Evidence:** the v2 arena is 6.55 m², 84× v1.x's; one trip covers about
+  678 mm. v1.x densities read as real units give 250–675 standing patches over
+  the arena. v1.9.1: more ground halved the day-300 population. No sourced
+  density (note 06: FREE).
+- **Options:** (a) v1.x density over the whole arena; (b) v1.x counts on a full
+  ring 117.5–165 mm around the central entrance; (c) a sourced density.
+- **Recommended:** (b), with the open field as a configuration and the
+  population change reported, not tuned away.
+- **Decide:** can wait *(before phase 3 at the latest)*.
+
+#### D47. The founding colony and the aphid calendar
+- **Documents:** 15, 11, 12, 02.
+- **Evidence:** founding (sim-day 0) falls after the last aphid establishment
+  and the aphid season ends around day 80, so the first workers may meet no
+  honeydew until the next spring. `SEASON.PEAK` and the calendar mapping are
+  FREE.
+- **Options:** (a) accept it and measure at 3a; (b) shift `PEAK` or the
+  mapping; (c) seed patches regardless.
+- **Recommended:** (a).
+- **Decide:** can wait *(measured at 3a)*.
+
+#### D48. `FOOD_SENSE_R` beyond contact
+- **Documents:** 15, 03.
+- **Evidence:** v1.x's 20 px patch radius is 10 mm (2.5 body lengths), prey
+  5.5 mm; in v1.x these double as item size. FREE.
+- **Options:** (a) justify as a sense; (b) shrink to the item's real extent,
+  with contact detection.
+- **Recommended:** (b), with reach-matched density revisited afterwards.
+- **Decide:** can wait *(before phase 3c)*.
+
+#### D49. Thermal anchors and prey arrival process
+- **Documents:** 02, 15.
+- **Note:** `THERM_ZERO` / `THERM_REF` anchors, and Poisson against renewal prey
+  arrival, are open questions inside those documents; both can wait.
+
+---
+
+## Appendix A — lesson names proposed (not yet in `lessons.md`)
+
+Proposed by the reconciliation passes; `lessons.md` was not edited.
+
+| Name | Test | Docs |
+|---|---|---|
+| `established_queen_can_starve` | an established queen pays upkeep from her own stores in every phase; one with no workers starves before `Q_LIFE_DAYS` | 11, 14 |
+| `workerless_queen_is_reported` | time with a live queen and no live worker or brood is logged per run, and runs that enter it are flagged | 02 |
+| `queen_lifespan_variance_is_declared` | the queen's death day has a declared spread, or the spec states it has none | 11 |
+| `queen_is_fed_by_contact_alone` | with no feeding radius beyond `CONTACT_R`, an established queen's crop stays above starvation, founding and mature | 19 |
+| `per_tick_decay_is_stated_per_unit_time` | no decay factor is applied per tick | 11 |
+| `evaporation_is_a_scheduled_pass` | decay is exact for elapsed time | 04 |
+| `founding_year_excluded_from_steady_state` | steady-state dormancy statistics exclude the founding spell | 12 |
+| `dormancy_onset_measured_on_last_egg` | onset is the last egg before a halt, attributed to clock or thermal stop; the flag is never a result | 12 |
+| `warm_arm_founds_before_it_is_compared` | a warm-vs-seasonal comparison is reported only where both arms founded | 12 |
+| `warm_arm_differs_only_in_temperature` | the pair shares the food calendar and all else but the thermal scenario | 02 |
+| `founding_cohort_escapes_the_first_halt` | at the chosen `Q_GLASS0`, no founding larva halts at 20 or 24 °C | 13 |
+| `halted_larva_is_not_fed` | a diapausing larva gets no meal and is excluded from the stalled readout | 13 |
+| `declared_parameter_is_read` / `declared_threshold_is_read` | every registry parameter has a reader, or the lint fails (`DORMANT_T`, `PREY_UNIT`, `LARVA_PROTEIN`, `BROOD_SORT_RATE`) — **one name to be chosen** | 02, 03, 06, 14 |
+| `comment_names_a_real_parameter` | every constant named in a comment or the Field Manual exists (`:321-322` names a nonexistent `DIG_DENS_LO`) | 07 |
+| `one_threshold_one_input` | each threshold is compared with exactly one declared temperature input | 02 |
+| `no_store_is_created_from_nothing` | no store gains without a debit elsewhere | 11, 14 |
+| `newborn_stores_have_a_source` | crop and fat at eclosion are a counted term, or zero | 05, 09 |
+| `fat_does_not_leak_into_the_crop` | mobilised fat pays only its owner's metabolism | 14 |
+| `sugar_budget_closes` | sugar in minus out equals the change in crop plus fat, every sample | 05 |
+| `paid_for_egg_exists` | a queen store is debited only in the action that creates the egg | 09 |
+| `every_brood_exit_is_counted` | every brood exit has a named counter; laid closes per kind | 09 |
+| `meal_is_conserved` | protein meals created = eaten + lying + carried (+ spoiled), every sample | 06 |
+| `food_is_never_teleported` | every protein move is a carry | 05 |
+| `food_is_never_destroyed_unnamed` | food leaves only through a named sink | 05 |
+| `larder_has_no_cap` | no limit on meals lying in the nest | 05 |
+| `death_drops_what_she_carries` | items held at death appear on the surface; crop and fat go to a named sink | 03 |
+| `item_has_one_carrier` | an item has at most one carrier, by id, every tick | 06 |
+| `no_item_teleports` | an item never moves farther per tick than its carrier | 06 |
+| `target_is_not_a_hold` | a fetch or delivery target never sets or clears another ant's hold | 06 |
+| `listed_larva_is_feedable` | every larva detectable as hungry is feedable; one threshold | 06 |
+| `larval_contact_mobilises_foragers` | with queen begging off, protein departures still follow larval hunger | 03, 06 |
+| `partner_is_chosen_without_reading_crops` | a donor's choice reads no crop beyond the transfer itself | 05 |
+| `v1_rate_is_rederived_at_contact_range` | every v1.x rate whose reach shrank to `CONTACT_R` is re-swept, not copied | 03 |
+| `timeout_declares_its_clock` / `walk_timeouts_scale_with_speed` | every timeout states its clock and buys the same path at every activity — **one name to be chosen** | 03, 06 |
+| `one_budget_one_scaling` | a budget read in two places uses one scaling (`TRIP_MAX` at `:1055`, `:1187`) | 03 |
+| `whole_colony_does_not_empty` | when the colony is hungry, a nurse force stays inside | 03 |
+| `idle_ant_outside_goes_home` / `idle_ants_come_home` | no state-0 ant stays outside past a declared dwell — **one name to be chosen** | 03, 18 |
+| `no_ant_knows_a_coordinate` | no program reads the entrance, queen or brood position | 03, 18, 19 |
+| `return_does_not_depend_on_queen_position` | state 5 ends on contact or budget with the queen's position randomised | 18 |
+| `open_sky_is_false_in_a_vertical_shaft` | no open-sky sense in a shaft deeper than `SKY_HEIGHT` or a chamber under one | 18 |
+| `unread_signal_is_not_a_mechanism` | a state variable no rule reads is a readout or is removed (v1.x `qp`) | 19 |
+| `trails_are_never_erased` | field values fall only by evaporation | 04 |
+| `deposit_is_per_distance_walked` | deposit per mm is independent of tick length and temperature | 04 |
+| `fields_die_with_their_surface` / `fields_do_not_outlive_their_surface` | dug or buried surface takes its field values with it — **one name to be chosen** | 02, 04 |
+| `field_is_a_density_not_a_cell_value` | trail statistics agree at `FIELD_RES` 2, 1 and 0.5 mm | 04 |
+| `declared_width_is_built_width` | a feature built from a declared dimension measures it to within `GEOM_RES` | 01 |
+| `world_boundary_contact_is_reported` | any dig exposing the soil floor or sides is logged | 01 |
+| `fill_keeps_body_clearance` | after any fill, every place a body of `BODY_R` could reach is still reachable | 08 |
+| `nest_stops_growing_when_colony_shrinks` | after a sustained fall, void per worker rises no more than the loss explains | 08 |
+| `pellet_unit_is_declared_with_the_clock` | the real-pellet equivalent of one load is reported with `DAY_SECONDS` | 07 |
+
+## Appendix B — parameter names to register in `parameters.toml`
+
+All FREE unless marked. Values are proposals from the documents; the registry
+was not edited. Where a name replaces a `LITERAL_*` record, the documents give
+the mapping.
+
+- **World (01):** `ARENA_X`, `ARENA_Y` 2,560 mm; `SOIL_DEPTH` 1,000 mm;
+  `CAP_THICKNESS` 7.5 mm; `AIR_HEIGHT` 320 mm; `NEST_THICKNESS` (slab 5 mm,
+  swept 3–10); `ENTRANCE_POS` centre; `ENTRANCE_W` 10 mm (2.5–20);
+  `FOUND_DEPTH` 25 mm; `FOUND_CHAMBER_D` 16 mm; `FOUND_CHAMBER_H` 6 mm;
+  `FOUND_SHAFT_D` 4 mm; `FOUND_PLUG_LEN` 0; `QUEEN_BODY_LEN`, `QUEEN_BODY_R`
+  (named only). `GEOM_RES` 0.2 mm is defined in 16.
+- **Temperature (02):** `SOIL_DIFFUSIVITY` 0.5×10⁻⁶ m²/s [E, note 15], swept
+  0.35–0.8×10⁻⁶; `DAMP_DEPTH` derived (2.24 m); switches `soil_wave` (off) and
+  `activity_input` (local); `NEST_OFFSET` 0.8, `THERM_ZERO` 10, `THERM_HI`
+  1.25, `CHILL_COLD_RATE` 0.6 (renamed literals); `AMBIENT_FIXED` 22 °C.
+  `SOIL_TAU` becomes 35 mm; `termination` is renamed `chill_rate`.
+- **Worker (03):** `SCOUT_STRAIGHT_FRAC` 0.45; `OUTBOUND_MAX`, `RETURN_MAX`,
+  `RETURN_INWARD_MAX` (mm); `LEAVE_RATE_P` 1.6, `LEAVE_RATE_S` 1.1; `NEST_BOUND_HP`
+  0.5; `READY_FLOOR` 0.10; `BROOD_DROP_R` 2 mm; `MEM_ARRIVE_R` 3.5 mm. Budgets
+  restated as path: `TRIP_MAX` 678 mm, `BROOD_CARRY_MAX` 35.2 mm, `DIG_PATIENCE`
+  44 mm, `FETCH_TMAX` 132 mm.
+- **Fields (04):** `FIELD_RES` 1 mm (declared; convergence); `MARK_STRIP_W`
+  2.5 mm; `TRAIL_Q_PREY` 0.30, `TRAIL_Q_BASE` 0.4; `TRAIL_MIN_CROP` 0.05;
+  `EXPLORE_TRAIL_GAIN` 0.35; `TRAIL_NOISE_REF` 1.6; `TRAIL_LOST` 0.0032 per mm²;
+  `TRAIL_LOST_RATE` 0.068 per mm; `FIELD_EPS` (implementation). Changed values:
+  `TRAIL_BASE` 0.2 and `HOME_DEP` 0.082 per mm walked; `TRAIL_MAX` 1.44 and
+  `HOME_MAX` 0.48 per mm²; `HOME_GAIN` 5.31; `TRAIL_EVAP` 16.7 and `HOME_EVAP`
+  37.0 motion-s (e-folding); `TRAIL_BOOST_RANGE` 17 mm.
+- **Nutrition (05):** `TROPH_MIN_CROP` 0.02; `STARVE_RATE` 0.020 per sim-day;
+  `INTAKE_MIN` 0.01; `PREY_PASS` 0.547; `Q_FEED_RESERVE` 0.20.
+- **Larval demand (06):** `LARVA_HUNGER_PER_DD` 0.023; `LARVA_BEG` 0.85;
+  `NURSE_RATE` (to re-derive).
+- **Brood development (09):** `LARVA_STALL` 1.0, `LARVA_STARVE` 6.0,
+  `LARVA_STARVE_HAZARD` 0.10 per sim-day; `TROPHIC_EGG_LIFE`; `BROOD_STAGE_MAX`;
+  `SIZE_FROM_FEEDING`; `HAZARD_FROM_RECORD`; `GOMPERTZ_A`, `GOMPERTZ_B`;
+  `ECLOSION_CROP`, `ECLOSION_FAT` (default disputed — X14). Retired:
+  `EARLY_LIFE`, `LATE_LIFE`, `LITERAL_nanitic_population_cutoff`,
+  `LITERAL_lifespan_spread`.
+- **Brood sorting (10):** `BROOD_PICK_FLOOR` 0.12; `BROOD_SENSE_R` 4.5 mm;
+  `BROOD_T_MARGIN` 0.4 °C. Changed: `BROOD_SIGMA` [3.5, 14, 8] mm;
+  `BROOD_CARRY_MAX` 1.6 motion-s, activity-scaled; `BROOD_SETTLED` 4.
+- **Excavation and fill (07, 08):** `DIG_REFRACT_GATE` 0.5; `DIG_SEEK_MIN`;
+  `USE_SENSE_R` 4.5 mm; `USE_INIT` 0; `FACE_R` (head scale to 4 mm);
+  `DIG_FOOTPRINT_R` (only under D7 option a); `FILL_SEEK_MAX`; `FILL_CHECK_R`;
+  `FILL_FETCH_P` (variant). Converted: `DIG_USE` 0.068, `DIG_USE_SPAN` 0.043,
+  `FILL_USE` 0.0037, `FILL_SPAN` 0.0037 ants/mm²; `DIG_PATIENCE` 2.0 motion-s.
+  Removed: `PELLETS_PER_VOXEL`, `nestMin`.
+- **Queen (11):** `Q_REACH` 8 mm (4–12); `Q_MEAL_CROP` 0.0207; `Q_CANNIB_EFF`
+  ≤ 1; `Q_SUPPLY_TAU`; and the names kept from the earlier draft, each mapped to
+  its `LITERAL_*` record in the document: `Q_CANNIB_AT`, `Q_LAY_FAT_FLOOR`,
+  `Q_FOUND_RATE`, `Q_TROPHIC_FRAC`, `Q_FAT_REGAIN`, `Q_FAT_REGAIN_AT`,
+  `Q_SOLICIT_DECAY`, `Q_SOLICIT_BELOW`, `Q_SUPPLY_SAT`, `Q_BRAKE_EGG_W`,
+  `Q_BRAKE_N`, `Q_LATE_EGG_RATE`, `Q_LATE_EGG`. `Q_QP_*` retired.
+- **Dormancy (12, 13, 14):** `Q_GLASS0` 80 sim-days (0–150); `FAT_EFF` 1.0;
+  `COLD_MEMORY_DECAY`, `COLD_MEMORY_BLOCK`; `FAT_URGE_BASE`, `FAT_URGE_COLD`.
+- **Environment (15):** `APHID_ESTAB_START` −0.17, `APHID_ESTAB_END` −0.02,
+  `APHID_SEASON_END` +0.29 (fractions of `YEAR` from the thermal peak; dates
+  [E], mapping FREE); `APHID_AUTUMN` (off); `APHID_DENSITY` 71–190 per m²;
+  `PREY_ARRIVAL` 8.6 per m² per sim-day; `PREY_DD_BASE` 10 °C,
+  `PREY_DD_WINDOW` 30 sim-days; `FOOD_R_MIN` 117.5, `FOOD_R_MAX` 165 mm;
+  `FOOD_SENSE_R` 10 / 5.5 mm; `food_phenology` (calendar). `APHID_LIFE` becomes
+  14–70 sim-days × `YEAR`/365.
+- **Homing (18):** `ROUTE_WAYPOINTS`; `ROUTE_SPACING` (4–40 mm);
+  `ROUTE_GIVEUP`; `FORAGER_MARK_DEP`; `FORAGER_MARK_MEMORY`; `FORAGER_MARK_TAU`;
+  `NEST_MARK_THRESHOLD`; `SKY_HEIGHT` about 20 mm; `SKY_OPEN_FRAC` 0.5.
+- **Contact (19):** `LEAVE_BASE`, `STOP_BASE`, `LEAVE_BROOD_K`,
+  `LEAVE_NESTMATE_K`, `LEAVE_QUEEN_K`, `LEAVE_MARK_K`, `LEAVE_FORAGER_K`;
+  `QUEEN_WALK_SPEED` 1.75 mm per motion-s × activity (replaces
+  `LITERAL_queen_speed`); `BROOD_ODOUR_R` 0 (off; variant 4.5–30 mm).
+
+## Appendix C — the five most consequential decisions
+
+Each pass named its own five; these recur or gate the most.
+
+1. **Contact radius and re-deriving the v1.x rates (D5).** Every interaction in
+   v2 depends on it, and the only working protein trigger in v1.9.2 loses most
+   of its reach.
+2. **The established queen's energy budget (X1).** Decides whether a lone queen
+   outlives her workers in both arms, and halves or restores the warm-winter
+   cost the project claims.
+3. **The warm arm's definition (D18).** The owed lifetime experiment is
+   currently a founding failure compared with a colony, on different food.
+4. **Pellet volume against the time compression (D7).** Sets the edit size the
+   voxel engine serves and how tunnel width can emerge.
+5. **Dormancy onset measured on the last egg (X2).** The project's best-known
+   result is presently true by construction.
+
+Close behind: open sky as a sense (X11), the exit rule (D41), home-mark
+persistence (X15), in-nest place memory (X17), one currency (D26).

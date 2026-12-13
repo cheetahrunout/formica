@@ -63,6 +63,27 @@ Parameters at `formica.html:474-484`. The per-ant physiology is in `step()`
    of it and has not been swept.
 7. **A threshold once made banking idle.** `FAT_FROM` at 0.65 meant ants
    almost never had surplus to bank (`:481-482`).
+8. **The established queen is outside all of this.** Steps 1 to 5 run on
+   workers only. The queen's `fat` is only ever decreased while founding
+   (`:1716` basal, `:1724` eggs); once established the only write is an
+   increase when fed, `:1774`:
+   `if(queen.fat < 1) queen.fat = Math.min(1, queen.fat + 0.004*dtDay*(queen.fed>1?1:0));`
+   (verified this session). Her ageing runs on metabolism (`:1690`); her
+   reserves do not. A queen whose workers have all died cannot starve: she
+   lives alone and sterile until senescence, in the warm arm of the reference
+   ensemble from around day 700 to day 3,990, and in one seasonal seed of 12
+   from day 4,670 (last worker) to day 5,881. The source says a colony held
+   warm "sits dormant at full metabolic rate" (`:1748-1752`) and that a warm
+   winter is expensive because "dormant at full metabolic rate, she ages at
+   full speed while producing nothing" (`:2046-2049`). For workers that is
+   what the code does. For the queen a warm winter costs ageing and no energy:
+   half of the warm-winter cost the project claims. This sharpens the HANDOFF
+   leak "the queen regains fat for free".
+9. **Units.** Crop, fat and every threshold here are dimensionless "crop
+   units": `HUNGRY`, `EXIT_CROP`, `FAT_FROM` and `FAT_MAX` are all on the scale
+   where a newborn has 0.70 in her crop. The queen's `fat` is on a separate
+   scale (`Q_FAT0` = 1, document 11), and v1.x never converts between them.
+   No quantity in this subsystem is a length.
 
 ## The v2 rule
 State on each worker: `crop`, `fat`. `a = thermal.activity(T)` at her position,
@@ -87,6 +108,14 @@ as document 02 defines it.
    does not start a trip.
 8. She ecloses with the stores document 09 gives her from how she was fed as a
    larva. Nothing is created at eclosion.
+9. **The queen.** Steps 1, 3, 4 and 5 apply to the queen in every phase,
+   founding, established and dormant, with `Q_BASAL` in place of `METAB`
+   (document 11, steps 3 to 5). Her fat is in crop units like a worker's
+   (document 11, *Stores and budgets*), so one sugar budget covers both.
+   Her banking is document 11's step 5, not step 2 here.
+
+All stores are in crop units, the currency of document 05's sugar budget, with
+fat counted in it. Rates are per sim-day; `a` is dimensionless.
 
 **Differences from v1.9.2, and why**
 - Step 3 replaces draw-into-crop. It makes the comment at `:475` true and
@@ -102,6 +131,8 @@ as document 02 defines it.
   is on `ambient`; the v1.x surface is 6 C warmer than that (`:629-639`) and
   never falls below 13 C in the default season.
 - `FAT_EFF` is new. v1.x converts both ways at no cost.
+- Step 9 is new. v1.9.2 charges an established queen nothing (fault 8); v2
+  charges her upkeep from her own stores, as plan section 4 requires.
 
 ## What should emerge
 - **Workers alive in spring with no winter foraging.** Measured: time-averaged
@@ -114,7 +145,15 @@ as document 02 defines it.
 - **Starvation fires.** Step 5 has a non-zero fire count in a lean year; in a
   fat year its preconditions do not occur. Both are reported.
 - **A warm winter costs more**, with no rule saying so: burn runs at full `a`
-  while the queen lays nothing (document 12).
+  while the queen lays nothing (document 12), for workers and, unlike v1.9.2,
+  for the queen. Measured: worker fat and queen fat plus crop at
+  reactivation, seasonal against warm arm, matched seeds; and the share of
+  each arm's winter cost that is upkeep rather than ageing (document 11's
+  *free queen* control).
+- **A queen alone starves.** Measured: days from the last worker's death to
+  the queen's, and her cause of death. In v1.9.2 she is alone from day 4,670
+  to 5,881 in one seasonal seed, and from around day 700 to day 3,990 in the
+  warm arm, both ended by senescence.
 
 CHANGELOG v1.1 records "three winters survived". That is the only v1.x
 measurement of this subsystem, and it was not against a control.
@@ -133,6 +172,16 @@ measurement of this subsystem, and it was not against a control.
   winter is outside the measured range.
 - No source is recorded for a temperature below which *L. niger* does not
   forage. `DORMANT_T` is `[FREE]`.
+- During keeper diapause "no feeding required" `[C]` (knowledge base s13):
+  consistent with colonies living on reserves through winter, silent on how.
+- The fat body of a claustral queen is over 40% of her body mass (source
+  comment `:395-404`, `[unverified]`, document 11). No measurement of an
+  established queen's metabolic rate, or of what store it draws on, was found
+  in the research notes. `Q_BASAL` is `[FREE]` and was set for founding.
+- Soil temperature with depth (research note 15): in winter the soil is warmer
+  at depth than at the surface, the annual amplitude falling to 0.58 to 0.64 of
+  the surface at 1 m `[E]`. No measurement of the depth at which *L. niger*
+  workers overwinter was found (research note 14).
 
 ## Parameters
 | Name | v1.x value | v2 value | Unit | Class |
@@ -150,6 +199,11 @@ measurement of this subsystem, and it was not against a control.
 | `COLD_MEMORY_DECAY` *(new)* | none | to be swept | per sim-day | FREE |
 | `COLD_MEMORY_BLOCK` *(new)* | none | to be swept | threshold on memory | FREE |
 | `METAB` | 0.018 | document 05 | crop per sim-day | (document 05) |
+| `Q_BASAL` | 0.006 fat per sim-day, founding only, unscaled | document 11: every phase, times `a`; 0.024 crop units per sim-day if 1 queen-fat = 4 crop units | crop per sim-day | FREE |
+| `Q_FAT0` | 1.0 queen-fat units | document 11; 4 crop units on the same conversion | crop units | FREE |
+
+No parameter here is a length, so nothing converts to mm. `DORMANT_T` is the
+only one whose meaning changes with the move to local temperature.
 
 ## Senses used
 | Sense | Radius | Note |
@@ -165,8 +219,22 @@ Nothing of any other individual.
 | `fat` | never | from her own crop | respiration (step 1); banking loss (step 2) |
 | `crop` | never here | to fat | respiration |
 
-Both are in the sugar budget. Fat held by an ant who dies leaves the budget
-with her as a counted term. v1.x creates 0.95 units per eclosion.
+Both are in the sugar budget, in crop units. Fat held by an ant who dies leaves
+the budget with her as a counted term. v1.x creates 0.95 units per eclosion.
+
+The queen's `fat`, `muscle` and `crop` are in the same budget (document 11),
+on one conversion still to be decided (*Open questions* 7). Her upkeep is a
+named out-term, respiration, in every phase. v1.9.2 has two leaks here: her fat
+regain creates fat from nothing (`:1774`), and once established she respires
+nothing at all.
+
+**Winter budget, from the parameters, for scale.** At the seasonal minimum
+(`a` = 0.25) a worker burns 0.0045 crop units per sim-day and a 170-day dormant
+spell costs 0.77, under half of `FAT_MAX`. At a constant 22 C (`a` = 0.85) the
+same spell costs 2.6, more than `FAT_MAX`; the 550-day warm dormancy of
+document 12 costs 8.4. On the conversion of document 11 the queen pays 0.006
+crop units per sim-day at `a` = 0.25 and 0.020 at 0.85: 1.0 and 3.5 crop units
+over 170 days, against her 4 at founding. None of this is a run.
 
 ## States and exits
 | State | Exit | Longest plausible stay |
@@ -175,17 +243,25 @@ with her as a counted term. v1.x creates 0.95 units per eclosion.
 | At home with `cold_memory` set | memory decays below `COLD_MEMORY_BLOCK` | set by `COLD_MEMORY_DECAY`; days, not the winter, so she re-tests |
 | Living on fat | fed again; or fat exhausted then step 5 | `FAT_MAX / (METAB * a)`: 89 days at `a` = 1, 356 at 0.25 |
 | Starving | death by step 5; or fed | mean 50 days at `a` = 1 |
+| Queen with no workers (document 11) | starvation by step 5 | her stores over `Q_BASAL * a`; v1.9.2: unbounded until senescence |
 
 ## Lessons
-- `declared_parameter_is_read` (`DORMANT_T`; also `PREY_UNIT`, `LARVA_PROTEIN`)
-- `single_thermal_curve` (v1.1 `tScale`; here `eager` and the urge)
-- `mechanism_fires` (`FAT_FROM` at 0.65; step 5 under fault 6)
-- `no_winter_switch` (v1.1: locomotion at another speed, not a seasonal branch)
-- `no_parked_foragers` (v1.9: the first cohort at the mouth; plan section 8)
-- `time_average_not_snapshot`
-- `store_not_created_from_nothing` (eclosion stores)
+- `banking_rule_fires` (`FAT_FROM` at 0.65)
+- `every_rule_fires` (step 5 under fault 6; the queen's starvation, fault 8)
+- `one_thermal_curve` and `one_temperature_curve_for_every_rate` (v1.1
+  `tScale`; here `eager` and the urge)
+- `no_winter_switches` (v1.1: locomotion at another speed, not a seasonal
+  branch; step 7 must meet it)
+- `cold_foragers_do_not_orbit_the_entrance` (fault 3; plan section 8)
+- `reports_are_time_averaged`
+- `queen_is_not_an_unbounded_sink` ("the same budgets as everyone"; step 9)
+- `diapause_is_not_free` (the larval analogue; a dormant queen is not free
+  either)
 
-(Names to be reconciled with `lessons.md`.)
+Not in `lessons.md`: `declared_threshold_is_read` (`DORMANT_T`; the name
+document 02 uses), `no_store_is_created_from_nothing` (eclosion stores; the
+queen's fat regain), `fat_does_not_leak_into_the_crop` (fault 4),
+`established_queen_can_starve` (fault 8; shared with document 11).
 
 ## 3D notes
 - Temperature now differs between where she rests and the surface. Step 7 uses
@@ -196,13 +272,19 @@ with her as a counted term. v1.x creates 0.95 units per eclosion.
   from `ambient` (`:642-645`).
 - Step 7's turn-back needs a way home from wherever she is, which is document
   18's.
+- With the damped annual wave of research note 15 (document 02), deep soil is
+  warmer than the surface in winter. Ants wintering deep would then run at a
+  higher `a` and burn more, not less, than ants near the surface: depth would
+  cost reserves in winter. Whether that is right depends on where real colonies
+  winter, which no note found for *L. niger*.
 
 ## Control
 Rule variant *no reserve*: `FAT_MAX = 0`, so nothing is banked. If a colony
 overwinters as well without fat as with it, fat is not what carries it and the
 subsystem's claim fails. A second variant, *no turn-back* (steps 1 to 6 only),
 should reproduce the cold-season foragers and so shows step 7 is what removes
-them.
+them. A third, *free queen* (document 11: no upkeep once established, as
+v1.9.2), attributes the queen's part of the warm-winter cost.
 
 ## Open questions
 1. **What stops winter foraging.** Step 7 is a proposal. Alternatives: a worker
@@ -221,3 +303,14 @@ them.
    surplus decide. Sweep.
 6. **Stores at eclosion** depend on document 09's research on larval feeding
    and body size.
+7. **The queen's energy budget once established.** v1.9.2 charges her nothing
+   (fault 8). Step 9 charges `Q_BASAL * a` from crop, then fat, in every phase.
+   Open: the conversion between her fat and crop units (document 11 proposes
+   1 queen-fat = 4 crop units, implied by v1.x egg costs, `[FREE]`), whether
+   `Q_BASAL`, set for founding, is the right size for an established or
+   dormant queen, and which store pays first. Decided with documents 05 and 11
+   and the *free queen* control.
+8. **A warm winter's cost.** The project's claim is ageing plus metabolism for
+   the whole colony; v1.9.2 delivers both for workers and ageing only for the
+   queen. Whether the v2 warm arm (document 12, question 7) shows a cost at all
+   depends on whether it founds a colony.
