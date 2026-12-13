@@ -88,7 +88,7 @@ drop distances up to 46 px (`:1123`), a fetch reaches 66 px against `FETCH_R`
 260 px, a dig search reaches 22 px.
 
 **Measured state occupancy** (reference ensemble, `experiments/reference-v192/REFERENCE.md`;
-seasonal arm, 10 seeds, founding to extinction; time-weighted by workers
+seasonal arm, 10 seeds of the partial ensemble; the complete 12-seed figures are in `experiments/reference-v192/REFERENCE.md`, founding to extinction; time-weighted by workers
 present; median with range across seeds):
 
 | State | Whole life | From the population peak on |

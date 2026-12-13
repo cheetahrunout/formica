@@ -25,7 +25,8 @@ and the cost of refilling are consequences and not bookkeeping.
 
 ## The v2 rule
 
-Geometry is 0.2 mm by default. A pellet is a real object of a declared volume,
+Geometry is 0.25 mm by default (0.5 mm in ensembles; OPEN-DECISIONS D57). A
+pellet is a real object of a declared volume,
 many voxels, and no rule below mentions a voxel.
 
 ### Pellets

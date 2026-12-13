@@ -1,20 +1,60 @@
 # Formica 2 parameter registry, seeded from formica.html v1.9.2
-# (sha256 146bdc4d95587ef6...). Nothing here is tuned for v2; it is a record.
+# (sha256 146bdc4d95587ef6...) and brought up to date with the 19 subsystem
+# documents and spec/OPEN-DECISIONS.md (Decided section, Appendix B) on
+# 2026-12-13. Nothing here is tuned for v2.
 #
+# UNIT BASIS (spec/README.md "Conventions"; OPEN-DECISIONS X24).
+#   Lengths in mm. One v1.x cell is 5 px and maps to 2.5 mm, so a v1.x pixel
+#   distance x 0.5 = mm; areas 6.25 mm2 per cell. The seed's old basis
+#   (px / 5 = cm, one cell = one voxel) is withdrawn; its cm conversions have
+#   been removed from every entry. No rule may mention a voxel: geometry
+#   resolution is GEOM_RES (default 0.25 mm, ladder 1 / 0.5 / 0.25, D57) and
+#   field storage resolution is FIELD_RES.
+#   Clocks: "motion-s" = motion-seconds (v1.x tick = 1/60 motion-s);
+#   "sim-day" = development days; DAY_SECONDS = 3,000 motion-s per sim-day
+#   (v1.x 14; OPEN-DECISIONS D7). State which clock every duration is in.
+#   Temperatures in degrees C.
+#
+# v1.x KEYS (seed record, kept for traceability; describe the v1.9.2 value):
+# value / unit: the v1.9.2 value in its v1.x unit (px, cells, ticks...).
 # class: "E" literature, "C" keeper consensus, "?" contested / tuned to a cited
 #   target without the value itself being sourced, "FREE" no stated basis,
 #   "unverified" asserted as biology in the source with no citation.
-#   The class describes the VALUE. Where the mechanism is cited but the number
-#   is invented the class is FREE and the note says "mechanism [E]: ...".
+#   The class describes the v1.x VALUE. Where the mechanism is cited but the
+#   number is invented the class is FREE and the note says "mechanism [E]: ...".
 # used: verified by searching formica.html for every read of the name outside
 #   the CFG block. false = declared and never read.
-# v2_unit / v2_value: only where the unit changes. Lengths: px / 5 = cm.
-#   Grid cells are already 1 cm = 1 voxel and are not converted.
-#   Per-tick factors are restated per motion-second (v1.x tick = 1/60 s).
-# sweep: given only where the changelog or source supplies a reason for the
-#   bounds; the reason is in the note. Omitted elsewhere, not forgotten.
-# Clocks: "motion-s" = motion seconds; "sim-day" = development days;
-#   14 motion-s per sim-day (DAY_SECONDS).
+# sweep: v1.x-basis bounds, given only where the changelog or source supplies a
+#   reason; the reason is in the note.
+# subsystem / source / v1_line / note: as seeded.
+#
+# v2 KEYS (added 2026-12-13; from the owning spec's Parameters table, with
+#   OPEN-DECISIONS "Decided" winning where they disagree):
+# status: "kept" (same name in v2), "renamed" (v2 name in v2_name),
+#   "retired" (no v2 parameter; see retired_by / replaced_by), "new" (a v2 name
+#   with no v1.x record), "disputed" (specs disagree and nothing decides it),
+#   "unresolved" (no spec Parameters table gives it a v2 fate).
+# v2_name: the v2 name, when it differs from the table key.
+# v2_value / v2_unit: the v2 value in v2 units (mm, mm2, mm3, motion-s,
+#   sim-days, per motion-s, ...). Omitted when the spec gives no value; then
+#   v2_pending says what is owed ("to be set", "to be swept", "to be
+#   re-derived"). No value has been invented to fill a gap.
+# v2_sweep: [lo, hi] sweep range in v2_unit, as the spec states it.
+# v2_class: evidence class of the v2 value as the owning spec gives it: the
+#   five above, plus "sec" (secondary source, used by the specs but not defined
+#   in spec/README.md), "derived", "declared" (a convergence or unit-defining
+#   parameter), "configuration", "implementation", "presentation",
+#   "control variant", "decided" (a switch set by an owner decision).
+# owner: the subsystem document whose Parameters table owns the v2 name.
+# retired_by: the decision or document that retired it.
+# replaced_by: the v2 name(s) that take over its role, if any.
+# v1_name: on a new entry split from a multi-constant v1.x literal, the record
+#   it came from.
+# v2_note: conversions, cross-spec remarks; spec/OPEN-DECISIONS disagreements
+#   are marked "DISAGREEMENT" or name the decision that wins.
+# New entries carry no value, unit, class, v1_line or used (there is no v1.x
+#   record); subsystem uses the short ids of the seed ("16-movement",
+#   "17-spoil", "18-homing", "19-contact" added).
 # Nested CFG entries use quoted dotted keys ("SEASON.TMEAN") so every
 #   parameter is one top-level table.
 
@@ -29,7 +69,14 @@ class = "FREE"
 source = "none stated"
 v1_line = 207
 used = true
-note = "v2 default arena is 256 x 256 voxels (plan 3.1); world size is config, not a constant"
+note = "world size is config, not a constant. (The seed's \"256 x 256 voxels\" v2 default was on the withdrawn 1 cm basis; see v2_value)"
+status = "renamed"
+v2_name = "ARENA_X"
+v2_value = 2560
+v2_unit = "mm"
+v2_class = "FREE"
+owner = "subsystems/01-world-and-terrain.md"
+v2_note = "v1.x 160 cells = 400 mm on the 2.5 mm basis. v2 value from plan 3.1"
 
 [GH]
 value = 316
@@ -39,19 +86,29 @@ class = "?"
 source = "soil column ~2.35 m against ~2 m nest depth, knowledge base s3 [C]; formica.html:213"
 v1_line = 207
 used = true
-note = "78 sky + 3 cap + 235 soil rows. Tuned to a [C] depth; v2 default is 240 voxels of soil"
+note = "78 sky + 3 cap + 235 soil rows. Tuned to a [C] depth. (The seed's \"240 voxels of soil\" v2 default was on the withdrawn 1 cm basis; see v2_value)"
+status = "renamed"
+v2_name = "SOIL_DEPTH"
+v2_value = 1000
+v2_unit = "mm"
+v2_class = "FREE"
+owner = "subsystems/01-world-and-terrain.md"
+v2_note = "v2 SOIL_DEPTH is GH less sky and cap: v1.x 235 cells = 587.5 mm. Decided by the owner (OPEN-DECISIONS D4): 1 m, covering sourced Lasius depths (research note 11), not the [C] 2 m; floor contact logged"
 
 [CELL]
 value = 5
 unit = "px per cell"
-v2_unit = "cm per voxel"
-v2_value = 1
 subsystem = "01-world"
 class = "FREE"
 source = "\"~1cm per cell\", formica.html:213; no basis stated for the scale"
 v1_line = 207
 used = true
-note = "the px/5 = cm conversion used throughout this file"
+note = "the seed used px/5 = cm here; withdrawn, see v2_note"
+status = "retired"
+owner = "subsystems/16-movement-on-surfaces.md"
+retired_by = "spec/README.md conventions: no rule may mention a voxel; geometry and field resolution are separate parameters"
+replaced_by = ["GEOM_RES", "FIELD_RES"]
+v2_note = "basis change: one v1.x cell (5 px) = 2.5 mm, so v1.x px x 0.5 = mm (the seed's px / 5 = cm and 1 cell = 1 voxel are withdrawn; OPEN-DECISIONS X24)"
 
 [SKY_H]
 value = 78
@@ -62,6 +119,13 @@ source = "none stated"
 v1_line = 220
 used = true
 note = "grew 22 -> 78 in v1.9.1; day-300 population fell 35 -> 18 (CHANGELOG v1.9.1)"
+status = "renamed"
+v2_name = "ARENA_Y"
+v2_value = 2560
+v2_unit = "mm"
+v2_class = "FREE"
+owner = "subsystems/01-world-and-terrain.md"
+v2_note = "v1.x 78 cells = 195 mm of outworld. v2 value from plan 3.1"
 
 [SLAB_H]
 value = 3
@@ -71,6 +135,11 @@ class = "FREE"
 source = "none stated"
 v1_line = 224
 used = true
+status = "retired"
+v2_name = "CAP_THICKNESS"
+owner = "subsystems/01-world-and-terrain.md"
+retired_by = "OPEN-DECISIONS X28 (decided: no rock cap; soil to the surface)"
+v2_note = "v1.x 3 cells = 7.5 mm. OPEN-DECISIONS Appendix B still proposes CAP_THICKNESS 7.5 mm; X28 (Decided) wins"
 
 [ENTRANCE_W]
 value = 4
@@ -82,6 +151,13 @@ v1_line = 225
 used = true
 sweep = [1, 8]
 note = "buildWorld cuts cx-half..cx+half inclusive with half=W>>1, so the seam is actually 5 cells wide (:604-606). Sweep lower bound is the \"pinhole\" the comment says is unfindable"
+status = "kept"
+v2_value = 3
+v2_unit = "mm, diameter"
+v2_sweep = [2.5, 5]
+v2_class = "FREE"
+owner = "subsystems/01-world-and-terrain.md"
+v2_note = "decided by the owner (OPEN-DECISIONS D2, refined by D55): tunnel-sized (research note 19); one 3 mm shaft, no neck. v1.x 4 cells declared (10 mm), 5 built (12.5 mm); v1.x sweep 1-8 cells. OPEN-DECISIONS Appendix B still says 10 mm (2.5-20); D2/D55 (Decided) win"
 
 [DAY_SECONDS]
 value = 14
@@ -93,6 +169,12 @@ v1_line = 234
 used = true
 sweep = [6, 28]
 note = "the forager search-budget knob (plan 3.8). At 6 the colony starved on geometry (:236-239). No subsystem id exists for time; filed under the worker because it sets her trip reach"
+status = "kept"
+v2_value = 3000
+v2_unit = "motion-s per sim-day"
+v2_class = "declared"
+owner = "subsystems/07-excavation.md"
+v2_note = "decided by the owner (OPEN-DECISIONS D7): a convergence parameter, checked against real-time runs (DAY_SECONDS 86,400) of founding and early digging; step up if 3,000 does not reproduce them. Gives 214x the v1.x motion time per sim-day, so v1.x per-sim-day behaviour rates cannot be carried over (D52)"
 
 
 # ---- storage ----
@@ -106,6 +188,12 @@ source = "raised from 1200 with reference to ~5,500 mean mature colony [E] (Stra
 v1_line = 231
 used = true
 note = "1200 was \"an array bound masquerading as an ecological ceiling\" (:228-230). addAnt silently returns -1 at the cap (:999). v2: no silent cap (plan 3.5)"
+status = "kept"
+v2_unit = "count"
+v2_class = "implementation"
+v2_pending = "a configured limit that ends the run, not a silent cap"
+owner = "subsystems/01-world-and-terrain.md"
+v2_note = "spec 09: removed as a cap"
 
 [MAX_BROOD]
 value = 4000
@@ -116,6 +204,12 @@ source = "none stated"
 v1_line = 231
 used = true
 note = "addBrood silently returns -1 when full (:1034); the egg is lost but queen.fed/fat/sperm were already spent"
+status = "kept"
+v2_unit = "count"
+v2_class = "implementation"
+v2_pending = "a configured limit that ends the run, not a silent cap"
+owner = "subsystems/01-world-and-terrain.md"
+v2_note = "spec 09: removed as a cap"
 
 
 # ---- presentation (not model) ----
@@ -129,6 +223,10 @@ source = "none stated"
 v1_line = 221
 used = true
 note = "render only (:2095)"
+status = "kept"
+v2_class = "presentation"
+owner = "subsystems/01-world-and-terrain.md"
+v2_note = "spec 01: rendering only (:221), not a model parameter"
 
 [MAX_SUBSTEPS]
 value = 400
@@ -139,6 +237,9 @@ source = "none stated"
 v1_line = 248
 used = true
 note = "40 silently capped speed at 16x (CHANGELOG v1.1)"
+status = "unresolved"
+owner = "subsystems/01-world-and-terrain.md"
+v2_note = "presentation/runtime; no v2 spec lists it"
 
 [AUTOSAVE_EVERY]
 value = 20
@@ -149,6 +250,9 @@ source = "none stated"
 v1_line = 249
 used = true
 note = "~200 sim-days between checkpoints"
+status = "unresolved"
+owner = "subsystems/01-world-and-terrain.md"
+v2_note = "presentation/runtime; no v2 spec lists it"
 
 [INSANE_MS]
 value = 11
@@ -158,6 +262,9 @@ class = "FREE"
 source = "none stated"
 v1_line = 250
 used = true
+status = "unresolved"
+owner = "subsystems/01-world-and-terrain.md"
+v2_note = "presentation/runtime; no v2 spec lists it"
 
 [EVAP_EVERY]
 value = 4
@@ -168,6 +275,9 @@ source = "none stated"
 v1_line = 247
 used = true
 note = "performance batching of field decay; slightly over-decays fresh marks (:1993-1997). v2: decay is a scheduled pass (plan 3.4)"
+status = "retired"
+owner = "subsystems/04-pheromone-and-home-marking.md"
+retired_by = "spec 04: dropped; decay is a scheduled pass, exact for elapsed time (plan 3.4)"
 
 
 # ---- 02-thermal ----
@@ -181,6 +291,11 @@ source = "mechanism [E]: Rathery et al., measured 15-30 C in L. flavus; \"the lo
 v1_line = 472
 used = true
 note = "reached at ambient <= 10 C because of the hard-coded pivot, see LITERAL_therm_pivot_T"
+status = "kept"
+v2_value = 0.25
+v2_unit = "factor"
+v2_class = "FREE"
+owner = "subsystems/02-temperature-and-thermal-curve.md"
 
 [THERM_REF]
 value = 25
@@ -191,6 +306,11 @@ source = "none stated"
 v1_line = 472
 used = true
 note = "thermNow = 1 at this ambient"
+status = "kept"
+v2_value = 25
+v2_unit = "C"
+v2_class = "FREE"
+owner = "subsystems/02-temperature-and-thermal-curve.md"
 
 [SURF_WARM]
 value = 6
@@ -200,6 +320,11 @@ class = "FREE"
 source = "calibrated so the founding chamber keeps its pre-v1.9 offset (+2.14 vs +2.08 C)"
 v1_line = 359
 used = true
+status = "kept"
+v2_value = 6
+v2_unit = "C above ambient at the surface"
+v2_class = "FREE"
+owner = "subsystems/02-temperature-and-thermal-curve.md"
 
 [SOIL_TAU]
 value = 14
@@ -209,6 +334,12 @@ class = "FREE"
 source = "calibrated with SURF_WARM, as above"
 v1_line = 360
 used = true
+status = "kept"
+v2_value = 35
+v2_unit = "mm (e-folding depth)"
+v2_class = "FREE"
+owner = "subsystems/02-temperature-and-thermal-curve.md"
+v2_note = "v1.x 14 cells; a calibration, not soil physics (spec 02). OPEN-DECISIONS D15 open"
 
 ["SEASON.TMEAN"]
 value = 16
@@ -219,6 +350,12 @@ source = "none stated"
 v1_line = 463
 used = true
 note = "7 C midwinter, 25 C midsummer with TAMP"
+status = "kept"
+v2_value = 16
+v2_unit = "C"
+v2_class = "FREE"
+owner = "subsystems/02-temperature-and-thermal-curve.md"
+v2_note = "a climate input, to be taken from a named station (research note 15)"
 
 ["SEASON.TAMP"]
 value = 9
@@ -228,6 +365,12 @@ class = "FREE"
 source = "none stated"
 v1_line = 463
 used = true
+status = "kept"
+v2_value = 9
+v2_unit = "C"
+v2_class = "FREE"
+owner = "subsystems/02-temperature-and-thermal-curve.md"
+v2_note = "as SEASON.TMEAN"
 
 ["SEASON.PEAK"]
 value = -25
@@ -237,6 +380,11 @@ class = "FREE"
 source = "reasoned from founding after a midsummer nuptial flight (flights peak Jul-Aug, knowledge base s5 [E]); the 25 is not sourced"
 v1_line = 463
 used = true
+status = "kept"
+v2_value = -25
+v2_unit = "sim-day of warmest point"
+v2_class = "FREE"
+owner = "subsystems/02-temperature-and-thermal-curve.md"
 
 ["SEASON.YEAR"]
 value = 365
@@ -248,6 +396,12 @@ v1_line = 463
 used = true
 sweep = [200, 550]
 note = "sweep is the v1.9.2 thermal-year sweep; entrainment fails below ~300 and founding fails at 200"
+status = "kept"
+v2_value = 365
+v2_unit = "sim-days"
+v2_class = "FREE"
+owner = "subsystems/02-temperature-and-thermal-curve.md"
+v2_note = "spec 02 class: experimental handle"
 
 
 # ---- 03-worker ----
@@ -255,13 +409,17 @@ note = "sweep is the v1.9.2 thermal-year sweep; entrainment fails below ~300 and
 [SPEED]
 value = 44
 unit = "px per motion-s at thermNow=1"
-v2_unit = "cm per motion-s"
-v2_value = 8.8
 subsystem = "03-worker"
 class = "FREE"
 source = "none stated"
 v1_line = 262
 used = true
+status = "kept"
+v2_value = 22
+v2_unit = "mm per motion-s at activity 1"
+v2_class = "FREE"
+owner = "subsystems/16-movement-on-surfaces.md"
+v2_note = "v1.x 44 px per motion-s"
 
 [TURN]
 value = 3.4
@@ -271,6 +429,11 @@ class = "FREE"
 source = "none stated"
 v1_line = 262
 used = true
+status = "kept"
+v2_value = 3.4
+v2_unit = "rad per motion-s, activity-scaled"
+v2_class = "FREE"
+owner = "subsystems/16-movement-on-surfaces.md"
 
 [WANDER]
 value = 2.3
@@ -280,6 +443,11 @@ class = "FREE"
 source = "none stated"
 v1_line = 262
 used = true
+status = "kept"
+v2_unit = "heading diffusion"
+v2_class = "FREE"
+v2_pending = "to be restated in a tick-independent form (spec 16)"
+owner = "subsystems/16-movement-on-surfaces.md"
 
 [SENS_MIN]
 value = 0.15
@@ -289,6 +457,11 @@ class = "FREE"
 source = "mechanism [E]: scouts respond least, recruits most (knowledge base s8)"
 v1_line = 269
 used = true
+status = "kept"
+v2_value = 0.15
+v2_unit = "factor"
+v2_class = "FREE"
+owner = "subsystems/03-worker-and-states.md"
 
 [SENS_MAX]
 value = 1.0
@@ -298,6 +471,11 @@ class = "FREE"
 source = "as SENS_MIN"
 v1_line = 269
 used = true
+status = "kept"
+v2_value = 1.0
+v2_unit = "factor"
+v2_class = "FREE"
+owner = "subsystems/03-worker-and-states.md"
 
 [MEM_TRUST]
 value = 0.55
@@ -307,6 +485,12 @@ class = "FREE"
 source = "mechanism [E]: private memory overrides pheromone when confident (knowledge base s8)"
 v1_line = 270
 used = true
+status = "kept"
+v2_value = 0.55
+v2_unit = "confidence"
+v2_class = "FREE"
+owner = "subsystems/03-worker-and-states.md"
+v2_note = "also reused for cache and route (place) confidence (specs 06, 18)"
 
 [MEM_DECAY]
 value = 0.45
@@ -316,6 +500,11 @@ class = "FREE"
 source = "none stated"
 v1_line = 366
 used = true
+status = "disputed"
+v2_unit = "multiplier on confidence per empty visit"
+v2_class = "FREE"
+v2_pending = "disputed: spec 03 drops it (fault 9); specs 06 and 18 reuse 0.45 for cache and route confidence"
+owner = "subsystems/18-homing-and-orientation.md"
 
 [TRIP_MAX]
 value = 2.2
@@ -326,6 +515,12 @@ source = "none stated"
 v1_line = 288
 used = true
 note = "timeout applies to states 2-4 only (:1053); state 5 and state 6 have none"
+status = "kept"
+v2_value = 678
+v2_unit = "mm of path outside"
+v2_class = "FREE"
+owner = "subsystems/03-worker-and-states.md"
+v2_note = "v1.x 2.2 sim-days = 1,355 px at reference speed"
 
 [MATURE_DAYS]
 value = 2.5
@@ -335,6 +530,11 @@ class = "FREE"
 source = "none stated"
 v1_line = 368
 used = true
+status = "kept"
+v2_value = 2.5
+v2_unit = "metabolic sim-days"
+v2_class = "FREE"
+owner = "subsystems/03-worker-and-states.md"
 
 [EARLY_LIFE]
 value = 430
@@ -345,6 +545,11 @@ source = "source comment: \"measured cohort life expectancies\" (:369, :1977-197
 v1_line = 369
 used = true
 note = "contradicts knowledge base s4: nanitics ~3-6 months, later workers ~12-14 months [C]. Selected by a colony total, see LITERAL_nanitic_population_cutoff"
+status = "retired"
+owner = "subsystems/09-brood-development.md"
+retired_by = "spec 09 rule 16 (Gompertz hazard from the larval record)"
+replaced_by = ["GOMPERTZ_A", "GOMPERTZ_B", "HAZARD_FROM_RECORD"]
+v2_note = "source found: research note 05"
 
 [LATE_LIFE]
 value = 310
@@ -354,6 +559,11 @@ class = "?"
 source = "as EARLY_LIFE"
 v1_line = 369
 used = true
+status = "retired"
+owner = "subsystems/09-brood-development.md"
+retired_by = "spec 09 rule 16 (Gompertz hazard from the larval record)"
+replaced_by = ["GOMPERTZ_A", "GOMPERTZ_B", "HAZARD_FROM_RECORD"]
+v2_note = "source found: research note 05"
 
 
 # ---- 04-pheromone ----
@@ -366,6 +576,12 @@ class = "FREE"
 source = "none stated"
 v1_line = 243
 used = true
+status = "kept"
+v2_value = 0.2
+v2_unit = "field units per mm walked"
+v2_class = "FREE"
+owner = "subsystems/04-pheromone-and-home-marking.md"
+v2_note = "v1.x 0.55 x literal 8 (LITERAL_trail_deposit_gain) = 4.4 per motion-s into one cell"
 
 [TRAIL_FOOD_BOOST]
 value = 22
@@ -375,28 +591,42 @@ class = "E"
 source = "up to 22x more within 10 cm of food (Czaczkes et al.; Devigne & Detrain 2006; Beckers et al. 1992; knowledge base s8)"
 v1_line = 244
 used = true
+status = "kept"
+v2_value = 22
+v2_unit = "factor"
+v2_class = "E"
+owner = "subsystems/04-pheromone-and-home-marking.md"
 
 [TRAIL_BOOST_RANGE]
 value = 34
 unit = "px (e-folding)"
-v2_unit = "cm"
-v2_value = 6.8
 subsystem = "04-pheromone"
 class = "?"
-source = "comment cites \"~10cm\" for the boosted zone (:244); 34 px is 6.8 cm and is an e-folding length, not that distance"
+source = "comment cites \"~10cm\" for the boosted zone (:244); 34 px is an e-folding length, not that distance (6.8 cm on the withdrawn old basis; 17 mm on the 2.5 mm basis)"
 v1_line = 245
 used = true
+status = "kept"
+v2_value = 17
+v2_unit = "mm of path since pickup"
+v2_sweep = [17, 100]
+v2_class = "FREE"
+owner = "subsystems/04-pheromone-and-home-marking.md"
+v2_note = "evidence is 'within 10 cm of the food'; the v1.x value is the low end of the sweep, not a default to defend (spec 04; OPEN-DECISIONS D44 open)"
 
 [TRAIL_EVAP]
 value = 0.999
 unit = "fraction retained per motion tick (1/60 s)"
-v2_unit = "fraction retained per motion-s"
-v2_value = 0.94174
 subsystem = "04-pheromone"
 class = "FREE"
 source = "none stated; \"must outlast a round trip\""
 v1_line = 246
 used = true
+status = "kept"
+v2_value = 16.7
+v2_unit = "motion-s (e-folding time)"
+v2_class = "FREE"
+owner = "subsystems/04-pheromone-and-home-marking.md"
+v2_note = "0.9417 retained per motion-s. Clock open (OPEN-DECISIONS D42)"
 
 [TRAIL_MAX]
 value = 9
@@ -406,6 +636,12 @@ class = "FREE"
 source = "none stated"
 v1_line = 251
 used = true
+status = "kept"
+v2_value = 1.44
+v2_unit = "field units per mm²"
+v2_class = "FREE"
+owner = "subsystems/04-pheromone-and-home-marking.md"
+v2_note = "v1.x 9 per cell"
 
 [CROWD_K]
 value = 0.1
@@ -415,6 +651,12 @@ class = "FREE"
 source = "mechanism [E]: deposition decreases on meeting nestmates (knowledge base s8)"
 v1_line = 253
 used = true
+status = "kept"
+v2_value = 0.1
+v2_unit = "per nestmate in contact"
+v2_class = "FREE"
+owner = "subsystems/04-pheromone-and-home-marking.md"
+v2_note = "v1.x count was over one 12 px cell (36 mm²), close to a contact disc of radius about 4 mm"
 
 [HOME_DEP]
 value = 0.03
@@ -425,17 +667,27 @@ source = "mechanism [E]: passive CHC home-range marking (knowledge base s8)"
 v1_line = 259
 used = true
 note = "layHome deposits once per tick with no dt (:1483), so deposition is tick-rate dependent"
+status = "kept"
+v2_value = 0.082
+v2_unit = "field units per mm walked"
+v2_class = "FREE"
+owner = "subsystems/04-pheromone-and-home-marking.md"
+v2_note = "v1.x 0.030 per tick (1.8 per motion-s)"
 
 [HOME_EVAP]
 value = 0.99955
 unit = "fraction retained per motion tick (1/60 s)"
-v2_unit = "fraction retained per motion-s"
-v2_value = 0.97336
 subsystem = "04-pheromone"
 class = "FREE"
 source = "none stated"
 v1_line = 259
 used = true
+status = "kept"
+v2_value = 37.0
+v2_unit = "motion-s (e-folding time)"
+v2_class = "FREE"
+owner = "subsystems/04-pheromone-and-home-marking.md"
+v2_note = "0.9734 retained per motion-s. OPEN-DECISIONS X15, D42 open"
 
 [HOME_MAX]
 value = 3
@@ -445,6 +697,12 @@ class = "FREE"
 source = "none stated"
 v1_line = 259
 used = true
+status = "kept"
+v2_value = 0.48
+v2_unit = "field units per mm²"
+v2_class = "FREE"
+owner = "subsystems/04-pheromone-and-home-marking.md"
+v2_note = "v1.x 3 per cell"
 
 [HOME_GAIN]
 value = 0.85
@@ -454,17 +712,27 @@ class = "FREE"
 source = "mechanism [E]: marking amplifies recruitment (knowledge base s8)"
 v1_line = 259
 used = true
+status = "kept"
+v2_value = 5.31
+v2_unit = "per (field unit per mm²)"
+v2_class = "FREE"
+owner = "subsystems/04-pheromone-and-home-marking.md"
+v2_note = "v1.x 0.85 per unit per cell"
 
 [SENS_D]
 value = 9
 unit = "px (antenna sample distance)"
-v2_unit = "cm"
-v2_value = 1.8
 subsystem = "04-pheromone"
 class = "FREE"
 source = "none stated"
 v1_line = 263
 used = true
+status = "kept"
+v2_value = 4.5
+v2_unit = "mm"
+v2_class = "FREE"
+owner = "subsystems/16-movement-on-surfaces.md"
+v2_note = "v1.x 9 px"
 
 [SENS_A]
 value = 0.62
@@ -474,6 +742,11 @@ class = "FREE"
 source = "none stated"
 v1_line = 263
 used = true
+status = "kept"
+v2_value = 0.62
+v2_unit = "rad"
+v2_class = "FREE"
+owner = "subsystems/16-movement-on-surfaces.md"
 
 
 # ---- 05-nutrition ----
@@ -486,6 +759,12 @@ class = "FREE"
 source = "none stated"
 v1_line = 284
 used = true
+status = "kept"
+v2_value = 0.018
+v2_unit = "crop per sim-day at activity 1"
+v2_class = "FREE"
+owner = "subsystems/05-trophallaxis-and-nutrition.md"
+v2_note = "a full crop lasts 56 metabolic days"
 
 [TROPH_FRAC]
 value = 0.45
@@ -495,6 +774,11 @@ class = "FREE"
 source = "mechanism [E]: Greenwald et al. 2018, receiver fullness sets volume"
 v1_line = 285
 used = true
+status = "kept"
+v2_value = 0.45
+v2_unit = "share of receiver's room per bout"
+v2_class = "FREE"
+owner = "subsystems/05-trophallaxis-and-nutrition.md"
 
 [TROPH_RATE]
 value = 2.2
@@ -504,6 +788,12 @@ class = "FREE"
 source = "none stated"
 v1_line = 286
 used = true
+status = "kept"
+v2_value = 2.2
+v2_unit = "offers per motion-s at activity 1, while a partner is in contact"
+v2_class = "FREE"
+v2_pending = "to be re-swept (contact range; OPEN-DECISIONS D5)"
+owner = "subsystems/05-trophallaxis-and-nutrition.md"
 
 [EXIT_CROP]
 value = 0.3
@@ -513,6 +803,12 @@ class = "FREE"
 source = "mechanism [E]: Greenwald et al. 2018, donor leaves once unloaded"
 v1_line = 287
 used = true
+status = "kept"
+v2_value = 0.3
+v2_unit = "crop"
+v2_class = "FREE"
+owner = "subsystems/05-trophallaxis-and-nutrition.md"
+v2_note = "also listed by spec 03"
 
 [HUNGRY]
 value = 0.4
@@ -522,6 +818,11 @@ class = "FREE"
 source = "none stated"
 v1_line = 289
 used = true
+status = "kept"
+v2_value = 0.4
+v2_unit = "crop"
+v2_class = "FREE"
+owner = "subsystems/05-trophallaxis-and-nutrition.md"
 
 [CROP_MAX]
 value = 1.0
@@ -531,6 +832,12 @@ class = "FREE"
 source = "none stated"
 v1_line = 367
 used = true
+status = "kept"
+v2_value = 1.0
+v2_unit = "crop"
+v2_class = "declared"
+owner = "subsystems/05-trophallaxis-and-nutrition.md"
+v2_note = "defines the unit"
 
 [LARDER_PER_CARRY]
 value = 3
@@ -540,6 +847,12 @@ class = "FREE"
 source = "granularity choice; PREY_UNITS divided to compensate (:361-364)"
 v1_line = 365
 used = true
+status = "kept"
+v2_value = 3
+v2_unit = "meals per carried piece"
+v2_class = "FREE"
+owner = "subsystems/05-trophallaxis-and-nutrition.md"
+v2_note = "also listed by spec 15"
 
 
 # ---- 06-larval-demand ----
@@ -552,6 +865,10 @@ class = "FREE"
 source = "none stated"
 v1_line = 297
 used = true
+status = "retired"
+owner = "subsystems/06-larval-demand-and-fetch.md"
+retired_by = "spec 06: hunger accrues per degree-day"
+replaced_by = "LARVA_HUNGER_PER_DD"
 
 [LARVA_MEAL]
 value = 1.0
@@ -561,6 +878,11 @@ class = "FREE"
 source = "none stated"
 v1_line = 298
 used = true
+status = "kept"
+v2_value = 1.0
+v2_unit = "hunger per meal"
+v2_class = "FREE"
+owner = "subsystems/06-larval-demand-and-fetch.md"
 
 [LARVA_PROTEIN]
 value = 0.55
@@ -571,6 +893,9 @@ source = "none stated"
 v1_line = 375
 used = false
 note = "comment calls it \"the real cost\"; nothing reads it"
+status = "retired"
+owner = "subsystems/15-environment.md"
+retired_by = "spec 15 (removed; never read in v1.9.2); spec 05: remove or give a use"
 
 [PDRIVE_GAIN]
 value = 0.35
@@ -580,6 +905,12 @@ class = "FREE"
 source = "mechanism [E]: Portha et al., larvae act on mobilisation"
 v1_line = 299
 used = true
+status = "kept"
+v2_unit = "drive per contact event"
+v2_class = "FREE"
+v2_pending = "to be swept, subject to spec 06 step 23 (OPEN-DECISIONS D17)"
+owner = "subsystems/06-larval-demand-and-fetch.md"
+v2_note = "v1.x 0.35, applied as 0.35/60 per gated tick"
 
 [QSOLICIT_GAIN]
 value = 0.12
@@ -589,6 +920,12 @@ class = "FREE"
 source = "none stated"
 v1_line = 300
 used = true
+status = "kept"
+v2_value = 0.12
+v2_unit = "drive per bout"
+v2_class = "FREE"
+owner = "subsystems/06-larval-demand-and-fetch.md"
+v2_note = "owned with spec 11"
 
 [PDRIVE_DECAY]
 value = 1.1
@@ -598,6 +935,12 @@ class = "FREE"
 source = "none stated"
 v1_line = 301
 used = true
+status = "kept"
+v2_value = 1.1
+v2_unit = "drive per sim-day"
+v2_class = "FREE"
+owner = "subsystems/06-larval-demand-and-fetch.md"
+v2_note = "OPEN-DECISIONS D52 (open): behaviour rates per sim-day may move to the motion clock; 1.1 per sim-day is 0.00037 per motion-s at DAY_SECONDS 3,000"
 
 [PDRIVE_TRIGGER]
 value = 0.75
@@ -607,29 +950,40 @@ class = "FREE"
 source = "none stated"
 v1_line = 302
 used = true
+status = "kept"
+v2_value = 0.75
+v2_unit = "drive"
+v2_class = "FREE"
+owner = "subsystems/06-larval-demand-and-fetch.md"
 
 [LARDER_R]
 value = 26
 unit = "px"
-v2_unit = "cm"
-v2_value = 5.2
 subsystem = "06-larval-demand"
 class = "FREE"
 source = "none stated"
 v1_line = 303
 used = true
+status = "retired"
+owner = "subsystems/06-larval-demand-and-fetch.md"
+retired_by = "spec 06 and 05: contact (CONTACT_GAP, OPEN-DECISIONS X27)"
+replaced_by = "CONTACT_GAP"
+v2_note = "v1.x 26 px = 13 mm on the new basis"
 
 [FETCH_R]
 value = 260
 unit = "px"
-v2_unit = "cm"
-v2_value = 52.0
 subsystem = "06-larval-demand"
 class = "FREE"
 source = "none stated"
 v1_line = 309
 used = true
 note = "a sense 52 cells long (plan s4 rule debt). Left undefined by a failed patch in v1.5 and every distance check silently passed"
+status = "retired"
+owner = "subsystems/06-larval-demand-and-fetch.md"
+retired_by = "spec 06: cache memory instead of a search radius"
+replaced_by = "PLACE_MEM_N"
+v2_note = "v1.x 260 px = 130 mm on the new basis"
 
 [FETCH_TMAX]
 value = 6
@@ -640,6 +994,12 @@ source = "none stated"
 v1_line = 310
 used = true
 note = "at SPEED 44 px/s she covers 264 px in 6 s only at thermNow=1; reach shrinks with temperature while FETCH_R does not"
+status = "kept"
+v2_value = 132
+v2_unit = "mm of path, each leg"
+v2_class = "FREE"
+owner = "subsystems/06-larval-demand-and-fetch.md"
+v2_note = "spec 03 gives 132 mm each leg (v1.x 6 motion-s = 264 px); spec 06 states it as motion-s, activity-scaled, 'set from nest path lengths'"
 
 [PREY_UNIT]
 value = 1
@@ -650,6 +1010,9 @@ source = "none stated"
 v1_line = 507
 used = false
 note = "superseded by LARDER_PER_CARRY; nothing reads it"
+status = "retired"
+owner = "subsystems/15-environment.md"
+retired_by = "spec 15 (removed; never read in v1.9.2); spec 05: remove or give a use"
 
 
 # ---- 07-excavation ----
@@ -662,6 +1025,11 @@ class = "FREE"
 source = "mechanism [E]: Rasse & Deneubourg 2001"
 v1_line = 320
 used = true
+status = "kept"
+v2_value = 1.5
+v2_unit = "per motion-s, through thermal activity"
+v2_class = "FREE"
+owner = "subsystems/07-excavation.md"
 
 [DIG_USE]
 value = 22
@@ -672,6 +1040,12 @@ source = "none stated; comment says it sets equilibrium cells-per-ant at ~52/thr
 v1_line = 323
 used = true
 note = "that comment names DIG_DENS_LO, which no longer exists"
+status = "kept"
+v2_value = 0.068
+v2_unit = "ants per mm² of surface"
+v2_class = "FREE"
+owner = "subsystems/07-excavation.md"
+v2_note = "carried over from 22 per 324 mm² block; no exact equivalent (spec 07 open question 3)"
 
 [DIG_USE_SPAN]
 value = 14
@@ -681,6 +1055,11 @@ class = "FREE"
 source = "none stated"
 v1_line = 324
 used = true
+status = "kept"
+v2_value = 0.043
+v2_unit = "ants per mm² of surface"
+v2_class = "FREE"
+owner = "subsystems/07-excavation.md"
 
 [DIG_REFRACT]
 value = 0.9
@@ -690,6 +1069,13 @@ class = "FREE"
 source = "mechanism [E]: post-dig behavioural change, Rasse & Deneubourg 2001"
 v1_line = 325
 used = true
+status = "kept"
+v2_value = 0.064
+v2_unit = "per motion-s"
+v2_class = "FREE"
+v2_pending = "to be re-derived on the motion clock (OPEN-DECISIONS D7, D52); 0.064 (0.9 / 14, a 7.8 motion-s block) is only the starting value"
+owner = "subsystems/07-excavation.md"
+v2_note = "carried in sim-days at DAY_SECONDS 3,000 it would cap a digger at about 1.8 digs per sim-day"
 
 [DIG_PATIENCE]
 value = 2.0
@@ -699,6 +1085,12 @@ class = "FREE"
 source = "none stated"
 v1_line = 326
 used = true
+status = "kept"
+v2_value = 44
+v2_unit = "mm of path"
+v2_class = "FREE"
+owner = "subsystems/07-excavation.md"
+v2_note = "spec 07: 2.0 motion-s at activity 1, activity-scaled = 44 mm at SPEED (v1.x 88 px); spec 03 states 44 mm"
 
 [REMODEL_T]
 value = 12
@@ -709,6 +1101,12 @@ source = "none stated"
 v1_line = 347
 used = true
 note = "shared with 08-backfill; also gates the occupancy memory on AMBIENT (:2034) while dig/fill gate on local tempAt (:1401, :1415)"
+status = "kept"
+v2_value = 12
+v2_unit = "C"
+v2_class = "FREE"
+owner = "subsystems/07-excavation.md"
+v2_note = "inside thermal, if kept (spec 07 open question 4; OPEN-DECISIONS D14)"
 
 
 # ---- 08-backfill ----
@@ -721,6 +1119,11 @@ class = "FREE"
 source = "none stated"
 v1_line = 342
 used = true
+status = "kept"
+v2_value = 1.2
+v2_unit = "per motion-s, through thermal activity"
+v2_class = "FREE"
+owner = "subsystems/08-backfilling.md"
 
 [FILL_USE]
 value = 1.2
@@ -730,6 +1133,12 @@ class = "FREE"
 source = "none stated"
 v1_line = 343
 used = true
+status = "kept"
+v2_value = 0.0037
+v2_unit = "ants per mm² of surface"
+v2_class = "FREE"
+owner = "subsystems/08-backfilling.md"
+v2_note = "carried over; implausible as a threshold (spec 08), swept with CELL_COMMIT"
 
 [FILL_SPAN]
 value = 1.2
@@ -739,6 +1148,11 @@ class = "FREE"
 source = "none stated"
 v1_line = 344
 used = true
+status = "kept"
+v2_value = 0.0037
+v2_unit = "ants per mm² of surface"
+v2_class = "FREE"
+owner = "subsystems/08-backfilling.md"
 
 [USE_TAU]
 value = 15
@@ -748,6 +1162,11 @@ class = "FREE"
 source = "none stated"
 v1_line = 345
 used = true
+status = "kept"
+v2_value = 15
+v2_unit = "sim-days"
+v2_class = "FREE"
+owner = "subsystems/07-excavation.md"
 
 [CELL_COMMIT]
 value = 240
@@ -759,6 +1178,13 @@ v1_line = 346
 used = true
 sweep = [0, 240]
 note = "0 reproduces the pre-commitment leak (54% churn); raising it past 240 \"would fake the number and break shrink-tracking\" (CHANGELOG v1.4). Suspect in the nest-size ratchet"
+status = "kept"
+v2_value = 240
+v2_unit = "sim-days"
+v2_sweep = [0, 240]
+v2_class = "FREE"
+owner = "subsystems/08-backfilling.md"
+v2_note = "Field Manual marks it contested"
 
 
 # ---- 09-brood-development ----
@@ -771,6 +1197,12 @@ class = "?"
 source = "tuned to ~5 wk egg-to-worker at 24 C and ~8 wk at 20 C (:372-373); Kipyatkov & Lopatina 2004 fit LTT/SET but these values are not stated to be theirs"
 v1_line = 374
 used = true
+status = "kept"
+v2_value = [12, 11, 13]
+v2_unit = "C; egg, larva, pupa"
+v2_class = "?"
+owner = "subsystems/09-brood-development.md"
+v2_note = "tuned; FREE until replaced by the fitted values"
 
 [SET]
 value = [130, 160, 140]
@@ -780,6 +1212,12 @@ class = "?"
 source = "as LTT"
 v1_line = 374
 used = true
+status = "kept"
+v2_value = [130, 160, 140]
+v2_unit = "degree-days; egg, larva, pupa"
+v2_class = "?"
+owner = "subsystems/09-brood-development.md"
+v2_note = "tuned; FREE until replaced"
 
 
 # ---- 10-brood-sorting ----
@@ -787,13 +1225,17 @@ used = true
 [BROOD_SIGMA]
 value = [7, 28, 16]
 unit = "px carry distance for egg, larva, pupa"
-v2_unit = "cm"
-v2_value = [1.4, 5.6, 3.2]
 subsystem = "10-brood-sorting"
 class = "FREE"
 source = "mechanism [E]: Sendova-Franks et al. 2004, type-specific carry distance"
 v1_line = 388
 used = true
+status = "kept"
+v2_value = [3.5, 14, 8]
+v2_unit = "mm of path; egg, larva, pupa"
+v2_class = "FREE"
+owner = "subsystems/10-brood-sorting.md"
+v2_note = "must be swept; its ratio, not its scale, is the claim (spec 10; OPEN-DECISIONS D10)"
 
 [BROOD_SETTLED]
 value = 5
@@ -803,6 +1245,12 @@ class = "FREE"
 source = "none stated"
 v1_line = 389
 used = true
+status = "kept"
+v2_value = 4
+v2_unit = "other items within BROOD_SENSE_R"
+v2_class = "FREE"
+owner = "subsystems/10-brood-sorting.md"
+v2_note = "v1.x 5 counting the item per 16 px cell. OPEN-DECISIONS D54 (open) recommends restating it as a covered share"
 
 [BROOD_SORT_RATE]
 value = 2.4
@@ -813,6 +1261,12 @@ source = "none stated"
 v1_line = 390
 used = false
 note = "the rate actually used is the shared nursing gate, LITERAL_nursing_attempt_rate (3.2/s)"
+status = "kept"
+v2_unit = "per motion-s, activity-scaled"
+v2_class = "FREE"
+v2_pending = "to be re-derived for contact (CONTACT_GAP)"
+owner = "subsystems/10-brood-sorting.md"
+v2_note = "v1.x 2.4 never read; effective 3.2 per s (LITERAL_nursing_attempt_rate)"
 
 [BROOD_CARRY_MAX]
 value = 1.6
@@ -822,6 +1276,12 @@ class = "FREE"
 source = "none stated"
 v1_line = 391
 used = true
+status = "kept"
+v2_value = 35.2
+v2_unit = "mm of path"
+v2_class = "FREE"
+owner = "subsystems/10-brood-sorting.md"
+v2_note = "spec 10: 1.6 motion-s at activity 1, activity-scaled (35 mm at SPEED 22 mm/s; v1.x 70.4 px); spec 03 states 35.2 mm"
 
 [BROOD_T_LO]
 value = 23
@@ -831,6 +1291,12 @@ class = "FREE"
 source = "none stated; knowledge base s12 gives active nest 22-25 (up to 26) C [C]"
 v1_line = 376
 used = true
+status = "kept"
+v2_value = 23
+v2_unit = "C"
+v2_class = "C"
+owner = "subsystems/10-brood-sorting.md"
+v2_note = "[C] at best"
 
 [BROOD_T_HI]
 value = 26
@@ -840,6 +1306,12 @@ class = "FREE"
 source = "as BROOD_T_LO"
 v1_line = 376
 used = true
+status = "kept"
+v2_value = 26
+v2_unit = "C"
+v2_class = "C"
+owner = "subsystems/10-brood-sorting.md"
+v2_note = "[C] at best"
 
 
 # ---- 11-queen ----
@@ -852,6 +1324,12 @@ class = "FREE"
 source = "mechanism: fat body >40% of body mass (:395-397), uncited"
 v1_line = 405
 used = true
+status = "kept"
+v2_value = 1.0
+v2_unit = "queen-fat units"
+v2_class = "FREE"
+owner = "subsystems/11-queen.md"
+v2_note = "until the currency is set (OPEN-DECISIONS D26); spec 14: 4 crop units if 1 queen-fat = 4 crop units"
 
 [Q_MUSCLE0]
 value = 0.55
@@ -861,6 +1339,11 @@ class = "FREE"
 source = "none stated"
 v1_line = 405
 used = true
+status = "kept"
+v2_value = 0.55
+v2_unit = "queen-fat units"
+v2_class = "FREE"
+owner = "subsystems/11-queen.md"
 
 [Q_HISTOLYSIS]
 value = 0.045
@@ -871,6 +1354,11 @@ source = "none stated; comment cites Janet: muscle fully replaced ~10 months aft
 v1_line = 406
 used = true
 note = "0.045/day is a ~15-day half-life, which does not obviously match the 10 months the comment cites"
+status = "kept"
+v2_value = 0.045
+v2_unit = "fraction of muscle per sim-day"
+v2_class = "FREE"
+owner = "subsystems/11-queen.md"
 
 [Q_BASAL]
 value = 0.006
@@ -880,6 +1368,12 @@ class = "FREE"
 source = "none stated"
 v1_line = 407
 used = true
+status = "kept"
+v2_value = 0.006
+v2_unit = "fat per sim-day at activity 1, every phase"
+v2_class = "FREE"
+owner = "subsystems/11-queen.md"
+v2_note = "v1.x founding only, unscaled. Spec 14: 0.024 crop units per sim-day if 1 queen-fat = 4 crop units (D26 open)"
 
 [Q_EGG_FAT]
 value = 0.0125
@@ -889,6 +1383,11 @@ class = "FREE"
 source = "none stated"
 v1_line = 408
 used = true
+status = "kept"
+v2_value = 0.0125
+v2_unit = "fat per egg"
+v2_class = "FREE"
+owner = "subsystems/11-queen.md"
 
 [Q_LARVA_CROP]
 value = 0.0062
@@ -899,6 +1398,10 @@ source = "none stated"
 v1_line = 409
 used = true
 note = "drawn by every larva at any distance (:1919-1922)"
+status = "retired"
+owner = "subsystems/11-queen.md"
+retired_by = "spec 11: queen pays per larval meal"
+replaced_by = "Q_MEAL_CROP"
 
 [Q_FOUND_BATCH]
 value = 22
@@ -909,6 +1412,12 @@ source = "none stated"
 v1_line = 410
 used = true
 note = "compared with countBrood(), a colony total (:1720)"
+status = "kept"
+v2_value = 22
+v2_unit = "brood items in contact with her"
+v2_class = "FREE"
+owner = "subsystems/11-queen.md"
+v2_note = "v1.x a colony total"
 
 [Q_CANNIB]
 value = 0.03
@@ -918,6 +1427,10 @@ class = "FREE"
 source = "mechanism [E]: founding queens eat own eggs (knowledge base s7)"
 v1_line = 411
 used = true
+status = "retired"
+owner = "subsystems/11-queen.md"
+retired_by = "spec 11: recovery is a fraction of the egg's content"
+replaced_by = "Q_CANNIB_EFF"
 
 [Q_LAY_MAX]
 value = 24
@@ -927,6 +1440,11 @@ class = "FREE"
 source = "none stated"
 v1_line = 414
 used = true
+status = "kept"
+v2_value = 24
+v2_unit = "eggs per sim-day"
+v2_class = "FREE"
+owner = "subsystems/11-queen.md"
 
 [Q_FEED_TARGET]
 value = 1.6
@@ -936,6 +1454,11 @@ class = "FREE"
 source = "none stated"
 v1_line = 415
 used = true
+status = "kept"
+v2_value = 1.6
+v2_unit = "crop"
+v2_class = "FREE"
+owner = "subsystems/11-queen.md"
 
 [Q_CROP]
 value = 2.5
@@ -945,6 +1468,11 @@ class = "FREE"
 source = "none stated"
 v1_line = 416
 used = true
+status = "kept"
+v2_value = 2.5
+v2_unit = "crop capacity"
+v2_class = "FREE"
+owner = "subsystems/11-queen.md"
 
 [Q_FEED_DECAY]
 value = 0.15
@@ -954,17 +1482,23 @@ class = "FREE"
 source = "none stated"
 v1_line = 417
 used = true
+status = "retired"
+owner = "subsystems/11-queen.md"
+retired_by = "spec 11: removed"
 
 [Q_RETINUE_R]
 value = 26
 unit = "px"
-v2_unit = "cm"
-v2_value = 5.2
 subsystem = "11-queen"
 class = "FREE"
 source = "none stated"
 v1_line = 418
 used = true
+status = "retired"
+owner = "subsystems/19-contact-signals-and-clustering.md"
+retired_by = "specs 11 and 19: contact (CONTACT_GAP, OPEN-DECISIONS X27)"
+replaced_by = "CONTACT_GAP"
+v2_note = "v1.x 26 px = 13 mm on the new basis"
 
 [EGG_CROP]
 value = 0.05
@@ -974,6 +1508,11 @@ class = "FREE"
 source = "none stated"
 v1_line = 419
 used = true
+status = "kept"
+v2_value = 0.05
+v2_unit = "crop per egg"
+v2_class = "FREE"
+owner = "subsystems/11-queen.md"
 
 [DIAPAUSE_T]
 value = 14
@@ -984,6 +1523,12 @@ source = "none stated; knowledge base s12: above 15 C the colony does not proper
 v1_line = 420
 used = true
 note = "also the zero of the laying thermal factor, a separate temperature curve (:1721, :1812)"
+status = "kept"
+v2_value = 14
+v2_unit = "C"
+v2_class = "FREE"
+owner = "subsystems/11-queen.md"
+v2_note = "inside thermal.can_oviposit"
 
 [Q_QP_INVEST]
 value = 0.75
@@ -993,6 +1538,9 @@ class = "FREE"
 source = "mechanism: 3-MeC31 honest signal that depresses own productivity (:487-490), uncited"
 v1_line = 491
 used = true
+status = "retired"
+owner = "subsystems/19-contact-signals-and-clustering.md"
+retired_by = "spec 19 (qp retired: an unread signal is not a mechanism)"
 
 [Q_QP_COST]
 value = 0.25
@@ -1003,18 +1551,23 @@ source = "as Q_QP_INVEST"
 v1_line = 492
 used = true
 note = "a constant x0.8125 on laying for a signal nothing in the model reads: a scripted penalty (plan s4)"
+status = "retired"
+owner = "subsystems/19-contact-signals-and-clustering.md"
+retired_by = "spec 19 (qp retired)"
 
 [Q_QP_RANGE]
 value = 150
 unit = "px"
-v2_unit = "cm"
-v2_value = 30.0
 subsystem = "11-queen"
 class = "FREE"
 source = "none stated"
 v1_line = 493
 used = true
 note = "read only by the renderer (halo radius, :2208); no model code reads it or queen.qp"
+status = "retired"
+owner = "subsystems/19-contact-signals-and-clustering.md"
+retired_by = "spec 19 (qp retired)"
+v2_note = "renderer only in v1.x; 150 px"
 
 [Q_LIFE_DAYS]
 value = 3400
@@ -1024,6 +1577,12 @@ class = "?"
 source = "scaled to ~15 calendar years at a ~0.62x seasonal mean (:500-502); knowledge base s4: commonly 10-15 years"
 v1_line = 502
 used = true
+status = "kept"
+v2_value = 3400
+v2_unit = "metabolic sim-days"
+v2_class = "?"
+owner = "subsystems/11-queen.md"
+v2_note = "one number or drawn (spec 11 open question 7; OPEN-DECISIONS D25)"
 
 [Q_SENESCE_AT]
 value = 0.7
@@ -1033,6 +1592,11 @@ class = "unverified"
 source = "source comment: \"negligible until roughly 70% of lifespan\" (:496), no citation"
 v1_line = 503
 used = true
+status = "kept"
+v2_value = 0.7
+v2_unit = "fraction of Q_LIFE_DAYS"
+v2_class = "unverified"
+owner = "subsystems/11-queen.md"
 
 [Q_SPERM]
 value = 14000
@@ -1042,6 +1606,11 @@ class = "FREE"
 source = "none stated"
 v1_line = 504
 used = true
+status = "kept"
+v2_value = 14000
+v2_unit = "fertilised eggs"
+v2_class = "FREE"
+owner = "subsystems/11-queen.md"
 
 
 # ---- 12-sand-glass ----
@@ -1055,6 +1624,11 @@ source = "mechanism: Kipyatkov, endogenous-heterodynamic cycle; no source for 19
 v1_line = 429
 used = true
 note = "v1.9.2 sweep: reactivation->onset 196.0 d in all 18 events"
+status = "kept"
+v2_value = 195
+v2_unit = "sim-days, not thermally scaled"
+v2_class = "FREE"
+owner = "subsystems/12-sand-glass-dormancy.md"
 
 [CHILL_NEED]
 value = 55
@@ -1064,6 +1638,11 @@ class = "C"
 source = "keeper practice 8-10 weeks [C]; P. melete 50-60 d at 1-10 C (CHANGELOG v1.6)"
 v1_line = 437
 used = true
+status = "kept"
+v2_value = 55
+v2_unit = "chill units (days at rate 1)"
+v2_class = "C"
+owner = "subsystems/12-sand-glass-dormancy.md"
 
 [WAKE_T]
 value = 12
@@ -1073,6 +1652,11 @@ class = "FREE"
 source = "none stated"
 v1_line = 438
 used = true
+status = "kept"
+v2_value = 12
+v2_unit = "C, of T_season"
+v2_class = "FREE"
+owner = "subsystems/12-sand-glass-dormancy.md"
 
 [CHILL_OPT_LO]
 value = 1
@@ -1082,6 +1666,12 @@ class = "?"
 source = "Pieris quantitative diapause model; \"1-6 C optimum\" set against a measured 1-10 C (:439-443). Not an ant"
 v1_line = 446
 used = true
+status = "kept"
+v2_value = 1
+v2_unit = "C"
+v2_class = "?"
+owner = "subsystems/12-sand-glass-dormancy.md"
+v2_note = "other genus"
 
 [CHILL_OPT_HI]
 value = 6
@@ -1091,6 +1681,12 @@ class = "?"
 source = "as CHILL_OPT_LO"
 v1_line = 446
 used = true
+status = "kept"
+v2_value = 6
+v2_unit = "C"
+v2_class = "?"
+owner = "subsystems/12-sand-glass-dormancy.md"
+v2_note = "other genus"
 
 [CHILL_DECAY_K]
 value = 5
@@ -1100,6 +1696,11 @@ class = "FREE"
 source = "shape from Pieris; no source for the constant"
 v1_line = 447
 used = true
+status = "kept"
+v2_value = 5
+v2_unit = "C per e-fold"
+v2_class = "FREE"
+owner = "subsystems/12-sand-glass-dormancy.md"
 
 [CHILL_WARM_FLOOR]
 value = 0.1
@@ -1111,6 +1712,13 @@ v1_line = 448
 used = true
 sweep = [0.03, 0.25]
 note = "v1.6 swept 0.03 / 0.10 / 0.25: at 0.25 the warm colony beats the seasonal one over three years; the un-floored curve gives ~0.04 at 22 C"
+status = "kept"
+v2_value = 0.1
+v2_unit = "chill units per sim-day"
+v2_sweep = [0.03, 0.25]
+v2_class = "FREE"
+owner = "subsystems/12-sand-glass-dormancy.md"
+v2_note = "binds at 22 C only above 0.041 (spec 02); 0.25 included in every lifetime sweep"
 
 
 # ---- 13-larval-diapause ----
@@ -1124,6 +1732,11 @@ source = "mechanism: larval diapause induced earlier than reproductive diapause 
 v1_line = 430
 used = true
 note = "148.2 d; falls at 23.81 C, a temperature crossed on both limbs of the year"
+status = "kept"
+v2_value = 0.76
+v2_unit = "fraction of GLASS_LEN"
+v2_class = "FREE"
+owner = "subsystems/13-larval-diapause.md"
 
 [LARVA_WINTER_DRAIN]
 value = 0.004
@@ -1135,6 +1748,12 @@ v1_line = 436
 used = true
 sweep = [0.001, 0.01]
 note = "not yet swept. At 0.004 a 170-day winter costs 0.68 hunger; above ~0.0059 a normal winter crosses the 1.0 that blocks development"
+status = "kept"
+v2_unit = "hunger per sim-day"
+v2_sweep = [0.001, 0.01]
+v2_class = "FREE"
+v2_pending = "to be restated at activity 1 (OPEN-DECISIONS D23)"
+owner = "subsystems/13-larval-diapause.md"
 
 
 # ---- 14-overwintering ----
@@ -1148,6 +1767,12 @@ source = "none stated"
 v1_line = 483
 used = true
 note = "fatMean sat at this cap in 26% of run-1 samples"
+status = "kept"
+v2_value = 1.6
+v2_unit = "crop units"
+v2_class = "FREE"
+owner = "subsystems/14-overwintering-and-fat.md"
+v2_note = "swept (spec 14 fault 6)"
 
 [FAT_GAIN]
 value = 0.16
@@ -1157,6 +1782,11 @@ class = "FREE"
 source = "none stated"
 v1_line = 483
 used = true
+status = "kept"
+v2_value = 0.16
+v2_unit = "crop units per sim-day"
+v2_class = "FREE"
+owner = "subsystems/14-overwintering-and-fat.md"
 
 [FAT_FROM]
 value = 0.38
@@ -1168,6 +1798,11 @@ v1_line = 483
 used = true
 sweep = [0.38, 0.65]
 note = "at 0.65 ants almost never had surplus to bank (:481-482)"
+status = "kept"
+v2_value = 0.38
+v2_unit = "crop"
+v2_class = "FREE"
+owner = "subsystems/14-overwintering-and-fat.md"
 
 [DORMANT_T]
 value = 10
@@ -1178,6 +1813,13 @@ source = "none stated"
 v1_line = 484
 used = false
 note = "\"below this she will not leave the nest at all\" - but nothing reads it, so no such gate exists in v1.9.2; only the eager floor of 0.05 slows departures"
+status = "kept"
+v2_value = 10
+v2_unit = "C, sensed (local) temperature"
+v2_class = "FREE"
+v2_pending = "to be restated on sensed temperature (spec 14; OPEN-DECISIONS D21)"
+owner = "subsystems/14-overwintering-and-fat.md"
+v2_note = "never read in v1.9.2. Spec 03 proposes it as a cold turn-back"
 
 
 # ---- 15-environment ----
@@ -1190,6 +1832,13 @@ class = "FREE"
 source = "none stated"
 v1_line = 519
 used = true
+status = "renamed"
+v2_name = "APHID_DENSITY"
+v2_value = 71
+v2_unit = "patches per m² of eligible ground"
+v2_class = "FREE"
+owner = "subsystems/15-environment.md"
+v2_note = "APHID_DENSITY 71 to 190 replaces both ENV.APHID_MIN and ENV.APHID_MAX (v1.x counts on the full ring)"
 
 ["ENV.APHID_MAX"]
 value = 8
@@ -1199,6 +1848,13 @@ class = "FREE"
 source = "none stated"
 v1_line = 519
 used = true
+status = "renamed"
+v2_name = "APHID_DENSITY"
+v2_value = 190
+v2_unit = "patches per m² of eligible ground"
+v2_class = "FREE"
+owner = "subsystems/15-environment.md"
+v2_note = "see ENV.APHID_MIN"
 
 ["ENV.APHID_LIFE"]
 value = [90, 260]
@@ -1208,6 +1864,12 @@ class = "FREE"
 source = "none stated"
 v1_line = 520
 used = true
+status = "kept"
+v2_value = [14, 70]
+v2_unit = "sim-days, times YEAR/365"
+v2_class = "FREE"
+owner = "subsystems/15-environment.md"
+v2_note = "v1.x range implausible against research note 06"
 
 ["ENV.APHID_RATE"]
 value = [7, 17]
@@ -1217,6 +1879,11 @@ class = "FREE"
 source = "none stated; \"species differ\" (honeydew rates differ ~19x across species, knowledge base s10 [E], in units unrelated to these)"
 v1_line = 521
 used = true
+status = "kept"
+v2_value = [7, 17]
+v2_unit = "crop-loads per sim-day at plateau"
+v2_class = "FREE"
+owner = "subsystems/15-environment.md"
 
 ["ENV.APHID_CAP"]
 value = 130
@@ -1226,6 +1893,11 @@ class = "FREE"
 source = "none stated"
 v1_line = 522
 used = true
+status = "kept"
+v2_value = 130
+v2_unit = "crop-loads"
+v2_class = "FREE"
+owner = "subsystems/15-environment.md"
 
 ["ENV.PREY_GAP"]
 value = [1.5, 4.0]
@@ -1236,6 +1908,13 @@ source = "none stated"
 v1_line = 523
 used = true
 note = "comment says \"at 25C\"; the clock runs at 0.3+1.4*warmth, i.e. 1.7x at full warmth, so the stated gap holds at warmth 0.5 (18 C)"
+status = "renamed"
+v2_name = "PREY_ARRIVAL"
+v2_value = 8.6
+v2_unit = "per m² of eligible ground per sim-day at clock rate 1"
+v2_class = "FREE"
+owner = "subsystems/15-environment.md"
+v2_note = "v1.x count on the full ring"
 
 ["ENV.PREY_MAX"]
 value = 9
@@ -1245,6 +1924,9 @@ class = "FREE"
 source = "none stated"
 v1_line = 524
 used = true
+status = "retired"
+owner = "subsystems/15-environment.md"
+retired_by = "spec 15: removed"
 
 ["ENV.PREY_UNITS"]
 value = [9, 26]
@@ -1254,6 +1936,11 @@ class = "FREE"
 source = "none stated; trimmed twice to keep the colony off its ceiling (:525-528)"
 v1_line = 529
 used = true
+status = "kept"
+v2_value = [9, 26]
+v2_unit = "carries per carcass"
+v2_class = "FREE"
+owner = "subsystems/15-environment.md"
 
 ["ENV.PREY_ROT"]
 value = 40
@@ -1263,29 +1950,44 @@ class = "FREE"
 source = "none stated"
 v1_line = 530
 used = true
+status = "kept"
+v2_value = 40
+v2_unit = "sim-days"
+v2_class = "FREE"
+owner = "subsystems/15-environment.md"
 
 ["ENV.R_MIN"]
 value = 235
 unit = "px from entrance"
-v2_unit = "cm"
-v2_value = 47.0
 subsystem = "15-environment"
 class = "FREE"
 source = "none stated"
 v1_line = 531
 used = true
 note = "comment still says \"beyond the soil disc\", which v1.9 deleted"
+status = "renamed"
+v2_name = "FOOD_R_MIN"
+v2_value = 117.5
+v2_unit = "mm"
+v2_class = "FREE"
+owner = "subsystems/15-environment.md"
+v2_note = "absent in the open-field configuration"
 
 ["ENV.R_MAX"]
 value = 330
 unit = "px from entrance"
-v2_unit = "cm"
-v2_value = 66.0
 subsystem = "15-environment"
 class = "FREE"
 source = "none stated"
 v1_line = 531
 used = true
+status = "renamed"
+v2_name = "FOOD_R_MAX"
+v2_value = 165
+v2_unit = "mm"
+v2_class = "FREE"
+owner = "subsystems/15-environment.md"
+v2_note = "absent in the open-field configuration"
 
 
 # ---- unlabelled literals in model logic ----
@@ -1305,6 +2007,9 @@ source = "none stated"
 v1_line = 2380
 used = true
 note = "`step(1/60)` — also :2385; every \"per tick\" quantity in the model depends on it"
+status = "unresolved"
+owner = "subsystems/16-movement-on-surfaces.md"
+v2_note = "no v2 Parameters table lists it; specs 04, 06 and 16 require rules independent of tick length"
 
 [LITERAL_spoil_target_rows_above_cap]
 value = 3
@@ -1315,6 +2020,10 @@ source = "none stated"
 v1_line = 575
 used = true
 note = "`SURFACE_Y=(CFG.SKY_H-3)*CFG.CELL`"
+status = "retired"
+owner = "subsystems/17-granular-spoil.md"
+retired_by = "spec 01: deleted by spec 17 (and no cap, X28)"
+v2_note = "v1.x 3 rows = 7.5 mm"
 
 [LITERAL_founding_chamber_depth]
 value = 10
@@ -1325,6 +2034,13 @@ source = "none stated"
 v1_line = 576
 used = true
 note = "`NEST_CY=(SOIL_TOP+10)*CFG.CELL`"
+status = "renamed"
+v2_name = "FOUND_DEPTH"
+v2_value = 25
+v2_unit = "mm, surface level to chamber centre"
+v2_class = "FREE"
+owner = "subsystems/01-world-and-terrain.md"
+v2_note = "fixes the founding-chamber temperature offset (spec 02)"
 
 [LITERAL_founding_chamber_semi_axes]
 value = [7, 6]
@@ -1335,6 +2051,13 @@ source = "none stated"
 v1_line = 610
 used = true
 note = "`dx=(gx-cx)/7, dy=(gy-chy)/6` — cuts the 142-cell founding nest that becomes nestMin"
+status = "renamed"
+v2_name = "FOUND_CHAMBER_D"
+v2_value = 16
+v2_unit = "mm"
+v2_class = "FREE"
+owner = "subsystems/01-world-and-terrain.md"
+v2_note = "semi-axes 7 x 6 cells (35 x 30 mm across) are replaced by FOUND_CHAMBER_D 16 mm and FOUND_CHAMBER_H 6 mm (about 800 mm³), inside research note 11 ranges"
 
 [LITERAL_homing_target_row]
 value = 1
@@ -1345,18 +2068,24 @@ source = "none stated"
 v1_line = 620
 used = true
 note = "`entranceY=(SOIL_TOP+1)*CFG.CELL` — must stay inside the passage"
+status = "retired"
+owner = "subsystems/18-homing-and-orientation.md"
+retired_by = "spec 18: the entrance point (entranceX, entranceY) (:620) is retired; no ant knows a coordinate"
 
 [LITERAL_world_edge_margin]
 value = 2
 unit = "px"
-v2_unit = "cm"
-v2_value = 0.4
 subsystem = "01-world"
 class = "FREE"
 source = "none stated"
 v1_line = 1435
 used = true
 note = "`nx<2||nx>W-2||ny<2||ny>H-2`"
+status = "unresolved"
+v2_value = 1
+v2_unit = "mm"
+owner = "subsystems/01-world-and-terrain.md"
+v2_note = "spec 01 lists edge margin 2 px (1 mm) as a FREE candidate without a v2 rule"
 
 
 # ---- literals: 02-thermal ----
@@ -1370,6 +2099,13 @@ source = "none stated"
 v1_line = 638
 used = true
 note = "`ambient + tempF[i] + (terrain[i]===NEST?-0.8:0)`"
+status = "renamed"
+v2_name = "NEST_OFFSET"
+v2_value = 0.8
+v2_unit = "C"
+v2_class = "FREE"
+owner = "subsystems/02-temperature-and-thermal-curve.md"
+v2_note = "v1.x -0.8 applied as a cooling"
 
 [LITERAL_therm_pivot_T]
 value = 10
@@ -1380,6 +2116,12 @@ source = "none stated"
 v1_line = 643
 used = true
 note = "`(ambient-10)/(CFG.THERM_REF-10)` — thermNow sits on THERM_LO at and below this"
+status = "renamed"
+v2_name = "THERM_ZERO"
+v2_value = 10
+v2_unit = "C"
+v2_class = "FREE"
+owner = "subsystems/02-temperature-and-thermal-curve.md"
 
 [LITERAL_therm_upper_clamp]
 value = 1.25
@@ -1390,6 +2132,12 @@ source = "none stated"
 v1_line = 644
 used = true
 note = "`CFG.THERM_LO, 1.25);` — upper clamp of therm()"
+status = "renamed"
+v2_name = "THERM_HI"
+v2_value = 1.25
+v2_unit = "factor"
+v2_class = "FREE"
+owner = "subsystems/02-temperature-and-thermal-curve.md"
 
 [LITERAL_eager_thermal_curve]
 value = [6, 16, 0.05, 1.1]
@@ -1400,6 +2148,9 @@ source = "none stated"
 v1_line = 1144
 used = true
 note = "`clamp((ambient-6)/16,0.05,1.1)` — a second temperature curve, outside thermNow"
+status = "retired"
+owner = "subsystems/14-overwintering-and-fat.md"
+retired_by = "specs 02 and 14: removed; thermal.activity (one thermal curve)"
 
 [LITERAL_queen_laying_thermal_curve]
 value = [10, 1.4, 1.5]
@@ -1410,6 +2161,9 @@ source = "none stated"
 v1_line = 1721
 used = true
 note = "`clamp((t-CFG.DIAPAUSE_T)/10,0,1.4)` — and :1812 `clamp((t-CFG.DIAPAUSE_T)/10, 0, 1.5)`; another curve outside thermNow, with two different caps"
+status = "retired"
+owner = "subsystems/11-queen.md"
+retired_by = "spec 11: removed; thermal.activity"
 
 [LITERAL_environment_warmth_curve]
 value = [10, 16]
@@ -1420,6 +2174,9 @@ source = "none stated"
 v1_line = 2299
 used = true
 note = "`warmth=clamp((ambient-10)/16,0,1)` — the food supply on its own curve"
+status = "retired"
+owner = "subsystems/15-environment.md"
+retired_by = "specs 02 and 15: deleted"
 
 [LITERAL_termrate_extreme_cold]
 value = 0.6
@@ -1430,6 +2187,13 @@ source = "none stated"
 v1_line = 1683
 used = true
 note = "`if(T<CFG.CHILL_OPT_LO) return 0.6`"
+status = "renamed"
+v2_name = "CHILL_COLD_RATE"
+v2_value = 0.6
+v2_unit = "chill units per sim-day"
+v2_class = "FREE"
+owner = "subsystems/02-temperature-and-thermal-curve.md"
+v2_note = "also listed by spec 12"
 
 
 # ---- literals: 03-worker ----
@@ -1443,6 +2207,10 @@ source = "none stated"
 v1_line = 1004
 used = true
 note = "`(nanitic?CFG.EARLY_LIFE:CFG.LATE_LIFE)*(0.7+rnd()*0.6)`"
+status = "retired"
+owner = "subsystems/09-brood-development.md"
+retired_by = "spec 09: the Gompertz draw replaces it"
+replaced_by = ["GOMPERTZ_A", "GOMPERTZ_B"]
 
 [LITERAL_nanitic_population_cutoff]
 value = 18
@@ -1453,6 +2221,9 @@ source = "none stated"
 v1_line = 1980
 used = true
 note = "`addAnt(brood.x[k],brood.y[k], antCount<18)` — reads a colony total to set a lifespan"
+status = "retired"
+owner = "subsystems/09-brood-development.md"
+retired_by = "spec 09: removed (a colony total)"
 
 [LITERAL_eclosion_crop]
 value = 0.7
@@ -1463,6 +2234,12 @@ source = "none stated"
 v1_line = 1014
 used = true
 note = "`ants.crop[i]=0.70` — sugar created from nothing at eclosion"
+status = "renamed"
+v2_name = "ECLOSION_CROP"
+v2_unit = "crop"
+v2_class = "FREE"
+v2_pending = "default disputed (OPEN-DECISIONS X14): spec 05 sets 0 with v1.x 0.70 in the eclosion_endowment variant; spec 09 sweeps including 0 and names no default"
+owner = "subsystems/09-brood-development.md"
 
 [LITERAL_eclosion_fat]
 value = 0.25
@@ -1473,6 +2250,12 @@ source = "none stated"
 v1_line = 1015
 used = true
 note = "`ants.fat[i]=0.25`"
+status = "renamed"
+v2_name = "ECLOSION_FAT"
+v2_unit = "fat"
+v2_class = "FREE"
+v2_pending = "default disputed (OPEN-DECISIONS X14): spec 05 sets 0 with v1.x 0.25 in the eclosion_endowment variant; spec 09 sweeps including 0 and names no default"
+owner = "subsystems/09-brood-development.md"
 
 [LITERAL_eager_hp_weighting]
 value = [0.1, 0.9]
@@ -1483,6 +2266,12 @@ source = "none stated"
 v1_line = 1144
 used = true
 note = "`(0.10+0.90*(1-S.hp[i]))`"
+status = "renamed"
+v2_name = "READY_FLOOR"
+v2_value = 0.1
+v2_unit = "factor"
+v2_class = "FREE"
+owner = "subsystems/03-worker-and-states.md"
 
 [LITERAL_leave_rate_protein]
 value = 1.6
@@ -1493,6 +2282,12 @@ source = "none stated"
 v1_line = 1146
 used = true
 note = "`rnd()<dt*1.6*eager`"
+status = "renamed"
+v2_name = "LEAVE_RATE_P"
+v2_value = 1.6
+v2_unit = "per motion-s at activity 1"
+v2_class = "FREE"
+owner = "subsystems/03-worker-and-states.md"
 
 [LITERAL_leave_rate_sugar]
 value = 1.1
@@ -1503,6 +2298,12 @@ source = "none stated"
 v1_line = 1152
 used = true
 note = "`rnd()<dt*1.1*eager*(1-S.crop[i]/CFG.EXIT_CROP)`"
+status = "renamed"
+v2_name = "LEAVE_RATE_S"
+v2_value = 1.1
+v2_unit = "per motion-s at activity 1"
+v2_class = "FREE"
+owner = "subsystems/03-worker-and-states.md"
 
 [LITERAL_pdrive_cap]
 value = 2
@@ -1513,6 +2314,11 @@ source = "none stated"
 v1_line = 1089
 used = true
 note = "`Math.min(2,S.pd[i]+CFG.QSOLICIT_GAIN)` — also :1112"
+status = "kept"
+v2_value = 2
+v2_unit = "drive"
+v2_class = "FREE"
+owner = "subsystems/06-larval-demand-and-fetch.md"
 
 [LITERAL_explore_trail_gain]
 value = 0.35
@@ -1523,6 +2329,12 @@ source = "none stated"
 v1_line = 1183
 used = true
 note = "`senseTrail(i,dt,S.sens[i]*0.35*(1+g))`"
+status = "renamed"
+v2_name = "EXPLORE_TRAIL_GAIN"
+v2_value = 0.35
+v2_unit = "factor"
+v2_class = "FREE"
+owner = "subsystems/04-pheromone-and-home-marking.md"
 
 [LITERAL_explore_radial_phase]
 value = 0.45
@@ -1533,6 +2345,12 @@ source = "none stated"
 v1_line = 1187
 used = true
 note = "`S.trip[i] < 0.45*CFG.TRIP_MAX*CFG.DAY_SECONDS`"
+status = "renamed"
+v2_name = "SCOUT_STRAIGHT_FRAC"
+v2_value = 0.45
+v2_unit = "fraction of trip"
+v2_class = "FREE"
+owner = "subsystems/03-worker-and-states.md"
 
 [LITERAL_explore_outbound_heading]
 value = [0.25, 2, 1.1]
@@ -1543,6 +2361,9 @@ source = "none stated"
 v1_line = 1193
 used = true
 note = "`const away=Math.atan2((S.y[i]-entranceY)*0.25,` — :1194 `Math.abs(dxa)>2?dxa:Math.cos(S.a[i])`, :1195 `Math.min(1,1.1*dt)`; steers on the global entrance position"
+status = "retired"
+owner = "subsystems/18-homing-and-orientation.md"
+retired_by = "spec 18: retired with the entrance point"
 
 [LITERAL_trail_lost]
 value = [0.02, 1.5]
@@ -1553,30 +2374,43 @@ source = "none stated"
 v1_line = 1210
 used = true
 note = "`trail[c]<0.02 && rnd()<dt*1.5`"
+status = "renamed"
+v2_name = "TRAIL_LOST"
+v2_value = 0.0032
+v2_unit = "field units per mm²"
+v2_class = "FREE"
+owner = "subsystems/04-pheromone-and-home-marking.md"
+v2_note = "v1.x 0.02 per cell; the second element (1.5 per motion-s) becomes TRAIL_LOST_RATE 0.068 per mm walked"
 
 [LITERAL_memory_in_nest_radius]
 value = 40
 unit = "px"
-v2_unit = "cm"
-v2_value = 8.0
 subsystem = "03-worker"
 class = "FREE"
 source = "none stated"
 v1_line = 1218
 used = true
 note = "`inNest && dist(S.x[i],S.y[i],S.mx[i],S.my[i])>40`"
+status = "retired"
+owner = "subsystems/18-homing-and-orientation.md"
+retired_by = "spec 18: retired (in-nest memory radius 40 px, 20 mm on the new basis)"
 
 [LITERAL_memory_arrival_radius]
 value = 7
 unit = "px"
-v2_unit = "cm"
-v2_value = 1.4
 subsystem = "03-worker"
 class = "FREE"
 source = "none stated"
 v1_line = 1221
 used = true
 note = "`dist(S.x[i],S.y[i],S.mx[i],S.my[i])<7`"
+status = "renamed"
+v2_name = "MEM_ARRIVE_R"
+v2_value = 3.5
+v2_unit = "mm"
+v2_class = "FREE"
+owner = "subsystems/03-worker-and-states.md"
+v2_note = "less than a body length; plausible only if route memory is held to about a millimetre (spec 18 open question 2)"
 
 [LITERAL_memory_confidence_floor]
 value = 0.2
@@ -1587,18 +2421,23 @@ source = "none stated"
 v1_line = 1223
 used = true
 note = "`if(S.conf[i]<0.2){ S.conf[i]=0; S.st[i]=2; }`"
+status = "unresolved"
+owner = "subsystems/03-worker-and-states.md"
+v2_note = "spec 03 lists 0.2 (:1223) as a FREE candidate without a v2 rule"
 
 [LITERAL_return_arrival_radius]
 value = 34
 unit = "px around the queen"
-v2_unit = "cm"
-v2_value = 6.8
 subsystem = "03-worker"
 class = "FREE"
 source = "none stated"
 v1_line = 1317
 used = true
 note = "`inNest && dist(S.x[i],S.y[i],queen.x,queen.y)<34` — state 5 ends only here: arrival is a point at a global position, with no timeout"
+status = "retired"
+owner = "subsystems/18-homing-and-orientation.md"
+retired_by = "spec 18: state 5 ends on first accepting contact (state-5 exit radius 34 px, 17 mm)"
+v2_note = "spec 03 cites the same 34 px as the v1.x counterpart of the new RETURN_INWARD_MAX (open question 2)"
 
 [LITERAL_nurse_role_split]
 value = 0.5
@@ -1609,18 +2448,26 @@ source = "none stated"
 v1_line = 1455
 used = true
 note = "`S.hp[i]>0.5 || S.age[i]<CFG.MATURE_DAYS`"
+status = "renamed"
+v2_name = "NEST_BOUND_HP"
+v2_value = 0.5
+v2_unit = "hp threshold for the nursing condition"
+v2_class = "FREE"
+owner = "subsystems/03-worker-and-states.md"
 
 [LITERAL_nurse_centroid_pull]
 value = [16, 1.6]
 unit = "px, rad per motion-s"
-v2_unit = "cm, rad per motion-s"
-v2_value = [3.2, 1.6]
 subsystem = "03-worker"
 class = "FREE"
 source = "none stated"
 v1_line = 1459
 used = true
 note = "`if(d>16) S.a[i]+=angDelta(S.a[i],Math.atan2(ty-S.y[i],tx-S.x[i]))*dt*1.6;` — pulls toward the global brood centroid"
+status = "retired"
+owner = "subsystems/19-contact-signals-and-clustering.md"
+retired_by = "spec 19: replaced by arrestment (steps 4 and 5); no brood centroid"
+v2_note = "dead band 16 px = 8 mm on the new basis"
 
 [LITERAL_wander_gain]
 value = 4
@@ -1631,6 +2478,9 @@ source = "none stated"
 v1_line = 1444
 used = true
 note = "`(rnd()-0.5)*CFG.WANDER*4*dt`"
+status = "unresolved"
+owner = "subsystems/03-worker-and-states.md"
+v2_note = "spec 03 lists wander factor 4 (:1444) as a FREE candidate; spec 16 restates WANDER"
 
 [LITERAL_headto_noise]
 value = 0.9
@@ -1641,6 +2491,9 @@ source = "none stated"
 v1_line = 1466
 used = true
 note = "`(rnd()-0.5)*0.9*dt`"
+status = "unresolved"
+owner = "subsystems/03-worker-and-states.md"
+v2_note = "spec 03 lists headTo noise 0.9 (:1466) as a FREE candidate without a v2 rule"
 
 [LITERAL_wall_deflection]
 value = [0.5, 1.0]
@@ -1651,18 +2504,23 @@ source = "none stated"
 v1_line = 1437
 used = true
 note = "`S.a[i]+=Math.PI*(0.5+rnd())`"
+status = "unresolved"
+owner = "subsystems/16-movement-on-surfaces.md"
+v2_note = "described in spec 16's v1.9.2 section (:1435-1438); no v2 Parameters entry"
 
 [LITERAL_occupancy_cell]
 value = 12
 unit = "px"
-v2_unit = "cm"
-v2_value = 2.4
 subsystem = "03-worker"
 class = "FREE"
 source = "none stated"
 v1_line = 1507
 used = true
-note = "`OCC_CELL=12` — defines \"contact\": neighbourOf, localDensity and useNear search 3x3 of these (36 px = 7.2 cm); localAnts one"
+note = "`OCC_CELL=12` — defines \"contact\": neighbourOf, localDensity and useNear search 3x3 of these (36 px = 18 mm on the 2.5 mm basis); localAnts one"
+status = "retired"
+owner = "subsystems/16-movement-on-surfaces.md"
+retired_by = "specs 01 and 07: deleted; specs 16 and 10 sense density within a radius (contact)"
+v2_note = "12 px = 6 mm on the new basis"
 
 [LITERAL_shortlist_cadence]
 value = 15
@@ -1673,6 +2531,9 @@ source = "none stated"
 v1_line = 2038
 used = true
 note = "`(misplacedTick=(misplacedTick+1)%15)===0` — hungry list, sortable list, brood grid and centroid are up to 0.25 s stale"
+status = "unresolved"
+owner = "subsystems/06-larval-demand-and-fetch.md"
+v2_note = "v1.x global shortlist rebuilt every 15 ticks; no v2 Parameters entry"
 
 [LITERAL_walk_past_protein]
 value = 115
@@ -1683,6 +2544,13 @@ source = "none stated"
 v1_line = 1576
 used = true
 note = "`t===1 && S.want[i]===0 && (hash2(i,fi)&255)>115`"
+status = "renamed"
+v2_name = "PREY_PASS"
+v2_value = 0.547
+v2_unit = "probability"
+v2_class = "FREE"
+owner = "subsystems/05-trophallaxis-and-nutrition.md"
+v2_note = "v1.x 115 of 256"
 
 [LITERAL_min_sugar_take]
 value = 0.01
@@ -1693,6 +2561,12 @@ source = "none stated"
 v1_line = 1582
 used = true
 note = "`if(take<=0.01) continue`"
+status = "renamed"
+v2_name = "INTAKE_MIN"
+v2_value = 0.01
+v2_unit = "crop"
+v2_class = "FREE"
+owner = "subsystems/05-trophallaxis-and-nutrition.md"
 
 
 # ---- literals: 04-pheromone ----
@@ -1706,6 +2580,13 @@ source = "none stated"
 v1_line = 1502
 used = true
 note = "`q = S.load[i] ? 0.30 : 0.4+S.crop[i]` — comment calls 0.30 \"a quarter-strength mark\""
+status = "renamed"
+v2_name = "TRAIL_Q_PREY"
+v2_value = 0.3
+v2_unit = "factor"
+v2_class = "FREE"
+owner = "subsystems/04-pheromone-and-home-marking.md"
+v2_note = "the second element (0.4) becomes TRAIL_Q_BASE"
 
 [LITERAL_trail_deposit_gain]
 value = 8
@@ -1716,6 +2597,10 @@ source = "none stated"
 v1_line = 1503
 used = true
 note = "`CFG.TRAIL_BASE*boost*crowd*q*dt*8`"
+status = "retired"
+owner = "subsystems/04-pheromone-and-home-marking.md"
+retired_by = "spec 04: folded into TRAIL_BASE, restated per mm walked"
+replaced_by = "TRAIL_BASE"
 
 [LITERAL_trail_min_crop_to_deposit]
 value = 0.05
@@ -1726,6 +2611,12 @@ source = "none stated"
 v1_line = 1494
 used = true
 note = "`if(!S.load[i] && S.crop[i]<0.05) return`"
+status = "renamed"
+v2_name = "TRAIL_MIN_CROP"
+v2_value = 0.05
+v2_unit = "crop"
+v2_class = "FREE"
+owner = "subsystems/04-pheromone-and-home-marking.md"
 
 [LITERAL_trail_follow_noise]
 value = 1.6
@@ -1736,6 +2627,12 @@ source = "none stated"
 v1_line = 1479
 used = true
 note = "`(rnd()-0.5)*CFG.WANDER*dt*(1.6-gain)`"
+status = "renamed"
+v2_name = "TRAIL_NOISE_REF"
+v2_value = 1.6
+v2_unit = "gain"
+v2_class = "FREE"
+owner = "subsystems/04-pheromone-and-home-marking.md"
 
 
 # ---- literals: 05-nutrition ----
@@ -1749,6 +2646,12 @@ source = "none stated"
 v1_line = 1069
 used = true
 note = "`S.crop[i]>0.02 && rnd()<CFG.TROPH_RATE*dt`"
+status = "renamed"
+v2_name = "TROPH_MIN_CROP"
+v2_value = 0.02
+v2_unit = "crop"
+v2_class = "FREE"
+owner = "subsystems/05-trophallaxis-and-nutrition.md"
 
 [LITERAL_queen_feed_reserve]
 value = 0.5
@@ -1759,18 +2662,27 @@ source = "none stated"
 v1_line = 1086
 used = true
 note = "`Math.min(S.crop[i]-CFG.HUNGRY*0.5, room*CFG.TROPH_FRAC)`"
+status = "renamed"
+v2_name = "Q_FEED_RESERVE"
+v2_value = 0.2
+v2_unit = "crop"
+v2_class = "FREE"
+owner = "subsystems/05-trophallaxis-and-nutrition.md"
+v2_note = "v1.x HUNGRY*0.5"
 
 [LITERAL_larder_merge_radius]
 value = 18
 unit = "px"
-v2_unit = "cm"
-v2_value = 3.6
 subsystem = "05-nutrition"
 class = "FREE"
 source = "none stated"
 v1_line = 1657
 used = true
 note = "`dist(x,y,L.x,L.y)<18` — also :1274"
+status = "retired"
+owner = "subsystems/05-trophallaxis-and-nutrition.md"
+retired_by = "spec 05: dropped"
+v2_note = "18 px = 9 mm on the new basis"
 
 [LITERAL_larder_pile_cap]
 value = 48
@@ -1781,6 +2693,9 @@ source = "none stated"
 v1_line = 1658
 used = true
 note = "`if(larder.length<48) larder.push({x,y,n:add});` — :1659 `else larder[0].n+=add`: overflow teleports to pile 0; at :1275 `!merged && larder.length<48` the banked meal is silently destroyed instead"
+status = "retired"
+owner = "subsystems/05-trophallaxis-and-nutrition.md"
+retired_by = "spec 05: dropped (lesson larder_has_no_cap)"
 
 
 # ---- literals: 06-larval-demand ----
@@ -1794,6 +2709,13 @@ source = "none stated"
 v1_line = 1098
 used = true
 note = "`rnd()<dt*3.2` — gates feeding and brood pickup together; BROOD_SORT_RATE is not used"
+status = "renamed"
+v2_name = "NURSE_RATE"
+v2_unit = "per motion-s, activity-scaled"
+v2_class = "FREE"
+v2_pending = "to be re-derived for contact (CONTACT_GAP)"
+owner = "subsystems/06-larval-demand-and-fetch.md"
+v2_note = "v1.x 3.2 per s; also the effective brood sort rate (spec 10)"
 
 [LITERAL_nursing_propensity]
 value = [0.25, 0.6]
@@ -1804,6 +2726,11 @@ source = "none stated"
 v1_line = 1098
 used = true
 note = "`S.age[i]<CFG.MATURE_DAYS || rnd()<0.25+0.6*S.hp[i]`"
+status = "kept"
+v2_value = [0.25, 0.6]
+v2_unit = "probability = 0.25 + 0.6*hp"
+v2_class = "FREE"
+owner = "subsystems/06-larval-demand-and-fetch.md"
 
 [LITERAL_hungry_list_threshold]
 value = 0.8
@@ -1814,6 +2741,10 @@ source = "none stated"
 v1_line = 1632
 used = true
 note = "`brood.hunger[k]>0.80`"
+status = "retired"
+owner = "subsystems/06-larval-demand-and-fetch.md"
+retired_by = "spec 06: one begging threshold (lesson listed_larva_is_feedable)"
+replaced_by = "LARVA_BEG"
 
 [LITERAL_feed_threshold]
 value = 0.85
@@ -1824,54 +2755,72 @@ source = "none stated"
 v1_line = 1645
 used = true
 note = "`brood.hunger[k]<=0.85) continue` — two thresholds for one decision; a lower one \"was silently halving the colony's protein efficiency\" (:1642-1644)"
+status = "renamed"
+v2_name = "LARVA_BEG"
+v2_value = 0.85
+v2_unit = "hunger"
+v2_class = "FREE"
+owner = "subsystems/06-larval-demand-and-fetch.md"
 
 [LITERAL_hungry_larva_reach]
 value = 44
 unit = "px"
-v2_unit = "cm"
-v2_value = 8.8
 subsystem = "06-larval-demand"
 class = "FREE"
 source = "none stated"
 v1_line = 1646
 used = true
 note = "`dist(x,y,brood.x[k],brood.y[k])>44`"
+status = "retired"
+owner = "subsystems/06-larval-demand-and-fetch.md"
+retired_by = "spec 06: contact (CONTACT_GAP); 22 mm is not contact on any reading"
+replaced_by = "CONTACT_GAP"
+v2_note = "44 px = 22 mm on the new basis"
 
 [LITERAL_fetch_arrival_radius]
 value = 6
 unit = "px"
-v2_unit = "cm"
-v2_value = 1.2
 subsystem = "06-larval-demand"
 class = "FREE"
 source = "none stated"
 v1_line = 1250
 used = true
 note = "`dist(S.x[i],S.y[i],S.btx[i],S.bty[i])<6`"
+status = "unresolved"
+v2_value = 3
+v2_unit = "mm"
+owner = "subsystems/06-larval-demand-and-fetch.md"
+v2_note = "spec 06 gives the new-basis length for the record (6 px = 3 mm); no v2 rule"
 
 [LITERAL_fetch_take_radius]
 value = 14
 unit = "px"
-v2_unit = "cm"
-v2_value = 2.8
 subsystem = "06-larval-demand"
 class = "FREE"
 source = "none stated"
 v1_line = 1251
 used = true
 note = "`larderNear(S.x[i],S.y[i],14)`"
+status = "retired"
+owner = "subsystems/06-larval-demand-and-fetch.md"
+retired_by = "spec 05: dropped, contact"
+replaced_by = "CONTACT_GAP"
+v2_note = "14 px = 7 mm on the new basis"
 
 [LITERAL_deliver_arrival_radius]
 value = 8
 unit = "px"
-v2_unit = "cm"
-v2_value = 1.6
 subsystem = "06-larval-demand"
 class = "FREE"
 source = "none stated"
 v1_line = 1267
 used = true
 note = "`dist(S.x[i],S.y[i],tx,ty)<8`"
+status = "unresolved"
+v2_value = 4
+v2_unit = "mm"
+owner = "subsystems/06-larval-demand-and-fetch.md"
+v2_note = "spec 06 gives the new-basis length for the record (8 px = 4 mm); no v2 rule"
 
 
 # ---- literals: 07-excavation ----
@@ -1885,6 +2834,13 @@ source = "none stated"
 v1_line = 1414
 used = true
 note = "`S.pel[i] || S.dg[i]>0.5` — also :1400"
+status = "renamed"
+v2_name = "DIG_REFRACT_GATE"
+v2_value = 0.5
+v2_unit = "refractory"
+v2_class = "FREE"
+owner = "subsystems/07-excavation.md"
+v2_note = "also used by spec 08"
 
 [LITERAL_dig_seek_steering]
 value = [1.5, 1.8]
@@ -1895,6 +2851,9 @@ source = "none stated"
 v1_line = 1238
 used = true
 note = "`Math.min(1,1.5*dt)` — :1239 `+(rnd()-0.5)*1.8*dt`; steers away from the global brood centroid"
+status = "retired"
+owner = "subsystems/07-excavation.md"
+retired_by = "spec 07: does not carry over; step 6 steers by the mark gradient through spec 16's turning rule"
 
 [LITERAL_mound_cell_cap]
 value = 6
@@ -1905,6 +2864,9 @@ source = "none stated"
 v1_line = 1303
 used = true
 note = "`if(mound[k]<6 && load<bl)` — :1306 `Math.min(6,mound[best]+1)`; the heap saturates and a hauler with no free cell never leaves state 6"
+status = "retired"
+owner = "subsystems/17-granular-spoil.md"
+retired_by = "spec 17: mound cap removed"
 
 [LITERAL_mound_drop_reach]
 value = [4, 2]
@@ -1915,6 +2877,11 @@ source = "none stated"
 v1_line = 1297
 used = true
 note = "`for(let dy=-2;dy<=2;dy++)for(let dx=-4;dx<=4;dx++)`"
+status = "retired"
+v2_name = "DROP_FLAT_WALK"
+owner = "subsystems/17-granular-spoil.md"
+retired_by = "load-drop decision (OPEN-DECISIONS Decided, 'Load drop (X6)'): the drop hazard covers it (spec 17)"
+v2_note = "the 9 x 5 cell spoil window (:1297-1308)"
 
 [LITERAL_mound_spread_weights]
 value = [0.2, 0.35]
@@ -1925,6 +2892,9 @@ source = "none stated"
 v1_line = 1302
 used = true
 note = "`mound[k]+Math.abs(dx)*0.20+Math.abs(dy)*0.35`"
+status = "retired"
+owner = "subsystems/17-granular-spoil.md"
+retired_by = "load-drop decision (OPEN-DECISIONS Decided): spoil window removed (spec 17)"
 
 [LITERAL_mound_full_turn_noise]
 value = 2.4
@@ -1935,6 +2905,9 @@ source = "none stated"
 v1_line = 1308
 used = true
 note = "`S.a[i]+=(rnd()-0.5)*2.4`"
+status = "retired"
+owner = "subsystems/17-granular-spoil.md"
+retired_by = "load-drop decision (OPEN-DECISIONS Decided): state 6 exits by the drop hazard (spec 17)"
 
 
 # ---- literals: 08-backfill ----
@@ -1942,38 +2915,41 @@ note = "`S.a[i]+=(rnd()-0.5)*2.4`"
 [LITERAL_fill_guard_larder]
 value = 14
 unit = "px"
-v2_unit = "cm"
-v2_value = 2.8
 subsystem = "08-backfill"
 class = "FREE"
 source = "none stated"
 v1_line = 1390
 used = true
 note = "`larderNear(px,py,14)>=0`"
+status = "retired"
+owner = "subsystems/08-backfilling.md"
+retired_by = "spec 08: replaced by condition 3c; no body-clearance guard (OPEN-DECISIONS D8)"
 
 [LITERAL_fill_guard_queen]
 value = 18
 unit = "px"
-v2_unit = "cm"
-v2_value = 3.6
 subsystem = "08-backfill"
 class = "FREE"
 source = "none stated"
 v1_line = 1391
 used = true
 note = "`dist(px,py,queen.x,queen.y)<18`"
+status = "retired"
+owner = "subsystems/08-backfilling.md"
+retired_by = "spec 08: replaced by condition 3c; no body-clearance guard (OPEN-DECISIONS D8)"
 
 [LITERAL_fill_guard_entrance]
 value = 26
 unit = "px"
-v2_unit = "cm"
-v2_value = 5.2
 subsystem = "08-backfill"
 class = "FREE"
 source = "none stated"
 v1_line = 1392
 used = true
 note = "`dist(px,py,entranceX,entranceY)<26`"
+status = "retired"
+owner = "subsystems/08-backfilling.md"
+retired_by = "spec 08: no v2 equivalent; a filled entrance is a closure, logged and dug through (OPEN-DECISIONS D2, D8)"
 
 [LITERAL_occupancy_memory_initial]
 value = 3
@@ -1984,6 +2960,13 @@ source = "none stated"
 v1_line = 990
 used = true
 note = "`useF.fill(3)` — the whole world, soil included, starts \"saturated\""
+status = "renamed"
+v2_name = "USE_INIT"
+v2_value = 0
+v2_unit = "ants per mm²"
+v2_class = "FREE"
+owner = "subsystems/07-excavation.md"
+v2_note = "v1.x 3 per 12 px square = 0.083 ants per mm²"
 
 
 # ---- literals: 09-brood-development ----
@@ -1997,6 +2980,12 @@ source = "none stated"
 v1_line = 1968
 used = true
 note = "`if(brood.hunger[k]>1.0) continue` — also the queen-brake and logged \"stalled\" test (:1800, :675)"
+status = "renamed"
+v2_name = "LARVA_STALL"
+v2_value = 1.0
+v2_unit = "hunger"
+v2_class = "FREE"
+owner = "subsystems/09-brood-development.md"
 
 [LITERAL_larva_starve_hunger]
 value = 6.0
@@ -2007,6 +2996,12 @@ source = "none stated"
 v1_line = 1963
 used = true
 note = "`if(brood.hunger[k]>6.0) starved=true` — also :1951"
+status = "renamed"
+v2_name = "LARVA_STARVE"
+v2_value = 6.0
+v2_unit = "hunger"
+v2_class = "FREE"
+owner = "subsystems/09-brood-development.md"
 
 [LITERAL_starved_larva_death_rate]
 value = 0.1
@@ -2017,6 +3012,12 @@ source = "none stated"
 v1_line = 1966
 used = true
 note = "`if(rnd()<dtDay*0.10)`"
+status = "renamed"
+v2_name = "LARVA_STARVE_HAZARD"
+v2_value = 0.1
+v2_unit = "per sim-day"
+v2_class = "FREE"
+owner = "subsystems/09-brood-development.md"
 
 [LITERAL_trophic_egg_rescue]
 value = [3.0, 0.5]
@@ -2027,18 +3028,26 @@ source = "none stated"
 v1_line = 1959
 used = true
 note = "`if(brood.hunger[k]>3.0 && eatTrophicEgg()) brood.hunger[k]=0.5` — eats any trophic egg anywhere in the nest"
+status = "unresolved"
+owner = "subsystems/06-larval-demand-and-fetch.md"
+v2_note = "spec 06 lists trigger 3.0 and reset 0.5 as literals without a v2 rule"
 
 [LITERAL_brood_density_cell]
 value = 16
 unit = "px"
-v2_unit = "cm"
-v2_value = 3.2
 subsystem = "09-brood-development"
 class = "FREE"
 source = "none stated"
 v1_line = 1595
 used = true
 note = "`BCELL=16` — the radius of \"brood near\": one grid cell, not a distance"
+status = "renamed"
+v2_name = "BROOD_SENSE_R"
+v2_value = 4.5
+v2_unit = "mm"
+v2_class = "FREE"
+owner = "subsystems/10-brood-sorting.md"
+v2_note = "the radius of a disc of the v1.x cell's 64 mm² (16 px x 16 px)"
 
 
 # ---- literals: 10-brood-sorting ----
@@ -2052,6 +3061,12 @@ source = "none stated"
 v1_line = 1120
 used = true
 note = "`clamp(1-nb/CFG.BROOD_SETTLED,0.12,1)`"
+status = "renamed"
+v2_name = "BROOD_PICK_FLOOR"
+v2_value = 0.12
+v2_unit = "probability"
+v2_class = "FREE"
+owner = "subsystems/10-brood-sorting.md"
 
 [LITERAL_carry_distance_spread]
 value = [0.35, 1.3]
@@ -2062,6 +3077,12 @@ source = "none stated"
 v1_line = 1123
 used = true
 note = "`sg*(0.35+1.3*rnd())`"
+status = "kept"
+v2_value = [0.35, 1.65]
+v2_unit = "multiplier, uniform U(lo, hi)"
+v2_class = "FREE"
+owner = "subsystems/10-brood-sorting.md"
+v2_note = "declared"
 
 [LITERAL_thermal_preference_margin]
 value = 0.4
@@ -2072,30 +3093,44 @@ source = "none stated"
 v1_line = 1131
 used = true
 note = "`off(tempAt(mx2,my2))<off(tempAt(tx,ty))-0.4`"
+status = "renamed"
+v2_name = "BROOD_T_MARGIN"
+v2_value = 0.4
+v2_unit = "C"
+v2_class = "FREE"
+owner = "subsystems/10-brood-sorting.md"
 
 [LITERAL_sortable_reach]
 value = 38
 unit = "px"
-v2_unit = "cm"
-v2_value = 7.6
 subsystem = "10-brood-sorting"
 class = "FREE"
 source = "none stated"
 v1_line = 1612
 used = true
 note = "`let best=-1,bd=38`"
+status = "retired"
+owner = "subsystems/10-brood-sorting.md"
+retired_by = "spec 10: contact (CONTACT_GAP)"
+replaced_by = "CONTACT_GAP"
+v2_note = "38 px = 19 mm on the new basis"
 
 [LITERAL_brood_drop_radius]
 value = 4
 unit = "px"
-v2_unit = "cm"
-v2_value = 0.8
 subsystem = "10-brood-sorting"
 class = "FREE"
 source = "none stated"
 v1_line = 1172
 used = true
 note = "`dist(S.x[i],S.y[i],S.btx[i],S.bty[i])<4`"
+status = "disputed"
+v2_name = "BROOD_DROP_R"
+v2_value = 2
+v2_unit = "mm"
+v2_class = "FREE"
+v2_pending = "disputed: spec 03 keeps it as BROOD_DROP_R 2 mm; spec 10 removes it (odometer)"
+owner = "subsystems/10-brood-sorting.md"
 
 
 # ---- literals: 11-queen ----
@@ -2103,26 +3138,35 @@ note = "`dist(S.x[i],S.y[i],S.btx[i],S.bty[i])<4`"
 [LITERAL_queen_start_offset]
 value = 16
 unit = "px below chamber centre"
-v2_unit = "cm"
-v2_value = 3.2
 subsystem = "11-queen"
 class = "FREE"
 source = "none stated"
 v1_line = 968
 used = true
 note = "`y:NEST_CY+16`"
+status = "disputed"
+v2_value = 8
+v2_unit = "mm below the chamber centre"
+v2_class = "FREE"
+v2_pending = "disputed: spec 11 keeps 8 mm; spec 01 replaces it by 'on the chamber floor'"
+owner = "subsystems/11-queen.md"
 
 [LITERAL_queen_speed]
 value = 3.5
 unit = "px per motion-s (not thermally scaled)"
-v2_unit = "cm per motion-s"
-v2_value = 0.7
 subsystem = "11-queen"
 class = "FREE"
 source = "none stated"
 v1_line = 1698
 used = true
 note = "`queen.x+Math.cos(queen.a)*3.5*dt`"
+status = "renamed"
+v2_name = "QUEEN_WALK_SPEED"
+v2_value = 1.75
+v2_unit = "mm per motion-s, times thermal.activity"
+v2_class = "FREE"
+owner = "subsystems/19-contact-signals-and-clustering.md"
+v2_note = "5,250 mm per sim-day at activity 1; 8% of worker SPEED, not compared with any measurement"
 
 [LITERAL_queen_steering]
 value = [1.2, 1.2, 1.4]
@@ -2133,6 +3177,9 @@ source = "none stated"
 v1_line = 1697
 used = true
 note = "`queen.a+=(rnd()-0.5)*1.2*dt` — :1841 `Math.min(1,1.2*dt)+(rnd()-0.5)*1.4*dt`; she heads for the global brood centroid"
+status = "retired"
+owner = "subsystems/11-queen.md"
+retired_by = "spec 11: removed; she does not steer (step 17)"
 
 [LITERAL_phase_change_population]
 value = 0
@@ -2143,6 +3190,9 @@ source = "none stated"
 v1_line = 1705
 used = true
 note = "`queen.phase===0 && antCount>0`"
+status = "retired"
+owner = "subsystems/11-queen.md"
+retired_by = "spec 11: removed (step 8)"
 
 [LITERAL_founding_lay_fat_floor]
 value = 0.3
@@ -2153,6 +3203,12 @@ source = "none stated"
 v1_line = 1720
 used = true
 note = "`queen.fat>0.30 && countBrood()<CFG.Q_FOUND_BATCH` — also :1723"
+status = "renamed"
+v2_name = "Q_LAY_FAT_FLOOR"
+v2_value = 0.3
+v2_unit = "fat"
+v2_class = "FREE"
+owner = "subsystems/11-queen.md"
 
 [LITERAL_founding_lay_rate]
 value = 6
@@ -2163,6 +3219,12 @@ source = "none stated"
 v1_line = 1721
 used = true
 note = "`queen.rate = 6*clamp((t-CFG.DIAPAUSE_T)/10,0,1.4)`"
+status = "renamed"
+v2_name = "Q_FOUND_RATE"
+v2_value = 6
+v2_unit = "eggs per sim-day"
+v2_class = "FREE"
+owner = "subsystems/11-queen.md"
 
 [LITERAL_trophic_egg_fraction]
 value = 0.18
@@ -2173,6 +3235,12 @@ source = "none stated"
 v1_line = 1727
 used = true
 note = "`rnd()<0.18?2:0` — trophic eggs are laid only while founding"
+status = "renamed"
+v2_name = "Q_TROPHIC_FRAC"
+v2_value = 0.18
+v2_unit = "probability"
+v2_class = "FREE"
+owner = "subsystems/11-queen.md"
 
 [LITERAL_egg_scatter]
 value = [14, 10, 16, 12]
@@ -2183,6 +3251,10 @@ source = "none stated"
 v1_line = 1727
 used = true
 note = "`queen.x+(rnd()-.5)*14, queen.y+(rnd()-.5)*10` — :1834 uses 16, 12"
+status = "retired"
+owner = "subsystems/11-queen.md"
+retired_by = "spec 11: removed; the egg is placed where she stands"
+v2_note = "7 x 5 and 8 x 6 mm on the new basis"
 
 [LITERAL_founding_cannibal_trigger]
 value = 0.015
@@ -2193,6 +3265,12 @@ source = "none stated"
 v1_line = 1734
 used = true
 note = "`queen.crop<0.015 && countLarvae()>0` — gated on a colony total"
+status = "renamed"
+v2_name = "Q_CANNIB_AT"
+v2_value = 0.015
+v2_unit = "crop"
+v2_class = "FREE"
+owner = "subsystems/11-queen.md"
 
 [LITERAL_founding_death_floor]
 value = 0.001
@@ -2203,6 +3281,9 @@ source = "none stated"
 v1_line = 1735
 used = true
 note = "`queen.fat<=0.001 && queen.crop<=0.001` — the only way she starves; an established queen cannot"
+status = "retired"
+owner = "subsystems/11-queen.md"
+retired_by = "spec 11: removed (step 4)"
 
 [LITERAL_cannibal_larva_multiplier]
 value = 2.2
@@ -2213,6 +3294,10 @@ source = "none stated"
 v1_line = 1900
 used = true
 note = "`CFG.Q_CANNIB*(best===2?2.2:1)`"
+status = "retired"
+owner = "subsystems/11-queen.md"
+retired_by = "spec 11: subsumed by content"
+replaced_by = "Q_CANNIB_EFF"
 
 [LITERAL_qp_constants]
 value = [0.25, 0.999, 0.998]
@@ -2223,6 +3308,9 @@ source = "none stated"
 v1_line = 1736
 used = true
 note = "`queen.qp = 0.25` — :1754 `queen.qp*=0.999`, :1776 `queen.qp*=0.998`; per tick with no dt, and nothing reads qp"
+status = "retired"
+owner = "subsystems/19-contact-signals-and-clustering.md"
+retired_by = "spec 19: retired with qp"
 
 [LITERAL_solicit_decay]
 value = 1.4
@@ -2233,6 +3321,13 @@ source = "none stated"
 v1_line = 1772
 used = true
 note = "`queen.solicit - dtDay*1.4`"
+status = "renamed"
+v2_name = "Q_SOLICIT_DECAY"
+v2_unit = "per sim-day"
+v2_class = "FREE"
+v2_pending = "to be re-derived on the 3,000 s clock with spec 06's gain; every phase (OPEN-DECISIONS D52)"
+owner = "subsystems/11-queen.md"
+v2_note = "1.4 per sim-day would be 0.00047 per motion-s at DAY_SECONDS 3,000"
 
 [LITERAL_queen_fat_regain]
 value = [0.004, 1, 1]
@@ -2243,18 +3338,28 @@ source = "none stated"
 v1_line = 1774
 used = true
 note = "`queen.fat + 0.004*dtDay*(queen.fed>1?1:0)` — fat created without drawing on queen.fed: not conserved"
+status = "renamed"
+v2_name = "Q_FAT_REGAIN"
+v2_value = 0.004
+v2_unit = "per sim-day"
+v2_class = "FREE"
+owner = "subsystems/11-queen.md"
+v2_note = "now debited from crop. The second element (fed threshold 1) becomes Q_FAT_REGAIN_AT; the third (fat cap 1) is not named by spec 11"
 
 [LITERAL_queen_larder_cue_radius]
 value = 70
 unit = "px"
-v2_unit = "cm"
-v2_value = 14.0
 subsystem = "11-queen"
 class = "FREE"
 source = "none stated"
 v1_line = 1783
 used = true
 note = "`dist(queen.x,queen.y,L.x,L.y)<70`"
+status = "retired"
+owner = "subsystems/11-queen.md"
+retired_by = "spec 11: contact (OPEN-DECISIONS X27)"
+replaced_by = "CONTACT_GAP"
+v2_note = "70 px = 35 mm on the new basis"
 
 [LITERAL_queen_supply_saturation]
 value = 4
@@ -2265,6 +3370,12 @@ source = "none stated"
 v1_line = 1787
 used = true
 note = "`clamp(nearby/4, 0, 1)`"
+status = "renamed"
+v2_name = "Q_SUPPLY_SAT"
+v2_unit = "meals"
+v2_class = "FREE"
+v2_pending = "to be re-derived"
+owner = "subsystems/11-queen.md"
 
 [LITERAL_queen_solicit_below]
 value = 0.4
@@ -2275,18 +3386,27 @@ source = "none stated"
 v1_line = 1788
 used = true
 note = "`if(supply<0.4) queen.solicit=1`"
+status = "renamed"
+v2_name = "Q_SOLICIT_BELOW"
+v2_value = 0.4
+v2_unit = "supply"
+v2_class = "FREE"
+owner = "subsystems/11-queen.md"
 
 [LITERAL_queen_brake_radius]
 value = 170
 unit = "px"
-v2_unit = "cm"
-v2_value = 34.0
 subsystem = "11-queen"
 class = "FREE"
 source = "none stated"
 v1_line = 1801
 used = true
 note = "`dist(queen.x,queen.y,brood.x[k],brood.y[k])<170` — also :1805; described in the comment as \"purely local\""
+status = "retired"
+owner = "subsystems/11-queen.md"
+retired_by = "spec 11: contact (OPEN-DECISIONS X27)"
+replaced_by = "CONTACT_GAP"
+v2_note = "170 px = 85 mm on the new basis"
 
 [LITERAL_queen_brake]
 value = [0.3, 14]
@@ -2297,6 +3417,13 @@ source = "none stated"
 v1_line = 1811
 used = true
 note = "`clamp(1 - (stalledNear + 0.30*eggsNear)/14, 0, 1)`"
+status = "renamed"
+v2_name = "Q_BRAKE_EGG_W"
+v2_value = 0.3
+v2_unit = "weight"
+v2_class = "FREE"
+owner = "subsystems/11-queen.md"
+v2_note = "the second element (14) becomes Q_BRAKE_N, to be re-derived"
 
 
 # ---- literals: 12-sand-glass ----
@@ -2310,6 +3437,11 @@ source = "none stated"
 v1_line = 979
 used = true
 note = "`glass:CFG.GLASS_LEN-45`"
+status = "retired"
+owner = "subsystems/12-sand-glass-dormancy.md"
+retired_by = "spec 12: replaced by Q_GLASS0"
+replaced_by = "Q_GLASS0"
+v2_note = "v1.x 45 days short of GLASS_LEN, clock paused while founding (150 implied)"
 
 [LITERAL_late_egg_eating]
 value = [0.6, 90, 0.02]
@@ -2320,6 +3452,13 @@ source = "none stated"
 v1_line = 1763
 used = true
 note = "`if(rnd()<dtDay*0.6) eatLateEgg()` — :1887 `dist(queen.x,queen.y,brood.x[k],brood.y[k])>90`, :1888 `queen.fed+=0.02`; an egg cost EGG_CROP 0.05 to lay"
+status = "renamed"
+v2_name = "Q_LATE_EGG_RATE"
+v2_value = 0.6
+v2_unit = "per sim-day"
+v2_class = "FREE"
+owner = "subsystems/11-queen.md"
+v2_note = "the radius (90 px = 45 mm) becomes contact (X27); the third element (0.02) becomes Q_LATE_EGG"
 
 
 # ---- literals: 14-overwintering ----
@@ -2333,6 +3472,13 @@ source = "none stated"
 v1_line = 2060
 used = true
 note = "`CFG.FAT_GAIN*(0.35+1.3*(1-thermNow))`"
+status = "renamed"
+v2_name = "FAT_URGE_BASE"
+v2_value = 0.35
+v2_unit = "multiplier"
+v2_class = "FREE"
+owner = "subsystems/14-overwintering-and-fat.md"
+v2_note = "the second element (1.3) becomes FAT_URGE_COLD"
 
 [LITERAL_fat_draw]
 value = [0.02, 2]
@@ -2343,6 +3489,9 @@ source = "none stated"
 v1_line = 2066
 used = true
 note = "`ants.crop[i]<=0.02 && ants.fat[i]>0` — :2067 `Math.min(ants.fat[i], burn*2)`"
+status = "retired"
+owner = "subsystems/14-overwintering-and-fat.md"
+retired_by = "spec 14: removed (step 3); spec 05: dropped"
 
 [LITERAL_starvation_death_rate]
 value = 0.02
@@ -2353,6 +3502,13 @@ source = "none stated"
 v1_line = 2072
 used = true
 note = "`rnd()<dtDay*0.020*thermNow`"
+status = "renamed"
+v2_name = "STARVE_RATE"
+v2_value = 0.02
+v2_unit = "per sim-day at activity 1"
+v2_class = "FREE"
+owner = "subsystems/05-trophallaxis-and-nutrition.md"
+v2_note = "also listed by spec 14"
 
 
 # ---- literals: 15-environment ----
@@ -2366,42 +3522,58 @@ source = "none stated"
 v1_line = 991
 used = true
 note = "`for(let k=0;k<4;k++) spawnAphidPatch(true)` — :994 two more at close range, :995 four prey"
+status = "kept"
+v2_unit = "densities"
+v2_class = "FREE"
+v2_pending = "to be restated as densities (spec 15)"
+owner = "subsystems/15-environment.md"
 
 [LITERAL_initial_close_patch_range]
 value = [80, 170]
 unit = "px from entrance"
-v2_unit = "cm"
-v2_value = [16.0, 34.0]
 subsystem = "15-environment"
 class = "FREE"
 source = "none stated"
 v1_line = 994
 used = true
 note = "`spawnAphidPatch(true,80,170)`"
+status = "kept"
+v2_value = [40, 85]
+v2_unit = "mm"
+v2_class = "FREE"
+owner = "subsystems/15-environment.md"
 
 [LITERAL_aphid_patch_radius]
 value = 20
 unit = "px"
-v2_unit = "cm"
-v2_value = 4.0
 subsystem = "15-environment"
 class = "FREE"
 source = "none stated"
 v1_line = 2286
 used = true
 note = "`type:\"sugar\", r:20`"
+status = "kept"
+v2_value = 10
+v2_unit = "mm, radius (the patch's extent)"
+v2_class = "FREE"
+owner = "subsystems/15-environment.md"
+v2_note = "contact is measured from this extent (step 7; OPEN-DECISIONS X27)"
 
 [LITERAL_prey_radius]
 value = 11
 unit = "px"
-v2_unit = "cm"
-v2_value = 2.2
 subsystem = "15-environment"
 class = "FREE"
 source = "none stated"
 v1_line = 2293
 used = true
 note = "`type:\"protein\", r:11`"
+status = "kept"
+v2_value = 5.5
+v2_unit = "mm, radius (the carcass's extent)"
+v2_class = "FREE"
+owner = "subsystems/15-environment.md"
+v2_note = "contact is measured from this extent (step 7; OPEN-DECISIONS X27)"
 
 [LITERAL_seeded_patch_state]
 value = [30, 0.5]
@@ -2412,6 +3584,12 @@ source = "none stated"
 v1_line = 2287
 used = true
 note = "`amount:seeded?30:0` — :2288 `age:seeded?life*rnd()*0.5:0`"
+status = "kept"
+v2_value = [30, 0.5]
+v2_unit = "crop-loads; fraction of life"
+v2_class = "FREE"
+owner = "subsystems/15-environment.md"
+v2_note = "only if the start falls inside the aphid window"
 
 [LITERAL_aphid_vigour_arc]
 value = [0.18, 0.72, 0.28]
@@ -2422,6 +3600,11 @@ source = "none stated"
 v1_line = 2307
 used = true
 note = "`t<0.18 ? t/0.18 : t>0.72 ? clamp((1-t)/0.28,0,1) : 1`"
+status = "kept"
+v2_value = [0.18, 0.72, 0.28]
+v2_unit = "fractions of life"
+v2_class = "FREE"
+owner = "subsystems/15-environment.md"
 
 [LITERAL_honeydew_cold_floor]
 value = [0.35, 0.65]
@@ -2432,6 +3615,9 @@ source = "none stated"
 v1_line = 2308
 used = true
 note = "`f.rate*f.vigour*(0.35+0.65*warmth)*dtDay`"
+status = "retired"
+owner = "subsystems/15-environment.md"
+retired_by = "spec 15: deleted"
 
 [LITERAL_aphid_respawn_rate]
 value = 0.5
@@ -2442,6 +3628,12 @@ source = "none stated"
 v1_line = 2318
 used = true
 note = "`n<target && rnd()<dtDay*0.5`"
+status = "renamed"
+v2_name = "APHID_ESTAB_RATE"
+v2_value = 0.5
+v2_unit = "per sim-day, inside the establishment window only"
+v2_class = "FREE"
+owner = "subsystems/15-environment.md"
 
 [LITERAL_prey_clock_rate]
 value = [0.3, 1.4]
@@ -2452,16 +3644,1123 @@ source = "none stated"
 v1_line = 2322
 used = true
 note = "`preyClock-=dtDay*(0.3+1.4*warmth)`"
+status = "renamed"
+v2_name = "PREY_COLD_FLOOR"
+v2_value = 0.3
+v2_unit = "multiplier, on prey_phenology"
+v2_class = "FREE"
+owner = "subsystems/15-environment.md"
+v2_note = "the second element (1.4) becomes PREY_WARM_GAIN"
 
 [LITERAL_spawn_site_margins]
 value = [8, 14]
 unit = "px above the cap; px from the side edges"
-v2_unit = "cm"
-v2_value = [1.6, 2.8]
 subsystem = "15-environment"
 class = "FREE"
 source = "none stated"
 v1_line = 2276
 used = true
 note = "`CFG.SKY_H*CFG.CELL-8-Math.abs(Math.sin(ang))*rad` — :2277 `x<14||x>W-14`"
+status = "retired"
+owner = "subsystems/15-environment.md"
+retired_by = "spec 15: removed"
 
+
+# ---- v2 names with no v1.x record (registered 2026-12-13) ----
+# Grouped by owning document. Retired names that never had a v1.x record
+# (draft names, and names retired by a decision) are kept so they are not reused.
+
+
+# ---- new: 01-world-and-terrain ----
+
+[AIR_HEIGHT]
+status = "new"
+subsystem = "01-world"
+v2_value = 320
+v2_unit = "mm"
+v2_class = "FREE"
+owner = "subsystems/01-world-and-terrain.md"
+v2_note = "must exceed SKY_HEIGHT (spec 18) and any mound"
+
+[NEST_THICKNESS]
+status = "new"
+subsystem = "01-world"
+v2_value = 2560
+v2_unit = "mm"
+v2_sweep = [3, 10]
+v2_class = "configuration"
+owner = "subsystems/01-world-and-terrain.md"
+v2_note = "2,560 = full arena; the slab configuration is 5 mm, swept 3 to 10 (slab value FREE)"
+
+[ENTRANCE_NECK_LEN]
+status = "retired"
+subsystem = "01-world"
+owner = "subsystems/01-world-and-terrain.md"
+retired_by = "OPEN-DECISIONS D55 (decided: no neck; one shaft of diameter ENTRANCE_W)"
+
+[ENTRANCE_POS]
+status = "new"
+subsystem = "01-world"
+v2_value = "arena centre"
+v2_unit = "position"
+v2_class = "FREE"
+owner = "subsystems/01-world-and-terrain.md"
+v2_note = "decided by the owner (OPEN-DECISIONS D2); v1.x middle of the outworld's lower edge"
+
+[FOUND_CHAMBER_H]
+status = "new"
+subsystem = "01-world"
+v2_value = 6
+v2_unit = "mm"
+v2_class = "FREE"
+owner = "subsystems/01-world-and-terrain.md"
+v1_name = "LITERAL_founding_chamber_semi_axes"
+v2_note = "with FOUND_CHAMBER_D 16 mm, about 800 mm³; inside research note 11 ranges"
+
+[FOUND_SHAFT_D]
+status = "new"
+subsystem = "01-world"
+v2_value = 3
+v2_unit = "mm"
+v2_sweep = [2.5, 5]
+v2_class = "FREE"
+owner = "subsystems/01-world-and-terrain.md"
+v2_note = "= ENTRANCE_W: one tube, no neck (D55); must pass the queen, checked at build. v1.x 5 cells (12.5 mm), the seam width. OPEN-DECISIONS Appendix B still says 4 mm; D55 wins"
+
+[QUEEN_HEAD_W]
+status = "new"
+subsystem = "01-world"
+v2_value = 1.62
+v2_unit = "mm"
+v2_class = "E"
+owner = "subsystems/01-world-and-terrain.md"
+source = "Seifert 1992 (research note 19)"
+
+[QUEEN_BODY_R]
+status = "new"
+subsystem = "01-world"
+v2_value = 1.0
+v2_unit = "mm, radius of her capsule without gaster"
+v2_class = "E"
+owner = "subsystems/01-world-and-terrain.md"
+source = "Seifert 1992 (research note 19)"
+v2_note = "about 1.0: half of mesosoma height 1.80 mm [E] and width about 1.9 mm (estimate); E-derived"
+
+[QUEEN_GASTER_ALLOW]
+status = "new"
+subsystem = "01-world"
+v2_unit = "mm added to QUEEN_BODY_R"
+v2_sweep = [0, 0.5]
+v2_class = "FREE"
+v2_pending = "to be swept 0 to 0.5 at the 3 mm shaft"
+owner = "subsystems/01-world-and-terrain.md"
+v2_note = "gaster unmeasured (research note 19); bounded by the shaft check"
+
+[FOUND_PLUG_LEN]
+status = "new"
+subsystem = "01-world"
+v2_value = 0
+v2_unit = "mm of loose spoil at the top of the shaft"
+v2_class = "FREE"
+v2_pending = "plugged variant to be set (spec 01 open question 2)"
+owner = "subsystems/01-world-and-terrain.md"
+
+[CHUNK]
+status = "new"
+subsystem = "01-world"
+v2_class = "implementation"
+v2_pending = "owned by the voxel-engine study"
+owner = "subsystems/01-world-and-terrain.md"
+v2_note = "not a model parameter (spec 01)"
+
+
+# ---- new: 02-temperature-and-thermal-curve ----
+
+[AMBIENT_FIXED]
+status = "new"
+subsystem = "02-thermal"
+v2_value = 22
+v2_unit = "C"
+v2_class = "FREE"
+owner = "subsystems/02-temperature-and-thermal-curve.md"
+v1_name = "unregistered literal (:564, :2355)"
+v2_note = "defines the warm arm (spec 02 open question 7; OPEN-DECISIONS D18)"
+
+[SOIL_DIFFUSIVITY]
+status = "new"
+subsystem = "02-thermal"
+v2_value = 5e-07
+v2_unit = "m²/s"
+v2_sweep = [3.5e-07, 8e-07]
+v2_class = "E"
+owner = "subsystems/02-temperature-and-thermal-curve.md"
+source = "research note 15"
+v2_note = "used whenever soil_wave is on (the default)"
+
+[DAMP_DEPTH]
+status = "new"
+subsystem = "02-thermal"
+v2_value = 2.24
+v2_unit = "m"
+v2_class = "derived"
+owner = "subsystems/02-temperature-and-thermal-curve.md"
+v2_note = "derived from SOIL_DIFFUSIVITY and SEASON.YEAR at the defaults; target 1.85 to 2.24 m (research note 15)"
+
+[soil_wave]
+status = "new"
+subsystem = "02-thermal"
+v2_value = "on"
+v2_unit = "switch"
+v2_class = "decided"
+owner = "subsystems/02-temperature-and-thermal-curve.md"
+v2_note = "on in v2.0, decided by the owner (OPEN-DECISIONS X9); 'off' arm for comparison with v1.9.2. OPEN-DECISIONS Appendix B still says off; X9 wins"
+
+[activity_input]
+status = "new"
+subsystem = "02-thermal"
+v2_value = "local"
+v2_unit = "switch"
+v2_class = "control variant"
+owner = "subsystems/02-temperature-and-thermal-curve.md"
+v2_note = "v1.x ambient"
+
+
+# ---- new: 03-worker-and-states ----
+
+[OUTBOUND_MAX]
+status = "new"
+subsystem = "03-worker"
+v2_unit = "mm"
+v2_class = "FREE"
+v2_pending = "to be set (spec 03 open question 1)"
+owner = "subsystems/03-worker-and-states.md"
+
+[RETURN_MAX]
+status = "new"
+subsystem = "03-worker"
+v2_unit = "mm"
+v2_class = "FREE"
+v2_pending = "to be set (spec 03 open question 1)"
+owner = "subsystems/03-worker-and-states.md"
+
+[RETURN_INWARD_MAX]
+status = "new"
+subsystem = "03-worker"
+v2_unit = "mm"
+v2_class = "FREE"
+v2_pending = "to be set (spec 03 open question 2)"
+owner = "subsystems/03-worker-and-states.md"
+v2_note = "v1.x 34 px of the queen (:1317)"
+
+[FOOD_SENSE_R]
+status = "new"
+subsystem = "03-worker"
+v2_value = [10, 5.5]
+v2_unit = "mm (aphid patch, prey)"
+v2_class = "FREE"
+v2_pending = "not in any Parameters table; OPEN-DECISIONS D48 (open)"
+owner = "subsystems/03-worker-and-states.md"
+v2_note = "OPEN-DECISIONS Appendix B proposes 10 / 5.5 mm; spec 15 says spec 03 owns it, but spec 03's table does not list it"
+
+
+# ---- new: 04-pheromone-and-home-marking ----
+
+[FIELD_RES]
+status = "new"
+subsystem = "04-pheromone"
+v2_value = 1
+v2_unit = "mm, storage resolution of fields (at least GEOM_RES)"
+v2_class = "declared"
+owner = "subsystems/04-pheromone-and-home-marking.md"
+v2_note = "with convergence study"
+
+[MARK_STRIP_W]
+status = "new"
+subsystem = "04-pheromone"
+v2_value = 2.5
+v2_unit = "mm, width of surface one pass marks"
+v2_class = "FREE"
+owner = "subsystems/04-pheromone-and-home-marking.md"
+v2_note = "2.5 mm default; body width 2*BODY_R (about 1 mm) swept (OPEN-DECISIONS D11, decided)"
+
+[TRAIL_Q_BASE]
+status = "new"
+subsystem = "04-pheromone"
+v2_value = 0.4
+v2_unit = "factor"
+v2_class = "FREE"
+owner = "subsystems/04-pheromone-and-home-marking.md"
+v1_name = "LITERAL_trail_quality (second element)"
+
+[TRAIL_LOST_RATE]
+status = "new"
+subsystem = "04-pheromone"
+v2_value = 0.068
+v2_unit = "per mm walked"
+v2_class = "FREE"
+owner = "subsystems/04-pheromone-and-home-marking.md"
+v1_name = "LITERAL_trail_lost (second element, 1.5 per motion-s)"
+
+[FIELD_EPS]
+status = "new"
+subsystem = "04-pheromone"
+v2_unit = "field units per mm²"
+v2_class = "implementation"
+v2_pending = "below any threshold a rule uses"
+owner = "subsystems/04-pheromone-and-home-marking.md"
+
+[TRAIL_PER_CM]
+status = "retired"
+subsystem = "04-pheromone"
+owner = "subsystems/04-pheromone-and-home-marking.md"
+retired_by = "spec 04: draft name retired in favour of the registry name"
+replaced_by = "TRAIL_BASE"
+
+[HOME_PER_CM]
+status = "retired"
+subsystem = "04-pheromone"
+owner = "subsystems/04-pheromone-and-home-marking.md"
+retired_by = "spec 04: draft name retired in favour of the registry name"
+replaced_by = "HOME_DEP"
+
+[TRAIL_TAU]
+status = "retired"
+subsystem = "04-pheromone"
+owner = "subsystems/04-pheromone-and-home-marking.md"
+retired_by = "spec 04: draft name retired in favour of the registry name"
+replaced_by = "TRAIL_EVAP"
+
+[HOME_TAU]
+status = "retired"
+subsystem = "04-pheromone"
+owner = "subsystems/04-pheromone-and-home-marking.md"
+retired_by = "spec 04: draft name retired in favour of the registry name"
+replaced_by = "HOME_EVAP"
+
+[TRAIL_LOST_PER_CM]
+status = "retired"
+subsystem = "04-pheromone"
+owner = "subsystems/04-pheromone-and-home-marking.md"
+retired_by = "spec 04: draft name retired in favour of the registry name"
+replaced_by = "TRAIL_LOST_RATE"
+
+
+# ---- new: 06-larval-demand-and-fetch ----
+
+[LARVA_HUNGER_PER_DD]
+status = "new"
+subsystem = "06-larval-demand"
+v2_value = 0.023
+v2_unit = "hunger per degree-day"
+v2_class = "FREE"
+owner = "subsystems/06-larval-demand-and-fetch.md"
+v2_note = "0.30 / (24 - LTT[1]); about 3.7 meals per larva. Replaces LARVA_HUNGER"
+
+
+# ---- new: 07-excavation ----
+
+[DIG_SEEK_MIN]
+status = "new"
+subsystem = "07-excavation"
+v2_unit = "mm of path"
+v2_class = "FREE"
+v2_pending = "to be swept"
+owner = "subsystems/07-excavation.md"
+
+[USE_SENSE_R]
+status = "new"
+subsystem = "07-excavation"
+v2_value = 4.5
+v2_unit = "mm"
+v2_class = "FREE"
+owner = "subsystems/07-excavation.md"
+v2_note = "= SENS_D; v1.x 3 x 3 block reaching 12 to 24 px (6 to 12 mm)"
+
+[FACE_R]
+status = "new"
+subsystem = "07-excavation"
+v2_unit = "mm"
+v2_class = "FREE"
+v2_pending = "to be swept from about the head scale to 4 mm"
+owner = "subsystems/07-excavation.md"
+v2_note = "v1.x 3 x 3 cells (7.5 mm across) is implausible as a carried value"
+
+[OBSTRUCT_DIG_RATE]
+status = "new"
+subsystem = "07-excavation"
+v2_unit = "per motion-s while blocked, times activity"
+v2_class = "FREE"
+v2_pending = "to be swept"
+owner = "subsystems/07-excavation.md"
+v2_note = "OPEN-DECISIONS D51 (open): assumes a blocked ant can tell fill from undisturbed soil"
+
+[DIG_FOOTPRINT_R]
+status = "retired"
+subsystem = "07-excavation"
+owner = "subsystems/07-excavation.md"
+retired_by = "OPEN-DECISIONS D7 (decided for more motion time, not option a); spec 07: not needed"
+
+
+# ---- new: 08-backfilling ----
+
+[FILL_SEEK_MAX]
+status = "new"
+subsystem = "08-backfill"
+v2_unit = "motion-s, activity-scaled"
+v2_class = "FREE"
+v2_pending = "to be set"
+owner = "subsystems/08-backfilling.md"
+
+[FILL_CHECK_R]
+status = "retired"
+subsystem = "08-backfill"
+owner = "subsystems/08-backfilling.md"
+retired_by = "OPEN-DECISIONS D8 (decided: no body-clearance guard; closures allowed and dug through)"
+v2_note = "OPEN-DECISIONS Appendix B still lists it; D8 wins"
+
+[FILL_FETCH_P]
+status = "new"
+subsystem = "08-backfill"
+v2_unit = "probability"
+v2_class = "FREE"
+v2_pending = "to be set"
+owner = "subsystems/08-backfilling.md"
+v2_note = "variant only (spec 08 control/variant; OPEN-DECISIONS Appendix B)"
+
+[PELLETS_PER_VOXEL]
+status = "retired"
+subsystem = "08-backfill"
+owner = "subsystems/08-backfilling.md"
+retired_by = "spec 08: a fill is one load, not a count of pellets per storage element"
+
+[nestMin]
+status = "retired"
+subsystem = "08-backfill"
+owner = "subsystems/08-backfilling.md"
+retired_by = "spec 08: removed (a global floor of 142 cells)"
+
+
+# ---- new: 09-brood-development ----
+
+[TROPHIC_EGG_LIFE]
+status = "new"
+subsystem = "09-brood-development"
+v2_unit = "sim-days"
+v2_class = "FREE"
+v2_pending = "to be swept"
+owner = "subsystems/09-brood-development.md"
+v2_note = "v1.x trophic eggs were immortal"
+
+[BROOD_STAGE_MAX]
+status = "new"
+subsystem = "09-brood-development"
+v2_unit = "sim-days per stage"
+v2_class = "FREE"
+v2_pending = "to be set well above any diapause"
+owner = "subsystems/09-brood-development.md"
+
+[SIZE_FROM_FEEDING]
+status = "new"
+subsystem = "09-brood-development"
+v2_unit = "function of meals per larval sim-day"
+v2_class = "FREE"
+v2_pending = "to be set"
+owner = "subsystems/09-brood-development.md"
+v2_note = "direction [E], form FREE"
+
+[HAZARD_FROM_RECORD]
+status = "new"
+subsystem = "09-brood-development"
+v2_unit = "mapping from larval record to Gompertz (a, b)"
+v2_class = "FREE"
+v2_pending = "to be set"
+owner = "subsystems/09-brood-development.md"
+v2_note = "default sign to match Kramer et al.; swept through zero and the opposite sign"
+
+[GOMPERTZ_A]
+status = "new"
+subsystem = "09-brood-development"
+v2_value = [0.000416, 0.001719]
+v2_unit = "per metabolic day"
+v2_class = "E"
+owner = "subsystems/09-brood-development.md"
+source = "Kramer et al. fits (ES, IS)"
+v2_note = "the two fits are the ends of the HAZARD_FROM_RECORD mapping; their use as ends is FREE"
+
+[GOMPERTZ_B]
+status = "new"
+subsystem = "09-brood-development"
+v2_value = [0.003287, 0.002387]
+v2_unit = "per metabolic day"
+v2_class = "E"
+owner = "subsystems/09-brood-development.md"
+source = "Kramer et al. fits (ES, IS)"
+v2_note = "the two fits are the ends of the HAZARD_FROM_RECORD mapping; their use as ends is FREE"
+
+
+# ---- new: 10-brood-sorting ----
+
+[EGG_LEN]
+status = "new"
+subsystem = "10-brood-sorting"
+v2_value = 0.5
+v2_unit = "mm"
+v2_class = "C"
+owner = "subsystems/10-brood-sorting.md"
+source = "research note 19"
+v2_note = "swept; also trophic eggs"
+
+[LARVA_LEN]
+status = "new"
+subsystem = "10-brood-sorting"
+v2_value = [1, 4]
+v2_unit = "mm, at hatching and at pupation"
+v2_class = "C"
+owner = "subsystems/10-brood-sorting.md"
+source = "research note 19"
+v2_note = "growth per spec 09; both ends swept; growth form FREE"
+
+[COCOON_LEN]
+status = "new"
+subsystem = "10-brood-sorting"
+v2_value = 4
+v2_unit = "mm"
+v2_class = "C"
+owner = "subsystems/10-brood-sorting.md"
+source = "research note 19"
+v2_note = "about 4 mm (worker length); no cocoon length found; swept"
+
+[BROOD_WIDTH_FRAC]
+status = "new"
+subsystem = "10-brood-sorting"
+v2_value = 0.5
+v2_unit = "fraction of item length"
+v2_sweep = [0.3, 0.7]
+v2_class = "FREE"
+owner = "subsystems/10-brood-sorting.md"
+v2_note = "each item is a capsule of that length and diameter; decided by the owner (OPEN-DECISIONS D56); no measurement found"
+
+
+# ---- new: 11-queen ----
+
+[Q_MEAL_CROP]
+status = "new"
+subsystem = "11-queen"
+v2_value = 0.0207
+v2_unit = "crop per larval meal"
+v2_class = "FREE"
+owner = "subsystems/11-queen.md"
+v2_note = "= Q_LARVA_CROP * LARVA_MEAL / LARVA_HUNGER"
+
+[Q_CANNIB_EFF]
+status = "new"
+subsystem = "11-queen"
+v2_unit = "fraction of content recovered"
+v2_class = "FREE"
+v2_pending = "at most 1; value to be set"
+owner = "subsystems/11-queen.md"
+v2_note = "v1.x implied 2.4 (0.030 / 0.0125)"
+
+[Q_SUPPLY_TAU]
+status = "new"
+subsystem = "11-queen"
+v2_unit = "sim-days"
+v2_class = "FREE"
+v2_pending = "to be swept"
+owner = "subsystems/11-queen.md"
+
+[Q_BRAKE_N]
+status = "new"
+subsystem = "11-queen"
+v2_unit = "count"
+v2_class = "FREE"
+v2_pending = "to be re-derived"
+owner = "subsystems/11-queen.md"
+v1_name = "LITERAL_queen_brake (second element, 14)"
+
+[Q_LATE_EGG]
+status = "new"
+subsystem = "11-queen"
+v2_value = 0.02
+v2_unit = "crop per egg"
+v2_class = "FREE"
+owner = "subsystems/11-queen.md"
+v1_name = "LITERAL_late_egg_eating (third element)"
+
+[Q_FAT_REGAIN_AT]
+status = "new"
+subsystem = "11-queen"
+v2_value = 1
+v2_unit = "crop (queen fed above)"
+v2_class = "FREE"
+owner = "subsystems/11-queen.md"
+v1_name = "LITERAL_queen_fat_regain (second element)"
+v2_note = "see Q_FAT_REGAIN"
+
+[Q_REACH]
+status = "retired"
+subsystem = "11-queen"
+owner = "subsystems/11-queen.md"
+retired_by = "OPEN-DECISIONS X27 (closes D27): her reach is her outline plus CONTACT_GAP"
+replaced_by = "CONTACT_GAP"
+v2_note = "OPEN-DECISIONS Appendix B still proposes 8 mm (4-12); X27 wins"
+
+
+# ---- new: 12-sand-glass-dormancy ----
+
+[Q_GLASS0]
+status = "new"
+subsystem = "12-sand-glass"
+v2_value = 80
+v2_unit = "sim-days"
+v2_sweep = [0, 150]
+v2_class = "FREE"
+owner = "subsystems/12-sand-glass-dormancy.md"
+v2_note = "v1.x 150 implied (LITERAL_first_season_remaining)"
+
+
+# ---- new: 14-overwintering-and-fat ----
+
+[COLD_MEMORY_DECAY]
+status = "new"
+subsystem = "14-overwintering"
+v2_unit = "per sim-day"
+v2_class = "FREE"
+v2_pending = "to be swept on the 3,000 s clock"
+owner = "subsystems/14-overwintering-and-fat.md"
+v2_note = "a memory of 1/COLD_MEMORY_DECAY sim-days lasts 3,000 motion-s per sim-day"
+
+[COLD_MEMORY_BLOCK]
+status = "new"
+subsystem = "14-overwintering"
+v2_unit = "threshold on memory"
+v2_class = "FREE"
+v2_pending = "to be swept"
+owner = "subsystems/14-overwintering-and-fat.md"
+
+[FAT_EFF]
+status = "new"
+subsystem = "14-overwintering"
+v2_value = 1.0
+v2_unit = "fraction banked"
+v2_class = "FREE"
+v2_pending = "1.0 until sourced"
+owner = "subsystems/14-overwintering-and-fat.md"
+
+[FAT_URGE_COLD]
+status = "new"
+subsystem = "14-overwintering"
+v2_value = 1.3
+v2_unit = "multiplier"
+v2_class = "FREE"
+owner = "subsystems/14-overwintering-and-fat.md"
+v1_name = "LITERAL_fat_banking_urge (second element)"
+
+
+# ---- new: 15-environment ----
+
+[APHID_ESTAB_START]
+status = "new"
+subsystem = "15-environment"
+v2_value = -0.17
+v2_unit = "fraction of YEAR from the thermal peak"
+v2_class = "E"
+owner = "subsystems/15-environment.md"
+source = "research note 06"
+v2_note = "E for the date, FREE for the calendar mapping"
+
+[APHID_ESTAB_END]
+status = "new"
+subsystem = "15-environment"
+v2_value = -0.02
+v2_unit = "fraction of YEAR from the thermal peak"
+v2_class = "E"
+owner = "subsystems/15-environment.md"
+source = "research note 06"
+v2_note = "E for the date, FREE for the calendar mapping"
+
+[APHID_SEASON_END]
+status = "new"
+subsystem = "15-environment"
+v2_value = 0.29
+v2_unit = "fraction of YEAR from the thermal peak"
+v2_class = "E"
+owner = "subsystems/15-environment.md"
+source = "research note 06"
+v2_note = "E for the date, FREE for the calendar mapping"
+
+[APHID_AUTUMN]
+status = "new"
+subsystem = "15-environment"
+v2_value = "off"
+v2_unit = "switch"
+v2_class = "FREE"
+owner = "subsystems/15-environment.md"
+
+[PREY_WARM_GAIN]
+status = "new"
+subsystem = "15-environment"
+v2_value = 1.4
+v2_unit = "multiplier, on prey_phenology"
+v2_class = "FREE"
+owner = "subsystems/15-environment.md"
+v1_name = "LITERAL_prey_clock_rate (second element)"
+
+[PREY_DD_BASE]
+status = "new"
+subsystem = "15-environment"
+v2_value = 10
+v2_unit = "C"
+v2_class = "FREE"
+owner = "subsystems/15-environment.md"
+v2_note = "v1.x warmth pivot"
+
+[PREY_DD_WINDOW]
+status = "new"
+subsystem = "15-environment"
+v2_value = 30
+v2_unit = "sim-days"
+v2_class = "FREE"
+owner = "subsystems/15-environment.md"
+
+[food_phenology]
+status = "new"
+subsystem = "15-environment"
+v2_value = "calendar"
+v2_unit = "switch"
+v2_class = "control variant"
+owner = "subsystems/15-environment.md"
+v2_note = "v1.x temperature"
+
+
+# ---- new: 16-movement-on-surfaces ----
+
+[GEOM_RES]
+status = "new"
+subsystem = "16-movement"
+v2_value = 0.25
+v2_unit = "mm"
+v2_class = "declared"
+owner = "subsystems/16-movement-on-surfaces.md"
+source = "OPEN-DECISIONS D57"
+v2_note = "convergence ladder 1 / 0.5 / 0.25 mm (D57, decided). 0.25 for watched runs and any run measured for architecture; ensembles at 0.5 unless convergence shows a result moves. DISAGREEMENT: specs 01, 07, 08, 16, 17 and spec/README.md still say 0.2 mm (ladder 1 / 0.5 / 0.2); D57 wins"
+
+[CONTACT_GAP]
+status = "new"
+subsystem = "16-movement"
+v2_value = 1
+v2_unit = "mm, gap between body outlines"
+v2_sweep = [0, 2]
+v2_class = "FREE"
+owner = "subsystems/16-movement-on-surfaces.md"
+v2_note = "decided by the owner (OPEN-DECISIONS X27): one rule for workers, queen, brood and food items; never centre to centre. Replaces every v1.x reach radius (25 to 45 px)"
+
+[CONTACT_R]
+status = "new"
+subsystem = "16-movement"
+v2_value = 4
+v2_unit = "mm, worker-worker centre to centre"
+v2_class = "derived"
+owner = "subsystems/16-movement-on-surfaces.md"
+v2_note = "about 4 mm, derived from CONTACT_GAP; quoted for area arithmetic only, never tested (X27). OPEN-DECISIONS Decided row D5 still reads 'one CONTACT_R, about 4 mm'; X27 supersedes it"
+
+[BODY_R]
+status = "new"
+subsystem = "16-movement"
+v2_value = 0.47
+v2_unit = "mm"
+v2_class = "E"
+owner = "subsystems/16-movement-on-surfaces.md"
+source = "half the worker head width 0.93 mm, Seifert 1992 (OPEN-DECISIONS D56)"
+v2_note = "E-derived, decided by the owner (D56). DISAGREEMENT: spec 08's table still says 'FREE until sourced'; D56 wins"
+
+[QUEEN_BODY_LEN]
+status = "new"
+subsystem = "16-movement"
+v2_value = 9
+v2_unit = "mm"
+v2_sweep = [7, 10]
+v2_class = "sec"
+owner = "subsystems/16-movement-on-surfaces.md"
+source = "published 6.6 to 10 mm; one paper 9.66 mm [sec] (research note 19)"
+v2_note = "decided by the owner (OPEN-DECISIONS D56). Spec 11's text still quotes 8 to 11 mm [?] for her length"
+
+[BODY_LEN]
+status = "new"
+subsystem = "16-movement"
+v2_value = 4
+v2_unit = "mm"
+v2_class = "E"
+owner = "subsystems/16-movement-on-surfaces.md"
+v2_note = "approximate"
+
+[SLOPE_SLOW_ANGLE]
+status = "new"
+subsystem = "16-movement"
+v2_unit = "degrees"
+v2_class = "?"
+v2_pending = "from the 60 degree result"
+owner = "subsystems/16-movement-on-surfaces.md"
+
+[SLOPE_SLOW_K]
+status = "new"
+subsystem = "16-movement"
+v2_unit = "factor"
+v2_class = "?"
+v2_pending = "from the 60 degree result"
+owner = "subsystems/16-movement-on-surfaces.md"
+
+
+# ---- new: 17-granular-spoil ----
+
+[DROP_RATE_BASE]
+status = "new"
+subsystem = "17-spoil"
+v2_value = 0.025
+v2_unit = "per motion-s, times activity"
+v2_class = "E"
+owner = "subsystems/17-granular-spoil.md"
+source = "L. niger, building (research note 18)"
+v2_note = "swept; whether building rates hold for hauling underground is FREE"
+
+[DROP_RATE_PER_PELLET]
+status = "new"
+subsystem = "17-spoil"
+v2_value = 0.11
+v2_unit = "per motion-s per pellet touched, times activity"
+v2_class = "E"
+owner = "subsystems/17-granular-spoil.md"
+source = "L. niger, building (research note 18)"
+v2_note = "swept"
+
+[PICKUP_RATE_PER_PELLET]
+status = "new"
+subsystem = "17-spoil"
+v2_value = 0.029
+v2_unit = "per motion-s per pellet touched, times activity"
+v2_class = "E"
+owner = "subsystems/17-granular-spoil.md"
+source = "L. niger, building (research note 18)"
+v2_note = "swept"
+
+[PELLET_CARRY_MAX]
+status = "retired"
+subsystem = "17-spoil"
+owner = "subsystems/17-granular-spoil.md"
+retired_by = "load-drop decision (OPEN-DECISIONS Decided, 'Load drop (X6)'): no haul timeout"
+replaced_by = "DROP_RATE_BASE"
+
+[PELLET_VOL]
+status = "new"
+subsystem = "17-spoil"
+v2_value = 0.25
+v2_unit = "mm³"
+v2_class = "?"
+owner = "subsystems/17-granular-spoil.md"
+source = "fire-ant figure (other genus); single real pellets (OPEN-DECISIONS D7)"
+v2_note = "swept"
+
+[SPOIL_DIG_RATE]
+status = "new"
+subsystem = "17-spoil"
+v2_unit = "relative to undisturbed soil"
+v2_class = "FREE"
+v2_pending = "above 1; value to be swept"
+owner = "subsystems/17-granular-spoil.md"
+
+[SPOIL_BULK]
+status = "new"
+subsystem = "17-spoil"
+v2_value = 1.0
+v2_unit = "loose volume per dug volume"
+v2_class = "FREE"
+v2_pending = "1.0 until sourced"
+owner = "subsystems/17-granular-spoil.md"
+
+[SPOIL_REPOSE]
+status = "new"
+subsystem = "17-spoil"
+v2_value = 40
+v2_unit = "degrees"
+v2_sweep = [34, 45]
+v2_class = "?"
+owner = "subsystems/17-granular-spoil.md"
+
+
+# ---- new: 18-homing-and-orientation ----
+
+[FORAGER_MARK_DEP]
+status = "new"
+subsystem = "18-homing"
+v2_unit = "field units per mm walked"
+v2_class = "FREE"
+v2_pending = "to be set"
+owner = "subsystems/18-homing-and-orientation.md"
+v2_note = "stored by spec 04"
+
+[FORAGER_MARK_MEMORY]
+status = "new"
+subsystem = "18-homing"
+v2_unit = "sim-days since she last sensed open sky"
+v2_class = "FREE"
+v2_pending = "to be set"
+owner = "subsystems/18-homing-and-orientation.md"
+
+[FORAGER_MARK_TAU]
+status = "new"
+subsystem = "18-homing"
+v2_unit = "motion-s (e-folding; clock as spec 04 step 15)"
+v2_class = "FREE"
+v2_pending = "to be set; no shorter than the home mark's"
+owner = "subsystems/18-homing-and-orientation.md"
+v2_note = "replaces FORAGER_MARK_DECAY (OPEN-DECISIONS D42 open on the clock)"
+
+[FORAGER_MARK_DECAY]
+status = "retired"
+subsystem = "18-homing"
+owner = "subsystems/18-homing-and-orientation.md"
+retired_by = "specs 04 and 18: restated as an e-folding time"
+replaced_by = "FORAGER_MARK_TAU"
+
+[JUNCTION_KINDS]
+status = "new"
+subsystem = "18-homing"
+v2_value = ["brood", "food"]
+v2_unit = "list of mark kinds"
+v2_class = "FREE"
+owner = "subsystems/18-homing-and-orientation.md"
+v2_note = "rule in spec 18; stored in spec 04"
+
+[JUNCTION_DEP]
+status = "new"
+subsystem = "18-homing"
+v2_unit = "field units per mm walked"
+v2_class = "FREE"
+v2_pending = "to be set"
+owner = "subsystems/18-homing-and-orientation.md"
+v2_note = "rule in spec 18; stored in spec 04"
+
+[JUNCTION_DEP_PATH]
+status = "new"
+subsystem = "18-homing"
+v2_unit = "mm of path after a task act during which she marks"
+v2_class = "FREE"
+v2_pending = "to be set"
+owner = "subsystems/18-homing-and-orientation.md"
+v2_note = "rule in spec 18; stored in spec 04"
+
+[JUNCTION_MAX]
+status = "new"
+subsystem = "18-homing"
+v2_unit = "field units per mm²"
+v2_class = "FREE"
+v2_pending = "to be set; as HOME_MAX until shown otherwise"
+owner = "subsystems/18-homing-and-orientation.md"
+v2_note = "rule in spec 18; stored in spec 04"
+
+[JUNCTION_MARK_TAU]
+status = "new"
+subsystem = "18-homing"
+v2_unit = "motion-s (e-folding; clock as OPEN-DECISIONS D42)"
+v2_class = "FREE"
+v2_pending = "to be set; no shorter than the home mark's"
+owner = "subsystems/18-homing-and-orientation.md"
+v2_note = "rule in spec 18; stored in spec 04"
+
+[JUNCTION_MARK_MIN]
+status = "new"
+subsystem = "18-homing"
+v2_unit = "field units per mm²"
+v2_class = "FREE"
+v2_pending = "to be set; above FIELD_EPS"
+owner = "subsystems/18-homing-and-orientation.md"
+v2_note = "rule in spec 18; stored in spec 04"
+
+[PLACE_MEM_N]
+status = "new"
+subsystem = "18-homing"
+v2_unit = "places (routes) per ant"
+v2_class = "FREE"
+v2_pending = "to be set; small, 'a few' (research note 02 addendum); swept down to 0"
+owner = "subsystems/18-homing-and-orientation.md"
+
+[ROUTE_CHOICES_MAX]
+status = "new"
+subsystem = "18-homing"
+v2_unit = "junction choices per route"
+v2_class = "FREE"
+v2_pending = "to be set; small (darkness evidence, research note 01 source 7); swept down to 0"
+owner = "subsystems/18-homing-and-orientation.md"
+
+[CHOICE_ERR]
+status = "new"
+subsystem = "18-homing"
+v2_unit = "probability per junction that the recalled choice is wrong"
+v2_class = "FREE"
+v2_pending = "to be set; swept including 0"
+owner = "subsystems/18-homing-and-orientation.md"
+
+[ROUTE_WAYPOINTS]
+status = "new"
+subsystem = "18-homing"
+v2_unit = "count per route"
+v2_class = "FREE"
+v2_pending = "to be set; swept"
+owner = "subsystems/18-homing-and-orientation.md"
+
+[ROUTE_SPACING]
+status = "new"
+subsystem = "18-homing"
+v2_unit = "mm of path between waypoints"
+v2_sweep = [4, 40]
+v2_class = "FREE"
+v2_pending = "to be set; swept 4 to 40 (1 to 10 body lengths)"
+owner = "subsystems/18-homing-and-orientation.md"
+
+[ROUTE_GIVEUP]
+status = "new"
+subsystem = "18-homing"
+v2_unit = "multiples of ROUTE_SPACING, of path"
+v2_class = "FREE"
+v2_pending = "to be set"
+owner = "subsystems/18-homing-and-orientation.md"
+
+[NEST_MARK_THRESHOLD]
+status = "new"
+subsystem = "18-homing"
+v2_unit = "home-mark field units"
+v2_class = "FREE"
+v2_pending = "to be set, between the arena and nest-wall levels"
+owner = "subsystems/18-homing-and-orientation.md"
+
+[SKY_HEIGHT]
+status = "new"
+subsystem = "18-homing"
+v2_value = 20
+v2_unit = "mm of clear air"
+v2_class = "FREE"
+v2_pending = "to be set; at least five tunnel widths, about 20"
+owner = "subsystems/18-homing-and-orientation.md"
+
+[SKY_OPEN_FRAC]
+status = "new"
+subsystem = "18-homing"
+v2_value = 0.5
+v2_unit = "share of the hemisphere above her, about world up"
+v2_class = "FREE"
+v2_pending = "0.5 proposed"
+owner = "subsystems/18-homing-and-orientation.md"
+v2_note = "hemisphere about world up, by gravity (OPEN-DECISIONS X11, D53)"
+
+[JUNCTION_R]
+status = "new"
+subsystem = "18-homing"
+v2_unit = "mm, radius of the patch whose leaving passages are counted"
+v2_class = "FREE"
+v2_pending = "to be set; more than half a gallery width, about one body length; swept"
+owner = "subsystems/18-homing-and-orientation.md"
+
+[CHOICE_LEVEL_ANGLE]
+status = "new"
+subsystem = "18-homing"
+v2_unit = "degrees from horizontal"
+v2_class = "FREE"
+v2_pending = "to be set"
+owner = "subsystems/18-homing-and-orientation.md"
+
+[PLACE_DIR_SECTORS]
+status = "retired"
+subsystem = "18-homing"
+owner = "subsystems/18-homing-and-orientation.md"
+retired_by = "OPEN-DECISIONS X29 (decided: remembered junction choices; no engine-computed direction)"
+
+[PLACE_DIR_ERR]
+status = "retired"
+subsystem = "18-homing"
+owner = "subsystems/18-homing-and-orientation.md"
+retired_by = "OPEN-DECISIONS X29 (decided: remembered junction choices; no engine-computed direction)"
+
+[PLACE_LEVEL_TOL]
+status = "retired"
+subsystem = "18-homing"
+owner = "subsystems/18-homing-and-orientation.md"
+retired_by = "OPEN-DECISIONS X29 (decided: remembered junction choices; no engine-computed direction)"
+
+[PLACE_STEER]
+status = "retired"
+subsystem = "18-homing"
+owner = "subsystems/18-homing-and-orientation.md"
+retired_by = "OPEN-DECISIONS X29 (decided: remembered junction choices; no engine-computed direction)"
+
+
+# ---- new: 19-contact-signals-and-clustering ----
+
+[BROOD_ODOUR_R]
+status = "new"
+subsystem = "19-contact"
+v2_value = 0
+v2_unit = "mm, through air"
+v2_sweep = [4.5, 30]
+v2_class = "FREE"
+owner = "subsystems/19-contact-signals-and-clustering.md"
+v2_note = "0 = off; variant only"
+
+[LEAVE_BASE]
+status = "new"
+subsystem = "19-contact"
+v2_unit = "per motion-s, activity-scaled"
+v2_class = "FREE"
+v2_pending = "to be set"
+owner = "subsystems/19-contact-signals-and-clustering.md"
+
+[STOP_BASE]
+status = "new"
+subsystem = "19-contact"
+v2_unit = "per motion-s, activity-scaled"
+v2_class = "FREE"
+v2_pending = "to be set"
+owner = "subsystems/19-contact-signals-and-clustering.md"
+
+[LEAVE_BROOD_K]
+status = "new"
+subsystem = "19-contact"
+v2_unit = "per brood item in contact"
+v2_class = "FREE"
+v2_pending = "to be set"
+owner = "subsystems/19-contact-signals-and-clustering.md"
+v2_note = "direction [E]"
+
+[LEAVE_NESTMATE_K]
+status = "new"
+subsystem = "19-contact"
+v2_unit = "per nestmate in contact"
+v2_class = "FREE"
+v2_pending = "to be set"
+owner = "subsystems/19-contact-signals-and-clustering.md"
+v2_note = "direction [E]"
+
+[LEAVE_QUEEN_K]
+status = "new"
+subsystem = "19-contact"
+v2_unit = "in contact with the queen"
+v2_class = "FREE"
+v2_pending = "to be set"
+owner = "subsystems/19-contact-signals-and-clustering.md"
+
+[LEAVE_MARK_K]
+status = "new"
+subsystem = "19-contact"
+v2_unit = "per home-mark field unit"
+v2_class = "FREE"
+v2_pending = "to be set"
+owner = "subsystems/19-contact-signals-and-clustering.md"
+v2_note = "direction [E]"
+
+[LEAVE_FORAGER_K]
+status = "new"
+subsystem = "19-contact"
+v2_unit = "in foraging condition"
+v2_class = "FREE"
+v2_pending = "to be set"
+owner = "subsystems/19-contact-signals-and-clustering.md"
+v2_note = "direction [E]"

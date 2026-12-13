@@ -2,7 +2,8 @@
 
 Status: **decisions in section 15 taken; nothing built yet.**
 Written against `formica.html` v1.9.2, the Field Manual v1.9.2, `CHANGELOG.md`
-and the three-reviewer audit of this session.
+and the three-reviewer audit of this session. Revised 2026-12-13 from
+`docs/VOXEL-ENGINE-STUDY.md` under the owner's decisions (section 15).
 
 ---
 
@@ -58,7 +59,7 @@ principle below names the mechanism that enforces it.
 | No trap states | Every state has a declared exit condition and a maximum expected dwell. The lab flags time-averaged occupancy and dwell outliers per state. |
 | Time-average, never snapshot | The stats layer exposes only windowed aggregates. There is no API to read a single sample into a report. |
 | Free parameters are declared | A parameter is a typed record: value, unit, evidence class (literature / keeper consensus / contested / free), citation, sweep range. A bare numeric literal in a rule fails lint. |
-| Runs replay | Seed, config hash, engine version and commit are in every run manifest. The same manifest produces the same bytes natively and in the browser. |
+| Runs replay | Seed, config hash, engine version and commit are in every run manifest. The same manifest produces the same bytes natively and in the browser; CI compares a state hash every N ticks between the native and wasm32 builds (section 3.7). |
 
 ---
 
@@ -68,21 +69,33 @@ These are the choices that would force a rewrite if made late.
 
 ### 3.1 Space
 
-- **Voxel grid at 0.2 mm.** Chosen after the nest-architecture research
-  (`spec/research/11`): real *Lasius* tunnels are 1.7 to 3.7 mm across,
-  chambers 4.4 to 7.6 mm thick, and nests hold 0.04 to 0.08 cm3 of void per
-  worker. At 0.2 mm a tunnel is 9 to 18 voxels wide and a worker about 20
-  voxels long, so tunnel and chamber shape are resolved, not implied.
+- **Voxel grid on a factor-of-two ladder: 1, 0.5 and 0.25 mm**
+  (OPEN-DECISIONS D57, after the voxel study; the ladder was 1 / 0.5 / 0.2).
+  `GEOM_RES` defaults to **0.25 mm for watched runs and architecture runs**;
+  **ensembles run at 0.5 mm** unless the convergence study (section 8) shows
+  a result moves between 0.5 and 0.25 mm. The scale was chosen after the
+  nest-architecture research (`spec/research/11`): real *Lasius* tunnels are
+  1.7 to 3.7 mm across, chambers 4.4 to 7.6 mm thick, and nests hold 0.04 to
+  0.08 cm3 of void per worker. At 0.25 mm a tunnel is 7 to 15 voxels wide, a
+  4 mm worker 16 voxels long and a 0.25 mm3 pellet exactly 16 voxels, so
+  tunnel and chamber shape are resolved, not implied; each step of the ladder
+  halves the voxel, so convergence can be extrapolated. Why not coarser for
+  everything: at 0.5 mm the 95th-percentile distance error of the
+  reconstructed surface is 0.15 mm, a third of `BODY_R`, so "does she fit
+  through this gap" becomes noisy (study 4.2). Why 0.5 mm is enough for
+  ensembles: the *L. niger* CT targets were themselves measured at 0.45 mm
+  pixels and 0.8 mm slices (study 6).
 - **Resolution is a parameter, and no rule may mention a voxel.** Every
-  length in a rule is in millimetres. The same colony can be run at 0.2, 0.5
+  length in a rule is in millimetres. The same colony can be run at 0.25, 0.5
   or 1 mm, and a convergence study (section 8) shows which results depend on
-  resolution. Ensembles run at the coarsest resolution that passes it.
+  resolution.
 - **Default world:** 2.56 m square arena over 1 m of soil, with no rock cap:
-  soil runs to the surface everywhere (OPEN-DECISIONS X28). That is
-  12,800 x 12,800 x 5,000 voxels, about 8 x 10^11, so storage is sparse and
-  hierarchical by necessity: undisturbed soil and open air are implicit, and
-  only voxels near a surface an ant has changed are stored. A mature colony's
-  nest is of the order of tens of millions of stored voxels.
+  soil runs to the surface everywhere (OPEN-DECISIONS X28). At 0.25 mm the
+  soil alone is 10,240 x 10,240 x 4,000 voxels, about 4 x 10^11, so storage is
+  sparse and hierarchical by necessity. A mature colony's nest (5,000 workers,
+  about 290 cm3 of void) is about 18 million air voxels at 0.25 mm and about
+  0.22 m2 of wall (study 2.2, synthetic nest; our arithmetic for 0.25 mm).
+  How it is stored is below.
 - **Soil depth is 1 m (`SOIL_DEPTH` 1,000 mm).** Any dig that reaches the
   floor or the sides of the soil block is logged, not prevented (OPEN-DECISIONS
   D4).
@@ -108,6 +121,50 @@ These are the choices that would force a rewrite if made late.
   range, and its soil column is 59 cm, inside the sourced 0.3 to 0.7 m. Every
   v1.x distance is converted on that basis.
 
+**Storage** (voxel study sections 1 and 3; written in-house, no
+dependency, because every part is on the determinism-critical path):
+
+- **The background is a function, not data.** Air above the surface level,
+  soil below it out to the world boundary, and the glass of the slab are an
+  analytic function of position (spec 01 steps 2 to 7). With no rock cap and
+  no rock (X28) the function has only those layers; the study's rock-cap and
+  rock-side layers are gone. Undisturbed soil and open air cost nothing at
+  any resolution.
+- **Only what differs from the background is stored, in 8x8x8 bricks of one
+  bit per voxel** (air or solid): 64 bytes, one cache line. A 2-bit material
+  plane (soil, loose spoil, glass) is attached only to bricks that hold a
+  solid other than the background's. Uniform bricks are tile flags with no
+  payload. **Occupancy is the only geometric state;** every other geometric
+  quantity is derived from it.
+- **Directory: two levels, no hashing.** A dense top table over the world of
+  64x64x64-voxel nodes, each a 512-entry table of indices into one brick
+  pool. Two dependent loads per lookup, and no iteration-order question.
+  Bricks sit in the pool in creation order (deterministic, and spatially
+  coherent because digging is local); an optional once-a-sim-day re-pack in
+  Morton order is allowed. Nothing finds work by iterating the directory.
+  A hashed brick map is the fallback only if the world ever becomes
+  unbounded.
+- **The distance field is derived and never saved.** A narrow-band signed
+  distance field, one `i8` per voxel in 1/8-voxel units, band at least
+  1.2 mm, is held for every brick with air in it plus a one-brick halo of
+  solid. It is computed lazily per brick from the bits by an exact integer
+  separable distance transform (Felzenszwalb & Huttenlocher) and recomputed
+  exactly in a small box after each edit. Being a pure function of
+  occupancy, its caching, laziness and eviction cannot change a result. It is
+  rebuilt on load (section 3.9). The field and the bits are separate pools:
+  the hot loop never touches the bits, and the topology test never
+  touches the field.
+- **Surface fields are on their own sparse 1 mm grid** (section 3.4), not
+  per voxel.
+- **Memory, mature nest** (study section 3, built from measured counts on the
+  synthetic nest; estimates): about 130 MB per run at 0.2 mm, 26 MB at
+  0.5 mm, 14 MB at 1 mm; about 85 MB at 0.25 mm (our interpolation between
+  the study's 0.2 and 0.5 mm counts, estimate). The distance field is most of
+  it; persisted state is a small fraction. wasm32's 4 GB is ample and
+  memory64 is not needed. Memory scales with wall area, so a nest of only
+  narrow tunnels would need about twice as much; the budgets carry that
+  factor-of-two margin.
+
 ### 3.2 Movement
 
 - An ant is a body of real size (about 4 mm long) with a continuous position
@@ -115,11 +172,54 @@ These are the choices that would force a rewrite if made late.
   gap narrower than her body is impassable.
 - She walks on any surface in any orientation: floor, wall, ceiling.
 - Geometry is read as a smooth surface reconstructed from the voxels, so
-  walking does not stair-step at 0.2 mm.
+  walking does not stair-step at 0.25 mm.
 - No hard collisions between ants in 2.0; crowding is sensed. Tunnel traffic
   with real bodies is a later, separately controlled change.
 - **This is the largest engineering risk in the plan** and gets a throwaway
   prototype before anything depends on it (phase 1).
+
+**The per-ant geometry queries** (voxel study section 4):
+
+- **The surface is the derived distance field** (section 3.1). Distance and
+  direction come from trilinear interpolation of the stored field and its
+  analytic gradient: about 8 bytes read, usually from one brick. Querying the
+  bits on demand instead was measured 15 to 40 times slower for what an ant
+  needs.
+- **Her up is the footprint normal:** the gradient averaged over a +-0.3 mm
+  footprint (five samples), which halves normal noise (measured at 0.2 mm:
+  95th percentile 8 to 15 degrees against 19 to 24 for one sample) and is
+  closer to what six legs feel. Clearance is the same field sampled at head
+  and gaster after projection to standing height, for a capsule of
+  `BODY_R` 0.47 mm (D56). A smoother reconstruction (constrained surface
+  nets) is tried only if the walker fails its corner tests.
+- **Antennae march along the surface.** `SENS_D` (4.5 mm) is longer than a
+  tunnel is wide, so a straight-line point projected to the nearest surface
+  can land in a neighbouring gallery through a 1 mm wall and read its trail.
+  Antennal points are reached by marching along the surface (about three
+  extra samples each), as spec 16 step 16 says "along the surface";
+  projection is not allowed, because it would break locality through
+  geometry.
+- **Queries the study did not benchmark.** The study's per-ant kit (13 field
+  samples, one contact lookup, one deposit) predates three decided senses:
+  contact as the gap between body outlines (X27; the contact grid's cell is
+  set by the largest outline, the queen's 9 mm capsule, plus `CONTACT_GAP`;
+  results sorted by id before use), the open-sky read over the hemisphere
+  about world up (X11, D53), and the passages-around-her query for
+  junction-choice memory (spec 16 step 21, X29). The last two run only when
+  a rule asks for them; their cost is measured in phase 1 (gate 2.4).
+- **Resting ants reuse exact cached geometry.** An ant whose pose has not
+  changed, and none of whose bricks within her body's reach carries a newer
+  edit epoch than her cache, reuses her cached distance, normal and
+  clearance: one epoch comparison, exact. If half the colony rests, the
+  geometry half of the hot loop halves. Each ant also keeps a handle to the
+  brick under her and its neighbours, so most samples skip the directory.
+  **No approximate cache:** re-using a pose after an edit nearby, or sampling
+  geometry every k ticks, would be a model change and goes through the
+  convergence study if ever wanted.
+- **Cost** (study 4.3, measured in Node, not yet Rust): the per-ant hot loop
+  is nearly independent of resolution (1.45 us per ant-tick at 1 mm,
+  1.78 us at 0.2 mm, full kit). What fine resolution costs is edits, flood
+  fills, snapshots and cache residency in ensembles.
 
 ### 3.3 Granular matter
 
@@ -142,20 +242,72 @@ These are the choices that would force a rewrite if made late.
   An ant whose way is blocked by loose spoil, fill or collapse digs through it
   (obstruction digging, spec 07; loose material digs faster than undisturbed
   soil). Closures are logged with their duration (log column `closures`;
-  OPEN-DECISIONS X6, D8; research note 18). The topology test on digs and fills
-  stays only where a spec needs it for the engine.
+  OPEN-DECISIONS X6, D8; research note 18). The topology test refuses no
+  edit; it survives only as an engine tool (below).
 - The crater mound around the entrance is therefore emergent, and cannot
   saturate the way the v1.x per-cell cap did.
 - Backfill takes real spoil, from wherever a pellet is found.
 
+**Edits** (voxel study section 5):
+
+- **One edit function; a pellet is executed voxel by voxel.** Rules speak in
+  mm3; the engine executes a pellet as a sequence of single-voxel changes in
+  a deterministic order (the face voxel with most air in its
+  26-neighbourhood, ties by a counter-based draw, never scan order; spec 07
+  step 8). A 0.25 mm3 pellet is exactly 16 voxels at 0.25 mm and 2 at
+  0.5 mm; at 1 mm it is a quarter of a voxel.
+- **An integer volume ledger.** Volume is counted in integer units of
+  1/64,000 mm3: a voxel is 1,000 units at 0.25 mm, 8,000 at 0.5 mm, 64,000
+  at 1 mm, and a pellet 16,000. A dig removes exactly what the ant then
+  carries; a fill site accumulates units and flips a voxel when it holds a
+  voxel's worth (spec 08 step 7). Mass balance is exact at every resolution
+  with no rounding rule; at 1 mm the per-site remainder is storage detail
+  (spec 07, *3D notes*).
+- **The (6,26) simple-point test is an engine tool, not a guard.** Closures
+  are allowed and dug through (X6 / D8), so nothing about connectivity is
+  "guaranteed by construction" and no edit is refused for topology. The test
+  (Bertrand & Malandain; 0.5 us measured in Node) is run on each voxel that a
+  fill, a spoil drop or settling turns solid; a failure **flags that a
+  closure may have begun** (spec 08 step 11), and the observer confirms it by
+  a bounded local search, then a flood fill if the bound is hit (section 9).
+  On digs the air-side half is never applied (it would forbid every
+  anastomosis); the solid-side half can flag a dig that leaves a lump of soil
+  attached to nothing. Whether such a lump falls as loose spoil (spec 17
+  step 10) is for specs 07 and 17 to decide before phase 3.
+- **Edit rate on the decided clock** (estimates; the study's figures assumed
+  `DAY_SECONDS` 14). A sim-day is 3,000 x 60 = 180,000 ticks, so edits per
+  tick = colony pellets per sim-day / 180,000. An ant digging at the
+  measured group rate (96 to 288 pellets per ant-day; D7) digs one pellet
+  every 625 to 1,875 ticks. The study's mature nest (289 cm3, 1.16 million
+  pellets) dug over about five sim-years is about 630 pellets per sim-day,
+  **0.0035 digs per tick** on average. The ceiling, all 5,000 workers
+  digging at the group rate at once, is **2.7 to 8 digs per tick**. Each dug
+  pellet is also dropped, perhaps picked up again (relay, backfill) and
+  settled, so total edits are a small multiple of digs (estimate 2 to 4
+  times). At 0.25 mm an edit with its exact field update costs an estimated
+  0.05 to 0.15 ms in Rust (the study's 0.1 to 0.3 ms at 0.2 mm scaled by
+  voxel count); 20 to 40 us at 0.5 mm. The average is negligible; only near
+  the ceiling do edits approach the hot loop's 2 to 3.6 ms per tick. The
+  study's edit-rate risk (tens of pellets per tick at real dig rates) came
+  from squeezing real digging into 14 s per sim-day and is gone with the
+  clock. What remains is that edits run in the serial apply phase
+  (section 3.7), which may cap the threading gain (D7).
+
 ### 3.4 Fields
 
 - Trail pheromone and home-range marking are stored on surfaces, sparsely, at
-  their own resolution (about 1 mm, a parameter), coarser than the geometry.
-- Long-term occupancy (the slow signal that drives backfill) and dig age are
-  per-voxel fields with the same storage.
+  their own resolution (`FIELD_RES` about 1 mm, a parameter), coarser than
+  the geometry.
+- Long-term occupancy (the slow signal that drives backfill), the use mark
+  and dig age are **surface fields on the same grid, not per-voxel fields**
+  (voxel study 3): spec 07 already defines them on surface patches, and per
+  voxel they would multiply memory for no resolved quantity.
+- Storage: a sparse grid of 4x4x4 bricks of `u16` fixed point at
+  `FIELD_RES`, separate from the geometry. Field values are integers, so a
+  deposit sums to the same value in any order (section 3.7). Fields are
+  created and destroyed with the surface they sit on (spec 01 step 14).
 - Evaporation and decay are scheduled passes, never per-tick multipliers
-  hidden in a rule.
+  hidden in a rule. A pass visits only field bricks, never the geometry.
 - Temperature is analytic in v2.0: ambient curve plus surface warmth decaying
   with depth, as v1.x, plus the damped soil temperature wave (closed form,
   research note 15), **on by default** (`soil_wave`; OPEN-DECISIONS X9). v2.0 is
@@ -212,9 +364,46 @@ fn queen (me: &QueenState, senses: &Senses, rng: &mut Rng) -> Action
   Runs can be parallelised inside one colony later without changing a single
   outcome. v1.x could not do this, and the earlier draft of this plan ruled it
   out; this design removes the reason.
-- All transcendental maths goes through one pure-Rust maths library, so native
-  and browser builds agree bit for bit and a run recorded on the desktop
-  replays in the browser.
+- All transcendental maths goes through one pure-Rust maths library (`libm`),
+  so native and browser builds agree bit for bit and a run recorded on the
+  desktop replays in the browser.
+
+**Determinism rules** (voxel study section 7). WebAssembly confines
+nondeterminism to a short list (NaN bit patterns, relaxed SIMD, shared-memory
+races, resource exhaustion, host calls); ordinary IEEE arithmetic is
+deterministic. So:
+
+- **No iterated hash map** anywhere in `formica-core` or `formica-rules`.
+  `std` `HashMap` is randomly seeded, and the fast `FxHasher` uses different
+  constants on 32- and 64-bit targets, so even a fixed-seed map iterates
+  differently in wasm32 and on x86-64. The voxel store has no hash at all;
+  the contact grid's hash is used only for lookup, and its results are
+  sorted by id before use. Lint enforces it.
+- **No FMA (`mul_add`) and no relaxed SIMD** in the model, including in
+  dependencies; never store or branch on a NaN (section 9, numerics).
+- **Integers for the world:** occupancy, materials, the volume ledger, field
+  values (fixed-point `u16`/`u32`) and the distance field (from integer
+  squared distances). Integer sums are associative, so a parallel deposit
+  gives the same answer in any order. Ant pose may be `f64` under the rules
+  above; a fixed-point pose is the fallback if the native-against-wasm hash
+  test ever fails on a float.
+- **Pool order** is creation order, deterministic given deterministic
+  edits. Any pass over bricks (decay, statistics) is order-independent
+  (integer operations) or visits in coordinate order.
+- **Two-phase ticks:** a parallel, read-only sense-and-decide phase; then a
+  serial apply phase in ant-id order for every write to shared state (edits,
+  field deposits, pickups, transfers). With counter-based random numbers this
+  gives identical results at any thread count.
+- **Derived caches** (the distance field, resting-ant poses) are pure
+  functions of state; nothing approximate is cached (section 3.2).
+- **CI from the first commit:** a state hash (occupancy bits, ledger, the bit
+  patterns of ant poses, field values) every N ticks, compared between the
+  native build and wasm32 under Node or a headless browser, and between 1, 4
+  and 8 threads.
+- **The model stays on the CPU.** WGSL float arithmetic is not required to be
+  correctly rounded, and the hot loop is branchy per-ant code. The GPU is
+  used for rendering and for observer work whose output never feeds the
+  model (flood fills, thickness maps, casts), in integer arithmetic.
 
 ### 3.8 Time
 
@@ -235,6 +424,21 @@ fn queen (me: &QueenState, senses: &Senses, rng: &mut Rng) -> Action
   14), about 3–9 days with 8 threads; a 24-run matched experiment is about
   5–12 weeks on 16 threads. Flagship runs get all threads; ensembles run one
   thread per run.
+- **The voxel study's throughput on this clock** (estimates; the study
+  assumed 14 s). At 60 ticks per motion-second a sim-day is 180,000 ticks
+  (840 at 14 s), and a 15-year lifetime about 1 billion ticks (4.6 million at
+  14 s). The study's native Rust estimate for one run of 5,000 workers with
+  behaviour and edits is 165 to 385 ticks/s on one thread (0.2 to 0.5 mm;
+  0.25 mm lies between). That is 8 to 18 minutes per sim-day at full
+  population, 0.001 to 0.002 sim-days/s (the study's 0.2 to 0.46 sim-days/s
+  was at 14 s), 30 to 70 days per lifetime at full population and roughly
+  half that population-weighted, which is D7's 2–5 weeks. A 16-run ensemble
+  at 0.5 mm (9.7 times one run, measured in Node) is about 0.01 to 0.02
+  sim-days/s aggregate, 900 to 1,800 sim-days per wall-clock day.
+- **Real-time viewing** (60 ticks/s, one motion-second per second) stays
+  comfortable natively and in the browser; but at real-time motion a sim-day
+  is 50 minutes, so seasons and lifetimes are watched from recordings
+  (section 3.9), not live.
 - Timeouts are stated in the clock they belong to. v1.x mixed fixed-second
   timeouts with thermally scaled speed; here each timeout declares whether it
   scales with temperature.
@@ -243,6 +447,32 @@ fn queen (me: &QueenState, senses: &Senses, rng: &mut Rng) -> Action
 
 - Snapshots at a configurable interval plus deterministic replay give any
   moment of any run.
+- **Keyframes** (voxel study section 9) hold the persisted state only:
+  occupancy bricks with their coordinates (sorted by coordinate,
+  bit-packed), the material plane, the volume ledger, the surface fields and
+  the ants. **Never the distance field**, which is rebuilt on load (by the
+  separable transform: 1 to 3 s on one thread at 0.2 mm, under 0.5 s on
+  eight, estimate; less at 0.25 mm), or lazily as ants arrive. Compressed
+  with zstd level 3 (`zstd` natively; `ruzstd` or `lz4_flex`, pure Rust, in
+  the browser). Measured occupancy alone: 2.0 MB at 0.2 mm, 0.33 MB at
+  0.5 mm; a whole keyframe is about 5 MB at 0.2 mm and 3 MB at 0.5 mm, about
+  4 to 5 MB at 0.25 mm (estimates; fields dominate at coarse resolution).
+- **Deltas** only save re-simulation when scrubbing, since replay is
+  deterministic: an action log (tick, ant id, site, voxel count; about
+  16 bytes per edit, so its size follows the dig rate), or dirty bricks
+  since the last keyframe, zstd-compressed.
+- **Keyframe interval on the decided clock** (estimates). The study's policy
+  (every 5 sim-days for watched runs, a scrub of 13 to 25 s) assumed 14 s per
+  sim-day. At 3,000 s, 5 sim-days is 900,000 ticks, 40 to 90 minutes of
+  replay on one thread at full population. Scrub latency is the interval
+  times 180,000 ticks divided by ticks/s; storage is keyframe size times
+  keyframes per run. At 0.25 mm, a keyframe every sim-day is about 5,500 per
+  15-year watched lifetime, 22 to 27 GB, with scrubs of up to 8 to 18 minutes
+  on one thread (2 to 4 on eight); every 0.1 sim-day is ten times the
+  storage and a tenth of the wait. So the interval is a lab setting:
+  watched runs keep dense keyframes over windows of interest and sparse ones
+  elsewhere; ensembles keep statistics, not states (a keyframe every 100
+  sim-days, or none). Phase 1 gate 4 sets the defaults.
 - An event stream records per-ant state transitions, transfers, digs, fills,
   births and deaths.
 - Output is Parquet, queried with DuckDB. A TSV exporter keeps
@@ -345,7 +575,8 @@ Subsystems, following the Field Manual's fifteen plus what v2 adds:
 5. Trophallaxis and nutrition
 6. Larval demand and the nurse fetch loop
 7. Excavation
-8. Backfilling and the topological safety test
+8. Backfilling and closures (formerly "and the topological safety test";
+   closures are allowed, X6 / D8)
 9. Brood development
 10. Brood sorting
 11. The queen
@@ -382,23 +613,76 @@ Effort is relative: S, M, L, XL.
 Section 6. No engine code.
 
 ### Phase 1 — Engine (XL)
-1. Movement prototype: ants walking on voxel surfaces in the slab and in a
-   3D test cavity. Throwaway. Decides the movement representation.
-2. World, chunks, materials, voxel edits.
-3. Fields and scheduled decay.
-4. Agent storage with stable ids.
-5. Senses with radius checking; actions with conflict resolution.
-6. Thermal module, clocks as types, counter-based random numbers.
-7. Snapshots and replay.
-8. Granular spoil.
-9. The 3D topological safety test, with a slab-mode check against the v1.x
-   2D rule on generated cases, kept only where a spec needs it for the
-   engine: closures are allowed (section 3.3), so it forbids no narrowing or
-   sealing of a passage.
-10. The damped soil wave (`soil_wave`, on by default; section 3.4).
+The first six steps follow the voxel study's prototype order (study
+section 13), each with a numeric gate below. All timings are Rust, native, one
+thread unless stated, on the workstation with nothing else running; the
+study's synthetic-nest generator is ported so the numbers compare with its
+Node measurements.
+
+1. **Store and edits.** Background function, two-level directory, 8^3 bit
+   bricks with tiles, material plane, the edit function with the integer
+   ledger, and the (6,26) simple-point test as the closure flag (section
+   3.3).
+2. **Distance field and walker: the movement prototype.** Field per brick,
+   footprint normal, clearance, antennae marching along the surface, the
+   resting-ant cache; in the slab, a 3D test cavity and a 2 mm tunnel. Its
+   rule code is throwaway; it confirms or overturns the distance-field
+   representation (section 3.2).
+3. **A 5,000-ant random-walk, random-dig world** with two-phase ticks,
+   counter-based random numbers, and the native-against-wasm32 state-hash
+   test in CI from the first commit.
+4. **Snapshots and replay** (section 3.9).
+5. **Ensemble:** 16 concurrent runs.
+6. **Convergence pilot** at 1, 0.5 and 0.25 mm.
+7. Fields and scheduled decay (section 3.4).
+8. Agent storage with stable ids.
+9. Senses with radius checking, including the contact-gap, open-sky and
+   passages-around-her queries; actions with conflict resolution in the
+   serial apply phase.
+10. Thermal module, clocks as types.
+11. Granular spoil: drops by hazard, loose spoil, settling (section 3.3).
+12. The closure flag's slab-mode check against the v1.x 2D rule on generated
+    cases (spec 08, *3D notes*). Closures are allowed (section 3.3), so the
+    test forbids no narrowing or sealing of a passage.
+13. The damped soil wave (`soil_wave`, on by default; section 3.4).
+
+**Phase-1 gates** (the study's gates restated for the 0.25 mm ladder, D57,
+and the 3,000 s clock, D7; tick-based gates do not depend on the clock):
+
+| Step | Measured | Pass |
+|---|---|---|
+| 1.1 | (6,26) test against a brute-force component count on 10^6 random 3^3 neighbourhoods, and spec 08's slab cases (a) to (c) | zero disagreements |
+| 1.2 | Memory of the synthetic nest at 0.25 mm: bits, directory, metadata | under 40 MB (the study's 0.2 mm limit, kept) |
+| 1.3 | Pellet dig and fill at 0.25 mm, including the exact field update | under 0.2 ms mean (the study's 0.3 ms at 0.2 mm, scaled by voxel count) |
+| 1.4 | Full flood fill of the nest at 0.25 mm | under 0.3 s (the study's 0.5 s at 0.2 mm, scaled) |
+| 1.5 | Ledger after 10^5 random digs, fills, drops and settles at each ladder level | soil budget residual exactly zero |
+| 2.1 | Distance and footprint-normal accuracy on the tunnel, chamber and slab cases at 0.25 mm | distance p95 under 0.09 mm (a fifth of `BODY_R`; the study asked 0.08 at 0.2 mm); normal p95 under 15 degrees |
+| 2.2 | Spec 16 acceptance | random-walk occupancy proportional to area within 10% in a closed cavity; a 0.6 mm gap never entered, a 1.2 mm gap entered (`2 * BODY_R` = 0.94 mm) |
+| 2.3 | Antennal march on two parallel tunnels 1 mm apart | no sample read across the wall |
+| 2.4 | Cost per ant-tick at 0.25 mm | geometry under 0.35 us; full kit under 0.7 us; contact-gap, open-sky and passages-around-her queries reported separately |
+| 2.5 | Coarse walking field (0.5 mm samples from 0.25 mm bits) | report accuracy and cost; adopt if within 2.1 |
+| 2.6 | Resting-ant cache on against off | identical state hash |
+| 3.1 | Ticks/s, 5,000 ants, one thread | at least 250 at 0.25 mm and 300 at 0.5 mm (at 250, a sim-day at full population is 12 minutes) |
+| 3.2 | Ticks/s in Chrome, wasm32, one Web Worker | at least 120 |
+| 3.3 | State hash every 100 ticks over 200,000 ticks (just over one sim-day on this clock, so daily passes are included; the study's 100,000 is half a sim-day) | identical native and wasm32, and at 1, 4 and 8 threads |
+| 3.4 | 8 threads against one on a single run, at the average and at the ceiling edit rate (section 3.3) | at least 4 times |
+| 4 | Keyframe at 0.25 mm | under 6 MB, written in under 50 ms; load plus field rebuild under 2 s on 8 threads; replay from a keyframe reproduces the hash; scrub latency reported per keyframe interval |
+| 5 | 16 concurrent runs at 0.5 mm, 5,000 ants each | aggregate at least 2,500 ticks/s (the study's 3 sim-days/s at 14 s; about 0.014 sim-days/s, 1,200 sim-days per wall-clock day, at 3,000 s); report 0.25 mm and the L3 effect |
+| 6 | Walk statistics (speed, turning, coverage, encounter rate) at 1, 0.5 and 0.25 mm, same seed | reported against spec 16 *What should emerge* |
+
+**If a gate fails:** 3.1 fails at 0.25 mm but passes at 0.5 mm: the 0.25 mm
+default for watched and architecture runs goes back to the owner with the
+measured numbers (D57 is an owner decision); ensembles stay at 0.5 mm. 2.1
+fails: a constrained surface-net walking surface before a mesh. 1.3 fails:
+lazy invalidation (re-compute field bricks on first query) before anything
+else. 3.4 fails because of the serial apply phase: region-parallel edits in a
+fixed order (D7). 5 fails: D7's run-time estimates are restated from the
+measured figures and the clock, resolution or ensemble size go back to the
+owner.
 
 Exit: a world of ants doing a random walk, digging at random and piling spoil,
-replays identically natively and in the browser, and conserves mass.
+replays identically natively and in the browser, conserves mass exactly in
+the ledger, and passes gates 1 to 5.
 
 ### Phase 2 — Lab (L)
 1. Run manifest and Parquet output.
@@ -423,7 +707,7 @@ target. Each step is also run once in the slab as a diagnostic (section 8).
 | 3b | Trophallaxis, crop and fat | Unloading rate tracks colony hunger; global-store control differs |
 | 3c | Foraging, trails, memory, environment | Trails form and decay; no trap states; cold-season occupancy sane |
 | 3d | Larval demand and fetch | Hunger propagates by contact; fetch fire rate reported |
-| 3e | Excavation and spoil | Volume tracks population; mound mass equals digs |
+| 3e | Excavation and spoil | Volume tracks population; the soil budget balances digs against spoil outside, loads dropped inside and fills (loads may be dropped inside, so the mound alone need not equal digs) |
 | 3f | Backfilling | Closures logged with their duration and dug through (obstruction digging); churn against the 2.5% benchmark |
 | 3g | Brood sorting | Egg inside pupa inside larva, as shells; type-blind control collapses |
 | 3h | Sand-glass, larval diapause, overwintering | Double dissociation against the thermal-gate variant |
@@ -493,6 +777,13 @@ Run on frozen v1.9.2 through the existing harness, many seeds per arm:
 
 ### Targets
 
+**`spec/targets.md` is the authority** (129 targets with metric, value,
+tolerance, ensemble size and pass rule, frozen at the close of phase 0). The
+table below is the plan's original summary, kept for orientation; where it
+differs, `spec/targets.md` and `spec/OPEN-DECISIONS.md` win. Every comparison
+with v1.9.2 runs a `soil_wave = off` arm (X9); clock (D7) and resolution (D57)
+convergence targets are in `spec/targets.md`.
+
 | Result (Field Manual section 8) | v1.x value | Expectation in v2 |
 |---|---|---|
 | Brood ordering by stage | egg 34.8, pupa 65.9, larva 70.3; control 5.5 | Same ordering, as shells; control collapses. Radii not expected to match |
@@ -504,7 +795,7 @@ Run on frozen v1.9.2 through the existing harness, many seeds per arm:
 | Brood budget | closes exactly | Closes exactly, plus sugar, protein and soil budgets |
 | Cells per ant, early | 2.5 to 3.6 | Volume tracks population. The number itself will differ in 3D; the slab diagnostic should land in the v1.x band |
 | Cells per ant, late | ratchets to 86 | **Must not reproduce.** Open defect |
-| Spoil haulers | 23 to 35% of worker time stuck | **Must not reproduce** |
+| Spoil haulers | 37.7% of worker time in haul state over the colony's life, 45.5% after the peak, 73.6% in the worst 100-day window (12 seeds); post-peak it is stuck haulers, about 259 sim-days per pellet (OPEN-DECISIONS D31) | **Must not reproduce** |
 | Cold-season foragers at the mouth | about half the colony | **Must not reproduce** |
 | Population level | seed and bug dependent | Not a target. Reported, compared, explained |
 
@@ -518,10 +809,26 @@ the geometry. Tuning to make the slab pass is not allowed; the volume is the
 product.
 
 ### Resolution convergence
-Each phase 3 step is run at 1, 0.5 and 0.2 mm on matched seeds. A result that
-changes between 0.5 and 0.2 mm is resolution-dependent and is reported as
-such; a result that does not is run at 0.5 mm or coarser in ensembles. This is
-what keeps lifetime ensembles affordable at a 0.2 mm default.
+Each phase 3 step is run at 1, 0.5 and 0.25 mm on matched seeds (OPEN-DECISIONS
+D57; a factor-of-two ladder, so each step halves the voxel and results can be
+extrapolated). A result that changes between 0.5 and 0.25 mm is
+resolution-dependent, is reported as such, and is run at 0.25 mm; a result
+that does not is run at 0.5 mm in ensembles. Watched runs and architecture
+runs are at 0.25 mm. This is what keeps lifetime ensembles affordable.
+
+What each architecture measurement needs (voxel study section 6, estimates):
+
+| Quantity | Target | Needs | Why |
+|---|---|---|---|
+| Void per worker | 0.04 to 0.08 cm3 | any level | the volume ledger is exact |
+| Depth distribution | top 0.3 m, shafts to 0.7 m | 1 mm | centimetre-scale |
+| Chamber thickness | 4.4 to 7.6 mm | 0.5 mm | largest inscribed sphere on the field, sub-voxel |
+| Tunnel width | 1.7 to 3.7 mm | 0.5 mm to compare with CT; 0.25 mm to claim it emerges | at 0.5 mm whether a body fits a narrow tunnel is noisy (section 3.1) |
+| Topology (branching, loops) | dendritic, anastomosing | 0.5 mm | tunnels at least 3 voxels across |
+
+So ensembles at 0.5 mm with the exact ledger and field-based thickness
+measure all four architecture targets; a matched subset at 0.25 mm shows that
+tunnel width and clearance-limited behaviour converge.
 
 ### Method
 - Metrics, tolerances and ensemble sizes are written into the spec before
@@ -536,10 +843,21 @@ what keeps lifetime ensembles affordable at a 0.2 mm default.
 
 ## 9. Invariants checked on every run
 
-- **Budgets:** brood, sugar, protein, soil mass, ant count.
+- **Budgets:** brood, sugar, protein, soil mass, ant count. Soil closes
+  exactly, in the integer volume ledger (section 3.3).
 - **Solidity:** no ant or item is ever inside solid.
 - **Closures:** every closure of a passage (by spoil, fill or collapse) is
   logged with its duration (`closures`); closures are allowed, not failures.
+  Detection: the engine's simple-point flag (section 3.3) marks where a
+  closure may have begun; the observer confirms it with a bounded search
+  between the flagged voxel's open neighbours, escalating to a full flood
+  fill from the entrances if the bound is hit, and runs a full flood fill at
+  every keyframe and at run end. A full fill is about 0.1 to 0.3 s at 0.2 mm
+  in Rust (estimate; 1.38 s measured in Node), less at 0.25 mm; against 8 to
+  18 minutes per sim-day it can also run periodically, every 1,800 ticks
+  (30 motion-seconds) for a few percent of run time, which sets the time
+  resolution of closure durations (estimate). This replaces the study's
+  "connectivity guaranteed by construction" (section 15).
 - **Entrances:** the number of openings to the surface is counted
   (`entrances`); extra entrances are kept, never prevented.
 - **Soil bounds:** any dig reaching the floor or sides of the 1 m soil block
@@ -549,7 +867,8 @@ what keeps lifetime ensembles affordable at a 0.2 mm default.
 - **Rule health:** fire count per rule against precondition count.
 - **Locality:** maximum radius used per sense.
 - **Numerics:** no non-finite value, no negative store.
-- **Replay:** a sampled run re-executed from its manifest matches.
+- **Replay:** a sampled run re-executed from its manifest matches, by the
+  state hash of section 3.7.
 - **Liveness:** nothing persists that cannot change (the 6,853-day larvae).
 
 ---
@@ -566,10 +885,21 @@ what keeps lifetime ensembles affordable at a 0.2 mm default.
 - Explanatory text moves to a reference drawer linked to the Field Manual.
 
 ### Scene
-- Terrain meshed from voxels, re-meshed per chunk when dug.
+- **Terrain is ray-marched from the bit bricks, not meshed** (voxel study
+  section 10). The occupancy bricks and the directory are uploaded and
+  marched on the GPU (a DDA over the 64^3 nodes, then the 8^3 bricks, then
+  voxels), with normals from a smoothed occupancy gradient in the shader. At
+  0.25 mm the bits are a few MB, well inside WebGPU's guaranteed buffer
+  limits; an edit uploads a few 64-byte bricks. Meshing every dirty region
+  (about 11 million triangles at 0.2 mm, estimate) would be heavy for
+  integrated GPUs in a browser.
 - Views: classic cross-section (orthographic, slab), top-down arena, free
   orbit, follow an ant, cutaway with a movable slice plane, and a cast view
-  that renders the excavated space as a solid.
+  that renders the excavated space as a solid. **Cutaway, slice and cast are
+  modes of the one ray marcher:** a clip plane; a 2D lookup into the same
+  bricks; the same march with air and solid swapped.
+- **Meshing is for export only:** casts to STL for comparison with real
+  casts, by surface nets (`fast-surface-nets`).
 - Fields drawn by shader on the surfaces they live on, with a scale.
 - Ants instanced; simple shapes far away, articulated bodies close up.
 - Optional colour by task, by age, by crop, by fat.
@@ -586,7 +916,11 @@ what keeps lifetime ensembles affordable at a 0.2 mm default.
 ### Data path
 - The engine runs off the main thread and publishes snapshots.
 - Where the host allows shared memory, the renderer reads snapshots without
-  copying; elsewhere it falls back to transferred copies.
+  copying; elsewhere it falls back to transferred copies: dirty bricks at
+  64 bytes each, well under a KB per tick at the average edit rate and tens
+  of KB at most at the ceiling (estimate).
+- Lifetimes and seasons are watched from recordings (keyframes plus replay,
+  section 3.9); live runs are watched at motion speed.
 
 ### Truth
 - Each displayed number is declared once, with its definition, and tested
@@ -603,7 +937,11 @@ All free and open source.
 |---|---|
 | Engine and rules | Rust |
 | Parallel runs | rayon |
-| Browser build | wasm-bindgen |
+| Browser build | wasm-bindgen, wasm32 (no memory64), single-threaded first (section 13) |
+| Voxel store, distance field, edit function | written in-house, no dependency (determinism-critical; design copied from OpenVDB, not linked) |
+| Maths | `libm` for every transcendental |
+| Snapshot compression | `zstd` natively; `ruzstd` or `lz4_flex` in the browser |
+| Mesh export | `fast-surface-nets` |
 | Results | Arrow and Parquet, DuckDB |
 | UI | React, TypeScript, Vite, Zustand |
 | Charts | uPlot |
@@ -624,9 +962,11 @@ All free and open source.
 - **`CLAUDE.md` and `CONTROLS.md`:** rewritten in phase 1 for the new layout;
   the frozen-controls policy gains `formica.html` v1.9.2 and its hash.
 - **CI on every push:** build native and browser targets, tests, lints
-  (model isolation, bare literals, temperature arithmetic), a short seeded
-  run with all invariants, native-versus-browser replay equality, and the
-  frozen-control hash check that v1.x never automated.
+  (model isolation, bare literals, temperature arithmetic, iterated hash
+  maps, FMA and relaxed SIMD in model crates), a short seeded run with all
+  invariants, native-versus-browser replay equality by state hash every N
+  ticks (and at 1, 4 and 8 threads; section 3.7), and the frozen-control hash
+  check that v1.x never automated.
 - **Experiments are code:** definitions checked in; results reference the
   commit and manifest that produced them.
 
@@ -644,17 +984,44 @@ All free and open source.
 | Desktop application | Build only | Yes |
 | Calibration | No | Yes |
 
+**The browser** (voxel study section 8):
+
+- **wasm32, not memory64.** A mature nest needs about 85 MB at 0.25 mm
+  (estimate, section 3.1); wasm32's 4 GB leaves room for a nest tens of
+  times larger. Memory64 is slower, capped at 16 GB by the JS API, missing in
+  Safari and not a stable Rust target.
+- **Single-threaded first.** Wasm threads need `SharedArrayBuffer`, which
+  needs the page to be cross-origin isolated (`Cross-Origin-Opener-Policy:
+  same-origin`, `Cross-Origin-Embedder-Policy: require-corp`). GitHub Pages
+  cannot set headers (`coi-serviceworker` can, at the cost of one reload),
+  and `wasm-bindgen-rayon` needs nightly Rust with `build-std`. Threads are
+  an optional fast path; the single-threaded build stays first-class.
+- **What fits:** one Web Worker at about 85 to 250 ticks/s for 5,000 workers
+  (estimate, gate 3.2 sets the floor at 120) is 1.4 to 4 times real motion
+  time, 12 to 35 minutes per sim-day at full population on the 3,000 s
+  clock. Lifetime runs belong on the desktop; the browser plays recorded
+  runs and runs live colonies interactively.
+
 ---
 
 ## 14. Risks
 
 | Risk | Consequence | Mitigation |
 |---|---|---|
-| Surface movement in 3D is harder than it looks | Phase 1 stalls, and everything waits on it | Prototype first, before any other engine work |
+| Surface movement in 3D is harder than it looks | Phase 1 stalls, and everything waits on it | Prototype first, before any other engine work. Normal noise from binary voxels is acceptable only with the footprint average (measured); corners, thin walls and ceilings are untested. Gates 2.1 and 2.2; constrained surface nets as the fallback |
+| Antennal samples cross walls | `SENS_D` 4.5 mm is longer than a tunnel is wide; a projected sample can read a neighbouring gallery's trail through a 1 mm wall, breaking locality through geometry | Antennae march along the surface, never project (section 3.2); gate 2.3 |
+| Queries the study did not benchmark | The contact gap between outlines (X27), the open-sky hemisphere (X11, D53) and the passages-around-her query (X29) add to the per-ant cost by an unknown amount | Run only when a rule asks; exact caching only; measured separately in gate 2.4 and included in gate 3.1 |
+| Throughput figures are Node numbers | Every timing in the voxel study was measured in Node; the Rust factor (2.5 to 4 times) and the behaviour overhead (30 to 50%) are estimates, so D7's run times could be off either way | Gates 3.1 and 5 replace the estimates with Rust measurements before phase 2; a failed gate goes back to the owner with numbers |
 | Replacing global reads changes behaviour | v1.x results do not reappear | Section 8 attributes every difference; controls as variants |
 | A lesson lives only in v1.x code | An old bug returns | Lessons list in phase 0; reference ensemble; frozen build to consult |
 | Research overturns a proposed direction in section 4 | Spec rework | It has happened before and is the point of doing research first |
-| 0.2 mm geometry costs too much | Lifetime ensembles become impractical; large nests exceed browser memory | Resolution is a parameter with a convergence study; sparse hierarchical storage; large nests are desktop-only; phase 8 |
+| 0.25 mm geometry costs too much | Watched and architecture runs become slow; ensembles at the finest level impractical. What fine resolution costs is edits, flood fills, snapshots and L3 residency, not the per-ant loop (within 23% of 1 mm, measured) | The 1 / 0.5 / 0.25 mm ladder with ensembles at 0.5 mm (D57); sparse storage with an analytic background; exact resting-ant caching; intra-run parallelism; gates 1.3, 3.1 and 5. Memory is not the limit: about 85 MB per run at 0.25 mm (estimate), and wasm32 holds tens of times that |
+| Edit rate | At the ceiling (most of a mature colony digging at the measured group rate) edits approach the hot loop's cost, and they run in the serial apply phase, which can cap the threading gain D7's run times assume | On the 3,000 s clock the average is about 0.0035 digs per tick (section 3.3), so the study's risk of tens of edits per tick is gone; gate 3.4 is measured at the ceiling rate; region-parallel edits in a fixed order if it fails; a dig duration (spec 07) lowers the peak further |
+| Native against browser replay | A recorded run does not replay in the browser; found late, it invalidates recordings | The determinism rules of section 3.7 (no iterated hash map, `FxHasher` differs between wasm32 and x86-64; no FMA or relaxed SIMD in any dependency; `libm`; integer world) and the state-hash CI test from the first commit |
+| Closure detection misses or mis-times closures | Closure durations, the main new readout of X6, are wrong | Local simple-point flag on every voxel turned solid, bounded search, full flood fill at keyframes and periodically (section 9); flag against flood fill compared on generated nests in phase 1 (step 12) |
+| Browser threads | Cross-origin isolation and nightly Rust are needed for wasm threads | Ship single-threaded; threads an optional fast path (section 13) |
+| The synthetic nest behind every memory figure | Memory scales with wall area; a nest of only narrow tunnels has about twice the area per volume of the 40/60 tunnel-to-chamber mix assumed | Budgets carry a factor-of-two margin; gate 1.2 is re-measured on the first real nests |
+| Snapshot volume for watched lifetimes | On the 3,000 s clock a lifetime is about 1 billion ticks; a keyframe every sim-day is 22 to 27 GB per watched lifetime at 0.25 mm, and scrubs between keyframes take minutes (estimates, section 3.9) | Keyframe interval as a lab setting, dense only over windows of interest; ensembles keep statistics, not states; gate 4 |
 | Building straight in the volume removes the v1.9.2 comparison as a gate | A rebuild error and a genuine 3D effect look the same | The slab diagnostic in section 8; controls as rule variants; nest-architecture targets set from literature in phase 0 |
 | A long build before anything is visible | Loss of momentum | The viewer starts at the end of phase 1 on a random-walk world |
 | Tuning until targets pass | False validation | Targets and tolerances fixed in the spec beforehand |
@@ -666,7 +1033,7 @@ All free and open source.
 
 | Question | Decision |
 |---|---|
-| Voxel scale and default world | 0.2 mm voxels, resolution a parameter; 2.56 m arena over 1 m of soil, stored sparsely. Revised from 1 cm after the nest-architecture research |
+| Voxel scale and default world | Resolution a parameter on the ladder 1 / 0.5 / 0.25 mm: 0.25 mm for watched and architecture runs, 0.5 mm for ensembles unless convergence shows a result moves (D57); 2.56 m arena over 1 m of soil, stored sparsely. Revised from 1 cm after the nest-architecture research, then from 0.2 mm after the voxel study |
 | New biology to replace global positions (homing, brood odour, queen pheromone) | In scope. Each mechanism is researched and cited before it is designed |
 | Slab first or straight to the volume | Straight to the volume. The slab is a test configuration and diagnostic only |
 | Where it lives | This repository, under the layout in section 5; the v1.x builds move to `controls/` |
@@ -706,3 +1073,81 @@ Taken before phase 1; full entries, evidence and arithmetic in
 - **D9** Brood size declared per stage, [C] defaults, swept.
 - **X10** The thermal rate function is `activity` everywhere.
 - **D11** `MARK_STRIP_W` 2.5 mm default, body width swept.
+- **D57** Resolution ladder 1 / 0.5 / 0.25 mm (was 1 / 0.5 / 0.2); `GEOM_RES`
+  0.25 mm for watched and architecture runs; ensembles at 0.5 mm unless the
+  convergence study shows a result moves (sections 3.1, 8).
+
+### Revised from the voxel study (2026-12-13)
+
+`docs/VOXEL-ENGINE-STUDY.md` (sections 1 to 14) was applied to this plan under
+the decisions above; where they conflict, the decision wins.
+
+**What changed.**
+
+- Section 3.1: the 1 / 0.5 / 0.25 mm ladder (D57) and its arithmetic; a
+  storage subsection: analytic background, 8^3 one-bit bricks with tiles and
+  a material plane, a two-level directory with no hashing, a derived narrow-band
+  distance field never saved, surface fields on a separate 1 mm grid, memory
+  per run.
+- Section 3.2: the per-ant query design: distance field, footprint normal,
+  clearance, antennae marching along the surface, exact resting-ant caching,
+  and the decided queries the study did not benchmark (X27, X11/D53, X29).
+- Section 3.3: one edit function, pellets executed voxel by voxel, the
+  integer volume ledger (1/64,000 mm3 units), the simple-point test as an
+  engine tool only, and the edit rate restated for real dig rates on the
+  3,000 s clock.
+- Section 3.4: use mark, occupancy history and dig age are surface fields,
+  not per-voxel fields; integer `u16` field bricks.
+- Section 3.7: determinism rules (no iterated hash map, no FMA or relaxed
+  SIMD, integer world, pool order, two-phase ticks, native-against-wasm
+  state-hash CI, model on the CPU).
+- Section 3.8: the study's throughput restated for 180,000 ticks per
+  sim-day; it reproduces D7's estimates.
+- Section 3.9: keyframes (never the distance field), zstd, deltas, sizes,
+  and the keyframe interval restated for the clock.
+- Section 7, phase 1: the study's prototype order with numeric gates,
+  restated for 0.25 mm and 3,000 s; what to do if a gate fails.
+- Section 8: the convergence ladder, and what resolution each architecture
+  measurement needs.
+- Section 9: soil budget in the ledger; closure detection by flag, bounded
+  search and flood fill.
+- Section 10: the viewer ray-marches the bit bricks; cutaway, slice and cast
+  are modes of one marcher; meshing for export only.
+- Sections 11 to 13: stack additions; CI lints and the state-hash test; the
+  browser is wasm32, single-threaded first, threads need cross-origin
+  isolation.
+- Section 14: the study's ranked risks, restated.
+
+**Study recommendations not adopted, and why.**
+
+- **Connectivity guaranteed by construction** (study 1, 5.5; section 14
+  items 5 and 6): not adopted. Closures are allowed and dug through (X6 /
+  D8), there is no reachability invariant, and fills, drops and settling are
+  not tested. The simple-point test is kept only as an engine tool that flags
+  a possible closure; the flood fill confirms and times closures instead of
+  checking an invariant.
+- **Every fill voxel passes the simple-point test; a voxel that fails is
+  skipped** (study 5.3; section 14 item 5): not adopted, for the same reason
+  (D8: no guard on fills). The study's loop-filling concern (loops
+  unfillable forever) no longer arises.
+- **Settling escalates to a search "and a recorded event" when it would
+  break connectivity** (study 5.5): kept only as closure detection, not as
+  enforcement.
+- **0.2 mm as the finest level "if the owner keeps it"** (study 1, 6): the
+  owner chose 0.25 mm (D57).
+- **Throughput, lifetime and scrub figures at 14 s per sim-day** (study 1,
+  4.6, 8, 9, 12; "3.5 to 7.5 hours per run"): superseded by `DAY_SECONDS`
+  3,000 (D7) and restated in sections 3.8, 3.9 and 13 as estimates.
+- **Edit-rate risk of tens of pellets per tick and a declared larger
+  `PELLET_VOL` as the remedy** (study 5.2, 12 item 3; section 14 item 8):
+  superseded by D7 and the load-drop decision: single real 0.25 mm3
+  pellets, and on the 3,000 s clock the average is about 0.0035 digs per
+  tick (section 3.3).
+- **Rock cap and rock sides in the background function** (study 1, 2.1):
+  removed by X28; the background is air, soil and slab glass.
+- **The study's `CONTACT_R` 4 mm centre-radius contact grid** (study 2.3):
+  replaced by the gap between body outlines (X27); the grid's cell is set by
+  the largest outline.
+- **Phase-1 gates at 0.2 mm** (study 13): restated for 0.25 mm (section 7);
+  the coarse-walking-field experiment becomes 0.5 mm samples from 0.25 mm
+  bits.

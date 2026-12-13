@@ -28,7 +28,9 @@ prototyped before anything depends on it.
 
 ## The v2 rule
 
-Geometry is 0.2 mm by default and a worker is about 4 mm long, so an ant is a
+Geometry is 0.25 mm by default (0.5 mm in ensembles unless the convergence
+study shows a result moves; ladder 1 / 0.5 / 0.25 mm, OPEN-DECISIONS D57) and
+a worker is about 4 mm long, so an ant is a
 body in a world she is much larger than a voxel of. No rule below mentions a
 voxel; all lengths are millimetres.
 
@@ -169,7 +171,7 @@ Nothing at the colony level by itself. What must hold:
 - An unbiased random walk covers every reachable surface of a closed test
   cavity with occupancy proportional to area.
 - Mean speed and turning circle are independent of tick length and of geometry
-  resolution: the same walk at 1, 0.5 and 0.2 mm gives the same statistics.
+  resolution: the same walk at 1, 0.5 and 0.25 mm gives the same statistics.
 - A tunnel narrower than a body is not entered; one wider is.
 - Targets fixed in advance from `research/16-movement-in-3d.md`, for
   *L. niger*: no speed difference between up and down a slope; speed on a 60
@@ -183,7 +185,7 @@ From `research/16-movement-in-3d.md`, with how each source was accessed.
 - On a sloped bridge *L. niger* made U-turns far more often descending than
   ascending `[E]`. This is a foraging result and is not used in the nest.
 - Fire ants size tunnels to about one body length so the walls catch slips
-  `[E, other species]`. Not used; noted because 0.2 mm geometry could
+  `[E, other species]`. Not used; noted because 0.25 mm geometry could
   represent it.
 - Tunnel width for two-way traffic is about 2 mm in *L. flavus* and
   *L. niger* `[E]`.
@@ -217,7 +219,7 @@ From `research/16-movement-in-3d.md`, with how each source was accessed.
 | `CONTACT_R` | 25 to 45 px in v1.x rules | ≈ 4, worker–worker, derived from `CONTACT_GAP` (step 17); quoted only, never tested | mm | derived (D5's intent, X27) |
 | `SKY_HEIGHT`, `SKY_OPEN_FRAC` | none | owned by document 18 | mm; share | FREE |
 | `SLOPE_SLOW_ANGLE`, `SLOPE_SLOW_K` *(new)* | none | from the 60 degree result | degrees, factor | ? |
-| `GEOM_RES` *(new)* | 5 px cell | 0.2 | mm | declared, with convergence study |
+| `GEOM_RES` *(new)* | 5 px cell | 0.25 (watched and architecture runs); 0.5 (ensembles, unless convergence shows a result moves); ladder 1 / 0.5 / 0.25 (D57) | mm | declared, with convergence study |
 
 ## Senses used
 None of its own. It provides the geometry for every other subsystem's senses:
@@ -250,11 +252,11 @@ This document is the 3D design. What the phase 1 prototype must settle:
   from the sparse voxels, or a mesh extracted per region. The prototype
   measures cost and corner behaviour for both on a test cavity, a tunnel of
   2 mm and the slab.
-- **Cost at 0.2 mm.** Distance queries per ant per tick are the inner loop of
+- **Cost at 0.25 mm.** Distance queries per ant per tick are the inner loop of
   the whole simulation. The prototype reports ticks per second against ant
-  count and resolution; that number decides whether lifetime runs at 0.2 mm
+  count and resolution; that number decides whether lifetime runs at 0.25 mm
   are possible or only the convergence study's coarser levels.
-- **Convergence.** The same seed at 1, 0.5 and 0.2 mm, comparing coverage,
+- **Convergence.** The same seed at 1, 0.5 and 0.25 mm, comparing coverage,
   speed and encounter rate.
 - **Connectivity.** Document 08 uses the (6,26) convention for the voxels.
   For a body it is clearance that matters: two open regions are connected for
@@ -271,7 +273,7 @@ Not an emergence claim, so no rule variant beyond the slope variant in step
 
 ## Open questions
 1. Surface representation: decided by the phase 1 prototype.
-2. Whether lifetime runs are affordable at 0.2 mm: decided by the prototype's
+2. Whether lifetime runs are affordable at 0.25 mm: decided by the prototype's
    throughput figure and the convergence study.
 3. Body-to-body exclusion in tunnels: deferred; decide after the first
    excavation runs show whether its absence distorts tunnel width.

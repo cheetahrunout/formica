@@ -1,15 +1,22 @@
-# Handoff — Formica 2, phase 0 on hold
+# Handoff — Formica 2, phase 0 closed
 
-> **Status, 2026-12-13 (workstation):** sections 4.1–4.3 are done.
-> The reference ensemble is complete (`experiments/reference-v192/REFERENCE.md`,
-> 24 lifetime runs and every thermal-year arm); specs 01–15, 18 and 19 are
-> reconciled and `spec/OPEN-DECISIONS.md` is written; `docs/VOXEL-ENGINE-STUDY.md`
-> is written. The 13 before-phase-1 decisions are taken and written into the
-> specs and plan (`spec/OPEN-DECISIONS.md`, *Decided*); eight new items were
-> raised while doing so (X27–X30, D51–D54), four of them before phase 1. Next:
-> X27, X28, X29 and D53 are decided and written in; D55 (entrance neck) and D56 (body dimensions) are decided too, so nothing is open before phase 1; `spec/targets.md`; revise the plan
-> from the voxel study; convert `spec/parameters.toml`; close phase 0. The rest of this document is the
-> handoff as written in the cloud session.
+> **Status, 2026-12-13 (workstation): phase 0 is closed.** Done: the reference
+> ensemble (`experiments/reference-v192/REFERENCE.md`); the reconciled specs
+> (`spec/subsystems/`) and research notes (`spec/research/`, 16 notes);
+> `spec/OPEN-DECISIONS.md`, with every item due before phase 1 decided by the
+> owner; `spec/targets.md` (129 targets, frozen); `docs/VOXEL-ENGINE-STUDY.md`
+> and the plan revised from it; `spec/parameters.toml` in mm (355 entries).
+> See the phase-0 entry in `CHANGELOG.md`.
+>
+> **Next: phase 1** (plan §7), in the voxel study's prototype order with the
+> gates restated for 0.25 mm and `DAY_SECONDS` 3,000: store and edits; distance
+> field and walker (including the contact-gap, open-sky and junction queries);
+> a 5,000-ant random-walk, random-dig world; snapshots; ensemble; convergence
+> pilot. Also owed before phase 3: the open items in `spec/OPEN-DECISIONS.md`
+> marked "before phase 3", and the v1.9.2 reference runs listed in
+> `spec/targets.md` §1.10. The Rust toolchain is not installed on the
+> workstation yet; `CLAUDE.md` still describes v1.x and is rewritten in phase 1.
+> The rest of this document is the handoff as written in the cloud session.
 
 Written at the end of a cloud session on 2026-12-13, so work can continue on
 the owner's workstation. Read this first, then `docs/FORMICA2-PLAN.md`.

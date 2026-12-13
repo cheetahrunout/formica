@@ -68,7 +68,7 @@ All references are `formica.html`. Units are v1.x: px, and cells of 5 px.
   between is stable. The relation describes onset, not equilibrium.
 - Measured before the reference ensemble: 2.5 to 3.6 early; 4.61 at day 860
   (v1.9); 5.67 at day 850 (v1.9.1); 5 to 6 at steady state and 86 late in run 1.
-- **Reference ensemble (v1.9.2, seasonal, 10 seeds; `docs/HANDOFF.md`
+- **Reference ensemble (v1.9.2, seasonal, 10 seeds of the partial ensemble; the complete 12-seed figures are in `experiments/reference-v192/REFERENCE.md`; `docs/HANDOFF.md`
   section 6):** about 6 cells per ant in years 0 to 2, 4 from year 2 to the
   population peak, and 15 more than a year after the peak. The claimed early
   band of 2.5 to 3.6 does not hold.
@@ -77,7 +77,7 @@ All references are `formica.html`. Units are v1.x: px, and cells of 5 px.
 - State 6 has no exit but a successful drop (`:1283-1311`), and the mound caps
   at 6 per cell (`:1303`, `:1306`).
 - Audit, one seed: 23 to 35% of workers in state 6 late in the run.
-- **Reference ensemble (seasonal, 10 seeds):** 37% of all worker time in
+- **Reference ensemble (seasonal, 10 seeds of the partial ensemble; the complete 12-seed figures are in `experiments/reference-v192/REFERENCE.md`):** 37% of all worker time in
   state 6 over the colony's life, 45% after the population peak, and up to 74%
   in the worst 100-day window. Every entry to state 6 is a dig (`:1234`), so
   whether the post-peak share is continued digging or haulers stuck since
@@ -444,11 +444,12 @@ reproduce"). Occupancy and dwell per state are reported time-averaged.
 - **Support.** Digging the surface under an ant or a brood item drops it
   (document 16 step 8). Step 3 forbids it for others; the digger never digs her
   own support.
-- **Resolution and the pellet.** At `GEOM_RES` 0.2 mm a 0.25 mm3 pellet is
-  about 31 voxels; at 0.5 mm, 2; at 1 mm, a quarter of one (our arithmetic). The
+- **Resolution and the pellet.** At `GEOM_RES` 0.25 mm (the default for
+  watched and architecture runs; OPEN-DECISIONS D57) a 0.25 mm3 pellet is
+  exactly 16 voxels; at 0.5 mm (ensembles), 2; at 1 mm, a quarter of one (our arithmetic). The
   convergence study's coarsest level cannot represent a real pellet unless
   voxels carry a fill fraction. Storage detail only; the rule is in mm3.
-- **The slab.** A few mm thick, many voxels deep at 0.2 mm (plan 3.1). Ants
+- **The slab.** A few mm thick, many voxels deep at 0.25 mm (plan 3.1). Ants
   walk on both glass faces and the gallery walls, so a v1.x density per mm2 of
   cross-section is not the same number per mm2 of surface (*Open questions* 3).
 - **Hot surface.** *L. niger* places chambers deeper under a hot surface at

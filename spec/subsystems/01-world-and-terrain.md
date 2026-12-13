@@ -102,9 +102,11 @@ calibrated to them (`:321-322`).
 ## The v2 rule
 The world is not an individual, so these are construction and edit rules.
 Every length is in millimetres. No rule mentions a voxel: the geometry is
-resolved at `GEOM_RES` (default 0.2 mm, a parameter; document 16 and plan
-3.1), and every rule below must give the same world at 1, 0.5 and 0.2 mm up to
-that resolution.
+resolved at `GEOM_RES` (a parameter on the ladder 1 / 0.5 / 0.25 mm: default
+0.25 mm for watched and architecture runs, 0.5 mm for ensembles unless the
+convergence study shows a result moves; OPEN-DECISIONS D57, document 16 and
+plan 3.1), and every rule below must give the same world at 1, 0.5 and
+0.25 mm up to that resolution.
 
 **Layout**
 
@@ -225,8 +227,10 @@ that resolution.
     refused. An edit is a
     volume in mm3 at a position, never a count of geometry cells.
 14. Every edit checks, in order: the enclosure test (no solid where any ant
-    body or brood item is; document 16), the topology test for fills
-    (document 08), and the soil-volume budget (document 17). It then updates
+    body or brood item is; document 16) and the soil-volume budget (document
+    17), kept as an exact integer ledger (plan 3.3). The simple-point test is
+    an engine tool that flags a possible closure for the log; it refuses
+    nothing (OPEN-DECISIONS X6, D8; document 08). It then updates
     the surface (document 16) and creates or destroys the surface fields on
     surface that appeared or vanished (document 04). Fields never outlive the
     surface they sit on.
@@ -333,7 +337,7 @@ Nothing at colony level. What must hold on every run:
 ## Parameters
 | Name | v1.9.2 | v2 value | Unit | Class |
 |---|---|---|---|---|
-| `GEOM_RES` *(new; defined in 16)* | 5 px cell (2.5 mm) | 0.2 | mm | declared, convergence study at 1, 0.5, 0.2 |
+| `GEOM_RES` *(new; defined in 16)* | 5 px cell (2.5 mm) | 0.25 (watched and architecture runs); 0.5 (ensembles, unless convergence shows a result moves); D57 | mm | declared, convergence study at 1, 0.5, 0.25 |
 | `ARENA_X`, `ARENA_Y` (`GW`, `SKY_H`) | 160, 78 cells (400, 195 mm) | 2,560, 2,560 | mm | FREE (plan 3.1) |
 | `SOIL_DEPTH` (`GH` less sky and cap) | 235 cells (587.5 mm) | 1,000 | mm | FREE; decided (owner, OPEN-DECISIONS D4); covers sourced *Lasius* depths (note 11), not the `[C]` 2 m |
 | `CAP_THICKNESS` (`SLAB_H`) | 3 cells (7.5 mm) | removed: no cap (OPEN-DECISIONS X28) | | |
@@ -407,13 +411,14 @@ cells, `:1408`); `world_boundary_contact_is_reported` (step 18).
   deflecting random walk is hopeless, which is why homing (document 18) has to
   exist before foraging does. Extra entrances (step 5a) add targets only
   where the colony has dug through.
-- Storage arithmetic (our arithmetic, plan 3.1): the world at 0.2 mm is
-  12,800 by 12,800 by 5,000 cells of soil, about 8 x 10^11, so storage must be
+- Storage arithmetic (our arithmetic, plan 3.1): the world at 0.25 mm is
+  10,240 by 10,240 by 4,000 cells of soil, about 4 x 10^11, so storage must be
   sparse. A mature colony of about 5,500 workers at 0.04 to 0.06 cm3 per worker
-  (note 11) has 220 to 330 cm3 of void, 27 to 41 million cells at 0.2 mm, plus
-  the surface shell around it. Chunk size and hierarchy are for
-  `docs/VOXEL-ENGINE-STUDY.md` (not yet written when this revision was made);
-  no rule may read them.
+  (note 11) has 220 to 330 cm3 of void, 14 to 21 million cells at 0.25 mm, plus
+  the surface shell around it. Storage follows `docs/VOXEL-ENGINE-STUDY.md`
+  as adopted in plan 3.1: an analytic background (air, soil, slab glass), 8³
+  one-bit bricks for what ants changed, and a derived distance field that is
+  never saved. No rule may read the storage layout.
 - Converting v1.9.2 lengths does not convert its volumes. A 2D cell is an
   area (6.25 mm2); plan 3.1 reads it as a volume of 15.625 mm3 (a 2.5 mm
   cube) to compare cells per ant with note 11. The slab at 5 mm makes a cell's

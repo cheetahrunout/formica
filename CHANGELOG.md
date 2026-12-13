@@ -10,6 +10,79 @@ several of them were more informative than the fix.
 
 ---
 
+## Formica 2, phase 0 — specification closed
+
+No simulator code changed: `formica.html` stays at v1.9.2 and is now the frozen
+reference for a ground-up 3D rebuild (`docs/FORMICA2-PLAN.md`). Phase 0 was the
+specification, the reference ensemble and the engine study; this entry closes
+it. Everything below is on `main`.
+
+### What exists
+
+- **Reference ensemble on frozen v1.9.2** (`experiments/reference-v192/`):
+  24 lifetime runs (12 seasonal, 12 warm, founding to extinction), the
+  thermal-year sweep at 6 seeds per year and the v1.1 thermal-gate control at
+  3. It reproduces v1.9.2's dormancy result to the sample.
+- **Nineteen subsystem specs** (`spec/subsystems/`) on a millimetre basis,
+  reconciled with sixteen research notes, with every v1.x claim rechecked
+  against the source.
+- **`spec/OPEN-DECISIONS.md`**: every contradiction and open question with
+  options, evidence and a recommendation. All items due before phase 1 are
+  decided by the owner — among them a 4 mm contact rule measured as the gap
+  between body outlines, `DAY_SECONDS` 3,000 for real digging rates, the
+  measured *L. niger* drop hazard instead of a carry timeout, closures dug
+  through instead of forbidden, no rock cap, place memory as remembered
+  junction choices, the soil temperature wave on by default, and a
+  1 / 0.5 / 0.25 mm resolution ladder. Several were researched first at the
+  owner's request (notes 02, 18, 19).
+- **`spec/targets.md`**: 129 validation targets with metric, value, tolerance,
+  ensemble size and pass rule, frozen now, before any v2 output exists.
+  Targets that depend on a still-open decision are written per branch.
+- **`docs/VOXEL-ENGINE-STUDY.md`** and the plan revised from it: an analytic
+  background with only excavated space stored as one-bit bricks, a derived
+  distance field, an exact integer volume ledger, deterministic two-phase
+  ticks, and phase-1 prototype gates.
+- **`spec/parameters.toml`**: 355 entries in mm, every live v2 name
+  registered, every retired one marked with the decision that retired it.
+
+### What the reference ensemble and the audit found in v1.9.2
+
+These correct claims made in this changelog, `CLAUDE.md` and the Field Manual.
+
+- **The warm arm never becomes a colony.** At a constant 22 °C every seed made
+  13–16 workers in total, at `CHILL_WARM_FLOOR` 0.03 and 0.10 alike, and the
+  warm arm also holds food constant. The owed warm-vs-seasonal lifetime pair is
+  a founding failure as defined.
+- **An established queen spends no energy.** `queen.fat` only ever rises after
+  founding, so a queen whose workers have died cannot starve; she lives alone
+  until senescence (warm arm, and one seasonal seed for 1,211 days).
+- **The haul-spoil state is a trap.** After the population peak a hauler
+  carries one pellet for a median of 259 sim-days (16 before the peak); 45% of
+  worker time is in that state. The nest stays large per ant because half the
+  workforce is stuck, not because the colony keeps digging: digs per worker-day
+  fall fivefold and fills outnumber digs 1.45 to 1.
+- **The 196.0-day dormancy interval is true by construction**: it was read from
+  a flag that flips exactly `GLASS_LEN` after reactivation. The double
+  dissociation is clean only at 365, 450 and 550-day years.
+- **`DORMANT_T` is never read**, so the "no leaving below 10 °C" gate does not
+  exist; **larval contact cannot reach the protein trigger** by the file's own
+  arithmetic (not yet run; only the queen's begging can); newborns eclose with
+  crop and fat from nothing; the founding cavity is 152 cells, not 142.
+
+### What went wrong on the way
+
+- The work started as a v1.9.3 logging patch and the lifetime pair, before the
+  handoff showed v1.x was to stay frozen and the ensemble was already half run.
+  The patch is shelved, never committed.
+- Two batches of parallel helpers stopped on the account usage limit midway and
+  were resumed; one reported a "spec 01 is stale" item that a parallel helper
+  had already fixed. Cross-checking every report against the files, not the
+  report, is what caught it.
+- Several helper findings rested on the partial (10-seed) ensemble; the specs
+  now cite the complete 12-seed figures or say which they use.
+
+---
+
 ## v1.9.2 — the dormancy clock, separated from the thermometer
 
 The README has claimed since v1.7 that dormancy here is endogenous: she stops in

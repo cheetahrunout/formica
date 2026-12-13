@@ -4,7 +4,8 @@ This directory is what Formica 2 is built from. Nothing in `formica.html` is
 ported; a rule exists in v2 because it is written here.
 
 The plan this serves is `docs/FORMICA2-PLAN.md`. The decisions that shape every
-document are in its sections 2 to 4 and 15: a 3D voxel world at 0.2 mm, behaviour
+document are in its sections 2 to 4 and 15: a 3D voxel world at 0.25 mm (ladder
+1 / 0.5 / 0.25 mm, ensembles at 0.5 mm; OPEN-DECISIONS D57), behaviour
 built in the full volume, local senses only, one thermal curve, conserved
 stores, and new researched mechanisms wherever v1.x read a global.
 
@@ -29,6 +30,7 @@ one.
 | `[C]` | Keeper consensus, weakly sourced |
 | `[?]` | Contested, or varies between sources |
 | `[FREE]` | Invented. A free parameter: declared, swept, never defended |
+| `[sec]` | Known only through a search summary or another paper, not read in the original. A qualifier on the other classes, used in research notes and copied into specs |
 
 A claim copied from the v1.x source, changelog or knowledge base keeps the class
 it had there. A claim nobody has checked is marked `[unverified]` and is not a
@@ -90,7 +92,9 @@ Anything undecided, and what would decide it.
 ## Conventions
 
 - **Units.** Lengths in millimetres. No rule may mention a voxel: geometry
-  resolution is a parameter (default 0.2 mm). **A v1.x cell is 5 px and maps to
+  resolution is a parameter on the ladder 1 / 0.5 / 0.25 mm (default 0.25 mm
+  for watched and architecture runs, 0.5 mm for ensembles unless the
+  convergence study shows a result moves; OPEN-DECISIONS D57). **A v1.x cell is 5 px and maps to
   2.5 mm**, so a v1.x pixel distance is multiplied by 0.5 to get millimetres.
   (v1.x claimed about 1 cm per cell; `docs/FORMICA2-PLAN.md` section 3.1 gives
   the evidence for 2.5 mm.) Development time in sim-days. Motion time in

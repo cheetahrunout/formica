@@ -87,7 +87,7 @@ All references are `formica.html`. `stepBrood` is `:1904-1984`.
 
 **Males in practice.** Males appear only after `Q_SPERM` (14,000) fertilised
 eggs. The reference ensemble (`experiments/reference-v192/REFERENCE.md`,
-seasonal arm, 10 seeds to extinction) lays 4,700 eggs per lifetime (4,264 to
+seasonal arm, 10 seeds of the partial ensemble; the complete 12-seed figures are in `experiments/reference-v192/REFERENCE.md` to extinction) lays 4,700 eggs per lifetime (4,264 to
 4,779), so sperm is never exhausted and **no male is produced in any reference
 run**. This is inferred from the egg totals: v1.9.2 has no male counter. The
 male exit (`:1976`) is an untested path.

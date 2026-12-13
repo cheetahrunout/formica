@@ -111,7 +111,7 @@ All references are `formica.html`. The tick is fixed at `dt = 1/60` s
   cache in reach 98.3% of the time" was famine: the run was bit-identical to
   the pre-fetch build. Time-averaged stalling 1.9%.
 - Reference ensemble (`experiments/reference-v192/REFERENCE.md`, seasonal arm,
-  10 seeds, median and range): state 8 holds 0.009 (0.008 to 0.011) of worker
+  10 seeds of the partial ensemble; the complete 12-seed figures are in `experiments/reference-v192/REFERENCE.md`, median and range): state 8 holds 0.009 (0.008 to 0.011) of worker
   time over the colony's life and state 9 0.001, so in v1.9.2 the fetch path
   does fire, though at about 1% of worker time. Stalled larvae (`hunger > 1`)
   are 0.183 (0.179 to 0.193) of larva-samples, against the 1.9% of v1.5. That

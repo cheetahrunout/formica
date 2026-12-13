@@ -326,7 +326,7 @@ arithmetic, not a run:
 - Monogynous, polyandrous `[E]`; pleometrosis in about 18% of foundations `[E]`
   (knowledge base s4, s7). Co-founding is not modelled.
 - Protein drives queen fecundity `[E]` (knowledge base s9).
-- Queen body length 8 to 11 mm, some sources 7 to 9 `[?]` (knowledge base s2).
+- Queen body length 8 to 11 mm, some sources 7 to 9 `[?]` (knowledge base s2); published measurements 6.6 to 10 mm, one paper 9.66 mm `[sec]` (research note 19). `QUEEN_BODY_LEN` 9 mm, swept 7 to 10 (OPEN-DECISIONS D56).
   Research note 19 retrieved no total length.
 - Queen head width 1.62 mm (n 37), mesosoma length 3.01 mm (n 122), mesosoma
   height about 1.80 mm (from height over length 0.598) `[E]` (Seifert 1992,

@@ -64,7 +64,7 @@ of:
   lone ant there reads as zero.
 - **The global floor** above. The plan's direction: remove it.
 - **The ratchet.** Run 1: population halved over 1,530 days while cells kept
-  85%, ending at 86 cells per ant. Reference ensemble (seasonal, 10 seeds,
+  85%, ending at 86 cells per ant. Reference ensemble (seasonal, 10 seeds of the partial ensemble; the complete 12-seed figures are in `experiments/reference-v192/REFERENCE.md`,
   `docs/HANDOFF.md` section 6): about 6 cells per ant in years 0 to 2, 4 from
   year 2 to the population peak, 15 more than a year after the peak. Open
   defect in plan section 8.
@@ -269,7 +269,7 @@ v1.x areas at 6.25 mm2 per cell (the 3 x 3 occupancy block is 324 mm2).
 | `FILL_SEEK_MAX` *(new)* | none | motion-seconds, activity-scaled | FREE |
 | `FILL_CHECK_R` | none | removed (decision D8: no body-clearance guard) | |
 | `PELLET_VOL` | one cell | 0.25 mm3 (document 17), one real pellet (D7) | ?, other genus |
-| `BODY_R` | none | document 16; used here only by the closure log | FREE until sourced |
+| `BODY_R` | none | 0.47 mm, document 16 (OPEN-DECISIONS D56); used here only by the closure log | E-derived |
 | `DROP_RATE_BASE`, `DROP_RATE_PER_PELLET`, `PICKUP_RATE_PER_PELLET` | none | document 17 | E (*L. niger*, building; note 18) |
 | `nestMin` | 142 cells, global | removed | |
 
@@ -353,14 +353,15 @@ Whether this deserves its own state number is for document 03.
   component. Glass, soil and spoil are all solid (there is no rock,
   OPEN-DECISIONS X28); outside the world is solid. Document 16 uses the same convention. This is storage, not a rule
   unit.
-- **A deposit is many elements.** At 0.2 mm a 0.25 mm3 deposit is about 31
+- **A deposit is many elements.** At 0.25 mm (the default; OPEN-DECISIONS
+  D57) a 0.25 mm3 deposit is exactly 16
   voxels, added in order of distance from the surface. At 1 mm it is a quarter
   of one, and the test cannot be applied without fill fractions (document 07,
   *3D notes*). Loads are single real pellets (decision D7), so no scaled load
   plugs a tunnel in one placement; repeated fills in one place can, and are
   allowed.
 - **The slab check** (plan phase 1 item 9). The slab is a few mm thick, many
-  voxels deep at 0.2 mm, so the slab no longer reduces the 3D test to an
+  voxels deep at 0.25 mm, so the slab no longer reduces the 3D test to an
   in-plane one. The comparison with the v1.x 2D rule is made on a fixture one
   storage element thick between glass, where the 6-connected open space is
   4-connected in the plane. Required there: (a) over all 256 in-plane patterns

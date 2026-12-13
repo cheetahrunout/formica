@@ -45,7 +45,7 @@ questions.
 
 | Item | Decision | By |
 |---|---|---|
-| D5 Contact radius | one `CONTACT_R`, about 4 mm centre to centre; rates re-derived | owner |
+| D5 Contact radius | one contact rule, about 4 mm worker–worker; rates re-derived; refined by X27 (gap between outlines, `CONTACT_GAP` 1 mm) | owner |
 | D7 Pellets vs clock | more motion-time per sim-day: `DAY_SECONDS` 3,000 (from 14), checked against real-time (86,400) runs of the founding and first digging weeks; a convergence parameter like resolution | owner |
 | X11 Open sky | hemisphere open-sky sense | owner |
 | X17 In-nest navigation | memory of a few places plus contact marks at junctions, gravity for up/down | owner, after note 02 addendum |
@@ -64,6 +64,7 @@ questions.
 | D53 Sky axis | world up, by gravity | owner |
 | D55 Entrance neck | none: one 3 mm shaft, entrance included | owner, after note 19 |
 | D56 Body sizes | worker `BODY_R` 0.47 mm; queen 9 mm long (7–10); brood width 0.5 × length (0.3–0.7) | owner, after note 19 |
+| D57 Resolution | ladder 1 / 0.5 / 0.25 mm (was 1 / 0.5 / 0.2); finest level 0.25 mm for watched and architecture runs; ensembles at 0.5 mm unless convergence shows a result moves | owner, after the voxel study |
 
 **Spec and plan changes these require (not yet made):** spec 17 and 03 —
 replace the haul timeout with the drop hazard and add obstruction digging;
@@ -1186,6 +1187,35 @@ None is decided.
 - **Decide:** before phase 1 (the engine's outlines).
 - **Decided, 2026-12-13:** the defaults (owner): worker `BODY_R` 0.47 mm (half the measured worker head width, Seifert 1992); `QUEEN_BODY_LEN` 9 mm, swept 7–10 mm (published 6.6–10 mm; one paper 9.66 mm [sec]); brood item width `BROOD_WIDTH_FRAC` 0.5 of length, swept 0.3–0.7, FREE (no measurement found).
 
+### D57. Resolution ladder
+- **Documents:** plan §3.1 and §8 (resolution convergence), specs 01 and 16
+  (`GEOM_RES`), `docs/VOXEL-ENGINE-STUDY.md` §6.
+- **Question:** the owner's earlier default was 0.2 mm with a 1 / 0.5 / 0.2 mm
+  convergence study; the voxel study proposed a halving ladder.
+- **Evidence:** per-ant cost barely depends on resolution (23% from 1 to
+  0.2 mm, measured in Node); edits, flood fills, snapshots and cache residency
+  are 6–14× costlier at 0.2 mm; the *L. niger* CT targets were measured at
+  about 0.45 mm pixels and 0.8 mm slices.
+- **Decide:** before phase 1.
+- **Decided, 2026-12-13:** ladder 1 / 0.5 / 0.25 mm (owner). `GEOM_RES`
+  default 0.25 mm for watched runs and any run measured for architecture;
+  ensembles at 0.5 mm unless the convergence study shows a result moves; a
+  matched subset at 0.25 mm shows tunnel width and clearance-limited
+  behaviour converge.
+
+### D58. Parameter disagreements between specs
+- **Documents:** found while building `spec/parameters.toml`; the registry marks
+  each as `disputed` or `unresolved`.
+- **Items:** `MEM_DECAY` (03 drops it; 06 and 18 reuse 0.45);
+  `BROOD_DROP_R` (03 keeps 2 mm; 10 removes it); the queen's start offset (11
+  keeps 8 mm; 01 puts her on the chamber floor); eclosion stores (05 defaults to
+  0; 09 sweeps with no default — the open X14); `Q_BASAL` and `Q_FAT0` units
+  (11 in fat units, 14 in crop units — the open D26); about 13 v1.x literals
+  that a spec lists without a v2 fate.
+- **Recommended:** settle each with its owning document when that subsystem is
+  built; none blocks phase 1.
+- **Decide:** before phase 3.
+
 Also noted, not separate decisions: the new clock gives a forager about 97 trips
 per sim-day (v1.x 0.45), so v1.x's "transport binds before supply" may reverse
 (spec 15; measure it, do not tune it back); spec 03's winter `DORMANT_T`
@@ -1251,6 +1281,14 @@ Proposed by the reconciliation passes; `lessons.md` was not edited.
 | `pellet_unit_is_declared_with_the_clock` | the real-pellet equivalent of one load is reported with `DAY_SECONDS` | 07 |
 
 ## Appendix B — parameter names to register in `parameters.toml`
+
+> **Superseded, 2026-12-13.** `spec/parameters.toml` is now the registry (355
+> entries, all names from this appendix and the spec Parameters tables). This
+> appendix is kept as written at the first reconciliation; eight of its values
+> were overtaken by later decisions: `CAP_THICKNESS` (removed, X28),
+> `ENTRANCE_W` 10 mm (3 mm, D2/D55), `FOUND_SHAFT_D` 4 mm (3 mm, D55), `Q_REACH`
+> (retired, X27), `soil_wave` off (on, X9), `FILL_CHECK_R` (removed, D8),
+> `DIG_FOOTPRINT_R` (not needed, D7), `GEOM_RES` 0.2 mm (0.25, D57).
 
 All FREE unless marked. Values are proposals from the documents; the registry
 was not edited. Where a name replaces a `LITERAL_*` record, the documents give

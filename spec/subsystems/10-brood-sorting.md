@@ -77,11 +77,12 @@ All references are `formica.html`. Distances are v1.x pixels (5 px = one cell).
   the radius was measured from and the control's carry distance are not in the
   repository.
 - **Reference ensemble, v1.9.2** (`experiments/reference-v192/REFERENCE.md`;
-  HANDOFF section 6). Seasonal arm, 10 seeds to extinction: **egg 33.0 <
-  pupa 54.5 < larva 100.1 px** from the brood centroid (medians; ranges 29.4
-  to 36.0, 48.6 to 57.3, 94.1 to 106.1). The ordering held in **177 of 191**
-  100-day windows that had at least 50 items of each stage, over **1,536,362
-  item-observations**. Method (`run-lifetime.mjs`): every 5 sim-days, if at
+  complete). Seasonal arm, 12 seeds to extinction: **egg 33.0 < pupa 54.4 <
+  larva 100.1 px** from the brood centroid (medians; ranges 29.4 to 36.0,
+  48.6 to 57.3, 92.3 to 106.1). The ordering held in **216 of 231** 100-day
+  windows that had at least 50 items of each stage, over **1,826,587
+  item-observations**. (The 10-seed partial ensemble in HANDOFF section 6 gave
+  177 of 191 windows over 1,536,362.) Method (`run-lifetime.mjs`): every 5 sim-days, if at
   least 12 brood items are alive, the straight-line distance of every live
   item from the unweighted mean of all live items (held items, trophic eggs
   and males included; trophic eggs count as eggs), pooled by stage within each
@@ -183,7 +184,7 @@ Measurement, by the observer and never by the model:
 5. Report median radius by kind, and the pairwise ordering probability
    `P(r_egg < r_pupa)`, `P(r_pupa < r_larva)`, `P(r_egg < r_larva)` for pairs
    from the same pile at the same instant; and the share of windows in which
-   the median ordering holds (v1.9.2: 177 of 191).
+   the median ordering holds (v1.9.2: 216 of 231, 12 seeds).
 6. For comparability with v1.9.2, also report the v1.x statistic: straight-line
    distance from the mean of all live brood, by stage. The reference ensemble
    re-measured v1.9.2 that way; v2 must measure the slab the same way (plan
