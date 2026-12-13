@@ -56,8 +56,15 @@ weak; it is labelled as such rather than promoted.
 - *L. niger* workers, same source: HL 981.4 ± 72.7 µm (206), HL/HW
   1.0594 ± 0.0214 (153), so worker head width about 0.93 mm (arithmetic). [E]
   (7)
-- No total length was retrieved; the knowledge base's 8–11 mm stays [?]. The
-  queen's gaster, which swells with egg production, is not measured here.
+- **Total length** (added the same day): published measurements of *L. niger*
+  queens range 6.6–10 mm, with one paper giving 9.66 mm, per AntScout's table
+  of published measurements; keeper sources give 7–10 or 8–9 mm; new queens
+  are smaller. Head plus mesosoma (above) is 4.4 mm, so about 9 mm total is
+  consistent. [sec] (10)
+- The queen's gaster, which swells with egg production, is not measured here.
+- **Founding sequence**: the dealate queen digs a tunnel into moist soil,
+  blocks its entrance, retreats to the bottom and digs a small claustral
+  chamber; no depth or diameter was found. [sec] (11)
 
 ### Brood
 
@@ -129,3 +136,7 @@ weak; it is labelled as such rather than promoted.
    [sec: search summary]
 9. Keeper and care-sheet sources: https://www.antnest.co.uk/life-cycle/ ;
    https://en.wikipedia.org/wiki/Black_garden_ant [C]
+10. AntScout, *Lasius niger* measurement table (published body lengths).
+    https://antscout.com/species/lasius-niger [sec]
+11. Founding sequence: https://www.ant-shack.com/blogs/ant-articles/lasius-niger-black-garden-ant
+    [sec, keeper source]

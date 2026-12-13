@@ -30,7 +30,7 @@ D45.
 **Can wait** — X20–X26; D15, D22, D24, D25, D26, D35, D38, D40, D43, D46–D49.
 
 **Raised 2026-12-13 while applying the decisions** — before phase 1: X27, X28,
-X29, D53 (all decided the same day), D55, D56 (open); before phase 3: D51,
+X29, D53, D55, D56 (all decided the same day); before phase 3: D51,
 D52, D54; can wait: X30.
 
 **Answered in this pass** — D31.
@@ -52,7 +52,7 @@ questions.
 | Load drop (X6) | measured *L. niger* drop hazard, no timeout; slope-crest rule outside | owner, after note 18 |
 | X6 / D8 Closures | allowed; ants dig through; no clearance guard; closures logged | owner, after note 18 |
 | X9 Soil wave | on by default in v2.0 | owner |
-| D2 Entrance | arena centre, about 3 mm (2–5 swept); extra entrances may emerge | owner, after note 19 |
+| D2 Entrance | arena centre, about 3 mm (2.5–5 swept, refined by D55); extra entrances may emerge | owner, after note 19 |
 | D3 Queen size | from Seifert 1992 (note 19) | owner chose research |
 | D4 Soil depth | 1 m, floor contact logged | owner |
 | D9 Brood size | declared per stage, [C] defaults, swept | owner |
@@ -62,6 +62,8 @@ questions.
 | X27 Contact geometry | gap between body outlines ≤ `CONTACT_GAP` 1 mm; `Q_REACH` retired (D27) | owner |
 | X29 Place memory | remembered junction choices; no computed direction | owner, after note 02 second addendum |
 | D53 Sky axis | world up, by gravity | owner |
+| D55 Entrance neck | none: one 3 mm shaft, entrance included | owner, after note 19 |
+| D56 Body sizes | worker `BODY_R` 0.47 mm; queen 9 mm long (7–10); brood width 0.5 × length (0.3–0.7) | owner, after note 19 |
 
 **Spec and plan changes these require (not yet made):** spec 17 and 03 —
 replace the haul timeout with the drop hazard and add obstruction digging;
@@ -436,7 +438,7 @@ in `formica.html:351` and the v1.9 changelog (checked by running `buildWorld`).
   (c) centre, diameter swept 2.5–20 mm.
 - **Recommended:** (c).
 - **Decide:** before phase 1 (it fixes the world the engine builds).
-- **Decided, 2026-12-13:** entrance at the arena centre, tunnel-sized: about 3 mm, swept 2–5 mm (owner, after research note 19). Extra entrances may emerge if digging breaks through to the surface; they are kept and counted, not prevented.
+- **Decided, 2026-12-13:** entrance at the arena centre, tunnel-sized: about 3 mm, swept 2–5 mm (owner, after research note 19); the sweep's lower end was raised to 2.5 mm by D55 so the shaft always passes the queen. Extra entrances may emerge if digging breaks through to the surface; they are kept and counted, not prevented.
 
 #### D3. Queen body size
 - **Documents:** 01, 11, 16.
@@ -1169,6 +1171,7 @@ None is decided.
   (passes the queen only with a gaster allowance under 0.5 mm); (c) a short
   neck, swept.
 - **Decide:** before phase 1 (world build).
+- **Decided, 2026-12-13:** no neck (owner): the founding shaft is one tube of diameter `ENTRANCE_W`, 3 mm, swept 2.5–5 mm; the founding queen digs her own tunnel and plugs it [sec] (note 19), so it is as wide as she needs. `ENTRANCE_NECK_LEN` retired. At 3 mm the shaft passes her with a gaster allowance up to 0.5 mm.
 
 ### D56. Body dimensions still unset
 - **Documents:** 16 (open questions 6, 7), 10, 11, 01; X27, D3, D9.
@@ -1181,6 +1184,7 @@ None is decided.
   defaults, swept; a measurement search for queen length (Seifert gives head
   and mesosoma only).
 - **Decide:** before phase 1 (the engine's outlines).
+- **Decided, 2026-12-13:** the defaults (owner): worker `BODY_R` 0.47 mm (half the measured worker head width, Seifert 1992); `QUEEN_BODY_LEN` 9 mm, swept 7–10 mm (published 6.6–10 mm; one paper 9.66 mm [sec]); brood item width `BROOD_WIDTH_FRAC` 0.5 of length, swept 0.3–0.7, FREE (no measurement found).
 
 Also noted, not separate decisions: the new clock gives a forager about 97 trips
 per sim-day (v1.x 0.45), so v1.x's "transport binds before supply" may reverse

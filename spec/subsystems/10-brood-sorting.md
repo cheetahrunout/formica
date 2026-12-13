@@ -149,7 +149,9 @@ a male as its stage, as in v1.9.2.
     - pupa: *L. niger* larvae spin cocoons (no naked pupae), so the pupa is a
       cocoon of `COCOON_LEN` about 4 mm, about worker length.
     A male item takes its stage's length. All are keeper-level `[C]` defaults
-    (research note 19) and are swept.
+    (research note 19) and are swept. Each item is a capsule of its length
+    and of diameter `BROOD_WIDTH_FRAC` × length (0.5, swept 0.3 to 0.7; FREE,
+    no measurement found; decided 2026-12-13, OPEN-DECISIONS D56).
 13. Length is what the item occupies of the surface it rests on (document
     16), and it is the item's outline for contact: an item is in contact
     when the gap between its outline and hers is at most `CONTACT_GAP`
@@ -269,6 +271,7 @@ temperatures (it must not differ).
 | `EGG_LEN` *(new)* | none (items were points) | 0.5 mm; swept; also trophic eggs | `[C]` (note 19) |
 | `LARVA_LEN` *(new)* | none | 1 mm at hatching to 4 mm at pupation, growth per document 09; both ends swept | `[C]` (note 19); growth form FREE |
 | `COCOON_LEN` *(new)* | none | about 4 mm (worker length); swept | `[C]` (note 19; no cocoon length found) |
+| `BROOD_WIDTH_FRAC` *(new)* | none | 0.5 of item length, swept 0.3 to 0.7; each item is a capsule of that length and diameter | FREE (no measurement found; OPEN-DECISIONS D56) |
 
 **Plausibility on the new basis.** The egg carry, 3.5 mm mean (1.2 to 5.8 mm),
 is about one body length: an egg is often set down still within her reach

@@ -128,17 +128,13 @@ that resolution.
    5 mm), centred at `ENTRANCE_POS`, the arena centre (decided 2026-12-13,
    OPEN-DECISIONS D2 and X28). It is tunnel-sized, not a
    funnel: the nearest measured proxy is gallery width, 1.5 to 5 mm
-   (research note 19). Because the shaft below is wider (`FOUND_SHAFT_D`),
-   the top `ENTRANCE_NECK_LEN` of the shaft, the neck, is a vertical
-   cylinder of diameter `ENTRANCE_W`; its length is FREE and not decided
-   (open question 8). The built hole has the declared diameter to within
-   `GEOM_RES`; this is checked when the world is built. Whether it would pass
-   the queen is recorded with the run but not enforced, because she starts in
-   the chamber and never uses it in the model: at 3 mm it passes her with a
-   gaster allowance up to 0.5 mm; at 2 mm it is just wider than her measured
-   mesosoma height (about 1.80 mm) and estimated width (about 1.9 mm) and
-   equals `2 * QUEEN_BODY_R`, so it passes her only with no gaster allowance
-   (our arithmetic, step 6).
+   (research note 19). It is simply the top of the founding shaft, which is
+   one tube of the same diameter all the way down: there is no neck
+   (decided 2026-12-13, OPEN-DECISIONS D55). The founding queen digs her own
+   tunnel, plugs its entrance and digs a small chamber at the bottom `[sec]`
+   (note 19), so the shaft is as wide as she needs and no wider. The built
+   hole has the declared diameter to within `GEOM_RES`; this is checked when
+   the world is built, together with the queen check of step 6.
 5a. **Extra entrances may emerge** (decided 2026-12-13, OPEN-DECISIONS D2
    and X28; research note 19: *L. neoniger* opens more entrances as it
    forages `[sec]`, another species). An entrance is any opening in the soil
@@ -156,17 +152,20 @@ that resolution.
      `FOUND_DEPTH` (25 mm) below the surface level, directly under the
      entrance. Volume about 800 mm3;
    - a shaft: a vertical cylinder from the soil surface to the top of the
-     chamber, 22 mm long; diameter `FOUND_SHAFT_D` (4 mm) below the neck and
-     `ENTRANCE_W` in the neck (step 5). Volume about 280 mm3 with no neck,
-     less with one;
+     chamber, 22 mm long, of diameter `FOUND_SHAFT_D` = `ENTRANCE_W`
+     (3 mm, swept 2.5 to 5 mm; D55). Volume about 155 mm3 at 3 mm (our
+     arithmetic);
    - **the shaft and chamber must pass the queen** (OPEN-DECISIONS D3,
      research note 19). When the world is built, `FOUND_SHAFT_D` and
      `FOUND_CHAMBER_H` are each checked to be at least
      `2 * (QUEEN_BODY_R + QUEEN_GASTER_ALLOW)` and at least `QUEEN_HEAD_W`
-     (1.62 mm); a world that fails does not run. At the defaults the 4 mm
-     shaft passes a 1.0 mm body radius with a gaster allowance up to 1.0 mm,
-     and the 6 mm chamber up to 2.0 mm (our arithmetic);
-   - total about 1,080 mm3 (1.1 cm3). All dimensions are `[FREE]`; see
+     (1.62 mm); a world that fails does not run. At the defaults the 3 mm
+     shaft passes a 1.0 mm body radius with a gaster allowance up to 0.5 mm,
+     and the 6 mm chamber up to 2.0 mm (our arithmetic); so
+     `QUEEN_GASTER_ALLOW` is swept up to 0.5 mm at the 3 mm default, and the
+     2.5 mm end of the `ENTRANCE_W` sweep admits an allowance of 0.25 mm at
+     most;
+   - total about 955 mm3 (about 1.0 cm3). All dimensions are `[FREE]`; see
      *Evidence* for the ranges they were chosen inside.
    - Whether the shaft is open or plugged is `FOUND_PLUG_LEN`. Default 0
      (open, as v1.9.2), because the first workers must leave to forage
@@ -340,15 +339,15 @@ Nothing at colony level. What must hold on every run:
 | `CAP_THICKNESS` (`SLAB_H`) | 3 cells (7.5 mm) | removed: no cap (OPEN-DECISIONS X28) | | |
 | `AIR_HEIGHT` *(new)* | none; 2D plane | 320 | mm | FREE; must exceed `SKY_HEIGHT` (document 18) and any mound |
 | `NEST_THICKNESS` *(new)* | none (cross-section) | 2,560 (full); slab 5, swept 3 to 10 | mm | configuration; slab value FREE |
-| `ENTRANCE_W` | 4 cells declared (10 mm), 5 built (12.5 mm) (`:604-606`) | 3, swept 2 to 5 (v1.x sweep 1 to 8 cells) | mm, diameter | FREE; decided (owner, OPEN-DECISIONS D2); tunnel-sized (note 19) |
-| `ENTRANCE_NECK_LEN` *(new)* | none (v1.9.2's seam, 7.5 mm deep, is as wide as its shaft) | not set; open question 8 | mm, from the surface down | FREE |
+| `ENTRANCE_W` | 4 cells declared (10 mm), 5 built (12.5 mm) (`:604-606`) | 3, swept 2.5 to 5 (D55; v1.x sweep 1 to 8 cells) | mm, diameter | FREE; decided (owner, OPEN-DECISIONS D2); tunnel-sized (note 19) |
+| `ENTRANCE_NECK_LEN` | none | retired: no neck (D55) | | |
 | `ENTRANCE_POS` *(new)* | middle of the outworld's lower edge | arena centre | position | FREE; decided (owner, OPEN-DECISIONS D2) |
 | `FOUND_DEPTH` (`LITERAL_founding_chamber_depth`) | 10 cells (25 mm) (`:576`) | 25 | mm, surface level to chamber centre | FREE; fixes the founding-chamber temperature offset (document 02) |
 | `FOUND_CHAMBER_D`, `FOUND_CHAMBER_H` *(new; replace `LITERAL_founding_chamber_semi_axes`)* | semi-axes 7 by 6 cells (35 by 30 mm across), 127 cells (`:608-611`) | 16, 6 (about 800 mm3) | mm | FREE, inside note-11 ranges |
-| `FOUND_SHAFT_D` *(new)* | 5 cells (12.5 mm), the seam width (`:613-614`) | 4 | mm | FREE; must pass the queen, checked at build (step 6) |
+| `FOUND_SHAFT_D` *(new)* | 5 cells (12.5 mm), the seam width (`:613-614`) | = `ENTRANCE_W`, 3 (swept 2.5 to 5) | mm | FREE; one tube, no neck (D55); must pass the queen, checked at build |
 | `QUEEN_HEAD_W` *(new)* | none | 1.62 | mm | E (Seifert 1992, note 19) |
 | `QUEEN_BODY_R` *(new)* | none | about 1.0 | mm, radius of her capsule without gaster | E-derived: half of mesosoma height 1.80 mm `[E]` and width about 1.9 mm (estimate) (note 19) |
-| `QUEEN_GASTER_ALLOW` *(new)* | none | to be set; swept | mm added to `QUEEN_BODY_R` | FREE (gaster unmeasured, note 19) |
+| `QUEEN_GASTER_ALLOW` *(new)* | none | swept 0 to 0.5 at the 3 mm shaft | mm added to `QUEEN_BODY_R` | FREE (gaster unmeasured, note 19); bounded by the shaft check |
 | `FOUND_PLUG_LEN` *(new)* | 0 (open) | 0 (open); plugged variant to be set | mm of loose spoil at the top of the shaft | FREE; open question 2 |
 | `MAX_ANTS`, `MAX_BROOD` | 6000, 4000 (`:231`) | a configured limit that ends the run | count | implementation |
 | `CHUNK` | none | owned by the voxel-engine study | implementation | not a model parameter |
@@ -454,7 +453,7 @@ diagnostic for every other document: same rules, a v1.x-like cross-section
    wall ants can climb. Decided with document 16; a climbable wall needs a
    barrier, which keepers provide with Fluon `[C]` (knowledge base 12).
 4. **Entrance position and size.** Decided 2026-12-13 (OPEN-DECISIONS D2):
-   arena centre, `ENTRANCE_W` 3 mm swept 2 to 5 mm; extra entrances may
+   arena centre, `ENTRANCE_W` 3 mm swept 2.5 to 5 mm (D55); extra entrances may
    emerge and are counted, never prevented (steps 5, 5a).
 5. **Soil depth.** Decided 2026-12-13 (OPEN-DECISIONS D4): 1 m, with floor and
    side contact logged (step 18).
@@ -466,10 +465,6 @@ diagnostic for every other document: same rules, a v1.x-like cross-section
    thermal thickness to model (the soil wave measures depth from the surface
    level, document 02) and extra entrances can form wherever digging breaks
    through (step 5a).
-8. **Entrance neck.** With no cap, the 3 mm founding entrance (D2) is the
-   top of a 4 mm founding shaft, so the shaft must narrow to `ENTRANCE_W`
-   somewhere. Its length `ENTRANCE_NECK_LEN` is FREE and not set: options
-   (a) 7.5 mm, the depth of v1.9.2's seam; (b) the whole shaft at
-   `ENTRANCE_W`, which at a 3 mm default passes the queen only with a gaster
-   allowance up to 0.5 mm (step 5); (c) a short neck swept against the
-   resolution study. Raised by this revision; not in OPEN-DECISIONS.
+8. **Entrance neck.** Decided 2026-12-13 (OPEN-DECISIONS D55): no neck; the
+   founding shaft is one tube of diameter `ENTRANCE_W` (3 mm, swept 2.5 to
+   5 mm); `ENTRANCE_NECK_LEN` is retired.

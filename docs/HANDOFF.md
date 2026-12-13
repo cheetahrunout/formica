@@ -7,7 +7,7 @@
 > is written. The 13 before-phase-1 decisions are taken and written into the
 > specs and plan (`spec/OPEN-DECISIONS.md`, *Decided*); eight new items were
 > raised while doing so (X27–X30, D51–D54), four of them before phase 1. Next:
-> X27, X28, X29 and D53 are decided and written in; D55 (entrance neck) and D56 (body dimensions) are open before phase 1; `spec/targets.md`; revise the plan
+> X27, X28, X29 and D53 are decided and written in; D55 (entrance neck) and D56 (body dimensions) are decided too, so nothing is open before phase 1; `spec/targets.md`; revise the plan
 > from the voxel study; convert `spec/parameters.toml`; close phase 0. The rest of this document is the
 > handoff as written in the cloud session.
 

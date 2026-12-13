@@ -51,8 +51,11 @@ voxel; all lengths are millimetres.
    (step 17).
    The queen's capsule radius is `QUEEN_BODY_R` plus `QUEEN_GASTER_ALLOW`
    (document 01, from research note 19; decided 2026-12-13, OPEN-DECISIONS
-   D3). Her capsule length is not set by any note (knowledge base 8 to
-   11 mm `[?]`); open question 6.
+   D3). Her capsule length is `QUEEN_BODY_LEN` 9 mm, swept 7 to 10 mm
+   (published range 6.6 to 10 mm, one paper 9.66 mm `[sec]`; head plus
+   mesosoma measure 4.4 mm `[E]`; note 19; decided 2026-12-13, OPEN-DECISIONS
+   D56). A worker's `BODY_R` is 0.47 mm, half the measured worker head width
+   of 0.93 mm (Seifert 1992; our arithmetic; D56).
 4. She fits where her capsule fits. A gap narrower than `2 * BODY_R` is
    impassable; she deflects as from a wall.
 4a. **Brood items are bodies of declared size.** Each egg, larva and cocoon
@@ -60,9 +63,9 @@ voxel; all lengths are millimetres.
    `COCOON_LEN` (decided 2026-12-13, OPEN-DECISIONS D9; document 10 owns the
    values and the shape). The enclosure test and resting on surfaces use
    that size, not a point, and contact (step 17) is measured to the item's
-   outline. Document 10 declares only a length so far; until it declares a
-   width, a brood item's outline is a segment of its length lying on the
-   surface (zero width; open question 7).
+   outline. Its width is `BROOD_WIDTH_FRAC` × its length (0.5, swept 0.3 to
+   0.7; FREE, no measurement found; document 10; D56): a capsule of that
+   length and diameter lying on the surface.
 4b. **Food items have an extent.** An aphid patch, a carcass, a carried
    piece and a meal each have an outline, their extent on the surface,
    declared by the document that owns them (document 15: patch disc 10 mm
@@ -126,8 +129,8 @@ voxel; all lengths are millimetres.
     Contact sensing returns the ants and items in contact with her, by id.
     **Worker to worker** (our arithmetic): two 4 mm workers touch tip to tip
     at 4 mm centre to centre, so they are in contact up to about 5 mm end
-    to end; side by side, up to `2 * BODY_R + CONTACT_GAP`, about 2 mm at a
-    body radius of about 0.5 mm (`BODY_R` is not yet set). `CONTACT_R`
+    to end; side by side, up to `2 * BODY_R + CONTACT_GAP`, about 1.9 mm at
+    `BODY_R` 0.47 mm (D56). `CONTACT_R`
     ≈ 4 mm, worker–worker, derived from `CONTACT_GAP`, inside that 2 to
     5 mm range and consistent with D5's intent, is kept only where a
     document quotes one worker–worker distance (area arithmetic, comparison
@@ -202,7 +205,9 @@ From `research/16-movement-in-3d.md`, with how each source was accessed.
 | `BODY_LEN` *(new)* | none | 4 | mm | E, approximate |
 | `QUEEN_BODY_R`, `QUEEN_GASTER_ALLOW` | none | see document 01 | mm | E (note 19) plus FREE |
 | `EGG_LEN`, `LARVA_LEN`, `COCOON_LEN` | none (points) | owned by document 10 (0.5; 1 to 4 with growth; about 4) | mm | C (note 19), swept |
-| `BODY_R` *(new)* | none | to be set from worker width | mm | FREE until sourced |
+| `BODY_R` *(new)* | none | 0.47 (half the worker head width 0.93 mm, Seifert 1992; D56) | mm | E-derived |
+| `QUEEN_BODY_LEN` *(new)* | none | 9, swept 7 to 10 (published 6.6 to 10; D56) | mm | sec, swept |
+| `BROOD_WIDTH_FRAC` | none | owned by document 10 (0.5, swept 0.3 to 0.7) | ratio | FREE |
 | `SPEED` | 44 px/s | 22 | mm per motion-second | FREE |
 | `TURN` | 3.4 per second | 3.4 | radians per motion-second, activity-scaled | FREE |
 | `WANDER` | 2.3 | tick-independent form | heading diffusion | FREE |
@@ -278,12 +283,8 @@ Not an emergence claim, so no rule variant beyond the slope variant in step
    Contact: decided 2026-12-13 (OPEN-DECISIONS X27): a gap between outlines
    of at most `CONTACT_GAP` (step 17). Open sky: decided 2026-12-13
    (OPEN-DECISIONS D53): the hemisphere about world up (step 20).
-6. **The queen's capsule length.** X27 makes contact with her depend on her
-   outline, but no note gives her length (knowledge base 8 to 11 mm `[?]`;
-   mesosoma 3.01 mm `[E]`, note 19). A declared FREE value, swept, is
-   needed before phase 1's contact query; not decided here.
-7. **Brood item width.** Document 10 declares lengths only; contact and
-   enclosure need a width (or a declared shape). Until document 10 sets
-   one, step 4a's zero-width segment holds; a larva or cocoon of 4 mm is
-   then touched up to about `CONTACT_GAP` plus a worker's radius from its
-   axis.
+6. **The queen's capsule length.** Decided 2026-12-13 (OPEN-DECISIONS D56):
+   `QUEEN_BODY_LEN` 9 mm, swept 7 to 10 mm.
+7. **Brood item width.** Decided 2026-12-13 (OPEN-DECISIONS D56): width is
+   `BROOD_WIDTH_FRAC` 0.5 of length, swept 0.3 to 0.7, owned by document
+   10; worker `BODY_R` 0.47 mm.

@@ -29,7 +29,7 @@ Practical implication: a queen caught on a forest edge may not be *L. niger*. Re
 | Caste | Length | Notes |
 |---|---|---|
 | Worker | 3–5 mm | Monomorphic; dark brown to black, matte, fine silvery pubescence; single petiole node; no spines; no sting (sprays formic acid from acidopore) |
-| Queen | 8–11 mm (some sources 7–9) **[?]** | Stout gaster, wing scars after dealation, same colouration |
+| Queen | 8–11 mm (some sources 7–9) **[?]**; published measurements 6.6–10 mm, one paper 9.66 mm **[?]** | Stout gaster, wing scars after dealation, same colouration |
 | Male | 3.5–5 mm | Slender, small head, large eyes, wasp-like; dies shortly after mating |
 
 **Measured head and mesosoma (Seifert 1992, µm, mean ± SD, n)** **[E]**

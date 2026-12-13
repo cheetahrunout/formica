@@ -87,7 +87,10 @@ These are the choices that would force a rewrite if made late.
   floor or the sides of the soil block is logged, not prevented (OPEN-DECISIONS
   D4).
 - **One founding entrance at the arena centre, tunnel-sized:** `ENTRANCE_W`
-  3 mm, swept 2–5 mm (research note 19; OPEN-DECISIONS D2). Extra entrances
+  3 mm, swept 2.5–5 mm (research note 19; OPEN-DECISIONS D2). It is the top
+  of the founding shaft, one tube of the same width with no neck (D55).
+  Body sizes: worker radius 0.47 mm, queen 9 mm long, brood width half its
+  length (D56). Extra entrances
   may emerge where digging breaks through to the surface: they are kept and
   counted (log column `entrances`), never prevented.
 - **Materials:** air, soil (diggable), loose spoil, glass (undiggable,
@@ -696,7 +699,7 @@ Taken before phase 1; full entries, evidence and arithmetic in
   closures logged; invariant replaced (sections 3.3, 9).
 - **X9** Damped soil wave on by default in v2.0; `soil_wave = off` arm for
   comparisons with v1.9.2 (section 3.4).
-- **D2** Entrance at the arena centre, `ENTRANCE_W` 3 mm (2–5 swept); extra
+- **D2** Entrance at the arena centre, `ENTRANCE_W` 3 mm (2.5–5 swept after D55); extra
   entrances may emerge and are counted (section 3.1; research note 19).
 - **D3** Queen size from Seifert 1992 (research note 19).
 - **D4** 1 m of soil, floor and side contact logged (section 3.1).

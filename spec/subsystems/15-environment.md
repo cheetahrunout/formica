@@ -414,7 +414,7 @@ Not in `lessons.md`: `declared_parameter_is_read` (`PREY_UNIT`,
    density once one exists (research note 06 has none; research note 01
    found no *L. niger* foraging range in metres). Decided with the reference ensemble.
 2. Decided 2026-12-13 (OPEN-DECISIONS D2): the founding entrance is at the
-   arena centre, tunnel-sized (`ENTRANCE_W` 3 mm, swept 2 to 5 mm); extra
+   arena centre, tunnel-sized (`ENTRANCE_W` 3 mm, swept 2.5 to 5 mm; D55); extra
    entrances may emerge and are counted. Food sites are drawn from the
    founding entrance, a fixed point of the world, since the environment reads
    nothing about the colony.
