@@ -1,6 +1,6 @@
 # *Lasius niger* — Base Knowledge Reference
 
-Version 1.0 · Compiled 28 Aug 2026
+Version 1.1 · Compiled 28 Aug 2026 · Updated 13 Dec 2026 (morphometry, brood size, nest entrances, in-nest navigation, soil transport and closures; full notes in `spec/research/02`, `18`, `19`)
 Scope: biology, ecology, behaviour, and captive husbandry of the black garden ant, assembled as a foundation for building a keeping/observation framework.
 
 Confidence markers used throughout:
@@ -32,6 +32,15 @@ Practical implication: a queen caught on a forest edge may not be *L. niger*. Re
 | Queen | 8–11 mm (some sources 7–9) **[?]** | Stout gaster, wing scars after dealation, same colouration |
 | Male | 3.5–5 mm | Slender, small head, large eyes, wasp-like; dies shortly after mating |
 
+**Measured head and mesosoma (Seifert 1992, µm, mean ± SD, n)** **[E]**
+
+| Caste | Head length | Head width | Mesosoma length | Mesosoma height |
+|---|---|---|---|---|
+| Queen | 1430 ± 41 (37) | 1617 ± 50 (37) | 3011 ± 116 (122) | ≈ 1800 (0.598 × length, 122) |
+| Worker | 981 ± 73 (206) | ≈ 930 (HL/HW 1.059, 153) | — | — |
+
+The queen's mesosoma is "very high" for the subgenus. Her mesosoma *width* is not given for *L. niger*; about 1.9 mm is an estimate borrowed from another species' width/length ratio, and her gaster (which swells with egg production) is unmeasured. So the narrowest passage a queen can use is roughly 2 mm. AntWiki's queen head-width range of 1.54–1.82 mm agrees. Values in ≈ are arithmetic from the printed ratios. (Read from the OCR text of the scanned monograph; the printed "AL"/"AH" are read as Seifert's ML/MH.)
+
 Nanitics (first-generation workers) are noticeably smaller — roughly ⅓ to ½ the size of later workers — because the founding queen has finite reserves. Worker size increases across successive cohorts as colony nutrition improves. **[E]**
 
 Callows (freshly eclosed workers) are pale white and darken to black over roughly an hour. Useful as a visual marker for dating new eclosions.
@@ -43,7 +52,9 @@ Callows (freshly eclosed workers) are pale white and darken to black over roughl
 - Native and dominant across the Palaearctic: most of Europe, into Asia. Introduced/present in parts of North America, South America, Australasia. **[E]**
 - One of the most abundant ants in Europe; a strong "cultural follower" — thrives in gardens, lawns, pavement cracks, urban waste ground.
 - Nests in soil, under stones and slabs, in lawns (producing the classic crater mounds), occasionally in wall cavities and under paving.
-- Nest depth reported to ~2 m in mature colonies. **[C]**
+- Nest depth reported to ~2 m in mature colonies. **[C]** Sourced depths are much shallower: young *L. niger* nests reach 14–19 cm; *L. neoniger* nests sit mostly in the top 0.3 m with a few galleries to ~0.7 m. **[E]**
+- **Mounds**: field mounds near Kyiv average ~34–35 cm across and ~23–24 cm high; another study gives 10–47 cm (median 19 cm). Densities above 30 nests per 100 m², up to 108. *L. niger* forms nest complexes with low aggression between nests. **[?]** (search summaries)
+- **Entrances**: no *L. niger* entrance diameter or count has been measured. Galleries are round tubes 1.5–5 mm across (*L. neoniger*), tunnels 1.7–3.7 mm (*Lasius*), so an entrance is tunnel-sized. *L. neoniger* colonies have many entrances spread over the foraging area, ~38 cm apart, and add more as foraging grows. **[?]** for *L. niger*
 - Tolerates a wide thermal and moisture range; this generalism is exactly why it is the standard beginner species.
 
 ---
@@ -86,6 +97,8 @@ Note on the size numbers: sources disagree substantially. The ~5,500 mean is the
 ## 6. Brood development
 
 Four stages: egg → larva (3 moults) → pupa (spins a cocoon — *L. niger* has cocooned, not naked, pupae) → adult. Eggs are tiny, white, kidney-shaped, with a sticky surface so they can be carried in clumps. **[E]**
+
+**Sizes**: eggs about 0.5 mm (≈ 0.0005 g); larvae grow from about 1 mm to about 4 mm over the three moults. **[C]** No measured cocoon length was found; roughly worker length is a working assumption.
 
 ### Reported development times (variable by source and temperature)
 
@@ -132,8 +145,20 @@ This is one of the best-studied ants in the world for collective behaviour — a
 - **Route memory**: experienced foragers achieve ~95% correct choices at a single bifurcation and will prioritise private memory over pheromone when confident. Errors increase on routes requiring alternating turns vs repeating turns. **[E]**
 - **Home-range marking** (passively deposited cuticular hydrocarbons) amplifies pheromone recruitment independently of trail pheromone. **[E]**
 - **Task-related response differences**: scouts respond least to area marking and trail pheromone, recruits most, patrollers intermediate. **[E]** (Note: a separate study found trail-*following* fidelity itself is robust and unmodulated by distance, direction, or recent food experience — the modulation is in deposition and motivation, not in following accuracy. **[E]**)
+- **Inside the nest (dark)**: nest walls carry the workers' own cuticular hydrocarbons at 4–5× the outside amount (71.0 vs 15.6 ng at the entrance and 17.1 ng in the arena), deposited passively and not colony-specific; marked ground speeds aggregation and is preferred as a resting site. **[E]** How a *L. niger* worker reaches a particular place inside the nest has not been studied. In *Camponotus fellah* (other genus), ants navigating the dark nest use no long-range cue except gravity: a memory of several target places sets their general direction, and non-volatile surface hydrocarbons read by touch at corridor entrances decide which way they enter (only ~5% entered unmarked corridors). There were no diffusing chemical beacons and no simple path integration; chambers carry task-specific chemical signatures. **[E] for *C. fellah*; untested in *Lasius***
 - Bidirectional trail traffic is temporally organised to avoid jamming; polydomous colonies use trunk trails to exchange food and brood between nests. **[E]**
 - Standard lab diet in the literature: **Bhatkar–Whitcomb diet** plus 1 M sucrose, ad libitum water. Lab colonies are often queenless fragments of 500–1000 workers in Fluon-coated boxes over plaster of Paris.
+
+---
+
+## 8a. Digging, soil transport and closed passages
+
+- **Dropping a load**: individual *L. niger* workers (measured for nest *building*) drop a carried pellet at a constant chance of 0.025 per second (≈ 40 s average carry), plus 0.11 per second for each pellet they touch; they pick up at 0.029 per second per pellet. Deposits are steered by a building pheromone lasting ~800–1,200 s. There is no carry-time limit. **[E]** (Khuong et al. 2016; whether the same rates apply underground is untested)
+- **Relays and backfill**: in other genera excavated soil moves in relays and is dropped and re-picked many times inside the nest; 2.5% (*Pogonomyrmex*) to 17% (*Trachymyrmex*) of excavated sand stays underground as backfill. *L. niger* in formicaria moves material "in both vertical directions". **[E]** (other genera) / **[?]** (*L. niger*)
+- **Spoil outside**: ants drop where the ground turns from rising to falling, which builds a ring or crescent set back from the entrance (*Pheidole*). **[E]** other genus
+- **Closed passages are dug out**: returning foragers pull a plug out of a blocked entrance at once; *Camponotus fellah* re-digs a collapsed nest until the lost volume is restored; *Aphaenogaster* re-excavates after rain. **[?]** (search summaries, other genera)
+- **Closures are also deliberate**: the founding *L. niger* queen seals her chamber and the first workers open it; *Temnothorax* builds walls at nest entrances. **[C]** / other genus
+- **Clogs**: at a crowded digging face, fire ants turn back without a load rather than force through. **[E]** other genus
 
 ---
 
@@ -277,8 +302,12 @@ egg→worker interval at recorded temperature, growth rate (workers/week), prote
 5. **Humidity targets** — hobby figures are unstandardised and probably not comparable.
 6. **Development-time tables** — none of the widely circulated ones state their temperature, and population-of-origin effects are substantial.
 7. **Species identity in the hobby** — an unknown fraction of "*L. niger*" in captivity is *L. platythorax* or another *niger*-group species.
+8. **Nest entrances** — diameter and number for *L. niger*, and whether colonies add entrances as *L. neoniger* does.
+9. **In-nest navigation** — whether *L. niger* nests carry chamber-specific chemical marks like *Camponotus fellah*, and how workers reach a target in the dark.
+10. **Soil transport underground** — whether the measured building drop rates apply to excavated soil, and what triggers digging at an obstruction.
+11. **Queen width and brood dimensions** — mesosoma width, gaster size, cocoon length.
 
-Any framework should treat these seven as parameters to be measured locally rather than constants to be looked up.
+Any framework should treat these as parameters to be measured locally rather than constants to be looked up.
 
 ---
 
@@ -298,4 +327,12 @@ Any framework should treat these seven as parameters to be measured locally rath
 - *Animal Behaviour* 2011 — aphid discrimination by cuticular hydrocarbons
 - *Current Biology* 2025 — chemically induced queen-matricide by socially parasitic *Lasius* queens
 - Stradling 1970; Brian 1977; Beckers et al. 1989 — colony size and foraging strategy
+- Seifert 1992, *Abh. Ber. Naturkundemus. Görlitz* 66(5) — *L. niger* queen and worker morphometry (species account 6.19)
+- Lenoir et al. 2009, *J. Chem. Ecol.* 35:913–921 — hydrocarbons from cuticle to nest walls and home range
+- Heyman, Vilk & Feinerman 2019, *iScience* 14:264–276 — navigation inside the dark nest (*Camponotus fellah*); Heyman et al. 2017, *Nat. Commun.* 8:15414 — chamber chemical road-signs
+- Khuong et al. 2016, *PNAS* 113:1303–1308 — *L. niger* pick-up and drop rates, building pheromone
+- Pielström & Roces 2013, *PLoS ONE* — soil transport relays (leaf-cutting ants); Tschinkel, Rink & Kwapich 2015 and Tschinkel & Seal 2016, *PLoS ONE* — sand redeposited below ground
+- Tofilski & Ratnieks 2008, *Insectes Sociaux* 55:37–42 — spoil-pile slope rule (*Pheidole*)
+- Wang et al. 1995, *Geoderma* 66:259–272 — *L. neoniger* nest structure; *Oecologia* 1986 — *L. neoniger* entrance dispersion
+- Full notes with links and access levels: `spec/research/02`, `18`, `19`
 - Hobby care sheets (treated as **[C]**, not **[E]**): AntKeepers, AntsDavey, Canada Ant Colony, AntonTOP, BRUMA Ants, AntHaven, Ant Keeping Australia, AntScout, Formiculture (Serafine's ant health guide)
