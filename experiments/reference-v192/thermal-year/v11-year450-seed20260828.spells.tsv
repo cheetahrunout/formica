@@ -1,0 +1,6 @@
+# build=v11 year=450 seed=20260828 days=1500 queenAlive=true endDay=1500.0 ants=466
+build	year	spell	onDay	onAmb	onPhase	offDay	offAmb	spellLen	prevOffToOn	onToOn
+v11	450	1	126.0	11.39	0.3356	278.0	11.83	153		
+v11	450	2	591.0	9.88	0.3689	710.0	9.98	120	313.0	465.0
+v11	450	3	1042.0	9.79	0.3711	1161.0	10.07	120	332.0	451.0
+v11	450	4	1490.0	9.98	0.3667	1500.0	9.11	11	329.0	448.0

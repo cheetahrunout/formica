@@ -1,0 +1,6 @@
+# build=current year=365 seed=104 days=1500 queenAlive=true endDay=1500.0 ants=502
+build	year	spell	onDay	onAmb	onPhase	offDay	offAmb	spellLen	prevOffToOn	onToOn
+current	365	1	81.0	13.74	0.2904	221.0	11.86	141		
+current	365	2	417.0	18.19	0.2110	586.0	11.86	170	196.0	336.0
+current	365	3	782.0	18.19	0.2110	951.0	11.86	170	196.0	365.0
+current	365	4	1147.0	18.19	0.2110	1316.0	11.86	170	196.0	365.0
