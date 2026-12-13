@@ -170,8 +170,9 @@ outside `thermNow`:
 - Diapause temperature 5 to 10 C, tolerable to 15 `[?]`; above 15 C the colony
   does not properly enter diapause `[?]` (knowledge base 12). The 7 C winter
   minimum sits inside that.
-- Ramp guidance 0.2 to 0.3 C/day down and 1 to 2 C/day up `[C]` (knowledge
-  base 13). The sinusoid's maximum slope is 0.155 C/day, gentler than both.
+- Ramp guidance 0.2 to 0.3 C/day down and 1 to 2 C/day up (knowledge base 13;
+  classed `[C]` in Field Manual 5.2). The sinusoid's maximum slope is
+  0.155 C/day, gentler than both.
 - Development rate roughly linear in temperature between the lower threshold
   and about 27 C; LTT and SET fitted by Kipyatkov and Lopatina 2004 `[E]`
   (knowledge base 6).

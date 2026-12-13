@@ -72,9 +72,10 @@ engineering risk in the plan, so it is prototyped before anything depends on it.
     so that the diffusion it produces is independent of tick length.
 
 ### Sensing geometry
-14. Antennal samples are taken at two points ahead of her, `SENS_D` along the
-    surface at plus and minus `SENS_A` from her heading, following the surface
-    over edges. Fields are read from the patches under those points.
+14. Antennal samples are taken at three points ahead of her, `SENS_D` along
+    the surface: straight ahead and at plus and minus `SENS_A` from her
+    heading, following the surface over edges. Fields are read from the patches
+    under those points. (v1.9.2 uses three; see document 04.)
 15. Contact sensing returns the ants and items on patches within contact range
     measured along the surface or straight across an open gap of at most one
     voxel, so two ants on opposite walls of a 1 cm gallery are in contact.

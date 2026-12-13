@@ -174,7 +174,8 @@ Both fields live on surfaces: one value per walkable face of a solid voxel
 ## Evidence
 All from knowledge base section 8 unless stated.
 
-- Trail pheromone is laid from the hindgut; *L. niger* is a mass recruiter `[E]`.
+- *L. niger* is a mass recruiter `[E]` (knowledge base 4). The trail is laid
+  from the hindgut (stated without a class).
 - Up to 22 times more pheromone within 10 cm of the food than near the nest
   `[E]`. `TRAIL_FOOD_BOOST` is that figure; the exponential shape and its 6.8 cm
   scale are `[FREE]`.

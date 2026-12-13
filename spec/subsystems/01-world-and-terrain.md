@@ -175,10 +175,11 @@ Nothing at colony level. What must hold on every run:
 ## Evidence
 - Nest depth to about 2 m in mature colonies `[C]` (knowledge base 3;
   `:213-214`). The 240-voxel soil column follows from it.
-- Nests in soil under stones and paving, entering at the edge `[E]` for the
-  habitat (knowledge base 3); the specific claim that "nothing excavates the cap
-  itself" is the source's (`:602-603`) and is `[unverified]`.
-- Crater mounds in lawns `[E]` (knowledge base 3; Field Manual 5.1).
+- Nests in soil, under stones, slabs and paving (knowledge base 3, stated
+  without a class). That the nest is entered at the slab's edge and "nothing
+  excavates the cap itself" is the source's (`:602-603`). Both `[unverified]`.
+- Crater mounds in lawns `[E]` (Field Manual 5.1; knowledge base 3 states it
+  without a class).
 - Fully claustral founding, queen sealed in `[E]` (knowledge base 7).
 - About 1 cm per cell is the v1.x scale statement (`:213`), not a measurement
   `[FREE]`.
