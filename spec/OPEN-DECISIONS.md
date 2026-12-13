@@ -20,8 +20,8 @@ to the owner.
 
 ## Index by deadline
 
-**Before phase 1** — X6, X9, X10, X11, X17; D2, D3, D4, D5 (the definition),
-D7, D8, D9, D11.
+**Before phase 1** — all decided on 2026-12-13; see *Decided* below.
+(X6, X9, X10, X11, X17; D2, D3, D4, D5 (the definition), D7, D8, D9, D11.)
 
 **Before phase 3** — X1–X5, X7, X8, X12–X16, X18, X19; D1, D5 (the rates), D6,
 D10, D12–D14, D16–D21, D23, D27–D30, D32–D34, D36, D37, D39, D41, D42, D44,
@@ -30,6 +30,38 @@ D45.
 **Can wait** — X20–X26; D15, D22, D24, D25, D26, D35, D38, D40, D43, D46–D49.
 
 **Answered in this pass** — D31.
+
+---
+
+## Decided
+
+Taken on 2026-12-13, all before phase 1. "Owner" means put to the owner as a
+question; research notes cited were written to answer the owner's follow-up
+questions.
+
+| Item | Decision | By |
+|---|---|---|
+| D5 Contact radius | one `CONTACT_R`, about 4 mm centre to centre; rates re-derived | owner |
+| D7 Pellets vs clock | more motion-time per sim-day | owner |
+| X11 Open sky | hemisphere open-sky sense | owner |
+| X17 In-nest navigation | memory of a few places plus contact marks at junctions, gravity for up/down | owner, after note 02 addendum |
+| Load drop (X6) | measured *L. niger* drop hazard, no timeout; slope-crest rule outside | owner, after note 18 |
+| X6 / D8 Closures | allowed; ants dig through; no clearance guard; closures logged | owner, after note 18 |
+| X9 Soil wave | on by default in v2.0 | owner |
+| D2 Entrance | arena centre, about 3 mm (2–5 swept); extra entrances may emerge | owner, after note 19 |
+| D3 Queen size | from Seifert 1992 (note 19) | owner chose research |
+| D4 Soil depth | 1 m, floor contact logged | owner |
+| D9 Brood size | declared per stage, [C] defaults, swept | owner |
+| X10 Function name | `activity` | main session |
+| D11 Mark strip | 2.5 mm default, body width swept | main session |
+
+**Spec and plan changes these require (not yet made):** spec 17 and 03 —
+replace the haul timeout with the drop hazard and add obstruction digging;
+spec 08 — drop the body-clearance check (D8) and the settling exemption
+wording (X6); plan §9 — the new invariant; spec 01 — entrance and queen
+dimensions; spec 02 and plan §3.4 — soil wave on by default; specs 16, 07, 08
+— `activity`; spec 18 and 06 — in-nest navigation; plan §3.3/§3.8 and the voxel
+study — the time-compression factor (D7).
 
 ---
 
@@ -123,6 +155,7 @@ D45.
   "reachable through open space or loose spoil".
 - **Recommended:** (b).
 - **Decide:** before phase 1.
+- **Decided, 2026-12-13:** spoil drops and settling are not tested, and closures are allowed: a passage closed by spoil, fill or collapse is dug through by ants whose way it blocks (owner, after research note 18). The plan §9 invariant becomes: no ant or item ever inside solid, and closures are logged with their duration. Drops follow the measured *L. niger* hazard, not a timeout (see the load-drop decision in the table above).
 
 ### X7. Dig at recessed or projecting faces?
 - **Kind:** contradiction — v1.x and research note 12 disagree internally.
@@ -159,6 +192,7 @@ D45.
   depth claims; (c) on by default in v2.0.
 - **Recommended:** (b) — costs little and keeps v2.0 comparable with v1.9.2.
 - **Decide:** before phase 1 (that the function exists); the switch can wait.
+- **Decided, 2026-12-13:** **on by default in v2.0** (owner). v2.0 is therefore not directly comparable with v1.9.2 on anything depth- or temperature-dependent; comparisons against the reference need a `soil_wave` off arm. Revisit D15 and D20 in that light.
 
 ### X10. Thermal function name: `activity` or `activity_rate`
 - **Kind:** contradiction.
@@ -167,6 +201,7 @@ D45.
 - **Recommended:** `activity` everywhere — one word in 16, 07 and 08. Spec 16
   was not edited in this pass, by instruction.
 - **Decide:** before phase 1.
+- **Decided, 2026-12-13:** `activity` everywhere (main session; a naming fix, not put to the owner).
 
 ### X11. Open sky is read as a sense but the plan has no such sense
 - **Kind:** contradiction.
@@ -181,6 +216,7 @@ D45.
   `entranceY` trap).
 - **Recommended:** (a).
 - **Decide:** before phase 1.
+- **Decided, 2026-12-13:** hemisphere open-sky sense (owner): an environment read of the share of the upper hemisphere clear for `SKY_HEIGHT`.
 
 ### X12. Put brood down by path length or by brood contact
 - **Kind:** contradiction.
@@ -267,6 +303,7 @@ D45.
   benefit; spec 03 recommends (a) as local search, with (d) if its fire rate
   stays near zero.
 - **Decide:** before phase 1. This is a sense the engine must provide or not.
+- **Decided, 2026-12-13:** memory plus contact marks (owner, after research note 02's addendum on Heyman et al. 2019): a coarse remembered direction to a few known places sets the approach; non-volatile, task-specific surface marks read by contact at junctions decide entry; gravity for up and down. Declared as borrowed from *Camponotus*, with memory-off and marks-off controls.
 
 ### X18. Crop-to-fat conversion: lossless or lossy
 - **Kind:** contradiction.
@@ -385,6 +422,7 @@ in `formica.html:351` and the v1.9 changelog (checked by running `buildWorld`).
   (c) centre, diameter swept 2.5–20 mm.
 - **Recommended:** (c).
 - **Decide:** before phase 1 (it fixes the world the engine builds).
+- **Decided, 2026-12-13:** entrance at the arena centre, tunnel-sized: about 3 mm, swept 2–5 mm (owner, after research note 19). Extra entrances may emerge if digging breaks through to the surface; they are kept and counted, not prevented.
 
 #### D3. Queen body size
 - **Documents:** 01, 11, 16.
@@ -394,6 +432,7 @@ in `formica.html:351` and the v1.9 changelog (checked by running `buildWorld`).
   `QUEEN_BODY_LEN` and `QUEEN_BODY_R`, with the cavity checked against them.
 - **Recommended:** (a), then (b) as the fallback.
 - **Decide:** before phase 1 (body clearance, D8).
+- **Decided, 2026-12-13:** settled by research (owner chose research first): Seifert 1992 gives *L. niger* queen head width 1.62 mm, mesosoma length 3.01 mm, mesosoma height about 1.80 mm; mesosoma width about 1.9 mm is an estimate; gaster unmeasured (note 19). `QUEEN_BODY_R` about 1 mm plus a FREE gaster allowance.
 
 #### D4. Soil depth: 1 m against the keepers' 2 m
 - **Documents:** 01; plan §3.1.
@@ -403,6 +442,7 @@ in `formica.html:351` and the v1.9 changelog (checked by running `buildWorld`).
   (b) 2 m; (c) per experiment.
 - **Recommended:** (a).
 - **Decide:** before phase 1 (world size); low risk.
+- **Decided, 2026-12-13:** 1 m of soil, with any dig that reaches the floor or sides logged (owner).
 
 ### Units, geometry and contact
 
@@ -426,6 +466,7 @@ in `formica.html:351` and the v1.9 changelog (checked by running `buildWorld`).
   rates re-derived, never copied. (d) assumes uniform density, which spec 19's
   arrestment is designed to break.
 - **Decide:** before phase 1 (the definition); before phase 3 (the rates).
+- **Decided, 2026-12-13:** one `CONTACT_R` of about 4 mm, centre to centre, for every document (owner); every v1.x rate re-swept per contact, never copied.
 
 #### D6. Substrate reach for digging
 - **Documents:** 07, 08, 16; plan §3.6 ("substrate within reach" has no
@@ -453,6 +494,7 @@ in `formica.html:351` and the v1.9 changelog (checked by running `buildWorld`).
   This changes spec 17 step 1's "one pellet".
 - **Decide:** before phase 1 — HANDOFF §6 marks it as needed before
   excavation is built, and it sets the edit size the voxel engine must serve.
+- **Decided, 2026-12-13:** **more motion-time per sim-day** (owner), not a load that stands for many pellets. Consequence to carry into the plan: run time scales with the factor chosen, on top of the voxel study's hours-per-lifetime estimate, so the factor must be set against both the dig-rate evidence and the throughput budget.
 
 #### D8. Body clearance in the fill safety test
 - **Documents:** 08, 16; plan §9.
@@ -465,6 +507,7 @@ in `formica.html:351` and the v1.9 changelog (checked by running `buildWorld`).
 - **Recommended:** (a), prototyped with spec 16's distance field, with a
   `fill_topology_only` control.
 - **Decide:** before phase 1 (cost of the edit path).
+- **Decided, 2026-12-13:** no body-clearance guard; ants dig through closures instead (owner, after research note 18; see X6).
 
 #### D9. Brood item size and the settled-density threshold
 - **Documents:** 10, 16, 09.
@@ -473,6 +516,7 @@ in `formica.html:351` and the v1.9 changelog (checked by running `buildWorld`).
 - **Options:** (a) declared per-stage radii, FREE; (b) points.
 - **Recommended:** (a), with spec 16's open question 5.
 - **Decide:** before phase 1 (what the engine stores per item).
+- **Decided, 2026-12-13:** declared size per stage (owner); keeper-level defaults from note 19 (egg 0.5 mm, larva 1 → 4 mm with growth, cocoon about worker length), marked [C] and swept.
 
 #### D10. `BROOD_SIGMA` scale in real units
 - **Documents:** 10; plan §8.
@@ -494,6 +538,7 @@ in `formica.html:351` and the v1.9 changelog (checked by running `buildWorld`).
 - **Recommended:** (a) as default, (b) swept; decided by the branch-accuracy
   target and `FIELD_RES` convergence.
 - **Decide:** before phase 1 (field storage at `FIELD_RES`).
+- **Decided, 2026-12-13:** default 2.5 mm with body width swept (main session; both arms are swept either way, so not put to the owner).
 
 ### Temperature
 

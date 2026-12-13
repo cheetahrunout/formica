@@ -72,6 +72,46 @@ For other species (labelled):
   genera that relocate brood along thermal gradients. [E] other species; [?]
   for *L. niger* values (12)(13)
 
+### Addendum, 2026-12-13: reaching a target inside the nest
+
+Added when the owner asked whether in-nest navigation is "done by pheromones".
+Source 14, read in full (PDF text):
+
+- ***Camponotus fellah*** — the one direct study of how ants reach a target
+  inside a dark nest (brood retrieval through a modular nest whose parts were
+  rotated, swapped or blocked). The authors found that underground navigation
+  "cannot rely on long-range information". [E, other genus] (14)
+- **Two-stage decision.** The ant's general direction of approach is set by
+  "self-referenced memories of multiple locations". Then, once she is close
+  enough, surface chemicals read "by direct tactile contact" decide whether she
+  enters a corridor. Entry into corridors without the tactile marking was
+  "around 5%". [E, other genus] (14)
+- **The marks are pointers, not beacons.** They are non-volatile hydrocarbons
+  on corridor surfaces "at decision points away from the target"; corridors to
+  open chambers carried more heavy (chain length > 21) hydrocarbons than
+  blocked ones. There was "no evidence for volatile chemical beacons" that
+  diffuse through the nest, and none for a magnetic compass. The authors
+  suggest, untested, that the pointers may be parts of in-nest pheromone trail
+  networks, one per task group. [E, other genus] (14)
+- **Memory is not simple path integration.** 52% of returning ants approached
+  the corridor they had left by (25% expected at random), which fits basic path
+  integration, but the other 48% did not. The ants avoided a blocked target and
+  approached all others, so they "memorized several targets". The authors
+  offer motor learning (a remembered movement sequence) as one candidate.
+  [E, other genus] (14)
+- **Gravity** was the only long-range cue found, used for general direction;
+  it did not override tactile cues. [E, other genus] (14)
+- **Ants re-weight cues after a disturbance.** After a "catastrophe"
+  manipulation the colony's error rate fell within about an hour, through
+  individual learning. [E, other genus] (14)
+
+For *Lasius*: no study of in-nest trails or of reaching an in-nest target was
+found in this session. Known for *L. niger*: nest walls carry passive,
+non-colony-specific cuticular hydrocarbons at 4–5× the outside amount (1), and
+the foraging trail pheromone is a hindgut isocoumarin studied only on trails
+outside (Czaczkes and others; not checked for in-nest use). Treat the
+*C. fellah* scheme as borrowed from another genus.
+
 ## What is not known or contested
 
 - **CO2 as a navigation cue in *L. niger*: nothing found.** The only direct test
@@ -174,3 +214,8 @@ preference curve for brood placement (no *L. niger* numbers found).
     https://www.frontiersin.org/articles/10.3389/fnbeh.2016.00073/full [abs via search record; **other species**]
 13. "Thermoregulation in social insects" review, F1000Research (authors not
     captured). https://f1000research.com/articles/2-280 [sec]
+14. Heyman Y, Vilk Y, Feinerman O (2019). Ants use multiple spatial memories
+    and chemical pointers to navigate their nest. *iScience* 14:264–276.
+    https://doi.org/10.1016/j.isci.2019.04.003 ; PDF copy read at
+    https://rcastoragev2.blob.core.windows.net/aadfea6318b6f9c8b28b38ac4f343107/PMC6476803.pdf
+    [full; **Camponotus fellah**]
