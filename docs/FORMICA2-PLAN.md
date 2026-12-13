@@ -1,6 +1,6 @@
 # Formica 2 — rebuild plan
 
-Status: **draft for review, nothing built yet.**
+Status: **decisions in section 15 taken; nothing built yet.**
 Written against `formica.html` v1.9.2, the Field Manual v1.9.2, `CHANGELOG.md`
 and the three-reviewer audit of this session.
 
@@ -14,9 +14,9 @@ changelog.
 
 Three things change at once, on purpose:
 
-1. **The world is three-dimensional from the first commit.** The v1.x side-on
-   nest becomes one configuration of it (a nest one voxel thick between glass,
-   under a full arena), not a predecessor.
+1. **The world is three-dimensional from the first commit, and behaviour is
+   built in the full volume.** The v1.x side-on nest survives only as a test
+   configuration (a nest one voxel thick between glass, under a full arena).
 2. **The model becomes a library** with no I/O, no DOM and no renderer, built
    natively and for the browser from one source.
 3. **The viewer and the lab are separate programs** that read the model and
@@ -74,9 +74,10 @@ These are the choices that would force a rewrite if made late.
   chunks so untouched soil costs almost nothing.
 - **Materials:** air, soil (diggable), rock, loose spoil, glass (undiggable,
   transparent to the viewer).
-- **Nest thickness is a parameter.** Thickness 1 is the slab: soil one voxel
-  thick between two glass sheets. That is the v1.x cross-section, and a real
-  keeper's formicarium. Thickness N is the 3D nest.
+- **Nest thickness is a parameter.** The default is the full volume.
+  Thickness 1 is the slab: soil one voxel thick between two glass sheets, the
+  v1.x cross-section and a real keeper's formicarium. It is kept as a fast
+  test configuration and a diagnostic, not as a release.
 - **The arena is always a full 2D surface**, at every thickness. v1.x already
   treated it that way.
 - World size and voxel scale are config, not constants; nothing in a rule may
@@ -331,9 +332,10 @@ replays identically natively and in the browser, and conserves mass.
 Exit: one command runs an experiment file and produces a report with every
 invariant evaluated.
 
-### Phase 3 — Behaviour, in the slab (XL)
-Built from the spec in dependency order. Each step ships with its control
-variant, its fire counters, and an ensemble against its target.
+### Phase 3 — Behaviour, in the volume (XL)
+Built from the spec in dependency order, in the full 3D nest. Each step ships
+with its control variant, its fire counters, and an ensemble against its
+target. Each step is also run once in the slab as a diagnostic (section 8).
 
 | Step | Subsystem | Target it must meet |
 |---|---|---|
@@ -343,11 +345,11 @@ variant, its fire counters, and an ensemble against its target.
 | 3d | Larval demand and fetch | Hunger propagates by contact; fetch fire rate reported |
 | 3e | Excavation and spoil | Volume tracks population; mound mass equals digs |
 | 3f | Backfilling | Connectivity never broken; churn against the 2.5% benchmark |
-| 3g | Brood sorting | Egg inside pupa inside larva; type-blind control collapses |
+| 3g | Brood sorting | Egg inside pupa inside larva, as shells; type-blind control collapses |
 | 3h | Sand-glass, larval diapause, overwintering | Double dissociation against the thermal-gate variant |
 | 3i | Senescence and death | Lifetime runs end; nothing immortal |
 
-Exit: section 8 passes. This is **release 2.0: the slab**.
+Exit: section 8 passes. This is **release 2.0: the 3D nest**.
 
 ### Phase 4 — Viewer (XL, parallel with phase 3 from the end of phase 1)
 Section 10. Exit: every displayed value is verified against model state by an
@@ -358,19 +360,19 @@ The work the project owes, on the new engine: the warm versus seasonal
 lifetime pair as an ensemble, the thermal-year sweep matched on cycles lived,
 and sweeps of the declared free parameters.
 
-### Phase 6 — The 3D nest (XL)
-1. Research: published nest architecture for *Lasius* and comparable soil
-   nesters (casts, CT scans), to set targets before looking at output.
-2. Thickness above one. No rule changes are permitted in this step; anything
-   that needs one is a finding.
-3. Re-measure every result. Expected to hold: dormancy timing, nutrition
-   regulation, brood ordering. Expected to change: brood rings to shells,
-   volume per ant, trail geometry, churn.
-4. New measurements only 3D allows: chamber and gallery classification, depth
+### Phase 6 — Nest architecture (L)
+The nest is already 3D by this point; this phase measures it against real
+nests. The literature search for it happens in phase 0, so targets exist
+before any output is seen.
+1. Measurements only 3D allows: chamber and gallery classification, depth
    distribution, surface-to-volume ratio, mound shape.
-5. The slab becomes the frozen control for the volume.
+2. Comparison with published architecture for *Lasius* and comparable soil
+   nesters (casts, CT scans).
+3. A written slab-versus-volume comparison: what holds in both (expected:
+   dormancy timing, nutrition regulation, brood ordering) and what differs
+   (expected: rings to shells, volume per ant, trail geometry, churn).
 
-Exit: **release 3.0**, with a written comparison of slab and volume.
+Exit: **release 2.1**, with the architecture results written up.
 
 ### Phase 7 — Desktop application (M)
 Native engine behind the same UI; experiment browser; run library.
@@ -411,20 +413,29 @@ Run on frozen v1.9.2 through the existing harness, many seeds per arm:
 
 ### Targets
 
-| Result (Field Manual section 8) | v1.x value | Expectation in the v2 slab |
+| Result (Field Manual section 8) | v1.x value | Expectation in v2 |
 |---|---|---|
-| Brood ordering by stage | egg 34.8, pupa 65.9, larva 70.3; control 5.5 | Same ordering, control collapses. Radii not expected to match |
+| Brood ordering by stage | egg 34.8, pupa 65.9, larva 70.3; control 5.5 | Same ordering, as shells; control collapses. Radii not expected to match |
 | Dormancy interval under rescaled years | 196.0 days, spread 0 | Same, by the same argument |
 | Thermal-gate control | onset temperature holds, interval slides | Same, as a rule variant |
 | Entrainment failure | below about 300 days | Same boundary, within one sweep step |
 | Active fraction where entrained | sits on 195/year | Same |
 | Gallery connectivity | never broken | Never broken |
 | Brood budget | closes exactly | Closes exactly, plus sugar, protein and soil budgets |
-| Cells per ant, early | 2.5 to 3.6 | Same band early |
+| Cells per ant, early | 2.5 to 3.6 | Volume tracks population. The number itself will differ in 3D; the slab diagnostic should land in the v1.x band |
 | Cells per ant, late | ratchets to 86 | **Must not reproduce.** Open defect |
 | Spoil haulers | 23 to 35% of worker time stuck | **Must not reproduce** |
 | Cold-season foragers at the mouth | about half the colony | **Must not reproduce** |
 | Population level | seed and bug dependent | Not a target. Reported, compared, explained |
+
+### The slab as a diagnostic
+Because behaviour is built directly in the volume, v1.9.2 is not a release
+gate: a 3D result cannot be compared number for number with a 2D one. The slab
+configuration is therefore run alongside every phase 3 step, with the same
+rules and no tuning, as a tripwire. If a dimension-independent result (dormancy
+interval, brood ordering, budgets) fails in the slab, the rule is wrong, not
+the geometry. Tuning to make the slab pass is not allowed; the volume is the
+product.
 
 ### Method
 - Metrics, tolerances and ensemble sizes are written into the spec before
@@ -514,7 +525,7 @@ All free and open source.
 
 ## 12. Process
 
-- **Versions:** 2.0 slab parity, 2.x lifetime results, 3.0 the 3D nest.
+- **Versions:** 2.0 the 3D nest, 2.1 nest architecture, 2.x lifetime results.
 - **Changelog:** continues, failed attempts included.
 - **Field Manual:** rewritten subsystem by subsystem as each lands, from the
   spec documents, so it cannot fall two versions behind again.
@@ -547,25 +558,22 @@ All free and open source.
 
 | Risk | Consequence | Mitigation |
 |---|---|---|
-| Surface movement in 3D is harder than it looks | Phase 1 stalls | Prototype first; the slab alone is a usable fallback milestone |
+| Surface movement in 3D is harder than it looks | Phase 1 stalls, and everything waits on it | Prototype first, before any other engine work |
 | Replacing global reads changes behaviour | v1.x results do not reappear | Section 8 attributes every difference; controls as variants |
 | A lesson lives only in v1.x code | An old bug returns | Lessons list in phase 0; reference ensemble; frozen build to consult |
 | Research overturns a proposed direction in section 4 | Spec rework | It has happened before and is the point of doing research first |
 | 3D costs too much per tick | Lifetime runs slow | Chunked sparse storage; phase 8; parallelism is already safe |
-| The slab passes and the volume misbehaves | Phase 6 produces findings instead of a release | No rule changes during the thickness step, so cause is isolated |
+| Building straight in the volume removes the v1.9.2 comparison as a gate | A rebuild error and a genuine 3D effect look the same | The slab diagnostic in section 8; controls as rule variants; nest-architecture targets set from literature in phase 0 |
 | A long build before anything is visible | Loss of momentum | The viewer starts at the end of phase 1 on a random-walk world |
 | Tuning until targets pass | False validation | Targets and tolerances fixed in the spec beforehand |
 
 ---
 
-## 15. Decisions needed before phase 0 starts
+## 15. Decisions taken
 
-1. **Voxel scale and default world size** (section 3.1): 1 cm and
-   256 x 256 x 240, or something else.
-2. **New mechanisms in section 4:** the three rows marked "needs research"
-   for homing and odour fields introduce biology v1.x did not model. Confirm
-   that is in scope, subject to what the literature says.
-3. **Slab first, then volume** (phases 3 then 6), as planned here, or the
-   volume directly with the slab only as a test configuration.
-4. **Where this lives:** this repository under the layout in section 5, or a
-   new repository with v1.x left as it is.
+| Question | Decision |
+|---|---|
+| Voxel scale and default world | 1 cm voxels; 256 x 256 arena over 240 voxels of soil |
+| New biology to replace global positions (homing, brood odour, queen pheromone) | In scope. Each mechanism is researched and cited before it is designed |
+| Slab first or straight to the volume | Straight to the volume. The slab is a test configuration and diagnostic only |
+| Where it lives | This repository, under the layout in section 5; the v1.x builds move to `controls/` |
