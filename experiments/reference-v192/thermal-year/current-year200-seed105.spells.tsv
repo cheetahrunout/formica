@@ -1,0 +1,2 @@
+# build=current year=200 seed=105 days=1500 queenAlive=true endDay=1500.0 ants=0
+build	year	spell	onDay	onAmb	onPhase	offDay	offAmb	spellLen	prevOffToOn	onToOn

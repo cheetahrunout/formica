@@ -12,24 +12,24 @@ One colony per seed from founding to extinction. Warm is a constant 22 C with se
 
 | Measure | Seasonal | Warm |
 |---|---|---|
-| Runs | 0 | 2 |
-| Ended in extinction | 0 | 2 |
-| Run length, days | n/a | 3990 (3990 to 3990) |
-| Queen death, day | n/a | n/a |
-| Last worker alive, day | n/a | 640 (600 to 680) |
-| Peak workers | n/a | 14 (13 to 14) |
-| Day of peak | n/a | 50 (50 to 50) |
-| Mean workers while any alive | n/a | 10.6 (10.5 to 10.7) |
-| Workers emerged, total | n/a | 14 (13 to 14) |
-| Eggs laid, total | n/a | 199 (198 to 200) |
-| Brood budget residual | n/a | 0 (0 to 0) |
-| Queen active fraction | n/a | 0.265 (0.265 to 0.265) |
-| Cells per ant, years 0-2 | n/a | 11.78 (11.48 to 12.09) |
-| Cells per ant, year 2 to peak | n/a | n/a |
-| Cells per ant, more than a year past peak | n/a | 14.33 (14.02 to 14.65) |
-| Fills per dig | n/a | n/a |
-| Share of samples with mean fat at cap | n/a | 0.894 (0.892 to 0.895) |
-| Stalled larvae, share of larva-samples | n/a | 0.378 (0.318 to 0.438) |
+| Runs | 10 | 12 |
+| Ended in extinction | 10 | 12 |
+| Run length, days | 6696 (6511 to 6781) | 3990 (3990 to 3990) |
+| Queen death, day | 5881 (5881 to 5881) | n/a |
+| Last worker alive, day | 6696 (6511 to 6781) | 675 (230 to 1430) |
+| Peak workers | 536 (449 to 618) | 14 (13 to 15) |
+| Day of peak | 1115 (740 to 1840) | 50 (40 to 50) |
+| Mean workers while any alive | 151.1 (129.7 to 173.4) | 10.9 (6.8 to 12.1) |
+| Workers emerged, total | 1919 (1595 to 2189) | 15 (13 to 25) |
+| Eggs laid, total | 4700 (4264 to 4779) | 199 (46 to 345) |
+| Brood budget residual | 0 (0 to 0) | 0 (0 to 0) |
+| Queen active fraction | 0.543 (0.542 to 0.543) | 0.265 (0.265 to 0.265) |
+| Cells per ant, years 0-2 | 6.38 (5.86 to 7.88) | 11.44 (10.41 to 12.09) |
+| Cells per ant, year 2 to peak | 4.08 (3.50 to 4.72) | n/a |
+| Cells per ant, more than a year past peak | 14.60 (12.90 to 17.90) | 14.13 (12.71 to 14.65) |
+| Fills per dig | 0.757 (0.726 to 0.799) | n/a |
+| Share of samples with mean fat at cap | 0.449 (0.390 to 0.467) | 0.892 (0.000 to 0.952) |
+| Stalled larvae, share of larva-samples | 0.183 (0.179 to 0.193) | 0.317 (0.000 to 0.438) |
 
 ### Share of worker time by state
 
@@ -37,33 +37,33 @@ Weighted by workers present. *Late* is from the population peak onward.
 
 | State | Seasonal, whole life | Seasonal, late | Warm, whole life |
 |---|---|---|---|
-| 0 in nest | n/a | n/a | 0.720 (0.715 to 0.726) |
-| 1 brood-carry | n/a | n/a | 0.135 (0.126 to 0.144) |
-| 2 explore | n/a | n/a | 0.021 (0.015 to 0.026) |
-| 3 follow trail | n/a | n/a | 0.002 (0.002 to 0.002) |
-| 4 recall memory | n/a | n/a | 0.059 (0.056 to 0.062) |
-| 5 return | n/a | n/a | 0.061 (0.061 to 0.061) |
-| 6 haul spoil | n/a | n/a | 0.000 (0.000 to 0.000) |
-| 7 seek dig face | n/a | n/a | 0.000 (0.000 to 0.000) |
-| 8 fetch meal | n/a | n/a | 0.001 (0.001 to 0.001) |
-| 9 deliver meal | n/a | n/a | 0.001 (0.000 to 0.001) |
+| 0 in nest | 0.247 (0.213 to 0.271) | 0.218 (0.189 to 0.243) | 0.723 (0.033 to 0.777) |
+| 1 brood-carry | 0.111 (0.099 to 0.115) | 0.095 (0.085 to 0.102) | 0.129 (0.008 to 0.169) |
+| 2 explore | 0.040 (0.032 to 0.044) | 0.036 (0.031 to 0.040) | 0.022 (0.014 to 0.033) |
+| 3 follow trail | 0.024 (0.017 to 0.028) | 0.020 (0.017 to 0.024) | 0.003 (0.000 to 0.005) |
+| 4 recall memory | 0.138 (0.131 to 0.157) | 0.128 (0.111 to 0.151) | 0.054 (0.000 to 0.070) |
+| 5 return | 0.036 (0.032 to 0.044) | 0.034 (0.030 to 0.042) | 0.061 (0.052 to 0.931) |
+| 6 haul spoil | 0.369 (0.344 to 0.441) | 0.451 (0.412 to 0.496) | 0.000 (0.000 to 0.000) |
+| 7 seek dig face | 0.016 (0.014 to 0.022) | 0.009 (0.005 to 0.014) | 0.000 (0.000 to 0.000) |
+| 8 fetch meal | 0.009 (0.008 to 0.011) | 0.010 (0.007 to 0.012) | 0.001 (0.000 to 0.003) |
+| 9 deliver meal | 0.001 (0.001 to 0.001) | 0.001 (0.001 to 0.001) | 0.001 (0.000 to 0.002) |
 
-Highest 100-day share in state 6 (haul spoil) with at least 20 workers, seasonal: n/a.
+Highest 100-day share in state 6 (haul spoil) with at least 20 workers, seasonal: 0.736 (0.669 to 0.790).
 
 ### Brood distance from the brood centroid, px
 
 | Stage | Seasonal | Warm |
 |---|---|---|
-| Egg | n/a | 6.6 (6.5 to 6.7) |
-| Larva | n/a | 24.8 (23.4 to 26.2) |
-| Pupa | n/a | 4.9 (4.5 to 5.4) |
+| Egg | 33.0 (29.4 to 36.0) | 7.1 (4.6 to 8.4) |
+| Larva | 100.1 (94.1 to 106.1) | 26.7 (5.4 to 33.4) |
+| Pupa | 54.5 (48.6 to 57.3) | 4.3 (3.6 to 11.6) |
 
-Seasonal: 0 item-observations in total; egg < pupa < larva held in 0 of 0 windows that had at least 50 of each stage.
+Seasonal: 1536362 item-observations in total; egg < pupa < larva held in 177 of 191 windows that had at least 50 of each stage.
 
 ### Dormancy in the lifetime arms
 
-- **Seasonal:** 0 reactivation-to-onset intervals, n/a days; onset temperature after the founding year n/a C.
-- **Warm:** 10 reactivation-to-onset intervals, 195.0 (195.0 to 195.0) days; onset temperature after the founding year 22.0 (22.0 to 22.0) C.
+- **Seasonal:** 150 reactivation-to-onset intervals, 195.0 (195.0 to 195.0) days; onset temperature after the founding year 18.2 (18.2 to 18.2) C.
+- **Warm:** 60 reactivation-to-onset intervals, 195.0 (195.0 to 195.0) days; onset temperature after the founding year 22.0 (22.0 to 22.0) C.
 
 ## Thermal-year arms
 
@@ -71,4 +71,9 @@ Seasonal: 0 item-observations in total; egg < pupa < larva held in 0 of 0 window
 
 | Build | Year | Seeds | Queens alive at end | Events | Reactivation to onset, days | Onset temperature, C | Onset to onset, days |
 |---|---|---|---|---|---|---|---|
+| current | 200 | 6 | 6 | 6 | 196.0 (196.0 to 196.0) | 11.42 (10.94 to 20.09) | 368.5 (356.0 to 398.0) |
+
+| Year | Runs | Mean workers | Queen active fraction | 195 / year |
+|---|---|---|---|---|
+| 200 | 6 | 0.0 (0.0 to 2.6) | 1.000 (0.507 to 1.000) | 0.975 |
 
