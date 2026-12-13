@@ -42,7 +42,7 @@ questions.
 | Item | Decision | By |
 |---|---|---|
 | D5 Contact radius | one `CONTACT_R`, about 4 mm centre to centre; rates re-derived | owner |
-| D7 Pellets vs clock | more motion-time per sim-day | owner |
+| D7 Pellets vs clock | more motion-time per sim-day: `DAY_SECONDS` 3,000 (from 14), checked against real-time (86,400) runs of the founding and first digging weeks; a convergence parameter like resolution | owner |
 | X11 Open sky | hemisphere open-sky sense | owner |
 | X17 In-nest navigation | memory of a few places plus contact marks at junctions, gravity for up/down | owner, after note 02 addendum |
 | Load drop (X6) | measured *L. niger* drop hazard, no timeout; slope-crest rule outside | owner, after note 18 |
@@ -495,6 +495,19 @@ in `formica.html:351` and the v1.9 changelog (checked by running `buildWorld`).
 - **Decide:** before phase 1 — HANDOFF §6 marks it as needed before
   excavation is built, and it sets the edit size the voxel engine must serve.
 - **Decided, 2026-12-13:** **more motion-time per sim-day** (owner), not a load that stands for many pellets. Consequence to carry into the plan: run time scales with the factor chosen, on top of the voxel study's hours-per-lifetime estimate, so the factor must be set against both the dig-rate evidence and the throughput budget.
+  **Set, same day (owner): `DAY_SECONDS` = 3,000 motion-seconds per sim-day.**
+  Arithmetic (not run): real *Lasius* groups dig 1–3 mm³ per ant-hour, 96–288
+  pellets of 0.25 mm³ per ant-day; at about 10 motion-seconds per 10 cm haul
+  that is 960–2,880 motion-seconds of hauling per average ant per day — 32–96%
+  of a 3,000 s day (10–29% at 10,000; 1–3% in real time). Estimated run time
+  for one 15-year lifetime, 5,000 workers, one thread, population-weighted,
+  from the voxel study's throughput: 2–5 weeks at 3,000 (against 2–4 h at 14).
+  Treated as a convergence parameter: short real-time runs (`DAY_SECONDS`
+  86,400) of founding and early digging check that 3,000 reproduces nest
+  growth and behaviour; if not, step up. Loads are single real pellets; no
+  pellet-equivalent distortion. Every motion-clock rate (trips, trail and mark
+  decay, trophallaxis) now has 214× more motion time per sim-day than v1.x,
+  so v1.x rates per sim-day cannot be carried over.
 
 #### D8. Body clearance in the fill safety test
 - **Documents:** 08, 16; plan §9.
