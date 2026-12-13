@@ -144,9 +144,11 @@ This document is the 3D design. Unknowns the prototype must settle:
   3D point constrained to stay within a fixed distance of a solid. It is
   simpler in the slab and worse at corners. The prototype implements both on a
   test cavity and a slab and compares coverage, corner behaviour and cost.
-- **Diagonal gaps.** Whether two open voxels that touch only along an edge or
-  at a corner are connected for walking. This must match the connectivity
-  convention chosen for the topological safety test in document 08.
+- **Diagonal gaps.** Document 08 uses the (6,26) convention: open voxels are
+  connected only through shared faces, solid voxels through faces, edges and
+  corners. Walking follows it: an ant cannot pass between two open voxels that
+  touch only along an edge or at a corner. The prototype confirms that patch
+  adjacency as defined above never crosses such a gap.
 - **Cost.** Patch adjacency for 16 million voxels cannot be stored eagerly.
   It is built per chunk on first use.
 - **Traffic.** In a 1 cm gallery ants pass each other freely here. Real ants

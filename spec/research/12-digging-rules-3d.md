@@ -237,8 +237,8 @@ same kind as the 14 motion-seconds per sim-day.
 
 ## Sources
 
-1. Sudd J. H. (1969). Excavation of nests by ants. *Proc. VI Congress IUSSI,
-   Bern*. **[full, OCR]**
+1. Sudd J. H. (1969). Excavation of nests by ants. Proceedings of the IUSSI
+   congress, Bern 1969. **[full, OCR]**
    https://dictionnaire-amoureux-des-fourmis.fr/UIEIS-IUSSI/IUSSI-Bern-1969/IUSSI-Bern-1969-Sudd.pdf
 2. Sudd J. H. (1972). The response of digging ants to gravity. *Insectes
    Sociaux* 19: 243–250. **[sec: abstract as quoted in search results]**

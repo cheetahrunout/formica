@@ -4,3 +4,4 @@ warm	102	colony_extinct	4000.0	15	3360000	185	18192
 seasonal	101	colony_extinct	6557.1	575	5507969	628	8770
 seasonal	20260828	colony_extinct	6669.5	450	5602397	713	7860
 warm	103	colony_extinct	4000.0	14	3360000	203	16585
+seasonal	102	colony_extinct	6519.4	533	5476322	775	7063

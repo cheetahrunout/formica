@@ -153,8 +153,8 @@ temperature band.
    https://www.dictionnaire-amoureux-des-fourmis.fr/Noms%20propres/G/Garcia%20Ibara/GARCIA_IBARRA_2024_these.pdf
 4. *Lasius niger* field sampling paper returned by search (title not
    retrieved). **[sec]** https://pmc.ncbi.nlm.nih.gov/articles/PMC7320190
-5. Godske L. (1992). On *Lasius flavus* and its root aphids. *Entomologiske
-   Meddelelser* 60. **[sec; fetch returned 404]**
+5. Godske L. (1992). Paper on *Lasius flavus* nests and their aphids (title
+   not retrieved). *Entomologiske Meddelelser* 60. **[sec; fetch returned 404]**
    https://samlinger.snm.ku.dk/digitale-ressourcer/entomologiske-meddelelser/bind-60/godske__l._1992.pdf
 6. Tschinkel W. R., Hanley N. (2017). Vertical organization of the division of
    labor within nests of the Florida harvester ant, *Pogonomyrmex badius*.
@@ -174,5 +174,6 @@ temperature band.
     of the ant, *Pheidole morrisi* Forel, as revealed by wax casting. *Insectes
     Sociaux* 62: 265–280. **[sec: abstract as returned by search]**
     https://www.bio.fsu.edu/~tschink/publications/2015-morrisi.pdf
-11. Römer D., Bollazzi M., Roces F. (2017, 2019), *PLoS ONE* and a later paper
-    on waste disposal. **[sec]** https://doi.org/10.1371/journal.pone.0174597
+11. Römer D., Bollazzi M., Roces F. (2017), *PLoS ONE*, on CO₂ and
+    fungus-rearing site choice, and a later paper by the same authors on waste
+    disposal, both as summarised by search. **[sec]** https://doi.org/10.1371/journal.pone.0174597

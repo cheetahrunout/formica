@@ -201,8 +201,8 @@ are listed so that the spec has to say how, or that it will not, test them.
    Theraulaz G. (2016). Stigmergic construction and topochemical information
    shape ant nest architecture. *PNAS* 113(5): 1303–1308. **[full]**
    https://pmc.ncbi.nlm.nih.gov/articles/PMC4747701
-5. Sudd J. H. (1969). Excavation of nests by ants. *Proceedings of the VI
-   Congress of the IUSSI, Bern*. **[full, OCR of a scan; the figure axes did
+5. Sudd J. H. (1969). Excavation of nests by ants. Proceedings of the IUSSI
+   congress, Bern 1969. **[full, OCR of a scan; the figure axes did
    not survive OCR, so no rates are quoted]**
    https://dictionnaire-amoureux-des-fourmis.fr/UIEIS-IUSSI/IUSSI-Bern-1969/IUSSI-Bern-1969-Sudd.pdf
 6. Regional faunistic paper in *Fragmenta Entomologica* (title not retrieved),
@@ -223,8 +223,8 @@ are listed so that the spec has to say how, or that it will not, test them.
 10. Tschinkel W. R. (2004). The nest architecture of the Florida harvester ant,
     *Pogonomyrmex badius*. *Journal of Insect Science* 4: 21. **[full]**
     https://pmc.ncbi.nlm.nih.gov/articles/PMC528881
-11. Tschinkel W. R. and co-authors, papers on *Camponotus socius* (2005),
-    *Odontomachus brunneus* (2010) and *Aphaenogaster* (2011) in *Journal of
+11. Tschinkel W. R. and co-authors, papers on *Camponotus socius*,
+    *Odontomachus brunneus* and three *Aphaenogaster* species in *Journal of
     Insect Science*, as summarised by search. **[sec]**
     https://pmc.ncbi.nlm.nih.gov/articles/PMC3014808 and
     https://pmc.ncbi.nlm.nih.gov/articles/PMC3281374

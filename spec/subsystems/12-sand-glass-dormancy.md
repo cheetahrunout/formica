@@ -32,7 +32,8 @@ Things the text shows that the comments do not say:
   below (`:629-639`). Chilling and the spring trigger read a scalar 6 C colder
   than the surface and about 2 C colder than the founding chamber.
 - **Reactivation is a thermal gate in the default season.** In the recorded
-  365-day run she reaches `CHILL_NEED` about day 173 and waits; `qChill` reads
+  365-day run (`logs/thermal-year-v192/formica-year365-seed20260828-*`) she
+  reaches `CHILL_NEED` about day 174 and waits; `qChill` reads
   80.2 on day 220 and she wakes on day 222.0 at 12.0 C, the day ambient crosses
   `WAKE_T`. Only the onset is set by the clock.
 - **Workers have no clock.** Dormancy here is the queen not laying and larvae

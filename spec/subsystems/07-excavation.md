@@ -28,8 +28,8 @@ All references are `formica.html`.
   the comment at `:1417-1422` say otherwise. The code is as changelog v1.4
   step 2 describes. `localDensity` (`:1552`), the instantaneous measure, is
   defined and never called.
-- At reset `useNear` is 27 everywhere, above `DIG_USE`, so the first workers
-  have a dig drive of 0.36 before any crowding exists.
+- At reset `useNear` is 27 away from the world edge, above `DIG_USE`, so the
+  first workers have a dig drive of 0.36 before any crowding exists.
 
 **State 7, seek a face** (`:1229-1244`)
 - Each tick `digFace` runs first (`:1230`). If it returns a cell, that cell
@@ -38,7 +38,8 @@ All references are `formica.html`.
   is no brood (`:1237-1239`), and moves. **The centroid is a colony-wide mean**
   (`:1844-1848`).
 - After `DIG_PATIENCE` (2.0 s, fixed, not thermally scaled while speed is) she
-  returns to state 0. Reach is 17.6 cm at `thermNow` 1 and 6 cm at 12 degrees C.
+  returns to state 0. Reach is 17.6 cm at `thermNow` 1 and 6 cm at ambient
+  12 degrees C.
 
 **Choosing the cell** (`digFace`, `:1329-1345`)
 - She must stand on a `NEST` cell. Among the eight neighbours that are `SOIL`,

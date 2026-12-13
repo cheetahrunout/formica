@@ -219,15 +219,16 @@ datum to be compared against either way.
    *Aphaenogaster*, *J. Insect Sci.* **[sec]**
    https://pmc.ncbi.nlm.nih.gov/articles/PMC3014808 and
    https://pmc.ncbi.nlm.nih.gov/articles/PMC3281374
-9. Rajendran H., Weinberger R., Fonio E., Feinerman O. (2024–2025). Colony
-   demographics shape nest construction in *Camponotus fellah* ants. *eLife*
-   100706. **[sec]** https://elifesciences.org/articles/100706
+9. Rajendran H., Weinberger R., Fonio E., Feinerman O. Colony demographics
+   shape nest construction in *Camponotus fellah* ants. *eLife* 100706
+   (bioRxiv 2024.07.09.602713). **[sec: page would not load; search summary
+   and editors' assessment only]** https://elifesciences.org/articles/100706
 10. Avinery R., Aina K. O., Dyson C. J., Kuan H.-S., Betterton M. D., Goodisman
     M. A. D., Goldman D. I. (2023). Agitated ants: regulation and
     self-organization of incipient nest excavation via collisional cues. *J. R.
     Soc. Interface* 20: 20220597. **[full]**
     https://crablab.gatech.edu/pages/publications/pdf/ram_interface_2023.pdf
-11. Bruce A. I. and co-authors (2019). The digging dynamics of ant tunnels:
+11. Bruce and co-authors (2019). The digging dynamics of ant tunnels:
     movement, encounters, and nest space. *Insectes Sociaux*. **[sec]**
     https://pred.uni-regensburg.de/id/eprint/27614/
 12. Tůma J., Frouz J. (2015). Nest building activity and bioturbation of the
@@ -240,7 +241,7 @@ datum to be compared against either way.
 14. Tschinkel W. R., Seal J. N. (2016). Bioturbation by the fungus-gardening
     ant, *Trachymyrmex septentrionalis*. *PLoS ONE* 11(7): e0158920. **[full]**
     https://pmc.ncbi.nlm.nih.gov/articles/PMC4938500
-15. Halfen A. F., Hasiotis S. T., laboratory study of *Pogonomyrmex
+15. Halfen and Hasiotis, laboratory study of *Pogonomyrmex
     occidentalis*. **[sec: known only through (16)]**
 16. Tschinkel W. R. (2015). Biomantling and bioturbation by colonies of the
     Florida harvester ant, *Pogonomyrmex badius*. *PLoS ONE* 10(3): e0120407.

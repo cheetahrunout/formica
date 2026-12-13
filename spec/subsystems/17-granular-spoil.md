@@ -82,8 +82,9 @@ and the cost of refilling are consequences and not bookkeeping.
 ## Evidence
 - *L. niger* builds crater mounds from excavated soil `[E]` (Field Manual 5.1).
 - About 2.5% of excavated sediment redeposited within the nest, traced with
-  layered coloured sand in *Pogonomyrmex badius*, another species `[E]`
-  (Field Manual reference 15).
+  layered coloured sand in *Pogonomyrmex badius*, another species. The repo
+  gives no author or year for it (Field Manual reference 15), so it is
+  `[unverified]` here until `research/13-nest-volume-regulation.md` locates it.
 - Pellet size, pellets per unit volume, bulking of loose soil, angle of repose
   of pellet piles and typical mound dimensions: pending
   `research/12-digging-rules-3d.md` and `research/15-soil-temperature-and-spoil.md`.
@@ -145,3 +146,8 @@ changes in nest volume and churn.
    behaviour with evidence behind it, not a protected voxel.
 4. Whether pellets dropped inside on timeout are a realistic internal deposit
    or an artefact; measured by where they end up.
+5. Whether settling spoil must pass the topological safety test of document
+   08. Sliding spoil can close a shaft with no ant acting. Proposed: no. The
+   safety test constrains what an ant may fill; a slide is physics, and a
+   blocked shaft is then something ants must dig through. The topology
+   invariant reports it either way. Document 08 must state the same answer.
