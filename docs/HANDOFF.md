@@ -17,8 +17,11 @@ One page on where the work stands. Update it at the end of every session.
 - **Stages 0 to 4 of that plan are done.** The specs are repaired and checked by
   `spec/checks/` on every push, and `spec/targets.md` is frozen: a target changes only
   with an entry in its section 18.
-- **No engine code exists yet. Next is step 5.0**, the benchmark workspace, then 5.1
-  (`docs/FORMICA2-PLAN.md` section 7).
+- **Phase 1 has begun.** Step 5.0 is done on a cloud machine: `crates/formica-bench`, with
+  its results in `experiments/bench-5.0/`. The ant that spec 16 describes costs more than
+  the one the budget was first made for, so all targets together now stand at 58 to 94
+  days (accepted: 54 to 88).
+- **Next is step 5.1**, the voxel store and its edits (`docs/FORMICA2-PLAN.md` section 7).
 
 ## Read in this order
 
@@ -43,10 +46,12 @@ method apply in full. It is rewritten in phase 1, step 5.1.
 
 - **The voxel study's benchmark code** is only in a temporary folder there:
   `C:\Users\Admin\AppData\Local\Temp\claude\s\904027463879\scratchpad\voxel-bench\`.
-  Copy it to `experiments/voxel-bench/`. Every engine figure in the plan rests on
+  Copy it to `experiments/voxel-bench/`. The study's memory and edit figures rest on
   it.
-- The Rust toolchain is not installed there yet. Step 5.0's timings and every
-  speed gate have to be measured on that machine.
+- **Run the benchmark there**, about three minutes, with nothing else running. It needs
+  the Rust toolchain (rustup.rs) and Node:
+  `cargo run --release -p formica-bench --bin bench -- --out experiments/bench-5.0/workstation.txt`.
+  Every speed gate has to be measured on that machine too.
 
 ## History
 

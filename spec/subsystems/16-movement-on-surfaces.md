@@ -113,6 +113,17 @@ voxel; all lengths are millimetres.
       less than half a step from where she was, it is made again without its
       part along her heading. Otherwise a tight tunnel returns her to where
       she came from, tick after tick, and nothing records that she is stuck.
+   c. **How careful each walk is** (decided by measurement, 2026-12-22,
+      `experiments/bench-5.0/walks.txt`). Her own step takes the surface normal
+      averaged over a footprint of 0.3 mm each way and is corrected once. The walks
+      to her head, her gaster and her antennae take distance and normal from one
+      sample per step. In tunnels rounded up as step 4c asks, workers then get
+      everywhere they get with every walk made the careful way, at a quarter of the
+      cost; they are blocked more often, the worst ant in 12% of her ticks and not
+      4%. **The queen makes every walk the
+      careful way**, with the footprint normal and up to four corrections: with a
+      worker's walk 24% of queens get up the founding shaft at 0.25 mm, with the
+      careful one 91%.
 7. If the pose she would reach does not fit (step 4), she is **blocked**: she
    does not move and may **turn on the spot** by an angle drawn uniformly
    between 90 and 270 degrees. If she does not fit at the new heading either,
@@ -155,12 +166,13 @@ voxel; all lengths are millimetres.
 ### Sensing geometry
 16. Antennal samples are taken at three points `SENS_D` ahead along the
     surface: straight ahead and at plus and minus `SENS_A`. Fields are read
-    there, at the field's own resolution. Each point is reached by walking the
+    there, at the field's own resolution. The straight one goes on from her head
+    bead (step 3). Each point is reached by walking the
     surface as in step 6, in steps of at most 0.5 mm. Coarser steps read
     through walls: with three steps of 1.5 mm, 13% of the points taken in one
     1.7 mm tunnel landed in its neighbour behind a 1 mm wall; with 0.5 mm steps
-    none of 24,000 did, nor behind a 0.5 mm wall
-    (`docs/review-2026-12-22/evidence/results/S-body-pose.txt`).
+    none of 24,000 did. Behind a 0.5 mm wall 0.4% do at 0.25 mm and none at 0.5 mm
+    (`experiments/bench-5.0/walks.txt`).
 17. **Contact is the gap between body outlines** (decided 2026-12-13,
     OPEN-DECISIONS X27; it replaces D5's centre-to-centre radius). Two
     bodies are in contact when the shortest distance between their

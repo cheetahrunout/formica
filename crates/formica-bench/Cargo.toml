@@ -1,0 +1,18 @@
+[package]
+name = "formica-bench"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+description = "Phase 1, step 5.0: what one ant costs per tick, before the engine is written."
+
+[[bin]]
+name = "bench"
+path = "src/main.rs"
+
+[[bin]]
+name = "walks"
+path = "src/bin/walks.rs"
+
+[features]
+# Keep the bounds checks in the field's reads, to see what they cost.
+checked = []

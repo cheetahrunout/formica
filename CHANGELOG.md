@@ -10,6 +10,33 @@ several of them were more informative than the fix.
 
 ---
 
+## Phase 1, step 5.0 — what one ant costs
+
+`crates/formica-bench`: the first Rust in the repository. Results in `experiments/bench-5.0/`.
+
+- **The budget had timed the wrong ant.** The voxel study's ant reads the distance field 13
+  times a tick. The ant spec 16 describes walks along the surface to her head, her gaster
+  and three antennae. Written as the prototype had it, she costs 19 to 28 µs a tick, ten
+  times as much.
+- **A cheap walk was tried for everything, and failed.** One sample per step is enough for
+  antennae (nothing read through a 1 mm wall in 24,000 tries) but only 9% of queens and 95%
+  of workers got out of the founding chamber, against 91% and 99.8%. What works: her own
+  step with the slope over a footprint, the rest cheap; and the queen careful throughout,
+  since there is one of her. Four-corner footprints, cheaper still, lost ants in 1.2 mm
+  tunnels.
+- **Four walks at a time** gives the same answer bit for bit and brings her to 4.0 µs among
+  5,000 ants and 2.0 among 1,320, at 0.5 mm on a cloud machine.
+- **All targets together: 58 to 94 days** of the workstation at a peak of 1,320, not 45 to
+  74. Still an estimate, until the benchmark has run there.
+- **Two faults in the benchmark itself**, both caught by its own count columns: tries that
+  followed on from each other were not equal work, because ants crowd together with time;
+  and a contact search that counts an ant twice when two cells share a place in the table,
+  which the review's version did.
+- 32-bit floats alone save nothing. Bounds checks cost less than the machine's own noise
+  (two runs of each build), so the engine is written without `unsafe`.
+
+---
+
 ## Review plan, stage 4 — targets that can fail, a cost, and the freeze
 
 `spec/targets.md` is frozen from here; `spec/checks/freeze.py` fails the build if a target

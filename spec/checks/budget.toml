@@ -4,10 +4,13 @@
 [machine]
 threads = 16
 # worker-ticks per second of the whole machine with 16 runs going, by GEOM_RES in mm.
-# Low and high: Node's 126 ticks/s at 0.5 mm and 5,000 ants (docs/VOXEL-ENGINE-STUDY.md 4.6)
-# x 1.6 to 2.25 for Rust (measured, docs/review-2026-12-22/evidence/results/E-bench.txt), less a
-# quarter to a third for behaviour, x 9.7 for 16 runs. Step 5.0 replaces these with measurements.
-speed = { "0.25" = [4.8e6, 8.9e6], "0.5" = [6.5e6, 10.6e6], "1" = [7.1e6, 11.6e6] }
+# Low and high, from step 5.0 (experiments/bench-5.0/): the ant of spec 16 among 1,320 takes
+# 1 / 1.26 to 1 / 1.80 of the time Node takes for the study's ant on the same cloud machine
+# (three sessions). The study timed that one on the workstation at 1,592 ns
+# (docs/VOXEL-ENGINE-STUDY.md 4.3), so 0.88 to 1.26 us; less a quarter to a third for
+# behaviour, x 9.7 for 16 runs. Ants asleep are not counted as a saving. Still an estimate:
+# replace it when the benchmark has run on the workstation itself.
+speed = { "0.25" = [3.8e6, 7.1e6], "0.5" = [5.1e6, 8.2e6], "1" = [5.1e6, 8.2e6] }
 motion_dt = 0.016666666666666666
 clock = 3000
 real_clock = 86400

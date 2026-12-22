@@ -206,8 +206,7 @@ dependency, because every part is on the determinism-critical path):
   tunnel is wide, so a straight-line point projected to the nearest surface
   can land in a neighbouring gallery through a 1 mm wall and read its trail.
   Antennal points are reached by marching along the surface in steps of at most
-  0.5 mm (spec 16 step 16): nine steps each, 27 samples for the three, against
-  the 13 of the study's kit. Three steps of 1.5 mm read the gallery behind a
+  0.5 mm (spec 16 step 16), the straight one going on from her head. Three steps of 1.5 mm read the gallery behind a
   1 mm wall 13% of the time (measured on a throwaway walker). A single
   projection is not allowed, because it would break locality through
   geometry.
@@ -229,10 +228,29 @@ dependency, because every part is on the determinism-critical path):
   **No approximate cache:** re-using a pose after an edit nearby, or sampling
   geometry every k ticks, would be a model change and goes through the
   convergence study if ever wanted.
-- **Cost** (study 4.3, measured in Node, not yet Rust): the per-ant hot loop
-  is nearly independent of resolution (1.45 us per ant-tick at 1 mm,
-  1.78 us at 0.2 mm, full kit). What fine resolution costs is edits, flood
-  fills, snapshots and cache residency in ensembles.
+- **Cost, measured in Rust at step 5.0** (`experiments/bench-5.0/cloud.txt`, one thread of a
+  shared cloud machine, on which figures move by a quarter from run to run). The study's
+  ant took 13 samples; the ant of spec 16 takes 45, because she walks to her head, her
+  gaster and three antennae.
+
+  | One ant, one tick | 0.5 mm | 0.25 mm |
+  |---|---|---|
+  | The study's ant, 5,000 of them | 1.9 us | 2.6 us |
+  | Spec 16, every walk the careful way | 19 to 23 us | 28 us |
+  | Spec 16, careful only where it matters (its step 6c) | 4.4 to 5.7 us | 6.3 us |
+  | The same, four walks at a time | 4.0 us | 4.3 us |
+  | The same among 1,320 ants | 2.0 us | 3.3 us |
+
+  Three things carry over to the engine. **The walks to head, gaster and antennae do not
+  wait for each other**, so they run in the four lanes of a 128-bit register, with results
+  equal to the plain code's bit for bit (tested). **Ants are kept in memory in the order
+  they stand in the nest**, re-sorted every 100 ticks, and the contact grid stores cells
+  that are neighbours along x side by side, so that nine look-ups serve for 27.
+  **Contact is then the dearest part** in a crowded nest: 1.1 to 1.6 us of the 4.0. Two savings are left
+  for step 5.5, neither of which can change a result: working each pair out once, and
+  skipping the antennae where there is no mark within `SENS_D`.
+  32-bit floats save nothing by themselves; the four lanes need them. Bounds checks
+  cost less than the noise, so the engine is written in safe Rust apart from the lanes.
 
 ### 3.3 Granular matter
 
@@ -448,20 +466,20 @@ deterministic. So:
   up.
 - The spec records what that compression distorts: it is the forager's search
   budget, and v1.x starved on geometry when it was 6.
-- **Speed, measured in part.** The per-ant loop was written in Rust and in Node and
-  run on the same synthetic nest: Rust was about 1.8 times as fast (1.6 to 2.25), not
-  the 2.5 to 4 the voxel study assumed (one shared cloud machine;
-  `docs/review-2026-12-22/evidence/results/E-bench.txt`). With Node's 126 ticks/s at 0.5 mm
-  and 5,000 ants, and a quarter to a third added for behaviour, that is 0.67 to 1.1
-  million worker-ticks per second on one thread, and 6.5 to 10.6 million for sixteen
-  runs at once. Step 5.0 measures it on the workstation.
+- **Speed, measured in part.** The ant of spec 16, written in Rust, takes 1 / 1.26 to
+  1 / 1.80 of the time that Node takes for the study's simpler ant on the same machine
+  (section 3.2). The study timed that one on the workstation at 1.59 us. With a quarter
+  to a third taken off for behaviour that makes 0.53 to 0.85 million worker-ticks per
+  second on one thread, and 5.1 to 8.2 million for sixteen runs at once. It stays an
+  estimate until the benchmark has run on the workstation
+  (`crates/formica-bench/README.md`).
 - **What that means** (estimates). A sim-day is 180,000 ticks and a 15-year lifetime
   about 1.2 billion.
 
   | Peak of the colony | One lifetime, alone | One lifetime beside 15 others | All targets (`spec/targets.md` 1.11) |
   |---|---|---|---|
-  | 1,320, what the food supports (Q1) | 5 to 8 days | 8 to 13 days | 45 to 74 days |
-  | 5,000 | 18 to 30 days | 30 to 49 days | 161 to 264 days |
+  | 1,320, what the food supports (Q1) | 6 to 10 days | 10 to 17 days | 58 to 94 days |
+  | 5,000 | 23 to 38 days | 39 to 62 days | 209 to 336 days |
 
   So ensembles are run at the size the food gives, one thread per run, and one
   colony of 5,000 is run once, to show that it works. If step 5.10 finds that a tick
@@ -679,7 +697,7 @@ counted in ticks does not depend on the clock):
 | 2.1 | Distance and footprint-normal accuracy on the tunnel, chamber and slab cases at 0.25 mm | distance p95 under 0.09 mm (a fifth of `BODY_R`); normal p95 under 15 degrees |
 | 2.2 | Spec 16's acceptance, T-1-01 to T-1-06 | as those targets say: occupancy within 5% of area on 95% of patches; in a 0.5 or 0.7 mm tunnel never, in a wide one always; she turns a corner, reverses in a dead end and leaves the founding chamber |
 | 2.3 | Antennal march in 0.5 mm steps on two parallel tunnels 1 mm apart | no sample read across the wall |
-| 2.4 | Cost per walking ant-tick at 0.25 mm, each part reported apart: geometry, antennae, contact gap, open sky, passages | full kit within 20% of what 5.0 measured. The aim stays 0.7 us; the measured Rust loop took 2.5 to 3.5 us on a cloud machine |
+| 2.4 | Cost per walking ant-tick at 0.25 mm, each part reported apart: geometry, antennae, contact gap, open sky, passages | full kit within 20% of what 5.0 measured on the same machine (cloud: 2.0 us among 1,320 ants at 0.5 mm, 3.3 us at 0.25 mm) |
 | 2.5 | Coarse walking field (0.5 mm samples from 0.25 mm bits) | report accuracy and cost; adopt if within 2.1 |
 | 2.6 | The four tests of the pose rule (spec 16) | none fails |
 | 2.7 | Rest schedule (spec 19 step 6a) against rolls every tick, contacts changing | same distribution of time to leave and of the kind of event, p above 0.01 on 10^5 rests; cost of a sleeping ant reported |
@@ -1039,9 +1057,9 @@ All free and open source.
 |---|---|---|
 | Surface movement in 3D is harder than it looks | Phase 1 stalls, and everything waits on it | Prototype first, before any other engine work. Normal noise from binary voxels is acceptable only with the footprint average (measured); corners, thin walls and ceilings are untested. Gates 2.1 and 2.2; constrained surface nets as the fallback |
 | Antennal samples cross walls | `SENS_D` 4.5 mm is longer than a tunnel is wide; a projected sample can read a neighbouring gallery's trail through a 1 mm wall, breaking locality through geometry | Antennae march along the surface, never project (section 3.2); gate 2.3 |
-| Queries the study did not benchmark | The contact gap between outlines (X27), the open-sky hemisphere (X11, D53) and the passages-around-her query (X29) add to the per-ant cost by an unknown amount | Run only when a rule asks; nothing approximate cached; measured separately in gate 2.4 and included in gate 3.1 |
-| The engine is slower than planned for | The Rust factor, measured once on a shared cloud machine, is 1.6 to 2.25 and not the assumed 2.5 to 4; what behaviour adds (30 to 50%) is still a guess | Step 5.0 measures before anything is built; gates 3.1, 3.1b and 5 again before phase 2. If one fails, the budget is made again and goes to the owner |
-| The target list costs more than the machine has | 45 to 74 days for all targets at a peak of 1,320, and any fault found late repeats the last steps | `spec/checks/budget.py` holds the sum and runs on every push; the runner prints the cost before it starts; fixtures of 150 ants stand in for colonies up to 3d; controls on 6 seeds |
+| Queries the study did not benchmark | The contact gap between outlines (X27) is measured (section 3.2). The open-sky hemisphere (X11, D53) and the passages-around-her query (X29) add to the per-ant cost by an unknown amount | Run only when a rule asks; nothing approximate cached; measured separately in gate 2.4 and included in gate 3.1 |
+| The engine is slower than planned for | Measured on a shared cloud machine, the ant of spec 16 costs 2.0 us a tick among 1,320 and 4.0 us among 5,000 (section 3.2); what behaviour adds is still a guess | The benchmark is run on the workstation before step 5.7; gates 3.1, 3.1b and 5 again before phase 2. If one fails, the budget is made again and goes to the owner |
+| The target list costs more than the machine has | 58 to 94 days for all targets at a peak of 1,320, and any fault found late repeats the last steps | `spec/checks/budget.py` holds the sum and runs on every push; the runner prints the cost before it starts; fixtures of 150 ants stand in for colonies up to 3d; controls on 6 seeds |
 | Replacing global reads changes behaviour | v1.x results do not reappear | Section 8 attributes every difference; controls as variants |
 | A lesson lives only in v1.x code | An old bug returns | Lessons list in phase 0; reference ensemble; frozen build to consult |
 | Research overturns a proposed direction in section 4 | Spec rework | It has happened before and is the point of doing research first |

@@ -62,3 +62,10 @@ jobs:
       - run: python spec/checks/budget.py
       - run: python spec/checks/freeze.py
       - run: python spec/checks/selftest.py
+
+  engine:
+    name: Engine tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: cargo test --release --workspace --locked

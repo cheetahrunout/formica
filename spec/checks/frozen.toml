@@ -1,6 +1,6 @@
 # Written by freeze.py --write. Do not edit by hand.
-entries = 6
-log = "06e5641b3b63df04"
+entries = 7
+log = "31479524b24e36c6"
 
 [part]
 "section 1" = "067f99ba5a88ee43"
@@ -14,7 +14,7 @@ log = "06e5641b3b63df04"
 "section 1.8" = "94c33f77d1dd9049"
 "section 1.9" = "ec4099837e6bb6eb"
 "section 1.10" = "6d5416af65dfd469"
-"section 1.11" = "296192290bee3cbc"
+"section 1.11" = "8f20dd3110e973b3"
 "section 1.12" = "a46f65b1650f6532"
 "section 2" = "4531aba5c68df124"
 "T-1-01" = "29d9994455a0edfe"

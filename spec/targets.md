@@ -233,31 +233,34 @@ existed (`experiments/reference-v192/run-owed.sh`; results in REF).
 
 From `spec/checks/budget.toml` by `spec/checks/budget.py`: days with all 16 threads of
 the workstation busy, at three sizes of colony. 1,320 is what the default food feeds
-(Q1). The speeds are estimates until step 5.0 measures them; then this table is made
-again, and goes back to the owner before phase 2 if it is worse than the 54 to 88 days
-at 1,320 that the owner accepted on 2026-12-22.
+(Q1). Step 5.0 timed the ant of spec 16 on a cloud machine; the workstation's speed is
+still worked out from that. When the benchmark has run there this table is made again,
+and goes back to the owner before phase 2 if it is worse than the 54 to 88 days at 1,320
+that the owner accepted on 2026-12-22. As it stands it is, by a little. Ants asleep are
+not counted as a saving, and an ant among 5,000 costs up to twice one among 1,320, which
+the last column leaves out.
 
 <!-- budget -->
 | Step | Runs | Sim-days | Days, peak 544 | Days, peak 1,320 | Days, peak 5,000 |
 |---|---|---|---|---|---|
 | 1 | 60 | 60 | 0.0 | 0.0 | 0.0 |
 | 3a | 120 | 9,000 | 0.2 | 0.2 | 0.2 |
-| 3b | 180 | 16,200 | 0.7 | 0.7 | 0.7 |
-| 3c | 240 | 8,400 | 0.3 | 0.3 | 0.3 |
-| 3d | 60 | 12,300 | 0.5 | 0.5 | 0.5 |
-| 3e | 168 | 60,216 | 2 to 4 | 5 to 8 | 18 to 30 |
-| 3f | 48 | 34,800 | 1.2 to 2.0 | 3 to 5 | 10 to 17 |
-| 3g | 66 | 72,600 | 3 to 4 | 6 to 10 | 22 to 36 |
-| 3h | 90 | 83,544 | 1.7 to 2.8 | 3 to 5 | 11 to 17 |
-| 3i | 114 | 133,320 | 4 to 6 | 9 to 14 | 31 to 51 |
-| 5 | 36 | 239,976 | 8 to 13 | 18 to 30 | 67 to 110 |
-| **all** | **1,182** | **670,416** | **21 to 34** | **45 to 74** | **161 to 264** |
+| 3b | 180 | 16,200 | 0.7 to 1.1 | 0.7 to 1.1 | 0.7 to 1.1 |
+| 3c | 240 | 8,400 | 0.4 | 0.4 | 0.4 |
+| 3d | 60 | 12,300 | 0.7 | 0.7 | 0.7 |
+| 3e | 168 | 60,216 | 3 to 5 | 7 to 11 | 24 to 38 |
+| 3f | 48 | 34,800 | 1.6 to 2.5 | 4 to 6 | 13 to 21 |
+| 3g | 66 | 72,600 | 3 to 5 | 8 to 12 | 29 to 46 |
+| 3h | 90 | 83,544 | 2 to 4 | 4 to 7 | 14 to 22 |
+| 3i | 114 | 133,320 | 5 to 8 | 11 to 18 | 40 to 66 |
+| 5 | 36 | 239,976 | 10 to 16 | 23 to 38 | 87 to 140 |
+| **all** | **1,182** | **670,416** | **27 to 43** | **58 to 94** | **209 to 336** |
 <!-- /budget -->
 
 - **Full ensembles of the colony (S12) run three times: after 3e, 3g and 3i.** At 3f and
   3h it runs on S6. Steps 3b to 3d have no colony of their own yet and use CREW.
 - **Control arms run on S6.** Where one acts late it starts from a saved colony.
-- One lifetime at a peak of 1,320 takes 8 to 13 days on its own thread, so more threads
+- One lifetime at a peak of 1,320 takes 10 to 17 days on its own thread, so more threads
   do not shorten phase 5 below that.
 - **Not counted:** runs repeated after a fault, V12 runs, phase 6 beyond the runs it
   shares, crashes. A fault found at 3h repeats 3h and 3i, not the earlier steps, unless
@@ -1958,3 +1961,9 @@ plan (Q1, Q2, Q7, Q8 and items 4.2 to 4.7). Old text: this file at commit `3b6d8
   T-3b-03, mean store instead of mean crop. T-CV-03, without the expected half-time that
   contradicted its band; section 4 says what a miss changes.
 - *New:* T-3h-12, a colony lives through years of 365 and 250 days.
+
+**2026-12-22, section 1.11 (the cost).** Old: 45 to 74 days at a peak of 1,320, one
+lifetime 8 to 13 days. New: 58 to 94, and 10 to 17. Reason: step 5.0 timed the ant that
+spec 16 describes, which walks to her head, gaster and antennae; the old speeds were of
+the voxel study's simpler ant. No target, fixture or pass rule changes. No v2 output had
+been seen: none exists.
