@@ -1,0 +1,18 @@
+# Step 5.6, gate 2.7 again: rest now also has a rate that changes with nothing to tell her. Cloud machine, 2026-12-22.
+# cargo run --release -p formica-core --example gates_rest
+
+Gate 2.7. 100,000 rests each way, with nestmates coming and going, a larva growing hungry and
+spoil about her that changes with nothing to tell her: chance of
+samples as different as these from one source (pass: above 0.01 for seed 1; the others show the spread).
+  seed 1: time 0.338, kind 0.642; mean rest 3.929 s drawn, 3.938 s rolled
+  seed 2: time 0.069, kind 0.550; mean rest 3.933 s drawn, 3.961 s rolled
+  seed 3: time 0.382, kind 0.710; mean rest 3.927 s drawn, 3.955 s rolled
+  seed 4: time 0.821, kind 0.195; mean rest 3.942 s drawn, 3.938 s rolled
+  seed 5: time 0.142, kind 0.601; mean rest 3.923 s drawn, 3.942 s rolled
+  seed 6: time 0.704, kind 0.368; mean rest 3.967 s drawn, 3.957 s rolled
+  rates 4% higher, to see that it can fail: time 1.35e-7
+
+Cost of one ant for one tick, 5,000 ants, one thread, 0.5 mm, contact left out (so many in this small world
+would touch hundreds each; gate 2.4 has contact in a nest):
+  all asleep       0.90 ns (5000 of 5000 at rest)
+  all walking   1614.50 ns (0 of 5000 at rest)

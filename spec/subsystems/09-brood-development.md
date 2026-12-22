@@ -167,14 +167,15 @@ male exit (`:1976`) is an untested path.
     function of her larval record (step 7): more frequent feeding gives a
     larger adult. The direction is sourced for *L. niger* (note 05, source 4);
     the functional form and which component of the record dominates are
-    `[FREE]`. Because the stall of step 5 makes every completing larva eat
+    `[FREE]` (`SIZE_FROM_FEEDING`). Because the stall of step 5 makes every completing larva eat
     about the same number of meals, size reads the feeding *rate* (meals per
     larval sim-day, equivalently `stall_days`), not the meal total. Founding
     larvae fed only from the queen's reserves (document 11) stall more and
     emerge smaller with no special case. No colony quantity enters.
 16. **Hazard follows the larval record, through a free mapping.** Each worker
     has a baseline Gompertz hazard `h(t) = a * exp(b * t)` in metabolic days,
-    where `(a, b)` is a function of her larval record. The mapping is
+    where `(a, b)` is a function of her larval record, between the two measured
+    ends in `GOMPERTZ_A` and `GOMPERTZ_B`. The mapping is
     `[FREE]`; its sign is chosen so that, at the default, less-provisioned
     larvae give lower early-life hazard, which reproduces Kramer et al. 2016.
     It is swept including zero (every worker on one curve) and the opposite

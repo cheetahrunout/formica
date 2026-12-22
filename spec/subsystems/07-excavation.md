@@ -68,7 +68,7 @@ All references are `formica.html`. Units are v1.x: px, and cells of 5 px.
   between is stable. The relation describes onset, not equilibrium.
 - Measured before the reference ensemble: 2.5 to 3.6 early; 4.61 at day 860
   (v1.9); 5.67 at day 850 (v1.9.1); 5 to 6 at steady state and 86 late in run 1.
-- **Reference ensemble (v1.9.2, seasonal, 10 seeds of the partial ensemble; the complete 12-seed figures are in `experiments/reference-v192/REFERENCE.md`; `docs/HANDOFF.md`
+- **Reference ensemble (v1.9.2, seasonal, 10 seeds of the partial ensemble; the complete 12-seed figures are in `experiments/reference-v192/REFERENCE.md`; `docs/handoff/2026-12-13.md`
   section 6):** about 6 cells per ant in years 0 to 2, 4 from year 2 to the
   population peak, and 15 more than a year after the peak. The claimed early
   band of 2.5 to 3.6 does not hold.
@@ -101,9 +101,11 @@ geometry resolution is `GEOM_RES` (document 16).
 
 ### What she senses
 1. **Use mark.** Every ant deposits a mark on the surface under her body,
-   at a constant rate per sim-day present. A scheduled pass decays it with time
+   at a constant rate per sim-day present (stored as document 04 step 1a says:
+   whole ant-ticks, folded in once a sim-day). A scheduled pass decays it with time
    constant `USE_TAU`. The mark is a surface field (plan 3.4), so its value is
-   time-averaged ants per mm2 of surface. Whether deposit and decay stop below
+   time-averaged ants per mm2 of surface. It starts at `USE_INIT` (0) everywhere,
+   and on a surface the moment it is dug. Whether deposit and decay stop below
    `REMODEL_T` is *Open questions* 4.
 2. Her reading `u` is the mean mark per mm2 over the surface within
    `USE_SENSE_R` of her, along the surface. It is a density in ants per mm2,
@@ -141,8 +143,9 @@ geometry resolution is `GEOM_RES` (document 16).
    point, a tunnel end or an inside corner rather than a projection. Ties, if
    any, are broken by a random draw, never by scan order. The sign of this
    preference is contested by the research (*Open questions* 6).
-10. **What a dig removes.** Solid of volume `PELLET_VOL`, the solid nearest the
-    chosen point first. Mass is conserved: the removed volume becomes the load
+10. **What a dig removes.** One pellet of soil units (document 17 step 1), the
+    solid nearest the chosen point first, ties by a counter-based draw
+    (document 01 step 13a). Mass is conserved: the removed volume becomes the load
     she carries (document 17 step 1). She stamps dig age on the surface the
     dig exposes (document 08), sets `dg = 1`, and enters state 6 holding it.
     One dig is one real pellet (decision D7; *Open questions* 1).
@@ -165,7 +168,8 @@ regulated by the use mark.
 13. **Blocked.** An unladen worker in a state that follows a direction cue
     (2, 3, 4, 5 or 8; document 03) is blocked when the way her cue gives her
     is closed by solid in contact ahead that is not undisturbed soil: loose
-    spoil (document 17), fill (document 08) or collapsed material. Glass
+    spoil (document 17) or fill (document 08), which is a material of its own
+    (document 01 step 8). Glass
     and undisturbed soil never count (there is no rock, OPEN-DECISIONS
     X28); an ant meeting them is not blocked, and her state's own budget
     governs what she does.
@@ -333,7 +337,7 @@ v1.x areas are converted at 6.25 mm2 per cell (the 3 x 3 occupancy block is
 | `DIG_REFRACT` | 0.9 per sim-day (a block of 0.56 sim-days, 7.8 motion-seconds) | to be re-derived (decision D7); starting value the v1.x motion-time block, 0.9 / 14 = 0.064 per motion-second (7.8 motion-seconds) | FREE |
 | `DIG_REFRACT_GATE` *(new)* | 0.5 (`:1414`), literal | 0.5 | FREE |
 | `DIG_PATIENCE` | 2.0 s, fixed | 2.0 motion-seconds, activity-scaled; 44 mm of path at `SPEED` (v1.x 88 px) | FREE |
-| `DIG_SEEK_MIN` *(new)* | none | mm of path; swept | FREE |
+| `DIG_SEEK_MIN` *(new)* | none | 10, swept 0 to 30; must stay below the 44 mm she can walk in `DIG_PATIENCE`, or step 8's second condition never holds | mm of path | FREE |
 | `USE_SENSE_R` *(new)* | 3 x 3 block reaching 12 to 24 px (6 to 12 mm) | 4.5 mm (`SENS_D`) | FREE |
 | `USE_INIT` *(new)* | 3 per 12 px square (`:990`), literal; 0.083 ants per mm2 | 0 | FREE |
 | `FACE_R` *(new)* | 3 x 3 cells around the candidate, 7.5 mm across | mm; swept from about the head scale to 4 mm | FREE |
@@ -367,12 +371,13 @@ gradient through document 16's turning rule.
 | "The way ahead is full" (document 16 step 18) | document 16's declared region |
 | Substrate within reach: material, and open volume around a candidate point | contact: `CONTACT_GAP` beyond her outline at the head, plus `FACE_R` around the candidate |
 | Bodies and items in contact with the volume a dig would remove | in contact (gap ≤ `CONTACT_GAP`) |
-| Blocked way: solid ahead in her cue's direction, and whether it is undisturbed soil or loose spoil, fill or collapse (obstruction digging) | contact, ahead of her head |
+| Blocked way: solid ahead in her cue's direction, and whether it is undisturbed soil or loose spoil or fill (obstruction digging) | contact, ahead of her head |
 | Local temperature | where she stands |
 
 Telling disturbed material from undisturbed soil by contact is assumed, not
 sourced; whether refilled soil differs to an ant is unknown (note 13;
-OPEN-DECISIONS D35, open; document 08 *Open questions* 7).
+document 08 *Open questions* 7). The engine keeps them apart in any case
+(OPEN-DECISIONS D51, decided 2026-12-22).
 
 v1.x read the mark over a block reaching 6 to 12 mm from her along each axis
 (17 mm to a corner): 1.5 to 3 body lengths, beyond antennal reach. Not kept;
@@ -522,18 +527,15 @@ reproduce"). Occupancy and dwell per state are reported time-averaged.
    v1.x early band of 2.5 to 3.6 cells per ant. The reference ensemble shows
    v1.9.2 at about 6 early and 4 to the peak. The band is not what v1.9.2 does;
    the target should be the measured 0.04 to 0.08 cm3 per worker.
-9. **Reach for digging.** Under OPEN-DECISIONS X27 (decided 2026-12-13) the
-   reach is contact: `CONTACT_GAP`, 1 mm, beyond her outline at the head,
-   about antennal reach, where it was 4 mm centre to centre. Mandibles reach
-   a fraction of a body length; plan 3.6 lists "substrate within reach"
-   without a radius. Whether a separate substrate reach is needed is
-   OPEN-DECISIONS D6, still open; if so it is declared with document 16.
+9. **Reach for digging.** Closed 2026-12-22 (OPEN-DECISIONS D6): the reach is
+   contact at the head, `CONTACT_GAP` beyond her head bead (document 16
+   step 17). No separate substrate reach.
 10. **Does the ratio hold downward?** Not by this document. See document 08.
 11. **Obstruction trigger and rate.** What makes an ant treat material ahead
     as a blockage, and how fast she digs it, are FREE: research note 18 finds
-    the behaviour but no rule. Step 13 assumes she can tell loose spoil, fill
-    and collapse from undisturbed soil by contact; if fill is consolidated and
-    indistinguishable (document 08 *Open questions* 7; OPEN-DECISIONS D35),
-    a filled passage is not dug through by this rule and the trigger must read
-    something else, for example her cue continuing into the face. Decided by
+    the behaviour but no rule. Step 13 assumes she can tell loose spoil and
+    fill from undisturbed soil by contact. The world stores the difference
+    (OPEN-DECISIONS D51); whether she feels it is decided before phase 3. If she
+    does not, a filled passage is not dug through by this rule and the trigger
+    must read something else, for example her cue continuing into the face. Decided by
     the closure-duration log against `no_obstruction_digging`.

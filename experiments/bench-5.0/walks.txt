@@ -1,0 +1,88 @@
+=== her own step p, head and gaster p, antennae p
+Share of 480 ants (40 in each of 12 placements of the voxel grid) that reach the goal;
+fewest of 40 in one placement; median time; largest share of blocked ticks for one ant.
+
+                                                          res 0.25                      res 0.50
+right-angle bend in a 1.7 mm tunnel          100.0%  40    2.6 s  1.4%        59.0%   0    1.9 s 99.3%
+  the same, rounded up, rough                100.0%  40    3.1 s  1.3%        98.1%  31    4.6 s  1.0%
+turn in a dead end, 10 mm back               100.0%  40    0.6 s  0.0%        94.2%  19    0.6 s 99.8%
+  the same, rounded up, rough                100.0%  40    0.7 s  4.4%       100.0%  40    0.7 s  1.8%
+placed in a 0.7 mm tunnel, passes              0.0%   0    NaN s 100.0%         0.0%   0    NaN s 100.0%
+  1.2 mm                                     100.0%  40    0.2 s  0.0%        25.0%   0    0.2 s 100.0%
+  1.2 mm, rounded up                         100.0%  40    0.2 s  0.0%       100.0%  40    0.2 s  0.0%
+finds and enters a 1.7 mm tunnel              85.8%  31    9.3 s  0.0%        34.6%   0    9.4 s  0.1%
+founding chamber to the surface               99.8%  39    3.5 s  0.0%       100.0%  40    4.2 s  0.0%
+queen (1.25) up the 3 mm shaft                91.2%  32   14.5 s  1.3%        82.9%   0   18.5 s  1.1%
+
+Antennae: two parallel 1.7 mm tunnels. Of 24,000 antenna points taken in one (4.5 mm along the
+surface, straight and 0.62 rad to each side), the share that ends up in the other:
+res 0.25  wall 1.0 mm, steps of 0.50 mm: 0.00%
+res 0.25  wall 0.5 mm, steps of 0.50 mm: 0.00%
+res 0.50  wall 1.0 mm, steps of 0.50 mm: 0.00%
+res 0.50  wall 0.5 mm, steps of 0.50 mm: 0.00%
+=== her own step f, head and gaster 1, antennae 1
+Share of 480 ants (40 in each of 12 placements of the voxel grid) that reach the goal;
+fewest of 40 in one placement; median time; largest share of blocked ticks for one ant.
+
+                                                          res 0.25                      res 0.50
+right-angle bend in a 1.7 mm tunnel          100.0%  40    1.9 s  7.1%        91.7%  21    2.1 s 26.9%
+  the same, rounded up, rough                100.0%  40    2.8 s  8.7%       100.0%  40    4.2 s  7.6%
+turn in a dead end, 10 mm back               100.0%  40    0.6 s 11.7%       100.0%  40    0.6 s 48.5%
+  the same, rounded up, rough                100.0%  40    0.7 s 12.1%       100.0%  40    0.7 s  8.5%
+placed in a 0.7 mm tunnel, passes              0.0%   0    NaN s 100.0%         0.0%   0    NaN s 100.0%
+  1.2 mm                                      95.6%  33    0.2 s 26.1%        25.0%   0    0.2 s 100.0%
+  1.2 mm, rounded up                         100.0%  40    0.2 s  0.0%       100.0%  40    0.2 s  0.0%
+finds and enters a 1.7 mm tunnel              81.9%  28    9.1 s  5.4%        39.0%   0    9.2 s  1.5%
+founding chamber to the surface               99.8%  39    3.4 s  2.0%        99.8%  39    3.9 s  0.7%
+queen (1.25) up the 3 mm shaft                24.4%   4   45.2 s  3.5%        57.7%   0   31.1 s  2.8%
+
+Antennae: two parallel 1.7 mm tunnels. Of 24,000 antenna points taken in one (4.5 mm along the
+surface, straight and 0.62 rad to each side), the share that ends up in the other:
+res 0.25  wall 1.0 mm, steps of 0.50 mm: 0.00%
+res 0.25  wall 0.5 mm, steps of 0.50 mm: 0.38%
+res 0.50  wall 1.0 mm, steps of 0.50 mm: 0.00%
+res 0.50  wall 0.5 mm, steps of 0.50 mm: 0.00%
+=== her own step 1, head and gaster 1, antennae 1
+Share of 480 ants (40 in each of 12 placements of the voxel grid) that reach the goal;
+fewest of 40 in one placement; median time; largest share of blocked ticks for one ant.
+
+                                                          res 0.25                      res 0.50
+right-angle bend in a 1.7 mm tunnel          100.0%  40    1.8 s  5.3%        97.7%  31    1.6 s 24.2%
+  the same, rounded up, rough                100.0%  40    2.4 s  7.0%        99.8%  39    3.5 s 12.4%
+turn in a dead end, 10 mm back               100.0%  40    0.6 s  8.8%       100.0%  40    0.6 s 32.0%
+  the same, rounded up, rough                100.0%  40    0.7 s 12.3%       100.0%  40    0.7 s 11.1%
+placed in a 0.7 mm tunnel, passes              0.0%   0    NaN s 100.0%         0.0%   0    NaN s 100.0%
+  1.2 mm                                     100.0%  40    0.2 s  9.4%        25.0%   0    0.2 s 100.0%
+  1.2 mm, rounded up                         100.0%  40    0.2 s  0.0%       100.0%  40    0.2 s  0.0%
+finds and enters a 1.7 mm tunnel              84.8%  30    8.3 s  3.7%        42.5%   0    9.6 s  3.3%
+founding chamber to the surface               95.0%  35    3.3 s  1.4%        98.3%  38    5.6 s  0.6%
+queen (1.25) up the 3 mm shaft                 8.7%   1    2.2 s  2.1%        16.0%   0    5.3 s  1.1%
+
+Antennae: two parallel 1.7 mm tunnels. Of 24,000 antenna points taken in one (4.5 mm along the
+surface, straight and 0.62 rad to each side), the share that ends up in the other:
+res 0.25  wall 1.0 mm, steps of 0.50 mm: 0.00%
+res 0.25  wall 0.5 mm, steps of 0.50 mm: 0.38%
+res 0.50  wall 1.0 mm, steps of 0.50 mm: 0.00%
+res 0.50  wall 0.5 mm, steps of 0.50 mm: 0.01%
+=== her own step t, head and gaster 1, antennae 1
+Share of 480 ants (40 in each of 12 placements of the voxel grid) that reach the goal;
+fewest of 40 in one placement; median time; largest share of blocked ticks for one ant.
+
+                                                          res 0.25                      res 0.50
+right-angle bend in a 1.7 mm tunnel          100.0%  40    2.4 s  7.9%        66.5%   0    1.8 s 55.2%
+  the same, rounded up, rough                 99.8%  39    3.0 s  6.8%        99.8%  39    3.6 s  7.8%
+turn in a dead end, 10 mm back               100.0%  40    0.6 s 12.2%        69.2%   0    0.6 s 93.8%
+  the same, rounded up, rough                100.0%  40    0.7 s 12.3%       100.0%  40    0.7 s 10.5%
+placed in a 0.7 mm tunnel, passes              0.0%   0    NaN s 100.0%         0.0%   0    NaN s 100.0%
+  1.2 mm                                      71.2%   3    0.2 s 71.1%        25.0%   0    0.2 s 100.0%
+  1.2 mm, rounded up                         100.0%  40    0.2 s  0.0%        79.0%   0    0.2 s 30.0%
+finds and enters a 1.7 mm tunnel              81.9%  30    9.7 s  6.4%        33.7%   0   10.1 s  6.5%
+founding chamber to the surface               99.8%  39    4.8 s  1.7%        96.7%  36    8.9 s  0.7%
+queen (1.25) up the 3 mm shaft                24.4%   4   36.4 s  3.4%        39.0%   0   29.9 s  2.8%
+
+Antennae: two parallel 1.7 mm tunnels. Of 24,000 antenna points taken in one (4.5 mm along the
+surface, straight and 0.62 rad to each side), the share that ends up in the other:
+res 0.25  wall 1.0 mm, steps of 0.50 mm: 0.00%
+res 0.25  wall 0.5 mm, steps of 0.50 mm: 0.38%
+res 0.50  wall 1.0 mm, steps of 0.50 mm: 0.00%
+res 0.50  wall 0.5 mm, steps of 0.50 mm: 0.01%

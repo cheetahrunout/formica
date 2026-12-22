@@ -1,0 +1,12 @@
+[package]
+name = "formica-wasm"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+description = "The engine in the browser. So far only what the replay check needs."
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+formica-core = { path = "../formica-core" }

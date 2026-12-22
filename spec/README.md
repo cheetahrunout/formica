@@ -1,7 +1,7 @@
 # Formica 2 specification
 
-This directory is what Formica 2 is built from. Nothing in `formica.html` is
-ported; a rule exists in v2 because it is written here.
+This directory is what Formica 2 is built from. Nothing in `formica.html`
+(v1.9.2, now in `controls/`) is ported; a rule exists in v2 because it is written here.
 
 The plan this serves is `docs/FORMICA2-PLAN.md`. The decisions that shape every
 document are in its sections 2 to 4 and 15: a 3D voxel world at 0.25 mm (ladder
@@ -106,7 +106,9 @@ Anything undecided, and what would decide it.
   1 brood-carry, 2 explore, 3 follow trail, 4 recall memory, 5 return,
   6 haul spoil, 7 seek dig face, 8 fetch meal, 9 deliver meal.
 - **v1.x line references** are to `formica.html` at v1.9.2
-  (sha256 beginning `146bdc4d95587ef6`).
+  (`<script>` hash and first line in `CONTROLS.md`; whole-file sha256 beginning
+  `146bdc4d95587ef6` when the specs were written, before the page's text was
+  corrected on 2026-12-22 without moving a line).
 - **"Local"** means within a sense's declared maximum radius. A rule that needs
   more than contact or antennal range has to justify it under *Senses used* or
   use the ant's own memory instead.

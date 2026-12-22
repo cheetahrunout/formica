@@ -13,7 +13,7 @@
    time-averaged over a window, never a snapshot (CLAUDE.md non-negotiable 2).
    formica.html is read, never edited; one run per process, because reset()
    does not clear the build's logger state. */
-import { load, EXPOSE_CURRENT } from "../../harness.mjs";
+import { load, V192, EXPOSE_CURRENT } from "../../tools/harness.mjs";
 import { writeFileSync } from "node:fs";
 
 const arg=(k,d)=>{ const a=process.argv.find(x=>x.startsWith("--"+k+"="));
@@ -27,7 +27,7 @@ if(ARM!=="seasonal" && ARM!=="warm") throw new Error("unknown arm "+ARM);
 const EXPOSE = EXPOSE_CURRENT + `
   get deepestRow(){return deepestRow;}, get mound(){return mound;},
 `;
-const m=load("./formica.html", EXPOSE);
+const m=load(V192, EXPOSE);
 m.reset(SEED);                       // forces the PRNG before buildWorld()
 m.marathon=false;
 if(ARM==="warm"){ m.seasons=false; m.setAmbient(WARM_T); }

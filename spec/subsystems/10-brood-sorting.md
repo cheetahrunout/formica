@@ -116,7 +116,7 @@ All references are `formica.html`. Distances are v1.x pixels (5 px = one cell).
 
 ### Carry (state 1)
 5. At pickup she records the item's kind, the local temperature `T0`, and
-   draws a path length `d = BROOD_SIGMA[kind] * U(0.35, 1.65)` and a heading
+   draws a path length `d = BROOD_SIGMA[kind] * U(0.35, 1.65)` (`LITERAL_carry_distance_spread`) and a heading
    uniform in the plane of her patch.
 6. She walks, wandering as in document 16 step 15. The item travels with her.
    She keeps an odometer of path walked, in mm.

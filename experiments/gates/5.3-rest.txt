@@ -1,0 +1,16 @@
+# Step 5.3, gate 2.7. Cloud machine, 2026-12-22.
+# cargo run --release -p formica-core --example gates_rest
+
+Gate 2.7. 100,000 rests each way, with nestmates coming and going and a larva growing hungry: chance of
+samples as different as these from one source (pass: above 0.01 for seed 1; the others show the spread).
+  seed 1: time 0.606, kind 0.986; mean rest 6.001 s drawn, 6.004 s rolled
+  seed 2: time 0.909, kind 0.653; mean rest 6.003 s drawn, 6.007 s rolled
+  seed 3: time 0.909, kind 0.993; mean rest 5.981 s drawn, 5.978 s rolled
+  seed 4: time 0.137, kind 0.603; mean rest 6.035 s drawn, 5.968 s rolled
+  seed 5: time 0.880, kind 0.201; mean rest 5.989 s drawn, 5.986 s rolled
+  seed 6: time 0.610, kind 0.801; mean rest 6.010 s drawn, 6.017 s rolled
+  rates 2% higher, to see that it can fail: time 9.83e-5
+
+Cost of one ant for one tick, 5,000 ants, one thread, 0.5 mm:
+  all asleep       0.65 ns (5000 of 5000 at rest)
+  all walking   1336.17 ns (0 of 5000 at rest)

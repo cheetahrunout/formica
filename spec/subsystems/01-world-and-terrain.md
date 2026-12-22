@@ -126,8 +126,8 @@ plan 3.1), and every rule below must give the same world at 1, 0.5 and
    (step 15): no edit reaches past it, so a gallery cannot break out of the
    world; a dig that reaches it is logged (step 18).
 5. **The founding entrance** is the opening of the founding shaft (step 6) in
-   the soil surface: a round hole of diameter `ENTRANCE_W` (3 mm, swept 2 to
-   5 mm), centred at `ENTRANCE_POS`, the arena centre (decided 2026-12-13,
+   the soil surface: a round hole of diameter `ENTRANCE_W` (3 mm, swept 2.5
+   to 5 mm), centred at `ENTRANCE_POS`, the arena centre (decided 2026-12-13,
    OPEN-DECISIONS D2 and X28). It is tunnel-sized, not a
    funnel: the nearest measured proxy is gallery width, 1.5 to 5 mm
    (research note 19). It is simply the top of the founding shaft, which is
@@ -144,7 +144,7 @@ plan 3.1), and every rule below must give the same world at 1, 0.5 and
    builds one and no rule prevents one: wherever digging breaks through the
    surface the opening is kept, and every entrance, the founding one
    included, is counted, with the position and day each opens or closes
-   (log column `entrances`). Spoil, fill or collapse may close any entrance,
+   (log column `entrances`). Spoil or fill may close any entrance,
    the founding one included; that is a closure (step 14; OPEN-DECISIONS
    X6), logged with its duration.
 6. **The founding cavity** is the space a claustral queen is given at the
@@ -157,16 +157,26 @@ plan 3.1), and every rule below must give the same world at 1, 0.5 and
      chamber, 22 mm long, of diameter `FOUND_SHAFT_D` = `ENTRANCE_W`
      (3 mm, swept 2.5 to 5 mm; D55). Volume about 155 mm3 at 3 mm (our
      arithmetic);
+   - **how it lies in the grid of voxels** (changed 2026-12-22, OPEN-DECISIONS
+     X31): the axis goes through the middle of a voxel. The chamber is built as
+     declared. The shaft is rounded up, by at most half a voxel, and by no more
+     than makes it one voxel wider than declared (the circle of the same area;
+     T-1-06). Rounded up by half a voxel throughout, as document 16 step 4c has
+     it for a hole that may lie anywhere, it came out up to 1.7 voxels too wide;
+     as declared, no queen in 40 got up it at 0.5 mm;
    - **the shaft and chamber must pass the queen** (OPEN-DECISIONS D3,
-     research note 19). When the world is built, `FOUND_SHAFT_D` and
-     `FOUND_CHAMBER_H` are each checked to be at least
-     `2 * (QUEEN_BODY_R + QUEEN_GASTER_ALLOW)` and at least `QUEEN_HEAD_W`
-     (1.62 mm); a world that fails does not run. At the defaults the 3 mm
-     shaft passes a 1.0 mm body radius with a gaster allowance up to 0.5 mm,
-     and the 6 mm chamber up to 2.0 mm (our arithmetic); so
-     `QUEEN_GASTER_ALLOW` is swept up to 0.5 mm at the 3 mm default, and the
-     2.5 mm end of the `ENTRANCE_W` sweep admits an allowance of 0.25 mm at
-     most;
+     research note 19). The check is made on the shaft and chamber **as
+     built**, not on the declared numbers: along their whole length there must
+     be a place where a bead of radius `QUEEN_BODY_R + QUEEN_GASTER_ALLOW` has
+     the clearance of document 16 step 4. A world that fails does not run. The
+     default allowance is 0.25 mm (bead radius 1.25 mm): it fits every shaft of
+     the sweep from 3 mm up at 0.25, 0.5 and 1 mm, and room is not all, she
+     also walks out: 1 queen in 720 had not in 300 s
+     (`experiments/gates/5.2-walk.txt`). An
+     allowance of 0.5 mm leaves no margin in a 3 mm shaft and fits in 37 of 60
+     at 0.25 mm and 26 at 0.5, so it is swept only with a shaft of 3.5 mm or
+     more. In a 2.5 mm shaft no allowance is left and the sweep there uses 0
+     (`docs/review-2026-12-22/evidence/results/S-body-pose.txt`);
    - total about 955 mm3 (about 1.0 cm3). All dimensions are `[FREE]`; see
      *Evidence* for the ranges they were chosen inside.
    - Whether the shaft is open or plugged is `FOUND_PLUG_LEN`. Default 0
@@ -190,17 +200,22 @@ plan 3.1), and every rule below must give the same world at 1, 0.5 and
 
 **Materials**
 
-8. Four materials, a closed set. There is no rock: the default world has no
+8. Air and four solids, a closed set. There is no rock: the default world has no
    stones (absent biology) and no cap (OPEN-DECISIONS X28). Glass exists only
    in the slab (step 7).
 
 | Material | Solid | Diggable | Created by | Destroyed by |
 |---|---|---|---|---|
-| air | no | no | dig | fill, spoil settling |
-| soil | yes | yes | world build, fill | dig |
-| loose spoil | yes | yes (document 17) | pellets settling | dig, settling elsewhere |
+| air | no | no | dig | fill, drop, spoil settling |
+| soil | yes | yes | world build | dig |
+| loose spoil | yes | yes (document 17) | a pellet dropped, settling | dig, settling elsewhere |
+| fill | yes | yes, at `SPOIL_DIG_RATE` (document 07) | fill (document 08) | dig |
 | glass | yes | no | world build | never |
 
+   **Fill is its own material** (decided 2026-12-22, OPEN-DECISIONS D51 and
+   D35), so soil an ant put back can be told from soil never touched. That
+   fixes the storage format. Whether an ant can feel the difference is a
+   separate question, open until phase 3 (document 07 *Open questions* 11).
 9. `is_solid` and `is_diggable` are total functions over that set, written as
    an exhaustive match. Adding a material without deciding both does not
    compile. No rule compares a material against a constant to test solidity.
@@ -221,13 +236,29 @@ plan 3.1), and every rule below must give the same world at 1, 0.5 and
 **Edits**
 
 13. After the world is built, geometry changes only through one edit function
-    with three operations: dig (soil or spoil to air, one pellet of
-    `PELLET_VOL`, document 17), fill (air to soil, one pellet, document 08),
-    settle (spoil moves, document 17). Glass and the world boundary are
-    refused. An edit is a
-    volume in mm3 at a position, never a count of geometry cells.
+    with four operations: **dig** (soil, fill or spoil to air, one pellet,
+    documents 07 and 17), **drop** (a pellet to loose spoil, document 17
+    step 2), **settle** (loose spoil moves down, document 17 steps 9 to 11) and
+    **fill** (a pellet to `fill`, document 08). Glass and the world boundary are
+    refused. An edit is a number of soil units (document 17 step 1) at a
+    position, never a count of geometry cells.
+13a. **One order for all of them:** an edit takes or fills the voxels nearest
+    its point first, ties by a counter-based draw, never by scan order.
+    **A voxel can be partly full.** What a pellet leaves over stays where it is
+    as a whole number of units: the voxel counts as solid while it holds at
+    least half of what it can. What a voxel less than half full holds are
+    crumbs: they take no space from anyone, and are dug like the rest.
+    **A voxel can hold a mixture** (2026-12-22, OPEN-DECISIONS X32): a pellet
+    put down on crumbs buries them. The units of each material are kept, their
+    volumes add up, the voxel counts as the material with the most volume, and
+    a dig takes spoil first, then fill, then soil. Only partly full and mixed
+    voxels need stored counts; they are part of the ledger, the state hash and
+    every snapshot. At 0.25 and 0.5 mm with `SPOIL_BULK` 1 there are none (a
+    pellet is exactly 16 voxels, or 2); at 1 mm, or with looser spoil, there are.
 14. Every edit checks, in order: the enclosure test (no solid where any ant
-    body or brood item is; document 16) and the soil-volume budget (document
+    body or brood item is; document 16: every body near must still fit, by the
+    distance ants themselves read; an edit after which one does not is taken back,
+    changed 2026-12-22) and the soil-volume budget (document
     17), kept as an exact integer ledger (plan 3.3). The simple-point test is
     an engine tool that flags a possible closure for the log; it refuses
     nothing (OPEN-DECISIONS X6, D8; document 08). It then updates
@@ -235,8 +266,14 @@ plan 3.1), and every rule below must give the same world at 1, 0.5 and
     surface that appeared or vanished (document 04). Fields never outlive the
     surface they sit on.
 15. **The world boundary is not a material.** No walkable surface exists on
-    it; an ant reaching it deflects (document 16, step 7). This is what v1.9.2
-    does at its 2 px margin.
+    it; an ant reaching it deflects (document 16, step 7): she counts as not
+    fitting where her middle bead is nearer to a side of the world than it is to her
+    head bead, so that no side keeps her from turning. (With every bead allowed up
+    to the side, a third of the walking ants stood blocked along the sides after
+    200,000 ticks.) For every question about distance the ground
+    goes on undisturbed beyond the sides and below the bottom, and nothing of it can
+    be dug. The outermost soil of the world itself can; that is logged (T-INV-08).
+    v1.9.2 deflects at a margin of 2 px.
 16. **Items rest on surfaces.** Food, brood, meals and pellets are placed on a
     solid surface, never in free air.
 17. **Limits are loud.** Spoil reaching the top of the air column, or agent
@@ -259,7 +296,7 @@ plan 3.1), and every rule below must give the same world at 1, 0.5 and
 - The arena is square with the entrance at its centre, where v1.9.2 has a strip
   400 by 195 mm (160 by 78 cells) with the mouth on its lower edge, so food can
   lie in any direction and not only in a half-plane (`:2276`).
-- The founding cavity is about 1.1 cm3 at real chamber and tunnel sizes. The
+- The founding cavity is about 1.0 cm3 at real chamber and tunnel sizes. The
   v1.9.2 cavity, converted on lengths, is a 35 by 30 mm ellipse with a
   12.5 mm wide shaft; as a 3D ellipsoid that would be about 19 cm3, more than
   the whole 14 cm3 nest of a 250-worker *L. niger* colony after 88 days
@@ -277,7 +314,7 @@ Nothing at colony level. What must hold on every run:
 - The `entrances` count is reported with every result. It starts at 1; any
   extra entrance, and any closure of one, is a result, reported with its
   position and day, never prevented.
-- Soil volume changes only by dig, fill and settle, and matches the soil budget
+- Soil moves only by dig, drop, settle and fill, and matches the soil budget
   of document 17.
 - Memory in use scales with excavated volume, not with world volume.
 - The built entrance and founding cavity have their declared dimensions, to
@@ -302,8 +339,8 @@ Nothing at colony level. What must hold on every run:
   founding chamber or shaft. The dimensions in step 6 are `[FREE]`, chosen
   inside the ranges above: chamber height 6 mm inside 4.4 to 7.6 mm; diameter
   16 mm between the 12 mm mound chambers and the 10 to 20 mm *L. neoniger*
-  ones; shaft 4 mm, just above the worker tunnel range because the queen must
-  pass (next item). At 0.04 to 0.06 cm3 per worker the
+  ones; shaft 3 mm, inside the worker tunnel range, and wide enough for the
+  queen (next item). At 0.04 to 0.06 cm3 per worker the
   800 mm3 chamber is room for 13 to 20 workers (our arithmetic), the size of
   the first brood v1.9.2 raises. That is a consistency check, not a source.
 - **Queen size** (Seifert 1992, *L. niger* queens; note 19): head width
@@ -350,11 +387,11 @@ Nothing at colony level. What must hold on every run:
 | `FOUND_CHAMBER_D`, `FOUND_CHAMBER_H` *(new; replace `LITERAL_founding_chamber_semi_axes`)* | semi-axes 7 by 6 cells (35 by 30 mm across), 127 cells (`:608-611`) | 16, 6 (about 800 mm3) | mm | FREE, inside note-11 ranges |
 | `FOUND_SHAFT_D` *(new)* | 5 cells (12.5 mm), the seam width (`:613-614`) | = `ENTRANCE_W`, 3 (swept 2.5 to 5) | mm | FREE; one tube, no neck (D55); must pass the queen, checked at build |
 | `QUEEN_HEAD_W` *(new)* | none | 1.62 | mm | E (Seifert 1992, note 19) |
-| `QUEEN_BODY_R` *(new)* | none | about 1.0 | mm, radius of her capsule without gaster | E-derived: half of mesosoma height 1.80 mm `[E]` and width about 1.9 mm (estimate) (note 19) |
-| `QUEEN_GASTER_ALLOW` *(new)* | none | swept 0 to 0.5 at the 3 mm shaft | mm added to `QUEEN_BODY_R` | FREE (gaster unmeasured, note 19); bounded by the shaft check |
+| `QUEEN_BODY_R` *(new)* | none | about 1.0 | mm, radius of her body without gaster | E-derived: half of mesosoma height 1.80 mm `[E]` and width about 1.9 mm (estimate) (note 19) |
+| `QUEEN_GASTER_ALLOW` *(new)* | none | 0.25, swept 0 to 0.25 at the 3 mm shaft; up to 0.5 only with a shaft of 3.5 mm or more | mm added to `QUEEN_BODY_R` | FREE (gaster unmeasured, note 19); bounded by the check on the built shaft |
 | `FOUND_PLUG_LEN` *(new)* | 0 (open) | 0 (open); plugged variant to be set | mm of loose spoil at the top of the shaft | FREE; open question 2 |
-| `MAX_ANTS`, `MAX_BROOD` | 6000, 4000 (`:231`) | a configured limit that ends the run | count | implementation |
-| `CHUNK` | none | owned by the voxel-engine study | implementation | not a model parameter |
+| `MAX_ANTS`, `MAX_BROOD` | 6000, 4000 (`:231`) | 20,000 each: a configured limit that ends the run | count | implementation |
+| `CHUNK` | none | 8, the side of a storage brick in voxels (plan 3.1) | implementation | not a model parameter |
 
 Unlabelled literals in v1.9.2, `[FREE]` candidates, with their v2 length: edge
 margin 2 px (1 mm; `:1435`); queen start offset 16 px below the chamber centre
@@ -373,7 +410,7 @@ below the surface level (step 3) in mm for document 02.
 
 ## Stores and budgets
 - **Soil volume (mm3).** Owned by document 17. This document guarantees the
-  only writers are the three edit operations.
+  only writers are the four edit operations of step 13.
 - **World volume.** Fixed for a run.
 
 ## States and exits
@@ -397,6 +434,8 @@ None.
   applies again to the 2.56 m arena)
 - `drawing_does_not_change_physics` (v1.9.1, two projections)
 - `claims_about_code_are_checked` (the 142-cell figure is 152 in the code)
+- `fill_is_told_from_soil` (step 8)
+- `queen_fits_the_built_shaft` (step 6)
 
 Not in `lessons.md`: `declared_width_is_built_width` (`ENTRANCE_W` 4 builds
 5); `fields_do_not_outlive_their_surface` (`trail[]`, `home[]` on filled
@@ -445,7 +484,7 @@ diagnostic for every other document: same rules, a v1.x-like cross-section
 
 ## Open questions
 1. **Founding cavity size.** Options: (a) note-11-bounded chamber and shaft
-   (step 6, about 1.1 cm3, proposed); (b) v1.9.2 lengths in 3D (about 19 cm3);
+   (step 6, about 1.0 cm3, proposed); (b) v1.9.2 lengths in 3D (about 19 cm3);
    (c) v1.9.2 read as volume (2.4 cm3). (b) exceeds a whole 88-day nest of 250
    workers (note 11). Decided by a founding sweep (phase 3a) over (a) and (c);
    by evidence on claustral chamber size if any is found.
@@ -464,7 +503,8 @@ diagnostic for every other document: same rules, a v1.x-like cross-section
    side contact logged (step 18).
 6. **Queen size.** Decided 2026-12-13 (OPEN-DECISIONS D3): Seifert 1992 via
    note 19; `QUEEN_HEAD_W` 1.62 mm, `QUEEN_BODY_R` about 1.0 mm plus a FREE
-   `QUEEN_GASTER_ALLOW`, checked against shaft and chamber (step 6).
+   `QUEEN_GASTER_ALLOW` (0.25 mm, set 2026-12-22, X31), checked against the shaft
+   and chamber as built (step 6).
 7. **Cap thickness and material.** Decided 2026-12-13 (OPEN-DECISIONS X28):
    no rock cap; soil runs to the surface everywhere, so there is no cap
    thermal thickness to model (the soil wave measures depth from the surface

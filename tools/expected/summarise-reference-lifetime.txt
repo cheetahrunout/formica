@@ -1,0 +1,588 @@
+FORMICA RUN SUMMARY
+24 file(s), 24 completed run(s)
+All rates time-weighted. Flags mark known failure modes; see script header.
+
+===========================================================================================================================
+PER RUN
+===========================================================================================================================
+file                       run        seed   yr    days  peak    @day extinct   queen   emrg  surv      c/ant stall fat@cap  flags
+---------------------------------------------------------------------------------------------------------------------------
+formica-ref-seasonal-seed1   1         101  365    6551   567    1120       -       -   1595   37%    4.3->19   19%     48%  FROZENx7,RATCHET,LARDER
+formica-ref-seasonal-seed1   1         102  365    6511   530    1470       -       -   2049   44%    3.8->17   18%     52%  FROZENx5,FATCAP,RATCHET
+formica-ref-seasonal-seed1   1         103  365    6731   542     740       -       -   2189   46%    4.1->20   18%     52%  FROZENx6,FATCAP,RATCHET
+formica-ref-seasonal-seed1   1         104  365    6781   546    1110       -       -   1892   40%    4.0->19   18%     54%  FROZENx6,FATCAP,RATCHET
+formica-ref-seasonal-seed1   1         105  365    6661   548    1830       -       -   1960   42%    4.3->18   18%     53%  FROZENx6,FATCAP,RATCHET
+formica-ref-seasonal-seed1   1         106  365    6761   493    1110       -       -   1823   39%    4.4->21   18%     53%  FROZENx6,FATCAP,RATCHET
+formica-ref-seasonal-seed1   1         107  365    6771   480    1840       -       -   1735   36%    4.3->19   18%     54%  FROZENx6,FATCAP,RATCHET
+formica-ref-seasonal-seed1   1         108  365    6591   474    1480       -       -   1639   38%    3.8->20   19%     56%  FROZENx7,FATCAP,RATCHET
+formica-ref-seasonal-seed1   1         109  365    6751   618    1110       -       -   1946   41%    4.4->18   19%     52%  FROZENx6,FATCAP,RATCHET
+formica-ref-seasonal-seed1   1         110  365    6541   570    1100       -       -   2326   45%    3.8->17   17%     57%  FROZENx7,FATCAP,RATCHET
+formica-ref-seasonal-seed1   1         111  365    5871   550    1470    4670       -   1819   47%    3.9->18   17%     54%  PADDING,FROZENx3,FATCAP,RATCHET
+formica-ref-seasonal-seed2   1    20260828  365    6661   449    1100       -       -   1953   41%    4.6->23   18%     55%  FROZENx7,FATCAP,RATCHET
+formica-ref-warm-seed101.t   1         101  365    3990    14      50     680       -     14    7%   10.9->25   32%     92%  PADDING,FROZENx3,IMMORTAL,FATCAP,STALL
+formica-ref-warm-seed102.t   1         102  365    3990    15      40     630       -     15    7%   10.1->30   41%     95%  PADDING,FROZENx3,IMMORTAL,FATCAP,STALL
+formica-ref-warm-seed103.t   1         103  365    3990    14      50    1430       -     25    7%   10.9->30   31%     89%  PADDING,FROZENx2,IMMORTAL,FATCAP,STALL
+formica-ref-warm-seed104.t   1         104  365    3990    13      50     670       -     13    6%   11.7->30   32%     94%  PADDING,FROZENx3,IMMORTAL,FATCAP,STALL
+formica-ref-warm-seed105.t   1         105  365    3990    15      50     690       -     15    8%   10.1->30   38%     94%  PADDING,FROZENx3,IMMORTAL,FATCAP,STALL
+formica-ref-warm-seed106.t   1         106  365    3990    15      50     680       -     15    8%   10.1->25   42%     92%  PADDING,FROZENx3,IMMORTAL,FATCAP,STALL
+formica-ref-warm-seed107.t   1         107  365    3990    14      50     660       -     14    7%   10.9->30   30%     95%  PADDING,FROZENx3,IMMORTAL,FATCAP,STALL
+formica-ref-warm-seed108.t   1         108  365    3990    15      50     230       -     15   33%   10.1->19    0%      0%  PADDING,NODIAP,SHORT
+formica-ref-warm-seed109.t   1         109  365    3990    15      50     680       -     15    8%   10.1->25   30%     94%  PADDING,FROZENx3,IMMORTAL,FATCAP,STALL
+formica-ref-warm-seed110.t   1         110  365    3990    14      50     660       -     14    7%   10.9->30   31%     95%  PADDING,FROZENx3,IMMORTAL,FATCAP,STALL
+formica-ref-warm-seed111.t   1         111  365    3990    15      50     690       -     15    7%   10.1->30   22%     92%  PADDING,FROZENx3,IMMORTAL,FATCAP
+formica-ref-warm-seed20260   1    20260828  365    3990    13      50     600       -     13    6%   11.7->30   43%     93%  PADDING,FROZENx3,IMMORTAL,FATCAP,STALL
+
+===========================================================================================================================
+FLAGGED RUNS (24 of 24)
+===========================================================================================================================
+
+--- formica-ref-seasonal-seed20260828.tsv  (run 1, seed 20260828, ended: colony extinct)
+    FROZEN    emerged stopped at day 6121, 540 d before the last ant died
+    FROZEN    digs stopped at day 5771, 890 d before the last ant died
+    FROZEN    fills stopped at day 6101, 560 d before the last ant died
+    FROZEN    meals stopped at day 6111, 550 d before the last ant died
+    FROZEN    laid stopped at day 5871, 790 d before the last ant died
+    FROZEN    bDied stopped at day 6131, 530 d before the last ant died
+    FROZEN    bEaten stopped at day 5541, 1120 d before the last ant died
+    FATCAP    mean fat at cap in 55% of live samples
+    RATCHET   cells/ant 4.6 -> 22.6
+    budget    laid 4769 vs accounted 4769 (residual +0)
+
+--- formica-ref-warm-seed20260828.tsv  (run 1, seed 20260828, ended: colony extinct)
+    PADDING   3390 d logged after extinction
+    FROZEN    emerged stopped at day 50, 550 d before the last ant died
+    FROZEN    laid stopped at day 90, 510 d before the last ant died
+    FROZEN    bEaten stopped at day 100, 500 d before the last ant died
+    IMMORTAL  brood present but static for 520 d
+    FATCAP    mean fat at cap in 93% of live samples
+    STALL     43% of larva-days stalled
+    budget    laid 200 vs accounted 200 (residual +0)
+
+--- formica-ref-seasonal-seed101.tsv  (run 1, seed 101, ended: colony extinct)
+    FROZEN    emerged stopped at day 5811, 740 d before the last ant died
+    FROZEN    digs stopped at day 4320, 2230 d before the last ant died
+    FROZEN    fills stopped at day 4690, 1860 d before the last ant died
+    FROZEN    meals stopped at day 5811, 740 d before the last ant died
+    FROZEN    laid stopped at day 5791, 760 d before the last ant died
+    FROZEN    bDied stopped at day 5851, 700 d before the last ant died
+    FROZEN    bEaten stopped at day 5551, 1000 d before the last ant died
+    RATCHET   cells/ant 4.3 -> 18.7
+    LARDER    13 samples with mean fat below 1.0 beside a stocked larder (max 17 units)
+    budget    laid 4366 vs accounted 4366 (residual +0)
+
+--- formica-ref-seasonal-seed102.tsv  (run 1, seed 102, ended: colony extinct)
+    FROZEN    emerged stopped at day 5861, 650 d before the last ant died
+    FROZEN    digs stopped at day 5701, 810 d before the last ant died
+    FROZEN    meals stopped at day 5921, 590 d before the last ant died
+    FROZEN    laid stopped at day 5881, 630 d before the last ant died
+    FROZEN    bEaten stopped at day 5541, 970 d before the last ant died
+    FATCAP    mean fat at cap in 52% of live samples
+    RATCHET   cells/ant 3.8 -> 17.0
+    budget    laid 4681 vs accounted 4681 (residual +0)
+
+--- formica-ref-seasonal-seed103.tsv  (run 1, seed 103, ended: colony extinct)
+    FROZEN    emerged stopped at day 6111, 620 d before the last ant died
+    FROZEN    digs stopped at day 6131, 600 d before the last ant died
+    FROZEN    meals stopped at day 6101, 630 d before the last ant died
+    FROZEN    laid stopped at day 5881, 850 d before the last ant died
+    FROZEN    bDied stopped at day 6131, 600 d before the last ant died
+    FROZEN    bEaten stopped at day 5541, 1190 d before the last ant died
+    FATCAP    mean fat at cap in 52% of live samples
+    RATCHET   cells/ant 4.1 -> 19.5
+    budget    laid 4721 vs accounted 4721 (residual +0)
+
+--- formica-ref-seasonal-seed104.tsv  (run 1, seed 104, ended: colony extinct)
+    FROZEN    emerged stopped at day 6111, 670 d before the last ant died
+    FROZEN    digs stopped at day 6131, 650 d before the last ant died
+    FROZEN    meals stopped at day 6121, 660 d before the last ant died
+    FROZEN    laid stopped at day 5871, 910 d before the last ant died
+    FROZEN    bDied stopped at day 6131, 650 d before the last ant died
+    FROZEN    bEaten stopped at day 5541, 1240 d before the last ant died
+    FATCAP    mean fat at cap in 54% of live samples
+    RATCHET   cells/ant 4.0 -> 18.9
+    budget    laid 4684 vs accounted 4684 (residual +0)
+
+--- formica-ref-seasonal-seed105.tsv  (run 1, seed 105, ended: colony extinct)
+    FROZEN    emerged stopped at day 6151, 510 d before the last ant died
+    FROZEN    digs stopped at day 5931, 730 d before the last ant died
+    FROZEN    meals stopped at day 6141, 520 d before the last ant died
+    FROZEN    laid stopped at day 5871, 790 d before the last ant died
+    FROZEN    bDied stopped at day 6141, 520 d before the last ant died
+    FROZEN    bEaten stopped at day 5541, 1120 d before the last ant died
+    FATCAP    mean fat at cap in 53% of live samples
+    RATCHET   cells/ant 4.3 -> 18.0
+    budget    laid 4697 vs accounted 4697 (residual +0)
+
+--- formica-ref-seasonal-seed106.tsv  (run 1, seed 106, ended: colony extinct)
+    FROZEN    emerged stopped at day 6131, 630 d before the last ant died
+    FROZEN    digs stopped at day 5901, 860 d before the last ant died
+    FROZEN    meals stopped at day 6121, 640 d before the last ant died
+    FROZEN    laid stopped at day 5871, 890 d before the last ant died
+    FROZEN    bDied stopped at day 6141, 620 d before the last ant died
+    FROZEN    bEaten stopped at day 5541, 1220 d before the last ant died
+    FATCAP    mean fat at cap in 53% of live samples
+    RATCHET   cells/ant 4.4 -> 20.6
+    budget    laid 4721 vs accounted 4721 (residual +0)
+
+--- formica-ref-seasonal-seed107.tsv  (run 1, seed 107, ended: colony extinct)
+    FROZEN    emerged stopped at day 6141, 630 d before the last ant died
+    FROZEN    digs stopped at day 6061, 710 d before the last ant died
+    FROZEN    meals stopped at day 6131, 640 d before the last ant died
+    FROZEN    laid stopped at day 5871, 900 d before the last ant died
+    FROZEN    bDied stopped at day 6141, 630 d before the last ant died
+    FROZEN    bEaten stopped at day 5551, 1220 d before the last ant died
+    FATCAP    mean fat at cap in 54% of live samples
+    RATCHET   cells/ant 4.3 -> 19.2
+    budget    laid 4779 vs accounted 4779 (residual +0)
+
+--- formica-ref-seasonal-seed108.tsv  (run 1, seed 108, ended: colony extinct)
+    FROZEN    emerged stopped at day 6101, 490 d before the last ant died
+    FROZEN    digs stopped at day 5371, 1220 d before the last ant died
+    FROZEN    fills stopped at day 5771, 820 d before the last ant died
+    FROZEN    meals stopped at day 6081, 510 d before the last ant died
+    FROZEN    laid stopped at day 5871, 720 d before the last ant died
+    FROZEN    bDied stopped at day 6111, 480 d before the last ant died
+    FROZEN    bEaten stopped at day 5541, 1050 d before the last ant died
+    FATCAP    mean fat at cap in 56% of live samples
+    RATCHET   cells/ant 3.8 -> 20.1
+    budget    laid 4264 vs accounted 4264 (residual +0)
+
+--- formica-ref-seasonal-seed109.tsv  (run 1, seed 109, ended: colony extinct)
+    FROZEN    emerged stopped at day 6111, 640 d before the last ant died
+    FROZEN    digs stopped at day 6121, 630 d before the last ant died
+    FROZEN    meals stopped at day 6131, 620 d before the last ant died
+    FROZEN    laid stopped at day 5881, 870 d before the last ant died
+    FROZEN    bDied stopped at day 6131, 620 d before the last ant died
+    FROZEN    bEaten stopped at day 5541, 1210 d before the last ant died
+    FATCAP    mean fat at cap in 52% of live samples
+    RATCHET   cells/ant 4.4 -> 18.0
+    budget    laid 4703 vs accounted 4703 (residual +0)
+
+--- formica-ref-seasonal-seed110.tsv  (run 1, seed 110, ended: colony extinct)
+    FROZEN    emerged stopped at day 6091, 450 d before the last ant died
+    FROZEN    digs stopped at day 5781, 760 d before the last ant died
+    FROZEN    fills stopped at day 6141, 400 d before the last ant died
+    FROZEN    meals stopped at day 5931, 610 d before the last ant died
+    FROZEN    laid stopped at day 5881, 660 d before the last ant died
+    FROZEN    bDied stopped at day 6131, 410 d before the last ant died
+    FROZEN    bEaten stopped at day 5541, 1000 d before the last ant died
+    FATCAP    mean fat at cap in 57% of live samples
+    RATCHET   cells/ant 3.8 -> 16.9
+    budget    laid 5177 vs accounted 5177 (residual +0)
+
+--- formica-ref-seasonal-seed111.tsv  (run 1, seed 111, ended: colony extinct)
+    PADDING   1200 d logged after extinction
+    FROZEN    emerged stopped at day 4030, 640 d before the last ant died
+    FROZEN    digs stopped at day 3920, 750 d before the last ant died
+    FROZEN    bEaten stopped at day 4090, 580 d before the last ant died
+    FATCAP    mean fat at cap in 54% of live samples
+    RATCHET   cells/ant 3.9 -> 17.9
+    budget    laid 3878 vs accounted 3878 (residual +0)
+
+--- formica-ref-warm-seed101.tsv  (run 1, seed 101, ended: colony extinct)
+    PADDING   3310 d logged after extinction
+    FROZEN    emerged stopped at day 50, 630 d before the last ant died
+    FROZEN    laid stopped at day 90, 590 d before the last ant died
+    FROZEN    bEaten stopped at day 100, 580 d before the last ant died
+    IMMORTAL  brood present but static for 530 d
+    FATCAP    mean fat at cap in 92% of live samples
+    STALL     32% of larva-days stalled
+    budget    laid 198 vs accounted 198 (residual +0)
+
+--- formica-ref-warm-seed102.tsv  (run 1, seed 102, ended: colony extinct)
+    PADDING   3360 d logged after extinction
+    FROZEN    emerged stopped at day 40, 590 d before the last ant died
+    FROZEN    laid stopped at day 90, 540 d before the last ant died
+    FROZEN    bEaten stopped at day 90, 540 d before the last ant died
+    IMMORTAL  brood present but static for 530 d
+    FATCAP    mean fat at cap in 95% of live samples
+    STALL     41% of larva-days stalled
+    budget    laid 208 vs accounted 208 (residual +0)
+
+--- formica-ref-warm-seed103.tsv  (run 1, seed 103, ended: colony extinct)
+    PADDING   2560 d logged after extinction
+    FROZEN    emerged stopped at day 790, 640 d before the last ant died
+    FROZEN    bEaten stopped at day 840, 590 d before the last ant died
+    IMMORTAL  brood present but static for 520 d
+    FATCAP    mean fat at cap in 89% of live samples
+    STALL     31% of larva-days stalled
+    budget    laid 345 vs accounted 345 (residual +0)
+
+--- formica-ref-warm-seed104.tsv  (run 1, seed 104, ended: colony extinct)
+    PADDING   3320 d logged after extinction
+    FROZEN    emerged stopped at day 50, 620 d before the last ant died
+    FROZEN    laid stopped at day 90, 580 d before the last ant died
+    FROZEN    bEaten stopped at day 100, 570 d before the last ant died
+    IMMORTAL  brood present but static for 520 d
+    FATCAP    mean fat at cap in 94% of live samples
+    STALL     32% of larva-days stalled
+    budget    laid 212 vs accounted 212 (residual +0)
+
+--- formica-ref-warm-seed105.tsv  (run 1, seed 105, ended: colony extinct)
+    PADDING   3300 d logged after extinction
+    FROZEN    emerged stopped at day 50, 640 d before the last ant died
+    FROZEN    laid stopped at day 90, 600 d before the last ant died
+    FROZEN    bEaten stopped at day 100, 590 d before the last ant died
+    IMMORTAL  brood present but static for 520 d
+    FATCAP    mean fat at cap in 94% of live samples
+    STALL     38% of larva-days stalled
+    budget    laid 182 vs accounted 182 (residual +0)
+
+--- formica-ref-warm-seed106.tsv  (run 1, seed 106, ended: colony extinct)
+    PADDING   3310 d logged after extinction
+    FROZEN    emerged stopped at day 50, 630 d before the last ant died
+    FROZEN    laid stopped at day 90, 590 d before the last ant died
+    FROZEN    bEaten stopped at day 100, 580 d before the last ant died
+    IMMORTAL  brood present but static for 520 d
+    FATCAP    mean fat at cap in 92% of live samples
+    STALL     42% of larva-days stalled
+    budget    laid 196 vs accounted 196 (residual +0)
+
+--- formica-ref-warm-seed107.tsv  (run 1, seed 107, ended: colony extinct)
+    PADDING   3330 d logged after extinction
+    FROZEN    emerged stopped at day 50, 610 d before the last ant died
+    FROZEN    laid stopped at day 90, 570 d before the last ant died
+    FROZEN    bEaten stopped at day 100, 560 d before the last ant died
+    IMMORTAL  brood present but static for 520 d
+    FATCAP    mean fat at cap in 95% of live samples
+    STALL     30% of larva-days stalled
+    budget    laid 189 vs accounted 189 (residual +0)
+
+--- formica-ref-warm-seed108.tsv  (run 1, seed 108, ended: colony extinct)
+    PADDING   3760 d logged after extinction
+    NODIAP    seasonal run, no larva ever entered diapause
+    SHORT     dead by day 230
+    budget    laid 46 vs accounted 46 (residual +0)
+
+--- formica-ref-warm-seed109.tsv  (run 1, seed 109, ended: colony extinct)
+    PADDING   3310 d logged after extinction
+    FROZEN    emerged stopped at day 50, 630 d before the last ant died
+    FROZEN    laid stopped at day 90, 590 d before the last ant died
+    FROZEN    bEaten stopped at day 100, 580 d before the last ant died
+    IMMORTAL  brood present but static for 520 d
+    FATCAP    mean fat at cap in 94% of live samples
+    STALL     30% of larva-days stalled
+    budget    laid 186 vs accounted 186 (residual +0)
+
+--- formica-ref-warm-seed110.tsv  (run 1, seed 110, ended: colony extinct)
+    PADDING   3330 d logged after extinction
+    FROZEN    emerged stopped at day 50, 610 d before the last ant died
+    FROZEN    laid stopped at day 90, 570 d before the last ant died
+    FROZEN    bEaten stopped at day 100, 560 d before the last ant died
+    IMMORTAL  brood present but static for 520 d
+    FATCAP    mean fat at cap in 95% of live samples
+    STALL     31% of larva-days stalled
+    budget    laid 210 vs accounted 210 (residual +0)
+
+--- formica-ref-warm-seed111.tsv  (run 1, seed 111, ended: colony extinct)
+    PADDING   3300 d logged after extinction
+    FROZEN    emerged stopped at day 50, 640 d before the last ant died
+    FROZEN    laid stopped at day 90, 600 d before the last ant died
+    FROZEN    bEaten stopped at day 90, 600 d before the last ant died
+    IMMORTAL  brood present but static for 530 d
+    FATCAP    mean fat at cap in 92% of live samples
+    budget    laid 201 vs accounted 201 (residual +0)
+
+===========================================================================================================================
+CHECKPOINTS
+===========================================================================================================================
+
+--- formica-ref-seasonal-seed20260828.tsv
+         day    amb    pop   cells   c/ant  eggs  larv  diap stall    fat larder
+          40   19.9     15     152    10.1     0     0     0     0  0.392      0
+         980   16.2    279    1556     5.6     0   192     0   156  1.505      0
+        1920   11.7    298    1255     4.2     0   193   193     0  1.600    119
+        2860   23.4     89    1049    11.8     2     6     0     6  1.574      0
+        3800    7.1    224    1161     5.2     0   186   186     1  1.598    142
+        4740   24.4    115    1042     9.1    29     5     0     2  1.561     20
+        5681    9.9     81    1063    13.1     0   108   108     2  1.581    165
+        6621   18.4      1    1012  1012.0     0     0     0     0  1.600    154
+        6661   12.3      1    1012  1012.0     0     0     0     0  1.600    154
+
+--- formica-ref-warm-seed20260828.tsv
+         day    amb    pop   cells   c/ant  eggs  larv  diap stall    fat larder
+          40   22.0      6     152    25.3     0     0     0     0  0.259      0
+         120   22.0     13     152    11.7     0   146   146     0  1.600      6
+         200   22.0     13     152    11.7     0   146   146     0  1.600     18
+         280   22.0     13     152    11.7     0   146   146     0  1.600      0
+         360   22.0     13     152    11.7     0   146   146   122  1.600      0
+         440   22.0     10     152    15.2     0   146   146   116  1.600      0
+         520   22.0      5     152    30.4     0   146   146   122  1.600      0
+         600   22.0      2     152    76.0     0   146   146   140  1.598      0
+
+--- formica-ref-seasonal-seed101.tsv
+         day    amb    pop   cells   c/ant  eggs  larv  diap stall    fat larder
+          40   19.9     13     152    11.7     0     0     0     0  0.339      0
+         970   14.7    318    1552     4.9    10   187     0    39  1.444     16
+        1900   14.6    310    1302     4.2     0   207   207     0  1.600    104
+        2830   20.0    116    1116     9.6     0    71     0    71  1.590      0
+        3760    9.8     55    1068    19.4     0   191   191     0  1.600     95
+        4690   23.9     11    1053    95.7     8    23     0     1  1.600      0
+        5621    7.2      2    1053   526.5     0    58    58     0  1.416      9
+        6551   25.0      1    1053  1053.0     0     0     0     0  1.600      3
+
+--- formica-ref-seasonal-seed102.tsv
+         day    amb    pop   cells   c/ant  eggs  larv  diap stall    fat larder
+          40   19.9     16     152     9.5     0     0     0     0  0.425      0
+         960   13.2    303    1588     5.2    23   193     0    33  1.484    129
+        1880   17.7    432    1426     3.3    28   175   175     0  1.600    211
+        2800   15.5    163    1051     6.4     3   197     0   189  1.519      0
+        3720   15.3     57     920    16.1     0   119   119     6  1.600     35
+        4640   17.8     64     938    14.7     0   169     0   163  1.580      0
+        5561   13.1     50     902    18.0     0   116   116     0  1.600    103
+        6481   20.0      2     902   451.0     0     0     0     0  1.575     69
+        6511   23.5      1     902   902.0     0     0     0     0  1.600     69
+
+--- formica-ref-seasonal-seed103.tsv
+         day    amb    pop   cells   c/ant  eggs  larv  diap stall    fat larder
+          40   19.9     15     152    10.1     0     0     0     0  0.364      0
+         990   17.8    394    1763     4.5     0   181     0   167  1.546      0
+        1940    9.3    223    1245     5.6     0   208   208     0  1.600    119
+        2890   25.0     73    1068    14.6     0    45     0    40  1.557      0
+        3840    8.4     38    1057    27.8     0   159   159     2  1.585     77
+        4791   19.1    129    1094     8.5    17    84    84     6  1.519     14
+        5741   18.6    208    1170     5.6     0    85     0    85  1.416      0
+        6691    8.7      1    1064  1064.0     0     0     0     0  1.600    193
+        6731    7.0      1    1064  1064.0     0     0     0     0  1.600    193
+
+--- formica-ref-seasonal-seed104.tsv
+         day    amb    pop   cells   c/ant  eggs  larv  diap stall    fat larder
+          40   19.9     12     152    12.7     0     5     5     0  0.318      0
+        1000   19.2    384    1209     3.1     0    95     0    94  1.482      0
+        1960    7.7    212    1249     5.9     0   219   219     1  1.600     74
+        2920   24.2     80    1038    13.0    21    15     0     1  1.502      2
+        3880   13.2     45    1061    23.6     4   165     0   102  1.515      0
+        4841   11.7     63    1030    16.3     0   136   136     1  1.600     95
+        5801   24.7    157    1101     7.0    10    17     0     1  1.565      2
+        6761    8.4      1    1036  1036.0     0     0     0     0  1.600    219
+        6781   10.5      1    1036  1036.0     0     0     0     0  1.600    219
+
+--- formica-ref-seasonal-seed105.tsv
+         day    amb    pop   cells   c/ant  eggs  larv  diap stall    fat larder
+          40   19.9      9     152    16.9     0     0     0     0  0.286      0
+         980   16.2    193     918     4.8     0   237     0   214  1.419      0
+        1920   11.7    459    1507     3.3     0   236   236     0  1.600    291
+        2860   23.4    191    1111     5.8    40     3     0     0  1.536     15
+        3800    7.1     66    1010    15.3     0   209   209     3  1.600    124
+        4740   24.4    113    1030     9.1     2     9     0     1  1.525      1
+        5681    9.9     49    1014    20.7     0   110   110     1  1.599     69
+        6621   18.4      3    1002   334.0     0     0     0     0  1.600    239
+        6661   12.3      1    1002  1002.0     0     0     0     0  1.600    239
+
+--- formica-ref-seasonal-seed106.tsv
+         day    amb    pop   cells   c/ant  eggs  larv  diap stall    fat larder
+          40   19.9     13     152    11.7     0     0     0     0  0.327      0
+        1000   19.2    330    1211     3.7     0   113     0   109  1.577      0
+        1960    7.7    273    1308     4.8     0   193   193     0  1.598    143
+        2920   24.2     74    1045    14.1     2     4     0     3  1.530      0
+        3880   13.2     58    1029    17.7    10   183     0   104  1.600     57
+        4841   11.7    178    1098     6.2     0   166   166     3  1.600     62
+        5801   24.7     84    1036    12.3     1    15     0    11  1.420      0
+        6761    8.4      2    1040   520.0     0     0     0     0  1.388    323
+
+--- formica-ref-seasonal-seed107.tsv
+         day    amb    pop   cells   c/ant  eggs  larv  diap stall    fat larder
+          40   19.9     14     152    10.9     0     0     0     0  0.320      0
+        1000   19.2    273    1225     4.5     0    76     0    67  1.556      0
+        1960    7.7    416    1223     2.9     0   205   205     0  1.600    170
+        2920   24.2     75     940    12.5     7     5     0     1  1.564      3
+        3880   13.2     73     933    12.8     9   178     0    97  1.600      0
+        4841   11.7     38     924    24.3     0   141   141     0  1.599     67
+        5801   24.7     50     923    18.5     4    19     0     3  1.526      0
+        6761    8.4      1     932   932.0     0     0     0     0  1.343    175
+        6771    9.4      1     932   932.0     0     0     0     0  1.298    175
+
+--- formica-ref-seasonal-seed108.tsv
+         day    amb    pop   cells   c/ant  eggs  larv  diap stall    fat larder
+          40   19.9     11     152    13.8     0     5     5     0  0.291      0
+         970   14.7    288    1265     4.4     7   207     0   205  1.456      0
+        1900   14.6    370    1411     3.8     0   196   196     0  1.600    200
+        2830   20.0    122    1036     8.5     0    60     0    59  1.588      0
+        3760    9.8     45     955    21.2     0   160   160     0  1.600     35
+        4690   23.9     37     956    25.8    15    47     0    36  1.492      0
+        5621    7.2     44     963    21.9     0   102   102     1  1.590     24
+        6551   25.0      1     958   958.0     0     0     0     0  1.600      3
+        6591   22.4      1     958   958.0     0     0     0     0  1.600      3
+
+--- formica-ref-seasonal-seed109.tsv
+         day    amb    pop   cells   c/ant  eggs  larv  diap stall    fat larder
+          40   19.9     16     152     9.5     0     0     0     0  0.414      0
+         990   17.8    397    1625     4.1     0   112     0   101  1.502      0
+        1940    9.3    275    1321     4.8     0   163   163     2  1.600     66
+        2890   25.0     55    1104    20.1     0    36     0    36  1.261      0
+        3840    8.4    126    1139     9.0     0   170   170    12  1.599    136
+        4791   19.1     54    1114    20.6    35    93    93     0  1.600     31
+        5741   18.6     61    1108    18.2     1    36     0    34  1.268     15
+        6691    8.7      3    1105   368.3     0     0     0     0  1.538    253
+        6751    7.7      2    1105   552.5     0     0     0     0  1.503    253
+
+--- formica-ref-seasonal-seed110.tsv
+         day    amb    pop   cells   c/ant  eggs  larv  diap stall    fat larder
+          40   19.9     10     152    15.2     0     0     0     0  0.300      0
+         960   13.2    313    1523     4.9    18   193     0    37  1.523    163
+        1880   17.7    463    1526     3.3    27   195   195     0  1.600    104
+        2800   15.5    139    1081     7.8     0   221     0   212  1.597      0
+        3720   15.3     99    1024    10.3     0   212   212     1  1.600     28
+        4640   17.8     89    1026    11.5     0   158     0   155  1.541      0
+        5561   13.1    151    1090     7.2     0   122   122     1  1.600    110
+        6481   20.0      5    1006   201.2     0     0     0     0  1.600     83
+        6541   25.0      1    1006  1006.0     0     0     0     0  1.600     86
+
+--- formica-ref-seasonal-seed111.tsv
+         day    amb    pop   cells   c/ant  eggs  larv  diap stall    fat larder
+          40   19.9     16     152     9.5     0     0     0     0  0.377      0
+         700   25.0    195     611     3.1    31    42     0     0  1.258      0
+        1360   18.5    433    1622     3.7     0    82     0    69  1.472      0
+        2020    8.8    376    1497     4.0     0   218   218     2  1.580    376
+        2680    8.3    259    1252     4.8     0   186   186     2  1.600    205
+        3340   17.7     74    1065    14.4    26   158   158     0  1.600    150
+        4000   24.9     73    1061    14.5     0    11     0    11  1.576      0
+        4660   20.7      1    1042  1042.0     0     0     0     0  1.585      0
+        4670   21.9      1    1042  1042.0     0     0     0     0  1.600      0
+
+--- formica-ref-warm-seed101.tsv
+         day    amb    pop   cells   c/ant  eggs  larv  diap stall    fat larder
+          40   22.0      7     152    21.7     0     0     0     0  0.256      0
+         130   22.0     14     152    10.9     0   148   148     0  1.600     21
+         220   22.0     14     152    10.9     0   148   148     0  1.600     36
+         310   22.0     14     152    10.9     0   148   148     1  1.600      0
+         400   22.0     13     152    11.7     0   148   148    73  1.600      0
+         490   22.0     10     152    15.2     0   148   148    49  1.600      0
+         580   22.0      6     152    25.3     0   148   148   120  1.600      0
+         670   22.0      1     152   152.0     0    18     0    18  1.600      0
+         680   22.0      1     152   152.0     0     9     0     9  1.600      0
+
+--- formica-ref-warm-seed102.tsv
+         day    amb    pop   cells   c/ant  eggs  larv  diap stall    fat larder
+          40   22.0     15     152    10.1     0     0     0     0  0.378      0
+         120   22.0     15     152    10.1     0   159   159     0  1.600     24
+         200   22.0     15     152    10.1     0   159   159     0  1.600     30
+         280   22.0     15     152    10.1     0   159   159     0  1.600      0
+         360   22.0     15     152    10.1     0   159   159   111  1.600      0
+         440   22.0     11     152    13.8     0   159   159   102  1.600      0
+         520   22.0      7     152    21.7     0   159   159   129  1.600      0
+         600   22.0      4     152    38.0     0   159   159   145  1.600      0
+         630   22.0      1     152   152.0     0   146    48   146  1.600      0
+
+--- formica-ref-warm-seed103.tsv
+         day    amb    pop   cells   c/ant  eggs  larv  diap stall    fat larder
+          40   22.0      6     152    25.3     0     0     0     0  0.265      0
+         230   22.0     14     152    10.9     0   151   151     0  1.600     30
+         420   22.0     13     152    11.7     0   151   151   109  1.600      0
+         610   22.0      6     152    25.3     0   151   129   142  1.600      0
+         800   22.0     11     152    13.8     3    15    15     4  1.455      0
+         990   22.0     11     152    13.8     0   105   105     0  1.600     63
+        1180   22.0      9     152    16.9     0   105   105     3  1.600      0
+        1370   22.0      1     152   152.0     0    93    69    93  1.600      0
+        1430   22.0      1     152   152.0     1     1     0     1  1.600      0
+
+--- formica-ref-warm-seed104.tsv
+         day    amb    pop   cells   c/ant  eggs  larv  diap stall    fat larder
+          40   22.0      5     152    30.4     0     0     0     0  0.261      0
+         130   22.0     13     152    11.7     0   160   160     0  1.600     15
+         220   22.0     13     152    11.7     0   160   160     0  1.600     48
+         310   22.0     13     152    11.7     0   160   160     1  1.600      0
+         400   22.0     13     152    11.7     0   160   160    67  1.600      0
+         490   22.0      8     152    19.0     0   160   160    55  1.600      0
+         580   22.0      3     152    50.7     0   160   160   141  1.600      0
+         670   22.0      1     152   152.0     0    14     0    14  1.600      0
+
+--- formica-ref-warm-seed105.tsv
+         day    amb    pop   cells   c/ant  eggs  larv  diap stall    fat larder
+          40   22.0      5     152    30.4     0     0     0     0  0.269      0
+         130   22.0     15     152    10.1     0   132   132     0  1.600     30
+         220   22.0     15     152    10.1     0   132   132     0  1.600     45
+         310   22.0     15     152    10.1     0   132   132     1  1.600      0
+         400   22.0     15     152    10.1     0   132   132    72  1.600      0
+         490   22.0      7     152    21.7     0   132   132    63  1.600      0
+         580   22.0      6     152    25.3     0   132   132   120  1.600      0
+         670   22.0      1     152   152.0     0    10     0    10  1.600      0
+         690   22.0      1     152   152.0     0     1     0     1  1.600      0
+
+--- formica-ref-warm-seed106.tsv
+         day    amb    pop   cells   c/ant  eggs  larv  diap stall    fat larder
+          40   22.0     10     152    15.2     0     0     0     0  0.282      0
+         130   22.0     15     152    10.1     0   145   145     0  1.600     15
+         220   22.0     15     152    10.1     0   145   145     0  1.600     33
+         310   22.0     15     152    10.1     0   145   145     0  1.600      0
+         400   22.0     14     152    10.9     0   145   145    91  1.600      0
+         490   22.0      8     152    19.0     0   145   145    88  1.600      0
+         580   22.0      3     152    50.7     0   145   145   133  1.594      0
+         670   22.0      1     152   152.0     0     9     0     9  1.600      0
+         680   22.0      1     152   152.0     0     4     0     4  1.600      0
+
+--- formica-ref-warm-seed107.tsv
+         day    amb    pop   cells   c/ant  eggs  larv  diap stall    fat larder
+          40   22.0     10     152    15.2     0     0     0     0  0.262      0
+         120   22.0     14     152    10.9     0   138   138     0  1.600     24
+         200   22.0     14     152    10.9     0   138   138     0  1.600     45
+         280   22.0     14     152    10.9     0   138   138     0  1.600      5
+         360   22.0     14     152    10.9     0   138   138    69  1.600      0
+         440   22.0     10     152    15.2     0   138   138    54  1.600      0
+         520   22.0      8     152    19.0     0   138   138    42  1.600      0
+         600   22.0      4     152    38.0     0   138   138   114  1.600      0
+         660   22.0      1     152   152.0     0    44     0    44  1.600      0
+
+--- formica-ref-warm-seed108.tsv
+         day    amb    pop   cells   c/ant  eggs  larv  diap stall    fat larder
+          40   22.0     11     152    13.8     0     0     0     0  0.265      0
+          60   22.0     15     152    10.1     0     0     0     0  0.275      0
+          80   22.0     15     152    10.1     0     0     0     0  0.057      0
+         100   22.0     13     152    11.7     0     0     0     0  0.000      0
+         120   22.0      8     152    19.0     0     0     0     0  0.000      0
+         140   22.0      3     152    50.7     0     0     0     0  0.000      0
+         160   22.0      2     152    76.0     0     0     0     0  0.000      0
+         180   22.0      2     152    76.0     0     0     0     0  0.000      0
+         230   22.0      1     152   152.0     0     0     0     0  0.000      0
+
+--- formica-ref-warm-seed109.tsv
+         day    amb    pop   cells   c/ant  eggs  larv  diap stall    fat larder
+          40   22.0     11     152    13.8     0     0     0     0  0.307      0
+         130   22.0     15     152    10.1     0   131   131     0  1.600     15
+         220   22.0     15     152    10.1     0   131   131     0  1.600     42
+         310   22.0     15     152    10.1     0   131   131     2  1.600      0
+         400   22.0     15     152    10.1     0   131   131    50  1.600      0
+         490   22.0      8     152    19.0     0   131   131    41  1.600      0
+         580   22.0      4     152    38.0     0   131   131   106  1.600      0
+         670   22.0      1     152   152.0     0     8     0     8  1.600      0
+         680   22.0      1     152   152.0     0     1     0     1  1.600      0
+
+--- formica-ref-warm-seed110.tsv
+         day    amb    pop   cells   c/ant  eggs  larv  diap stall    fat larder
+          40   22.0      7     152    21.7     0     0     0     0  0.261      0
+         120   22.0     14     152    10.9     0   158   158     0  1.600     15
+         200   22.0     14     152    10.9     0   158   158     0  1.600     36
+         280   22.0     14     152    10.9     0   158   158     0  1.600     21
+         360   22.0     14     152    10.9     0   158   158    68  1.600      0
+         440   22.0     10     152    15.2     0   158   158    59  1.600      0
+         520   22.0      7     152    21.7     0   158   158    79  1.600      0
+         600   22.0      6     152    25.3     0   158   158   134  1.600      0
+         660   22.0      1     152   152.0     0    40     0    40  1.600      0
+
+--- formica-ref-warm-seed111.tsv
+         day    amb    pop   cells   c/ant  eggs  larv  diap stall    fat larder
+          40   22.0     12     152    12.7     0     0     0     0  0.283      0
+         130   22.0     15     152    10.1     0   151   151     0  1.600     36
+         220   22.0     15     152    10.1     0   151   151     0  1.600     63
+         310   22.0     15     152    10.1     0   151   151     1  1.600      0
+         400   22.0     14     152    10.9     0   151   151    28  1.600      0
+         490   22.0     10     152    15.2     0   151   151     7  1.600      0
+         580   22.0      4     152    38.0     0   151   151   106  1.600      0
+         670   22.0      2     152    76.0     0    14     0    14  1.595      0
+         690   22.0      1     152   152.0     0     4     0     4  1.600      0
+
+===========================================================================================================================
+ACROSS ALL RUNS
+===========================================================================================================================
+peak population   n=24  min 13  median 232  max 618  spread 47.5x
+lifespan (days)   n=13  min 230  median 680  max 4670
+egg->adult        n=24  median 34%  range 6-47%
+
+dormancy onset    steady-state events, founding year excluded
+  founding yr     run 1: day 81 at 13.7C, run 1: day 83 at 22.0C, run 1: day 82 at 13.5C, run 1: day 79 at 14.0C
+    year runs   n          onset temp (C)           phase of year        react->onset (d)
+     365   24 240        18.2-22.0 (3.80)      0.211-0.505 (0.29)      195.0-195.0 (0.00)
+reactivation temp 12.0-22.0 C over 252 events
+
+flag tally        FROZEN 104/24  FATCAP 22/24  PADDING 13/24  RATCHET 12/24  IMMORTAL 11/24  STALL 10/24  LARDER 1/24  NODIAP 1/24  SHORT 1/24
+

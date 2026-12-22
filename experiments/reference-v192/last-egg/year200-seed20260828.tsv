@@ -1,0 +1,10 @@
+# build=current year=200 seed=20260828 days=1500 minPause=5 everHadWorkers=true queenAlive=true endDay=1500.0
+# flags=183.93,539.23,907.46,1305.34 reactivations=344.23,712.46,1110.34
+year	lastEgg	lastT	resume	flag	flagMinusLast	reactToLast
+200	3.75	21.57	16.70			
+200	23.74	16.36	144.44			
+200	183.77	24.66	533.51	183.93	0.16	
+200	539.20	19.88	774.39	539.23	0.03	194.97
+200	787.56	24.31	850.78			75.10
+200	850.78	9.48	899.77			138.32
+200	907.23	11.23		1305.34	398.11	194.77

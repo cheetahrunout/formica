@@ -108,7 +108,7 @@ The highest 100-day share in state 6 (windows with at least 20 workers) is
 0.736 (0.669 to 0.790). Two worker states trap a large share of the colony:
 state 6 (fault 1) and the outbound states when cold (fault 3). The warm arm
 never becomes a colony (13 to 15 workers in all) and is not a reference for
-occupancy (`docs/HANDOFF.md` section 6).
+occupancy (`docs/handoff/2026-12-13.md` section 6).
 
 **Faults.**
 
@@ -162,7 +162,7 @@ occupancy (`docs/HANDOFF.md` section 6).
     about 0.9 departures per sim-day. Derived from the file text, not
     measured; it is consistent with the cold-season orbit of fault 3.
 11. **Larval contact cannot trigger a protein trip; only the queen's begging
-    can** (unconfirmed by a run; `docs/HANDOFF.md` section 6). The gain from a
+    can** (unconfirmed by a run; `docs/handoff/2026-12-13.md` section 6). The gain from a
     hungry larva is `PDRIVE_GAIN*dt` = 0.0058 per successful nursing roll
     (`:1112`). The roll succeeds at most `3.2*dt` per tick (`:1098`), so the
     mean gain is at most 0.019 per motion-second, and only when no cache is
@@ -292,39 +292,61 @@ protein foragers (fault 11), and it loses most at contact range.
 3. Then the action of the state she is now in, owned by the document named.
 
 **Transition table.** Hazards written "at rate r" mean probability
-`r*activity(T)*dt` per tick.
+`1 - exp(-r*activity(T)*dt)` per tick, which does not depend on the length of a
+tick. A staying ant draws the time of her next event from the same rates
+instead (document 19 step 6a).
 
-| From | What she senses | To | Owner of the trigger |
-|---|---|---|---|
-| 0 | not `inside` | 5 | 18 |
-| 0 | in contact with a hungry larva; no meal item in contact; fetch condition of document 06 | 8 | 06 |
-| 0 | in contact with a loose brood item; pickup roll passes | 1 | 10 |
-| 0 | mature; `cold_memory <= COLD_MEMORY_BLOCK`; `pd > PDRIVE_TRIGGER`; at rate `LEAVE_RATE_P*ready` | 4 if she trusts a protein memory, else 2 | 06 |
-| 0 | mature; `cold_memory <= COLD_MEMORY_BLOCK`; `crop < EXIT_CROP`; at rate `LEAVE_RATE_S*ready*(1-crop/EXIT_CROP)` | 4 if she trusts a sugar memory; else 3 with probability `sens`; else 2 | 05 |
-| 0 | dig drive (local crowding) and roll | 7 | 07 |
-| 0 | `inside`, unladen, touching `n` loose pellets; at rate `PICKUP_RATE_PER_PELLET*n`: picks one up | 6 | 17 |
-| 2, 3, 4, 5, 8 | unladen; her way ahead blocked by loose spoil, fill or collapse; obstruction-digging roll of document 07: digs one pellet from it | 6 | 07 |
-| 1 | item gone | 0 | |
-| 1 | within `BROOD_DROP_R` of her chosen drop point, or carry budget spent: puts the item down | 0 | 10 |
-| 2, 3, 4 | `inside` and outbound budget spent | 0 | |
-| 2, 3, 4 | `too_cold_to_forage` where she stands (local temperature below `DORMANT_T`): sets `cold_memory = 1` | 5 | 14 |
-| 2, 3, 4 | outside and food taken | 5 | 15 |
-| 2, 3, 4 | outside and trip budget spent | 5 | |
-| 3 | outside, trail under her below `TRAIL_LOST`, at the per-distance hazard of document 04 | 2 | 04 |
-| 4 | within `MEM_ARRIVE_R` of the end of her route memory and no food taken: forgets the site | 2 | |
-| 5 | unladen and `inside` | 0 | 18 |
-| 5 | carrying sugar, `inside`, and in contact with a nestmate in state 0 | 0 | 05 |
-| 5 | carrying prey, `inside`, and the drop condition of document 05 is met | 0 | 05 |
-| 5 | `inside` and inward budget spent: prey is put down | 0 | |
-| 6 | outside, at a crest: pellet dropped | 5 | 17 |
-| 6 | drop hazard, at rate `DROP_RATE_BASE + DROP_RATE_PER_PELLET*n` (`n` loose pellets touched): pellet dropped where she is | 0 if `inside`, else 5 | 17 |
-| 7 | a diggable face in contact: digs | 6 | 07 |
-| 7 | dig-search budget spent | 0 | |
-| 8 | in contact with a meal item: takes one | 9 | 06 |
-| 8 | fetch budget spent, or the search of document 06 ends | 0 | 06 |
-| 9 | in contact with a hungry larva: feeds it | 0 | 06 |
-| 9 | deliver budget spent: puts the meal down | 0 | |
-| any | age beyond lifespan, or starvation (document 05) | dead | 05, 09 |
+Rows are tried from the top and the first that fires is taken, one per tick.
+**Where**: *sky*, she senses open sky; *inside*, she does not, and document 18's
+inside test holds; *covered*, no open sky, inside or not, so the passage and an
+unmarked gallery are covered too. **Carrying** is what she holds, sugar being in
+her crop. A row marked **limit** is one that must fire in the end; every state
+has one in every place, with two exceptions given under *States and exits*
+(checked by `spec/checks/states.py`, which reads this table).
+
+| # | From | Where | Carrying | What she senses | To | Owner |
+|---|---|---|---|---|---|---|
+| 1 | any | any | any | age beyond lifespan, or starvation (document 05) | dead | 05, 09 |
+| 2 | 0 | sky | any | **limit**: at once | 5 | 18 |
+| 3 | 0 | covered | any | in contact with a hungry larva; no meal item in contact; fetch condition of document 06 | 8 | 06 |
+| 4 | 0 | covered | any | in contact with a loose brood item; pickup roll passes | 1 | 10 |
+| 5 | 0 | covered | any | loose spoil in contact, and the fill test of document 08 step 4 passes: takes one load | 6 | 08 |
+| 6 | 0 | covered | any | touching `n` loose pellets; at rate `PICKUP_RATE_PER_PELLET*n`: picks one up | 6 | 17 |
+| 7 | 0 | covered | any | dig drive (local crowding) and roll | 7 | 07 |
+| 8 | 0 | covered | any | mature; `cold_memory <= COLD_MEMORY_BLOCK`; `pd > PDRIVE_TRIGGER`; at rate `LEAVE_RATE_P*ready` | 4 if she trusts a protein memory, else 2 | 06 |
+| 9 | 0 | covered | any | mature; `cold_memory <= COLD_MEMORY_BLOCK`; `crop < EXIT_CROP`; at rate `LEAVE_RATE_S*ready*(1-crop/EXIT_CROP)` | 4 if she trusts a sugar memory; else 3 with probability `sens`; else 2 | 05 |
+| 10 | 1 | any | brood | the item is gone | 0 | 10 |
+| 11 | 1 | any | brood | **limit**: within `BROOD_DROP_R` of her chosen drop point, or `BROOD_CARRY_MAX` spent: puts the item down | 0 | 10 |
+| 12 | 2, 3, 4 | sky | none | food taken | 5 | 15 |
+| 13 | 2, 3, 4 | any | none | `too_cold_to_forage` where she stands (local temperature below `DORMANT_T`): sets `cold_memory = 1` | 5 | 14 |
+| 14 | 2, 3, 4 | sky | none | **limit**: `TRIP_MAX` spent | 5 | 18 |
+| 15 | 2, 3, 4 | covered | none | **limit**: `OUTBOUND_MAX` spent | 0 | 18 |
+| 16 | 4 | sky | none | within `MEM_ARRIVE_R` of the end of her route memory and no food taken: forgets the site | 2 | 18 |
+| 17 | 4 | sky | none | next waypoint not reached within `ROUTE_GIVEUP` (document 18 cue A) | 2 | 18 |
+| 18 | 3 | sky | none | trail under her below `TRAIL_LOST`, at the per-distance hazard of document 04 | 2 | 04 |
+| 19 | 5 | inside | none | home | 0 | 18 |
+| 20 | 5 | inside | sugar | in contact with a nestmate in state 0 | 0 | 05 |
+| 21 | 5 | inside | prey | the drop condition of document 05 is met | 0 | 05 |
+| 22 | 5 | covered | any | **limit**: `RETURN_INWARD_MAX` spent: prey is put down | 0 | 18 |
+| 23 | 2, 3, 4, 5, 8 | any | none | her way ahead blocked by loose spoil or fill; obstruction-digging roll of document 07: digs one pellet from it | 6 | 07 |
+| 24 | 6 | covered | pellet | the fill test of document 08 step 4 passes and a fill site is in reach: places it | 0 | 08 |
+| 25 | 6 | covered | pellet | a fill carrier (row 5) who has spent `FILL_SEEK_MAX`: pellet dropped | 0 | 08 |
+| 26 | 6 | sky | pellet | at a crest: pellet dropped | 5 | 17 |
+| 27 | 6 | any | pellet | **limit**: drop hazard, at rate `DROP_RATE_BASE + DROP_RATE_PER_PELLET*n` (`n` loose pellets touched): pellet dropped where she is | 0 if covered, else 5 | 17 |
+| 28 | 7 | any | none | a diggable face in contact, and `u < DIG_USE` or `DIG_SEEK_MIN` walked (document 07 step 8): digs | 6 | 07 |
+| 29 | 7 | any | none | **limit**: `DIG_PATIENCE` spent | 0 | 07 |
+| 30 | 8 | any | none | in contact with a meal item: takes one | 9 | 06 |
+| 31 | 8 | any | none | **limit**: `FETCH_TMAX` spent, or the search of document 06 ends | 0 | 06 |
+| 32 | 9 | any | meal | in contact with a hungry larva: feeds it | 0 | 06 |
+| 33 | 9 | any | meal | **limit**: `FETCH_TMAX` spent: puts the meal down | 0 | 06 |
+
+**What the path limits count** (OPEN-DECISIONS X16, decided 2026-12-22).
+`TRIP_MAX` and `RETURN_MAX` count path walked under open sky, `OUTBOUND_MAX` and
+`RETURN_INWARD_MAX` path walked anywhere else. `TRIP_MAX` and `OUTBOUND_MAX` count
+since she left state 0, the two return limits since she entered state 5. None is
+reset on the way. An ant
+who goes in and out of the mouth, or stands in the passage, therefore always has
+one limit running and cannot start it again.
 
 `ready = READY_FLOOR + (1-READY_FLOOR)*(1-hp)`, the v1.9.2 expression with its
 0.10 named (`:1144`). Its temperature ramp is gone: `activity` alone scales the
@@ -376,20 +398,18 @@ temperature she senses; until it is, the 10 C value has never been exercised.
   toward brood or queen: there is no brood odour field and no queen gradient
   (research notes 03 and 04; document 19). The variant `BROOD_ODOUR_R > 0`
   (document 19, step 13) is off by default.
-- **2, 3, 4, outbound.** While `inside` she follows the outward cue (H2). The
-  trip budget starts when `inside` first becomes false. The straight outbound
+- **2, 3, 4, outbound.** While covered she follows the outward cue (H2). The
+  trip budget runs only under open sky. The straight outbound
   phase is the first `SCOUT_STRAIGHT_FRAC` of that same budget. A 3 to 2
   switch does not reset it.
 - **4, recall.** She retraces her route memory (H5) outward. One empty visit
   drops the memory, which is what v1.9.2 does in effect.
-- **5, return.** Outside she follows the homeward cue (H3) and lays trail if
-  this trip found food (document 04). Inside she follows the inward cue (H4).
-  If the return budget is spent outside she is counted once as
-  `lost_forager` and continues under H6. This is the one state whose only
-  exits are arrival and death; a lost ant searching is behaviour, and the
-  counter makes it visible. An idle ant that senses open sky becomes state 5
-  here, where document 18 (step 11) keeps her in state 0 under the homing
-  rule; state 5 is used so that she has a budget and a counter.
+- **5, return.** Under open sky she follows the homeward cue (H3) and lays trail
+  if this trip found food (document 04). Covered, she follows the inward cue (H4).
+  When `RETURN_MAX` is spent she is counted once as `lost_forager` and continues
+  under H6. Under open sky her only exits are getting in and death; a lost ant
+  searching is behaviour, and the counter makes it visible. An idle ant that
+  senses open sky becomes state 5, so that she has a budget and a counter.
 - **6, haul spoil.** No timer. She leaves by dropping: at a crest outside, or
   wherever the drop hazard of document 17 fires (the measured *L. niger*
   rates, research note 18). A drop inside is backfill or a relay, picked up
@@ -405,9 +425,9 @@ temperature she senses; until it is, the 10 C value has never been exercised.
 
 | Change | Why |
 |---|---|
-| State 0 outside the nest goes to 5 | removes the leak (fault 4) |
-| States 2 to 4 give up inside after an outbound budget | removes the orbit as a trap even if steering fails (fault 3) |
-| Trip budget starts outside | a deep nest must not eat the search budget (fault 8) |
+| State 0 under open sky goes to 5 | removes the leak (fault 4) |
+| States 2 to 4 give up under cover after an outbound budget | removes the orbit as a trap even if steering fails (fault 3) |
+| Trip budget runs only under open sky | a deep nest must not eat the search budget (fault 8) |
 | State 5 ends on contact or budget, not near the queen | no global position (fault 5) |
 | State 6 ends by a measured drop hazard, not a timeout; leads to 5 outside, 0 inside | faults 1 and 2; research note 18 |
 | Idle ants pick up loose pellets inside (to 6) | relay and backfill, research note 18 |
@@ -495,8 +515,8 @@ temperature she senses; until it is, the 10 C value has never been exercised.
 | `MEM_DECAY` | 0.45 | dropped; see fault 9 | | |
 | `DORMANT_T` | 10, never read | 10, cold turn-back (proposal, document 14) | C, local | FREE |
 | `COLD_MEMORY_DECAY`, `COLD_MEMORY_BLOCK` *(new)* | none | document 14 | per sim-day; threshold | FREE |
-| `LEAVE_RATE_P` *(new; `LITERAL_leave_rate_protein`)* | 1.6 | 1.6 | per motion-s at activity 1 | FREE |
-| `LEAVE_RATE_S` *(new; `LITERAL_leave_rate_sugar`)* | 1.1 | 1.1 | per motion-s at activity 1 | FREE |
+| `LEAVE_RATE_P` *(new; `LITERAL_leave_rate_protein`)* | 1.6 | undecided on the new clock: 1.6 is v1.x's | per motion-s at activity 1 | FREE |
+| `LEAVE_RATE_S` *(new; `LITERAL_leave_rate_sugar`)* | 1.1 | undecided on the new clock: 1.1 is v1.x's | per motion-s at activity 1 | FREE |
 | `NEST_BOUND_HP` *(new; `LITERAL_nurse_role_split`)* | 0.5 | 0.5 | `hp` threshold for nursing condition | FREE |
 | `READY_FLOOR` *(new; `LITERAL_eager_hp_weighting`)* | 0.10 | 0.10 | factor | FREE |
 | `BROOD_DROP_R` *(new; `LITERAL_brood_drop_radius`)* | 4 px | 2 | mm | FREE |
@@ -557,11 +577,11 @@ motion-second; divide by 4 for the reference rate.
 
 | State | Exits | Longest plausible stay |
 |---|---|---|
-| 0 idle | any trigger above; arrestment governs where, not whether | no limit while `inside`; one tick outside |
+| 0 idle | any trigger above; arrestment governs where, not whether | no limit under cover: rest is not a trap; one tick under open sky |
 | 1 brood-carry | put down at drop point; budget; item gone | 35.2 mm: 6.4 motion-s |
 | 2, 3, 4 outbound | food; trip budget; outbound budget | `OUTBOUND_MAX` + 678 mm: over 123 motion-s |
-| 5 return | arrival by contact or inward budget | `RETURN_MAX` + `RETURN_INWARD_MAX`; beyond it she is counted lost |
-| 6 haul spoil | dropped at a crest outside; drop hazard; death | no fixed limit: carry time is exponential, mean 160 motion-s at 0.25 (40 at activity 1) with nothing touched; 1% exceed 737 motion-s (arithmetic; document 17) |
+| 5 return | arrival by contact or inward budget | `RETURN_MAX` + `RETURN_INWARD_MAX`; under open sky beyond `RETURN_MAX` she is counted lost and goes on |
+| 6 haul spoil | placed as fill; dropped at a crest; drop hazard; death | no fixed limit: carry time is exponential, mean 160 motion-s at 0.25 (40 at activity 1) with nothing touched; 1% exceed 737 motion-s (arithmetic; document 17) |
 | 7 seek dig face | dug; budget | 44 mm: 8 motion-s |
 | 8 fetch | took a meal; search ended; budget | 132 mm: 24 motion-s |
 | 9 deliver | fed a larva; budget | 132 mm: 24 motion-s |
@@ -643,8 +663,9 @@ document 18), `walk_timeouts_scale_with_speed`, `one_budget_one_scaling`,
 5. **Should outbound ants accept food?** In v1.9.2 any ant in any state can
    receive. Document 05 proposes idle receivers only.
 6. **Update order.** v1.9.2 is sequential in index order. Plan 3.7 makes
-   results order-independent; two-party actions need the engine's conflict rule
-   (document 05, step 6).
+   results order-independent. Those who dig, drop or fill in one tick do so one after
+   another in an order drawn anew each tick (2026-12-22, OPEN-DECISIONS X41);
+   two-party actions still need a conflict rule (document 05, step 6).
 7. Decided 2026-12-13 (OPEN-DECISIONS X17): place memory plus junction marks,
    borrowed from *Camponotus fellah*, owned by document 18, with memory-off
    and marks-off controls (H5 above). Decided 2026-12-13 (OPEN-DECISIONS

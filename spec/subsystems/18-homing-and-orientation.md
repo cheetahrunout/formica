@@ -101,7 +101,8 @@ the share, in a 3 mm shaft and `SKY_HEIGHT` 20 mm only rays within about 9
 degrees of vertical escape, about 1% of the hemisphere (our arithmetic); on open
 ground the share is 1; at the lip of the mouth about one half. (Decided
 2026-12-13, OPEN-DECISIONS X11: this is the open-sky sense, an environment
-read.)
+read.) She has it from the last time she looked about her, at most
+`LOOK_EVERY` of path ago (document 16 step 19a).
 
 **E. Place memory: remembered junction choices**, inside the nest only
 (decided 2026-12-13, OPEN-DECISIONS X29). The idea that ants hold memories of
@@ -127,7 +128,8 @@ distance, and nothing is computed from positions.
   a junction; a gallery mouth on a chamber wall reads as a passage (3D notes).
   For each passage she also senses its *vertical sense*: up, level or down
   against gravity (document 16), level meaning within `CHOICE_LEVEL_ANGLE` of
-  the horizontal along the passage's way out of the patch.
+  the horizontal along the passage's way out of the patch. She counts when she
+  looks about her, every `LOOK_EVERY` of path (document 16 step 19a).
 - *A choice* is what she records at a junction: which branch she left by,
   counted in turn order about her up (her surface normal) from the passage she
   arrived by, together with the number of passages there and the branch's
@@ -197,8 +199,8 @@ read by tactile contact, decide whether an ant enters a corridor.
   kind k therefore lie on the passages leading away from places of kind k,
   densest near them, including on every junction on the way. Only ants who
   have done the task lay its mark. The mark is capped at `JUNCTION_MAX` and
-  decays with `JUNCTION_MARK_TAU`, no shorter than the home mark's (clock:
-  OPEN-DECISIONS D42, not decided here).
+  decays with `JUNCTION_MARK_TAU`, no shorter than the home mark's, on
+  the motion clock (OPEN-DECISIONS D42).
 - *Read.* She reads mark k at the three antennal samples, touching the
   surface, as for the home and forager marks (cue C).
 
@@ -226,8 +228,8 @@ fields and is judged against the two controls under *Control*.
    steers by the rule of her state: explore (document 03), follow trail
    (document 04), recall memory (retrace her food route forward, cue A), or
    the spoil drop (document 17).
-5. If she spends `OUTBOUND_MAX` of path without leaving, she returns to
-   state 0 (document 03).
+5. If she spends `OUTBOUND_MAX` of path without open sky, all of it counted
+   since she left state 0, she returns to state 0 where she is (document 03).
 
 ### Coming home (state 5, and an idle ant outside)
 6. If she has a current route, she retraces it backward.
@@ -242,8 +244,8 @@ fields and is judged against the two controls under *Control*.
     no route memory underground.
 11. State 5 ends at her first contact with a nestmate who accepts food
     (document 05), or, carrying prey, when the drop condition of document 05
-    is met; or, after `RETURN_INWARD_MAX` of path, she puts the load down
-    (document 03). It does not depend on the queen.
+    is met; or, after `RETURN_INWARD_MAX` of path without open sky, inside or
+    between, she puts the load down (document 03). It does not depend on the queen.
 
 ### Idle ants
 12. An idle ant (state 0) that senses open sky goes to state 5 (document 03)
@@ -385,22 +387,22 @@ and `16-movement-in-3d.md`, with how each was accessed.
 | home mark: `HOME_DEP`, `HOME_EVAP`, `HOME_MAX`, `HOME_GAIN` | 0.03 per tick, 0.99955 per tick, 3, 0.85 | document 04 (restated per mm walked and as a time constant) | | FREE |
 | `FORAGER_MARK_DEP` *(new)* | none | to be set | field units per mm walked | FREE |
 | `FORAGER_MARK_MEMORY` *(new)* | none | to be set | sim-days since she last sensed open sky | FREE |
-| `FORAGER_MARK_TAU` *(new; was `FORAGER_MARK_DECAY` per sim-day)* | none | to be set; no shorter than the home mark's | e-folding, on the clock of document 04 step 15 (OPEN-DECISIONS D42) | FREE |
+| `FORAGER_MARK_TAU` *(new; was `FORAGER_MARK_DECAY` per sim-day)* | none | to be set; no shorter than the home mark's | motion-s, e-folding (document 04 step 15) | FREE |
 | `NEST_MARK_THRESHOLD` *(new)* | none (`inNest` was a cell type) | to be set, between the arena and nest-wall levels | home-mark field units | FREE |
-| `SKY_HEIGHT` *(new)* | none (`OPEN` was a cell type) | to be set; at least five tunnel widths, about 20 | mm of clear air | FREE |
-| `SKY_OPEN_FRAC` *(new)* | none | 0.5 proposed | share of the hemisphere above her, about world up | FREE |
+| `SKY_HEIGHT` *(new)* | none (`OPEN` was a cell type) | 20, at least five tunnel widths; swept | mm of clear air | FREE |
+| `SKY_OPEN_FRAC` *(new)* | none | 0.5; swept | share of the hemisphere above her, about world up | FREE |
 | `OUTBOUND_MAX`, `RETURN_MAX`, `RETURN_INWARD_MAX` (document 03) | none; 34 px of the queen (`:1317`) | document 03 | mm of path | FREE |
 | `SENS_D`, `SENS_A` (document 16) | 9 px, 0.62 rad | 4.5 mm, 0.62 rad | | FREE |
 | `PLACE_MEM_N` *(new)* | none (v1.x state 8 aimed at a pile by global search) | to be set; small, "a few" (note 02, addendum); swept down to 0 | routes (places) per ant | FREE |
 | `ROUTE_CHOICES_MAX` *(new)* | none | to be set; small (darkness evidence, note 01 source 7); swept down to 0 | junction choices per route | FREE |
 | `CHOICE_ERR` *(new)* | none | to be set; swept including 0 | probability per junction that the recalled choice is wrong | FREE |
-| `JUNCTION_R` *(new)* | none | to be set; more than half a gallery width, about one body length; swept | mm, radius of the patch whose leaving passages are counted | FREE |
-| `CHOICE_LEVEL_ANGLE` *(new)* | none | to be set | degrees from horizontal within which a passage counts as level | FREE |
+| `JUNCTION_R` *(new)* | none | 4: more than half a gallery width, about one body length; swept | mm, radius of the patch whose leaving passages are counted | FREE |
+| `CHOICE_LEVEL_ANGLE` *(new)* | none | 30; swept | degrees from horizontal within which a passage counts as level | FREE |
 | `JUNCTION_KINDS` *(new)* | none | `brood`, `food` | list of mark kinds | FREE |
 | `JUNCTION_DEP` *(new)* | none | to be set | field units per mm walked | FREE |
 | `JUNCTION_DEP_PATH` *(new)* | none | to be set | mm of path after a task act during which she marks | FREE |
 | `JUNCTION_MAX` *(new)* | none | to be set; as `HOME_MAX` until shown otherwise | field units per mm2 | FREE |
-| `JUNCTION_MARK_TAU` *(new)* | none | to be set; no shorter than the home mark's | e-folding, clock as OPEN-DECISIONS D42 | FREE |
+| `JUNCTION_MARK_TAU` *(new)* | none | to be set; no shorter than the home mark's | motion-s, e-folding (document 04 step 15) | FREE |
 | `JUNCTION_MARK_MIN` *(new)* | none | to be set; above `FIELD_EPS` | field units per mm2 | FREE |
 | `MEM_TRUST`, `MEM_DECAY` | 0.55, 0.45 | reused for route (place) confidence (document 06) | | FREE |
 | `CONTACT_GAP` (document 16) | none (reach radii 25 to 45 px) | 1, swept 0 to 2; gap between body outlines | mm | FREE (OPEN-DECISIONS X27) |
@@ -442,8 +444,8 @@ current choice record of at most `ROUTE_CHOICES_MAX`.
 |---|---|---|
 | Leaving the nest | open sky sensed; or `OUTBOUND_MAX` spent, to state 0 | `OUTBOUND_MAX` |
 | Coming home, outside | inside by the test; beyond `RETURN_MAX` she is counted lost and keeps searching (document 03) | `RETURN_MAX` |
-| Between (passage, unmarked gallery) | inside or outside by the tests | a few body lengths of path; a long stay here is a fault |
-| State 5 inside | first accepting contact; or `RETURN_INWARD_MAX`, load put down | `RETURN_INWARD_MAX` |
+| Between (passage, unmarked gallery) | inside or outside by the tests; the same path limits as inside run here (OPEN-DECISIONS X16) | the limit of her state; a long stay here is reported |
+| State 5 without open sky | first accepting contact; or `RETURN_INWARD_MAX`, load put down | `RETURN_INWARD_MAX` |
 | Idle outside | to state 5 at once (step 12) | one tick |
 
 ## Lessons
@@ -516,7 +518,7 @@ and nothing computes a direction from positions (OPEN-DECISIONS X29).
   is measured with the controls. *C. fellah* was studied in a modular
   artificial nest (note 02, addendum); how far its scheme carries to a deep
   3D nest is unknown.
-- Digging, fill and collapse change the nest under a stored route: a branch
+- Digging, fill and settling spoil change the nest under a stored route: a branch
   added or sealed changes a junction's passage count, which cue E's recall
   rule turns into a nearest-vertical-sense choice or a broken route. Routes
   that no longer lead anywhere lose confidence by `MEM_DECAY`.
@@ -566,9 +568,10 @@ removes is unnecessary and is dropped. `PLACE_MEM_N`, `ROUTE_CHOICES_MAX` and
    much longer than the ~47 min trail; document 04 has `HOME_TAU` 37
    motion-seconds against `TRAIL_TAU` 16.7, a ratio of about 2, and a cap
    that may saturate the nest. At `DAY_SECONDS` 3,000, 37 motion-seconds is
-   about 0.012 sim-days, against 2.6 sim-days at 14 (arithmetic); which
-   clock the marks run on is OPEN-DECISIONS D42. Homing by gradient needs a persistent,
-   unsaturated field. Decided with document 04.
+   about 0.012 sim-days, against 2.6 sim-days at 14 (arithmetic). Homing by
+   gradient needs a persistent, unsaturated field. Decided 2026-12-22 (X15,
+   D42): the motion clock, a cap out of reach, and a lifetime set before phase
+   3 against the 4 to 5 times target.
 3. **Form and capacity of route memory.** Waypoints with loop cuts are one
    honest form; swept. Accuracy should degrade in dim light (note 01), which
    v2.0 does not have.

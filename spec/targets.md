@@ -2,10 +2,11 @@
 
 What v2 is validated against. Every target has a metric, a value, a tolerance,
 a pass rule and an ensemble, and every target is fixed **before any v2 output
-exists**, so v2 cannot be tuned to pass after the fact (`docs/HANDOFF.md` §5
+exists**, so v2 cannot be tuned to pass after the fact (`docs/handoff/2026-12-13.md` §5
 step 2; plan §8 *Method*).
 
-Status: **draft for the close of phase 0.** Written 2026-12-13 against
+Status: **frozen on 2026-12-22**, after the review and before any engine code. Written
+2026-12-13 against
 `docs/FORMICA2-PLAN.md`, `spec/OPEN-DECISIONS.md` (Decided section applied;
 open items stated conditionally), `experiments/reference-v192/REFERENCE.md`,
 the *What should emerge* and *Control* sections of `spec/subsystems/01`–`19`,
@@ -27,9 +28,10 @@ or in the cited note from figures a source gives.
 
 ### 1.1 Freezing
 
-1. This file is frozen when phase 0 closes. The closing commit is recorded
-   here: *(to be filled at phase-0 close)*.
-2. After that, a target changes only by a dated entry in §18 giving the
+1. This file was frozen on 2026-12-22 by the commit that added
+   `spec/checks/frozen.toml`, which holds a fingerprint of every target and section;
+   `spec/checks/freeze.py` compares them on every push.
+2. Since then, a target changes only by a dated entry in §18 giving the
    target, the old and new text, the reason, and whether any v2 output had
    been seen. A change made after v2 output exists that loosens a target is
    reported as a failure of the original target as well as a pass or failure
@@ -41,41 +43,46 @@ or in the cited note from figures a source gives.
    other branches stay in the file, struck through, so the record shows what
    was possible.
 4. Targets are not tuned against. A failed target is not re-run on new seeds
-   to rescue it. If the cause is a bug, the fix is a new commit with its own
+   to rescue it, beyond the one confirmation run that §1.7 fixes beforehand for
+   primary targets. If the cause is a bug, the fix is a new commit with its own
    changelog entry and the whole phase-3 step, with every downstream step,
    re-runs on the same seeds. If the cause is a rule, the rule changes with
    its control, by the same route. A parameter is never moved to make a
    validation target pass (lessons `benchmark_is_not_met_by_turning_one_knob`,
    `harder_world_is_reported_not_tuned_away`).
 
-### 1.2 Calibration targets are kept apart from validation
+### 1.2 Calibration and selection are kept apart from validation
 
 Some documents name a target as the thing a FREE parameter is set against
-(for example `Q_GLASS0` against T-3a-03, decision D19; trail decay against
-T-3c-02 under D42 option c; `DORMANT_T` against T-3c-10 under D21). Such a
+(for example `Q_GLASS0` against T-3a-03, decision D19; `MARK_STRIP_W` against
+T-3c-02, D11; `DORMANT_T` against T-3c-10 under D21). Such a
 target is marked **calibration**. The sweep that sets the parameter runs on the
 calibration seeds C6 (below), never on the validation seeds; the chosen value
 is then run on S12 and must pass there; and the target is not counted as
 independent evidence that the rule is right. The evidence is the other
 targets.
 
+A target that chooses between the options of an open decision is marked
+**selection**. It is run on C6, it settles the decision, and it does not also
+count as evidence for the option it chose.
+
 ### 1.3 Seeds and ensemble sizes
 
 | Set | Seeds | Use |
 |---|---|---|
-| S12 | 20260828, 101–111 | Validation ensembles: every phase-3 step, every lifetime arm, every fixture unless stated |
-| S6 | 20260828, 101–105 | Thermal-year sweep (as REF), convergence studies, architecture runs at 0.25 mm, lifetime controls |
-| C6 | 201–206 **[declared]** | Calibration sweeps only; never used for a validation result |
+| S12 | 20260828, 101–111 | Primary targets (except T-3h-12, on S6); the full colony after steps 3e, 3g and 3i; the two lifetime arms that are compared |
+| S6 | 20260828, 101–105 | Everything else: the colony at other steps, every control arm, thermal years, convergence, 0.25 mm |
+| V12 | 301–312 **[declared]** | The one confirmation run of a primary target that misses (§1.7); used for nothing else |
+| C6 | 201–206 **[declared]** | Calibration and selection only; never used for a validation result |
 
 The seed labels of S12 and S6 are the ones the v1.9.2 reference used
 (`experiments/reference-v192/run-all.sh`). They are kept for traceability only:
 a v2 seed does not reproduce a v1.x random stream, so no v2 run is paired with
 a v1.9.2 run of the same label.
 
-The ensemble sizes are the reference ensemble's (12 per lifetime arm, 6 per
-thermal year), so a v2 ensemble and the reference have the same power.
-Lifetime runs cost 2 to 5 weeks each on one thread (plan §3.8, estimate); that
-is why lifetime controls run on S6 and are marked so.
+What the whole list costs, and why most arms have 6 seeds, is §1.11. A
+control that acts late starts from a saved colony of the default arm, with the
+branch recorded in its manifest.
 
 ### 1.4 Matched controls
 
@@ -100,15 +107,20 @@ known pile, `no_isolation_bias`, one threshold for all, and the
 | Name | What it is |
 |---|---|
 | **STD** | The default world (2.56 m arena over 1 m of soil, no rock, one central 3 mm entrance; plan §3.1, X28, D2, D55), full volume, `GEOM_RES` 0.5 mm (D57), `DAY_SECONDS` 3,000 (D7), `soil_wave` on (X9), seasonal thermal scenario, default rule set |
-| **OFF** | STD with `soil_wave = off`, same seeds. Required wherever a target compares with v1.9.2 (X9: v2.0 is not directly comparable with v1.9.2 on anything depth- or temperature-dependent) |
+| **OFF** | STD with `soil_wave = off` **and** `activity_input = ambient`, same seeds: without the second, ants below ground would still not feel the air's temperature as v1.9.2's did. Required wherever a target compares with v1.9.2 (X9: v2.0 is not directly comparable with v1.9.2 on anything depth- or temperature-dependent) |
 | **SLAB** | STD rules with `NEST_THICKNESS` 5 mm (spec 01 step 7; Appendix B of OPEN-DECISIONS), the diagnostic of plan §8. Run with `soil_wave` off when the comparison is with v1.9.2. No parameter is ever tuned to the slab |
 | **ARCH** | STD at `GEOM_RES` 0.25 mm, the finest level of the D57 ladder, for every result measured on geometry |
-| **P3** | The standard phase-3 run length: founding to sim-day 1,100 **[declared]**, about three thermal years and just under the v1.9.2 median day of peak (1115, REF) |
+| **P3** | The standard phase-3 run length: founding to sim-day 1,100 **[declared]**, about three thermal years and just under the v1.9.2 median day of peak (1115, REF). A colony run at a step uses the rules built by then. The result counts for that step's gate; the same target is read again at 3i, when every rule is in, and that value is the one reported for the release |
+| **CREW** | The fixture of steps 3b to 3d, before a colony can grow its own **[declared]**: a queen, 150 workers of 0 to 200 days (about the reference's mean over its first 1,100 days), 60 larvae, stores half full, in a nest made by the phase 1 nest generator at 60 mm³ per worker, constant 22 °C, no digging. At 3b a sugar feeder stands in the entrance chamber; from 3c food lies outside as spec 15 places it; from 3d the queen lays and larvae grow. 5 sim-days to settle, then 30 sim-days, or 200 where stated |
+| **CREW-T** | CREW at a constant 8, 12.5, 17.5, 22.5 and 27 °C **[declared]**, one arm for each temperature band of §1.6 |
+| **WINTER** | CREW from 1 September to 30 June under STD's air and soil temperatures **[declared]**, larvae halted in autumn in chambers at 20, 60, 120 and 200 mm |
+| **QUEEN** | A queen alone at the surface with her crop kept full: OFF temperatures, no workers, no brood kept, 3,000 sim-days, one run per year length and build. It has nothing random in it, so more seeds add nothing |
+| **BLOCK** | 100 workers and one opening on a cube of soil 60 mm on a side **[declared]**, no queen or brood, constant temperature |
 | **LIFE** | Founding to extinction (lesson `run_ends_when_the_colony_is_extinct`) |
-| **TY** | Thermal-year sweep: `SEASON.YEAR` 200, 250, 300, 365, 450, 550 days; 1,500 sim-days (as REF); sand-glass build and the thermal-gate variant, S6 each |
-| **FOUND20 / FOUND24** | Founding at a constant 20 / 24 °C, from the founding queen alone to 30 sim-days **[declared]** after the first eclosion |
+| **TY** | Colonies at `SEASON.YEAR` 200, 250 and 365 days, 1,500 sim-days (as REF), OFF, S6 each. The clock itself is tested in QUEEN, at all six year lengths |
+| **FOUND20 / FOUND24** | Founding with **the brood** at a constant 20 / 24 °C, from the founding queen alone to 30 sim-days **[declared]** after the first eclosion |
 | **LAYER** | Fixture after note 13 (2) (Toffin et al. 2009, *L. niger*): a horizontal soil layer 2 mm thick between glass, ants introduced at a central opening, 20 °C, groups of 50 and 300 workers, no queen or brood. Layer extent declared in the experiment file, large enough that no run reaches its edge |
-| **COLUMN** | Fixture after note 11 (2) / note 13 (4) (García Ibarra 2024, *L. niger*): a soil column 20 cm across and 24 cm deep, a colony of about 106 workers (106 ± 27 at the start in the source; queen and brood assumed, since the note gives worker counts only), 100 sim-days, surface at 22 °C ("mild"); heated variants with daytime surface means of 36 and 48 °C, the temperature profile reproducing the measured one (note 15 (4): about 22.2, 25.5 and 26.2 °C at about 10 cm). Measured at 0.25 mm |
+| **COLUMN** | Fixture after note 11 (2) / note 13 (4) (García Ibarra 2024, *L. niger*): a soil column 20 cm across and 24 cm deep, a colony of about 106 workers (106 ± 27 at the start in the source; queen and brood assumed, since the note gives worker counts only), 100 sim-days, surface at 22 °C ("mild"); heated variants with daytime surface means of 36 and 48 °C, the temperature profile reproducing the measured one (note 15 (4): about 22.2, 25.5 and 26.2 °C at about 10 cm). `DAY_SECONDS` 3,000, sugar and prey in contact at the surface, the queen's sand-glass started at 0 so that no run meets a dormancy onset. Measured at 0.25 mm |
 | **CV-CLK** | `DAY_SECONDS` 86,400 against 3,000 (D7), otherwise STD, S6 |
 | **CV-RES** | `GEOM_RES` 1, 0.5 and 0.25 mm (D57), otherwise STD, S6 |
 
@@ -140,7 +152,10 @@ world.
 - **A run in which no colony existed** (no worker ever eclosed) is excluded
   from aggregates and counted (lesson `run_without_a_colony_is_not_a_run`). If
   more than 2 of 12 runs (1 of 6) are excluded, the target is *not evaluable*,
-  which fails the gate.
+  which fails the gate. This does not apply where failing to found is the
+  outcome measured: T-3a-04, T-5-01, and T-3h-12 at 200 days.
+- **The founding cohort** is every worker from an egg laid before the queen's
+  first larva pupates.
 
 ### 1.7 Pass rules
 
@@ -155,15 +170,31 @@ world.
 | **FIRE** | The mechanism's fire count is above zero in every run in which its preconditions occur; fire and precondition counts are reported (non-negotiable 4; lesson `every_rule_fires`) |
 | **REP** | Reported, not pass/fail. Used where the evidence is `[C]`, `[?]`, `[unverified]`, another genus beyond direction, or a model claim with no datum |
 
-Each target is one pre-registered test. No correction for multiple testing is
-made, and no test not written here counts as a pass. Where a target has a
-control that "must fail", the control's result is part of the target: the
-target passes only if the default passes and the control does what is stated.
+Each target is one pre-registered test, and no test not written here counts as a
+pass. Where a target has a control that "must fail", the control's result is part
+of the target: the target passes only if the default passes and the control does
+what is stated.
+
+- **Roles.** §1.12 gives every target one of six. Only a *primary* target or a
+  *check* can stop a step or a release.
+- **A primary target that misses is run once more** on V12, unchanged, and that
+  result stands. Without this a correct model would be rejected about half the
+  time: 15 targets that each pass it 19 times in 20 all pass together 46% of the
+  time, and 96% with the second run. The price is that a wrong model gets two
+  tries, so each result says which try it was.
+- **"No effect" is shown, never assumed.** Where a control must lose an effect, or
+  a cue is to be dropped because it does nothing, the 95% interval has to lie
+  *inside* a stated band. A test that merely misses p < 0.05 shows nothing; with 12
+  runs it misses half of all effects of half a standard deviation.
+- **Reported** targets give the value, the 95% interval and whether the band
+  written here holds it. A miss is explained in the report (§1.8) and stops
+  nothing.
 
 ### 1.8 What a pass means, and attribution
 
-A phase-3 step's gate passes when every pass/fail target with that gate passes
-on S12, at STD, with its controls. Every difference from v1.9.2 on a target of
+A phase-3 step's gate passes when its checks hold in every run and its primary
+targets pass, each in its own fixture, with their controls. A release needs the
+same of every step up to it. Every difference from v1.9.2 on a target of
 kind REP-v1.9.2 or MNR is attributed: a removed bug, a replaced global read, a
 decided design change (closures, soil wave, clock, contact geometry), or
 unexplained. **An unexplained difference blocks release 2.0** (plan §8
@@ -180,23 +211,204 @@ correctness, because the two traps probably shaped it (plan §8).
 | **INV** | Invariant: holds on every run, by construction of the engine and the rules |
 | **CONV** | Convergence: a result must not depend on the clock, the resolution or the slab |
 
-### 1.10 Reference work owed before some targets are evaluable
+### 1.10 Reference work on v1.9.2, done
 
-These are runs on frozen v1.9.2, allowed before v2 output exists. They add
-reference values; they do not change a v2 target.
+Runs on the frozen build that some targets waited for, made before any v2 output
+existed (`experiments/reference-v192/run-owed.sh`; results in REF).
 
-1. **X2, if option (b) is chosen:** re-measure the REF thermal-year onsets on
-   the last egg, with attribution to clock or thermal stop, for every year
-   (X2's recommendation: the reference events at 300 days and below "must be
-   re-measured before they become a target"). Blocks T-3h-01 and T-3h-05 under
-   that branch.
-2. **D16:** the matched v1.9.2 arm with `QSOLICIT_GAIN = 0` (recommended in
-   D16). Not a v2 target; it decides whether the reference claim "larval
-   hunger propagates nurse by nurse" is what v1.9.2 does, which T-3d-02 is
-   read beside.
-3. **D18, if option (d) is chosen:** a v1.9.2 lifetime at `CHILL_WARM_FLOOR`
-   0.25 before the warm arm is defined. Blocks T-5-01 and T-5-02 under that
-   branch.
+1. **Onset on the last egg (X2), done 2026-12-22**, six seeds per year length. Share of
+   onsets after the founding one that were the clock's: 24 of 24 at 300 days, 18 of 18 at 365,
+   15 of 18 at 450 and 12 of 12 at 550. The 3 others at 450 days belong to one colony that
+   had died out. At 250 days it is 6 of 18: in 11 the cold ended laying
+   18.2 (16.2 to 26.3) days before the flag, and in one a pause in late summer ran
+   into it. At 200 days 2 of 6 runs ever had a worker, five at most; 3 of their 6
+   onsets were the clock's.
+2. **What sends out a protein forager (D16), done 2026-12-22**, three seeds, 700 days. With
+   the queen's begging off: 0 trips in every seed. With it on: 804, 944 and 881. So
+   T-3d-02 is a mechanism v2 has to have and v1.9.2 has not.
+3. **D18, only if its option (d) is chosen:** a v1.9.2 lifetime at `CHILL_WARM_FLOOR` 0.25,
+   before the warm arm is defined. Blocks T-5-01 and T-5-02 under that branch.
+
+### 1.11 What this costs
+
+From `spec/checks/budget.toml` by `spec/checks/budget.py`: days with all 16 threads of
+the workstation busy, at three sizes of colony. 1,320 is what the default food feeds
+(Q1). Step 5.7 timed the engine itself on a cloud machine; the workstation's speed is
+still worked out from that. **It is worse than the 54 to 88 days at 1,320 that the owner
+accepted on 2026-12-22, so it goes back to the owner before phase 2**
+(`docs/FORMICA2-PLAN.md` section 7, *If a gate fails*, has the ways out). Ants asleep are
+not counted as a saving: with half the workers at rest at any time it is 57 to 68 days.
+An ant among 5,000 costs 1.2 times one among 1,300, which the last column leaves out.
+
+<!-- budget -->
+| Step | Runs | Sim-days | Days, peak 544 | Days, peak 1,320 | Days, peak 5,000 |
+|---|---|---|---|---|---|
+| 1 | 60 | 60 | 0.0 | 0.0 | 0.0 |
+| 3a | 120 | 9,000 | 0.3 | 0.3 | 0.3 |
+| 3b | 180 | 16,200 | 1.2 to 1.5 | 1.2 to 1.5 | 1.2 to 1.5 |
+| 3c | 240 | 8,400 | 0.7 | 0.7 | 0.7 |
+| 3d | 60 | 12,300 | 0.9 to 1.1 | 0.9 to 1.1 | 0.9 to 1.1 |
+| 3e | 168 | 60,216 | 6 to 7 | 12 to 15 | 45 to 53 |
+| 3f | 48 | 34,800 | 3 to 3 | 7 to 8 | 25 to 29 |
+| 3g | 66 | 72,600 | 6 to 7 | 14 to 17 | 54 to 64 |
+| 3h | 90 | 83,544 | 4 to 5 | 8 to 9 | 26 to 31 |
+| 3i | 114 | 133,320 | 10 to 11 | 21 to 25 | 76 to 91 |
+| 5 | 36 | 239,976 | 19 to 22 | 44 to 52 | 162 to 193 |
+| **all** | **1,182** | **670,416** | **50 to 60** | **109 to 130** | **390 to 464** |
+<!-- /budget -->
+
+- **Full ensembles of the colony (S12) run three times: after 3e, 3g and 3i.** At 3f and
+  3h it runs on S6. Steps 3b to 3d have no colony of their own yet and use CREW.
+- **Control arms run on S6.** Where one acts late it starts from a saved colony.
+- One lifetime at a peak of 1,320 takes 10 to 17 days on its own thread, so more threads
+  do not shorten phase 5 below that.
+- **Not counted:** runs repeated after a fault, V12 runs, phase 6 beyond the runs it
+  shares, crashes. A fault found at 3h repeats 3h and 3i, not the earlier steps, unless
+  their rules changed.
+- A target without a *Runs* line reads CREW at 3b to 3d and STD from 3e.
+- One run at 5,000 workers is made to show that it works. No ensemble is.
+
+### 1.12 Every target's role, and what must fail it
+
+| Role | Meaning |
+|---|---|
+| **primary** | Decides whether a step and a release pass. 15 of them (X35 allows 10 to 15) |
+| **reported** | Measured, given with its interval and explained if it misses. Stops nothing |
+| **check** | True by construction, or something trivial passes it too. It must hold, and a miss is a fault in the code; holding it is no evidence about ants |
+| **calibration** | A parameter is set against it (§1.2) |
+| **selection** | It settles an open decision (§1.2) |
+| **convergence** | A result must not hang on the clock, the resolution or the slab. A miss changes a setting, as section 4 says |
+
+A target counts as evidence only if some trivial model fails it. *Fails for* names
+one:
+
+| Fails for | The trivial model |
+|---|---|
+| no ants | the season curve and the sand-glass alone, with no colony |
+| still | ants that never move or act |
+| random | the same ants, choosing, walking or putting down at random |
+| one ant | a single worker |
+| rate | every ant does the thing at a steady rate and responds to nothing |
+| v1.9.2 | the frozen build, whose fault the target is about |
+| control | the rule variant the target names |
+| - | reported without a pass rule, or no trivial model fails it |
+
+`spec/checks/trivial.py` tests this table and runs the model against the pass rule of
+every primary target. The invariants of section 3 are checks.
+
+| Target | Role | Fails for |
+|---|---|---|
+| T-1-01 | check | - |
+| T-1-02 | check | - |
+| T-1-03 | check | - |
+| T-1-04 | check | - |
+| T-1-05 | calibration | control |
+| T-1-06 | check | - |
+| T-1-07 | check | - |
+| T-CV-01 | convergence | - |
+| T-CV-02 | convergence | - |
+| T-CV-03 | convergence | - |
+| T-CV-04 | convergence | - |
+| T-CV-05 | convergence | - |
+| T-CV-06 | convergence | - |
+| T-CV-07 | convergence | - |
+| T-CV-08 | convergence | - |
+| T-3a-01 | calibration | no ants |
+| T-3a-02 | check | - |
+| T-3a-03 | calibration | control |
+| T-3a-04 | primary | one ant |
+| T-3a-05 | reported | - |
+| T-3b-01 | primary | rate |
+| T-3b-02 | reported | rate |
+| T-3b-03 | check | - |
+| T-3b-04 | reported | - |
+| T-3b-05 | reported | random |
+| T-3b-06 | primary | still |
+| T-3c-01 | primary | random |
+| T-3c-02 | calibration | random |
+| T-3c-03 | reported | - |
+| T-3c-04 | calibration | random |
+| T-3c-05 | check | - |
+| T-3c-06 | primary | random |
+| T-3c-07 | selection | random |
+| T-3c-08 | selection | random |
+| T-3c-09 | reported | - |
+| T-3c-10 | calibration | v1.9.2 |
+| T-3c-11 | calibration | v1.9.2 |
+| T-3c-12 | reported | rate |
+| T-3c-13 | check | - |
+| T-3c-14 | check | - |
+| T-3c-15 | reported | rate |
+| T-3c-16 | reported | random |
+| T-3c-17 | reported | rate |
+| T-3c-18 | check | - |
+| T-3c-19 | reported | - |
+| T-3d-01 | primary | rate |
+| T-3d-02 | check | - |
+| T-3d-03 | selection | random |
+| T-3d-04 | selection | random |
+| T-3d-05 | primary | rate |
+| T-3d-06 | reported | control |
+| T-3d-07 | reported | - |
+| T-3e-01 | calibration | rate |
+| T-3e-02 | check | - |
+| T-3e-03 | primary | rate |
+| T-3e-04 | primary | rate |
+| T-3e-05 | reported | rate |
+| T-3e-06 | primary | random |
+| T-3e-07 | reported | rate |
+| T-3e-08 | reported | control |
+| T-3e-09 | check | - |
+| T-3e-10 | reported | v1.9.2 |
+| T-3e-11 | reported | - |
+| T-3e-12 | reported | control |
+| T-3e-13 | check | - |
+| T-3e-14 | reported | - |
+| T-3e-15 | reported | - |
+| T-3f-01 | reported | v1.9.2 |
+| T-3f-02 | reported | still |
+| T-3f-03 | check | - |
+| T-3f-04 | reported | v1.9.2 |
+| T-3f-05 | selection | control |
+| T-3f-06 | check | - |
+| T-3f-07 | reported | control |
+| T-3g-01 | primary | random |
+| T-3g-02 | check | - |
+| T-3g-03 | reported | random |
+| T-3g-04 | check | - |
+| T-3g-05 | reported | random |
+| T-3g-06 | reported | random |
+| T-3g-07 | reported | random |
+| T-3g-08 | reported | - |
+| T-3h-01 | check | - |
+| T-3h-02 | check | - |
+| T-3h-03 | check | - |
+| T-3h-04 | check | - |
+| T-3h-05 | check | - |
+| T-3h-06 | check | - |
+| T-3h-07 | selection | control |
+| T-3h-08 | primary | no ants |
+| T-3h-09 | check | - |
+| T-3h-10 | reported | control |
+| T-3h-11 | check | - |
+| T-3h-12 | primary | no ants |
+| T-3i-01 | check | - |
+| T-3i-02 | check | - |
+| T-3i-03 | reported | no ants |
+| T-3i-04 | calibration | control |
+| T-5-01 | reported | v1.9.2 |
+| T-5-02 | reported | control |
+| T-5-03 | reported | - |
+| T-5-04 | reported | - |
+| T-6-01 | check | - |
+| T-6-02 | primary | one ant |
+| T-6-03 | reported | one ant |
+| T-6-04 | primary | rate |
+| T-6-05 | reported | random |
+| T-6-06 | reported | random |
+| T-6-07 | reported | random |
+| T-6-08 | calibration | rate |
+| T-6-09 | reported | - |
 
 ---
 
@@ -206,9 +418,11 @@ reference values; they do not change a v2 target.
 - **Kind:** INV · **Gate:** 1 · **Rule:** ALL
 - **Metric:** an unbiased random walk in a closed test cavity; time-averaged
   occupancy per surface patch over patch area.
-- **Target:** occupancy per unit area equal on every patch within ±5%
-  **[declared]**, over a run long enough that the expected count per patch is
-  at least 10,000 samples **[declared]**.
+- **Target:** occupancy per unit area equal within ±5% **[declared]** on at least
+  95% of patches, over a run long enough that each patch has at least 4,000
+  *independent* visits **[declared]**: samples divided by the walk's correlation
+  time, by block bootstrap. Neighbouring samples of one walk are nearly the same
+  sample; 4,000 independent ones give a spread of 1.6%.
 - **Runs:** S6; 1, 0.5 and 0.25 mm; 3,000.
 - **Source:** spec 16 *What should emerge*.
 
@@ -221,10 +435,12 @@ reference values; they do not change a v2 target.
 
 #### T-1-03 A tunnel narrower than a body is not entered; a wider one is
 - **Kind:** INV · **Gate:** 1 · **Rule:** ALL
-- **Metric:** entries into test tunnels of diameter 0.5, 0.8, 1.2, 2 and 3 mm
-  **[declared]** against worker `BODY_R` 0.47 mm (D56).
-- **Target:** no entry where the clearance is below the body; entries where it
-  is above.
+- **Metric:** share of ants, placed in a straight test tunnel facing along it,
+  that pass 4 mm of it. Diameters 0.5, 0.7, 1.2, 2 and 3 mm **[declared]**, as
+  declared at 0.25 mm; at 0.5 mm, 0.5 and 0.7 as declared and 1.7, 2 and 3
+  rounded up (spec 16 step 4c), against worker `BODY_R` 0.47 mm (D56).
+- **Target:** none at 0.5 and 0.7 mm; all at the larger sizes, in every one of
+  12 placements of the voxel grid.
 - **Runs:** S6; 0.5 and 0.25 mm.
 - **Source:** spec 16; D56.
 
@@ -236,10 +452,13 @@ reference values; they do not change a v2 target.
 - **Runs:** S12, 100 ants per tilt **[declared]**; 0.5 mm.
 - **Source:** note 16 (1)(2) (Khuong et al., *L. niger*) `[E]`.
 
-#### T-1-05 Speed on a 60° incline is about a third of flat
-- **Kind:** BIO · **Gate:** 1 · **Rule:** MED
-- **Metric:** mean speed at 60° over mean speed on the flat.
+#### T-1-05 Speed on a 60° incline is about a third of flat (calibration)
+- **Kind:** BIO, **calibration** · **Gate:** 1 · **Rule:** MED
+- **Metric:** mean speed at 60° over mean speed on the flat; at 30° and 45°
+  reported.
 - **Target:** 0.25 to 0.45 **[declared]** around "about one third".
+  `SLOPE_SLOW_K` is set from this same measurement, so it shows that the rule was
+  built as written and nothing more.
 - **Runs:** as T-1-04.
 - **Source:** note 16 (1) `[E]`; spec 16.
 
@@ -272,11 +491,11 @@ controls included, with rule ZERO unless stated. They are plan §9.
 |---|---|---|
 | T-INV-01 | **Brood budget closes per kind:** laid = emerged worker + emerged male + starved + expired + spoiled + eaten (by eater) + alive, residual zero on every sample. REF: residual 0 (0 to 0) in both arms, so this is also REP | spec 09; plan §9; `brood_budget_closes`, `every_brood_exit_is_counted`, `paid_for_egg_exists` (proposed) |
 | T-INV-02 | **Sugar budget closes:** sugar in minus out equals the change in all crops plus fat plus the queen's stores, every sample, with every loss term named | spec 05, 14; `sugar_budget_closes`, `no_store_is_created_from_nothing`, `newborn_stores_have_a_source` (proposed) |
-| T-INV-03 | **Protein budget closes:** meals arrived = carried + lying + eaten + rotted (+ spoiled), every sample | spec 06, 15; `meal_is_conserved`, `food_is_never_destroyed_unnamed` (proposed) |
+| T-INV-03 | **Protein budget closes:** meals arrived, plus protein the queen paid from her own store into queen-fed meals and trophic eggs = carried + lying + eaten + rotted (+ spoiled) + what her store and the trophic eggs still hold, every sample | spec 06, 15; `meal_is_conserved`, `food_is_never_destroyed_unnamed` (proposed) |
 | T-INV-04 | **Soil budget closes:** volume dug = volume carried + loose spoil ÷ bulk + volume restored by fill, residual zero every sample | spec 07, 17; plan §3.3; `spoil_mass_is_conserved`, `mound_mass_equals_digs` |
 | T-INV-05 | **Ant count closes:** eclosed − died = alive, by cause of death | plan §9; `every_death_is_logged_with_its_cause` |
-| T-INV-06 | **Solidity:** no ant or item ever inside solid, every tick | plan §9; X6; `solidity_test_covers_every_solid_material` |
-| T-INV-07 | **Closures and entrances are logged:** every closure has a start, an end or "open at run end", a cause (spoil, fill, collapse) and a duration; the `entrances` count is present in every sample. Closures are not failures (X6, D8); T-3e-08 judges them | plan §9; spec 01, 08 |
+| T-INV-06 | **Solidity:** no ant or item ever inside solid, every tick. For an ant: every bead of her pose has a clearance of at least its radius less `CLEAR_TOL` (spec 16 step 4) | plan §9; X6; `solidity_test_covers_every_solid_material` |
+| T-INV-07 | **Closures and entrances are logged:** every closure has a start, an end or "open at run end", a cause (fill, drop, settling) and a duration; the `entrances` count is present in every sample. Closures are not failures (X6, D8); T-3e-08 judges them | plan §9; spec 01, 08 |
 | T-INV-08 | **Soil-bound contact is logged:** every dig reaching the floor or sides of the 1 m block is an event (D4). In STD runs to P3 length the expected count is zero; any is reported with the result (REP) | spec 01; `world_boundary_contact_is_reported` (proposed) |
 | T-INV-09 | **Numerics:** no non-finite value, no negative store | plan §9 |
 | T-INV-10 | **Locality:** the maximum radius used per sense never exceeds its declared radius; no program reads a colony total, a position it could not sense, or another individual's state at a distance (model-isolation lint plus the runtime check) | plan §2, §9; `model_reads_no_colony_total`, `no_ant_knows_a_coordinate` (proposed), `brood_reads_no_other_individuals_state` |
@@ -297,8 +516,14 @@ controls included, with rule ZERO unless stated. They are plan §9.
 
 D7 decided `DAY_SECONDS` 3,000 and made it a convergence parameter: real-time
 runs (86,400) of founding and the first weeks of digging check that 3,000
-reproduces nest growth and behaviour; if not, the value steps up (plan §3.8).
-A failure here does not change any target; the tests re-run at the new value.
+reproduces nest growth and behaviour.
+
+**What a miss changes, fixed here.** Running everything at 86,400 costs 28.8 times
+as much, so the clock is not simply stepped up. Outside the band but within a
+factor of 2: the digging fixtures are judged at 86,400 (T-3e-03 to T-3e-06 already
+are), and every digging result of a colony at 3,000 carries the measured ratio.
+Outside a factor of 2: `DAY_SECONDS` goes back to the owner with the cost of each
+choice. No target changes either way.
 
 #### T-CV-01 Founding converges between the clocks
 - **Kind:** CONV · **Gate:** 3a · **Rule:** EQV
@@ -326,8 +551,7 @@ A failure here does not change any target; the tests re-run at the new value.
 - **Metric:** in LAYER, 50 and 300 workers: time to half of final dug area in
   sim-days, and final area per worker.
 - **Target:** the 3,000 run gives the same curve in sim-days as the 86,400 run.
-  The biology value for the 86,400 run is T-3e-03. At 3,000 the half-time
-  should be about 0.4 to 0.5 sim-days (spec 07, arithmetic, not run).
+  The biology value for the 86,400 run is T-3e-03.
 - **Runs:** LAYER, S12 per group size at each clock.
 - **Source:** spec 07 *What should emerge* (dynamics for a fixed group); D7.
 
@@ -339,18 +563,20 @@ measured for architecture; a matched subset at 0.25 mm shows tunnel width and
 clearance-limited behaviour converge.
 
 #### T-CV-04 Every headline result is the same at 0.5 and 0.25 mm
-- **Kind:** CONV · **Gate:** each phase-3 step · **Rule:** EQV, band 0.9–1.11
-  **[declared]**; categorical outcomes identical
-- **Metric:** every pass/fail target of the step, recomputed at 0.5 and
-  0.25 mm on matched seeds; 1 mm reported.
+- **Kind:** CONV · **Gate:** 3i · **Rule:** EQV, band 0.8–1.25
+  **[declared]**
+- **Metric:** the statistic of every primary target, at 0.5 and 0.25 mm on the
+  same seeds: fixtures as they are, the colony once, with every rule in; 1 mm
+  reported. Two builds of v1.9.2 with six seeds each differ by less than this band
+  92 to 100% of the time, and by less than 0.9–1.11 only 61 to 100%.
 - **Target:** a result that moves outside the band is *resolution-dependent*:
   it is reported as such and its ensemble is run at 0.25 mm. This is not a
   failure of the step unless the 0.25 mm run then fails its target.
-- **Runs:** CV-RES, S6, P3 length (lifetime targets: first 1,100 sim-days).
+- **Runs:** CV-RES, S6, P3 length.
 - **Source:** D57; plan §8 *Resolution convergence*.
 
 #### T-CV-05 Tunnel width and clearance-limited behaviour converge
-- **Kind:** CONV · **Gate:** 3e · **Rule:** EQV as stated
+- **Kind:** CONV · **Gate:** 3i · **Rule:** EQV as stated
 - **Metric:** median tunnel thickness (largest inscribed sphere); share of
   digs that are obstruction digs; closure durations; median crowding (contacts
   per motion-second) in passages.
@@ -363,7 +589,7 @@ clearance-limited behaviour converge.
 - **Kind:** CONV · **Gate:** 1 · **Rule:** EQV, band 0.95–1.05 **[declared]**
 - **Metric:** mean speed and turning radius of the random walk at 1, 0.5 and
   0.25 mm.
-- **Source:** spec 16 (which still says 1, 0.5 and 0.2 mm; D57 governs).
+- **Source:** spec 16; D57.
 
 #### T-CV-07 Field statistics do not depend on field resolution
 - **Kind:** CONV · **Gate:** 3c · **Rule:** EQV, band 0.9–1.11 **[declared]**
@@ -375,17 +601,16 @@ clearance-limited behaviour converge.
 ### Slab diagnostic (plan §8)
 
 #### T-CV-08 Dimension-independent results hold in the slab
-- **Kind:** CONV · **Gate:** each phase-3 step · **Rule:** as the target named
+- **Kind:** CONV · **Gate:** 3e, 3g and 3i · **Rule:** as the target named
 - **Metric:** the targets plan §8 calls dimension-independent, rerun in SLAB
   with the same rules and no tuning: every invariant of §3; T-3g-01 and
-  T-3g-02 (brood ordering and its control); T-3h-02 to T-3h-04 at 365, 450 and
-  550 days (dormancy interval and dissociation); T-3b-01 (unloading tracks
-  hunger).
+  T-3g-02 (brood ordering and its control); T-3b-01 (unloading tracks hunger, in
+  CREW).
 - **Target:** each passes in the slab by its own rule. A failure in the slab
   means the rule is wrong, not the geometry (plan §8). Volume per worker, ring
   radii, trail geometry and churn are expected to differ and are reported
   (plan §7 phase 6).
-- **Runs:** SLAB, S12 (dormancy: S6), `soil_wave` off.
+- **Runs:** SLAB, S6, `soil_wave` off.
 - **Source:** plan §8 *The slab as a diagnostic*.
 
 ---
@@ -393,7 +618,7 @@ clearance-limited behaviour converge.
 ## 5. Phase 3a — founding queen, three stores, brood development
 
 #### T-3a-01 First workers on a literature timescale
-- **Kind:** BIO · **Gate:** 3a · **Rule:** MED
+- **Kind:** BIO, **calibration** · **Gate:** 3a · **Rule:** MED
 - **Metric:** days from the first egg to the first worker eclosion, in FOUND20
   and FOUND24.
 - **Target:** 28 to 70 sim-days at both temperatures (4 to 10 weeks). The
@@ -426,10 +651,14 @@ clearance-limited behaviour converge.
 - **Depends on:** D19 (open). Whatever value D19 sets, the target is the same.
 
 #### T-3a-04 Founding succeeds
-- **Kind:** REP · **Gate:** 3a · **Rule:** at least 10 of 12 runs
+- **Kind:** BIO · **Gate:** 3a · **Rule:** MED, and at least 10 of 12 runs
   **[declared]**
-- **Metric:** runs in which at least one worker ecloses.
-- **Target:** at least 10 of 12 in FOUND20, FOUND24 and the STD seasonal arm.
+- **Metric:** workers in the founding cohort (§1.6); runs in which at least one
+  worker ecloses.
+- **Target:** a median cohort of at least 8 workers in FOUND20 and in FOUND24
+  (X37, the owner's floor until a published *L. niger* count is found); a worker in
+  at least 10 of 12 runs in both and in the seasonal arm. One worker was a pass
+  before, which any brood that develops at all would reach.
   v1.9.2 founded in 12 of 12 seeds in both lifetime arms (REF: workers emerged
   1,919 (1,595 to 2,326) seasonal; 15 (13 to 25) warm).
 - **Source:** REF; lesson `run_without_a_colony_is_not_a_run`.
@@ -447,31 +676,36 @@ clearance-limited behaviour converge.
   (not run).
 - **Controls:** global queen (attribution: if founding outcome does not differ,
   the local senses carry no information, spec 11); `eclosion_endowment`.
-- **Depends on:** X14 (newborn stores, open), D1 (cavity, open; swept at 3a),
-  X8 (open or plugged shaft, open), D47.
+- **Depends on:** X14 and D47 (decided 2026-12-22: workers eclose empty, the
+  queen founds in mid-July), D1 (cavity, open; swept at 3a), X8 (open or plugged
+  shaft, open).
 
 ---
 
 ## 6. Phase 3b — trophallaxis, crop and fat
 
-A **HUNGER** fixture **[declared]**: STD colonies of P3 age, food withheld for
-0, 1, 3 and 7 sim-days before a 2-sim-day measurement window, then restored.
+A **HUNGER** fixture **[declared]**: CREW with the food taken away for 0, 20, 40,
+60 and 150 metabolic days before a 2-sim-day measurement window, then given back.
+A full crop lasts 56 metabolic days and a full fat store 89 more (spec 05, 14):
+at 60 days crops are empty, and at 150 nearly everyone has starved. The tests of
+a response to hunger use the first four arms; the last serves T-3b-03 only.
 
 #### T-3b-01 Unloading tracks colony hunger
 - **Kind:** BIO (model claim) · **Gate:** 3b · **Rule:** SIGN (positive
-  slope in ≥ 10 of 12 runs); the global-store control must not pass the same
-  test (slope interval includes zero)
-- **Metric:** per window, crop shed by returning foragers per motion-second
-  against the mean empty-crop fraction of the colony in the same window, across
-  the four HUNGER levels; Spearman slope per run.
-- **Runs:** HUNGER, S12; STD and SLAB.
+  Spearman correlation in ≥ 10 of 12 runs); in the global-store control the 95%
+  interval of the mean correlation lies inside −0.2 to 0.2 **[declared]**
+- **Metric:** per window of 0.1 sim-day, crop shed per motion-second by ants that
+  have just filled up (at the feeder; from 3c, outside) against the mean empty-crop
+  fraction of the colony in the same window, across the first four HUNGER arms; one
+  correlation per run.
+- **Runs:** HUNGER, S12; SLAB, S6.
 - **Controls:** global store (plan §3.10; must stop tracking); fixed-volume
   bouts and `pick_emptiest` reported (attribution).
 - **Source:** spec 05 (plan step 3b target); never measured in v1.x.
 - **Lessons:** `no_colony_food_store`, `density_limit_does_not_starve_trophallaxis`.
 
 #### T-3b-02 Foraging effort tracks hunger
-- **Kind:** BIO (model claim) · **Gate:** 3b · **Rule:** SIGN (negative
+- **Kind:** BIO (model claim) · **Gate:** 3c · **Rule:** SIGN (negative
   Spearman correlation in ≥ 10 of 12 runs)
 - **Metric:** windowed departures per worker per sim-day against windowed mean
   crop, HUNGER fixture.
@@ -479,20 +713,21 @@ A **HUNGER** fixture **[declared]**: STD colonies of P3 age, food withheld for
 
 #### T-3b-03 Starvation is individual, and it fires
 - **Kind:** BIO (model claim) · **Gate:** 3b · **Rule:** FIRE
-- **Metric:** starvation deaths in the 7-day HUNGER arm among workers cut off
-  from donors while the colony's mean crop is above zero.
+- **Metric:** starvation deaths in the 150-day HUNGER arm on days when the colony's
+  mean store, crop plus fat, is still above zero. In a colony with one shared
+  store nobody dies until it is empty, and then everyone does.
 - **Target:** at least one such death in every run of that arm; the count and
-  the mean crop at each death reported.
+  the mean store at each death reported.
 - **Source:** spec 05, 14.
 
 #### T-3b-04 Food reaches ants that never leave
-- **Kind:** BIO (model claim) · **Gate:** 3b · **Rule:** REP
+- **Kind:** BIO (model claim) · **Gate:** 3d · **Rule:** REP
 - **Metric:** time-averaged crop by `hp` class and age; transfer-chain length
   from the event stream; time from eclosion to first received bout.
 - **Source:** spec 05.
 
 #### T-3b-05 Meals cache near brood without a cache location
-- **Kind:** BIO (model claim) · **Gate:** 3b · **Rule:** PAIR against a null
+- **Kind:** BIO (model claim) · **Gate:** 3d · **Rule:** PAIR against a null
 - **Metric:** median distance in mm from each meal item to the nearest brood
   item, against the same for random positions on the occupied nest surface,
   per run.
@@ -500,16 +735,15 @@ A **HUNGER** fixture **[declared]**: STD colonies of P3 age, food withheld for
 - **Source:** spec 05.
 
 #### T-3b-06 The queen is fed by contact alone
-- **Kind:** BIO · **Gate:** 3b and 3g · **Rule:** ALL (under X1 (a) or (b))
+- **Kind:** BIO · **Gate:** 3g · **Rule:** ALL
 - **Metric:** queen deaths by starvation while at least 10 **[declared]**
   workers are alive; time-averaged queen crop.
-- **Target, by branch of X1:**
-  - (a) or (b), she pays upkeep in every phase: no such death in any S12
-    STD run to P3 length.
-  - (c), v1.x behaviour, no cost after founding: vacuous; crop reported.
+- **Target:** no such death in any S12 STD run to P3 length. She pays upkeep in
+  every phase (X1 (a), decided 2026-12-22). In the *free queen* control the
+  target is vacuous and her crop is reported. Watched in CREW from 3b on.
 - **Source:** D28; spec 19, 05, 11; proposed lesson
   `queen_is_fed_by_contact_alone`. Note 03: no *L. niger* retinue study.
-- **Depends on:** X1 (open), D26 (can wait, settled with X1), D28 (open).
+- **Depends on:** D28 (open). X1 and D26 decided 2026-12-22.
 
 ---
 
@@ -522,34 +756,33 @@ A **HUNGER** fixture **[declared]**: STD colonies of P3 age, food withheld for
   sugar source; after the source is removed, the time for that share to fall
   to half its pre-removal value, in units of the trail e-folding time
   `TRAIL_EVAP`.
-- **Target:** decay half-time between 1 and 5 e-folding times **[declared]**
-  ("a few `TRAIL_EVAP`, never sooner", spec 04). Below 1 means something
+- **Target:** decay half-time between 1 and 7 e-folding times **[declared]**
+  ("a few `TRAIL_EVAP`, never sooner", spec 04; a trail at its cap needs 6.1 to
+  fall to `TRAIL_LOST`, so an upper bound of 5 would fail a correct one). Below 1 means something
   erased the trail (INV T-INV-14).
-- **Runs:** STD, S12, a source-removal fixture at P3 age.
+- **Runs:** CREW, S12, the source removed after 10 sim-days.
 - **Controls:** `TRAIL_BASE = 0` (floor); erasable trails and uniform
   deposition reported.
 - **Source:** spec 04; note 01 (8): trail mean lifetime about 47 min `[E]`
   (Beckers et al. 1993, abstract).
-- **Depends on:** D42 (open: which clock trail evaporation runs on). Under
-  D42 (a) or (b), `TRAIL_EVAP` is set from the 47-minute lifetime on that
-  clock and the realised lifetime is reported against 47 minutes. Under (c) it
-  is FREE, fitted to T-3c-02.
+- **Depends on:** nothing open. D42 was decided 2026-12-22: `TRAIL_EVAP` is the
+  47-minute lifetime on the motion clock, 2,820 motion-seconds, with 98 as the
+  second arm, and the realised lifetime is reported against 47 minutes.
 
 #### T-3c-02 Naive ants on trail alone choose the marked branch about 70% of the time
-- **Kind:** BIO · **Gate:** 3c · **Rule:** MED
+- **Kind:** BIO, **calibration** · **Gate:** 3c · **Rule:** MED
 - **Metric:** a Y-bifurcation fixture, one arm marked by the traffic of a
   recruited trail **[declared fixture]**; share of naive ants (no route memory)
   that take the marked arm.
 - **Target:** 0.6 to 0.8 **[declared]**. The number is from a search summary
   and was not checked against the full text, so the band is wide.
-- **Runs:** S12; 0.5 mm; `FIELD_RES` default.
+- **Runs:** C6 for the sweep, S12 for the check; 0.5 mm; `FIELD_RES` default.
 - **Source:** note 01 (1) (Grüter, Czaczkes & Ratnieks 2011, *L. niger*) `[E]`,
   number as summarised; spec 04; D11 (strip width decided by this target and
   `FIELD_RES` convergence).
-- **Depends on:** D42. Under (c) this is a **calibration** target for the
-  trail decay (C6 sweep, S12 check), and under (a) or (b) a validation
-  target. `MARK_STRIP_W` (D11) is swept against it in every branch, which makes
-  the strip width a calibration on it too.
+- **Depends on:** nothing open. The trail decay is set from a measurement (D42,
+  decided 2026-12-22), so for it this is a validation target. `MARK_STRIP_W`
+  (D11) is swept against it, so for the strip width it is a calibration.
 
 #### T-3c-03 Sugar is recruited to, protein is not
 - **Kind:** BIO · **Gate:** 3c · **Rule:** REP; direction pre-registered
@@ -561,42 +794,45 @@ A **HUNGER** fixture **[declared]**: STD colonies of P3 age, food withheld for
   class) `[unverified]`; lesson `protein_finds_can_propagate`.
 
 #### T-3c-04 Home-mark density on nest walls is 4 to 5 times the arena's
-- **Kind:** BIO · **Gate:** 3c · **Rule:** MED
+- **Kind:** BIO, **calibration** · **Gate:** 3c · **Rule:** MED
 - **Metric:** time-averaged home-mark surface density on nest walls, at the
   entrance (within 10 mm **[declared]**) and on the arena (beyond 100 mm
-  **[declared]**), windowed at P3 age.
+  **[declared]**).
 - **Target:** wall / arena ratio 2.5 to 7 **[declared]**, around the measured
   4.15 (71.0 / 17.1 ng); entrance / arena ratio at most 1.5 **[declared]**
   (measured 15.6 / 17.1: the entrance was not higher than the arena).
-- **Runs:** STD, S12; also T-CV-07.
+- **Runs:** CREW, C6 for the sweep and S6 for the check; also T-CV-07.
 - **Source:** note 01 (9) (Lenoir et al. 2009) `[E]`; spec 04, 18.
-- **Depends on:** X15 (open). Under X15 (a), a long home-mark lifetime with
-  the cap above any reachable equilibrium and "the 4–5× ratio as the target",
-  this is pass/fail, and a calibration target if the lifetime is swept against
-  it. Under X15 (b), keep spec 04's values, no gradient inside, ratio met by
-  construction: REP. D43 (can wait) is the fallback if the ratio is not
-  reached.
+- **Depends on:** X15, decided 2026-12-22 as (a): a long home-mark lifetime with
+  the cap out of reach and the 4–5× ratio as the target. So this is pass/fail,
+  and a calibration target if the lifetime is swept against it. D43 (can wait)
+  is the fallback if the ratio is not reached.
 
 #### T-3c-05 Home-mark density falls with distance from the entrance outside
 - **Kind:** BIO · **Gate:** 3c · **Rule:** SIGN (negative Spearman correlation
-  of windowed density with distance to the nearest entrance, ≥ 10 of 12)
+  of windowed density with distance to the nearest entrance, ≥ 10 of 12). Ants
+  that wander from a nest at random leave the same gradient, so this checks the
+  field and is no evidence for the use of it
 - **Source:** note 01 (2)(9)(10) `[E]`; spec 18.
 
 #### T-3c-06 Experienced foragers return straighter than naive ones
 - **Kind:** BIO · **Gate:** 3c · **Rule:** PAIR (within run, straightness
   after ≥ 2 previous visits to the source above straightness on the first);
-  the *no route memory* control must not pass it
+  in the *no route memory* control the 95% interval of the ratio lies inside
+  0.9–1.11 **[declared]**
+- **Runs:** CREW, S12; the control on S6.
 - **Metric:** inbound path length over straight-line distance, by number of
   previous visits to the source.
 - **Source:** note 01 (1)(2)(5)(6): memory wins after one visit; experienced
   ants walk faster and straighter `[E]`; spec 18.
 
 #### T-3c-07 Outbound ants get out at every temperature
-- **Kind:** BIO (model claim; design choice D41) · **Gate:** 3c · **Rule:** MED
+- **Kind:** BIO (model claim), **selection** (D41) · **Gate:** 3c · **Rule:** MED
 - **Metric:** share of outbound ants (entered state 2, 3 or 4) not under open
   sky after `OUTBOUND_MAX`, by temperature band.
 - **Target:** at most 0.10 **[declared]** in every band with at least 100
   departures.
+- **Runs:** CREW-T, C6.
 - **Controls:** known entrance and no forager mark (spec 18): reported beside
   it; the difference is "the cost of honesty".
 - **Source:** spec 18; D41, which asks for these metrics to be pre-registered
@@ -604,14 +840,14 @@ A **HUNGER** fixture **[declared]**: STD colonies of P3 age, food withheld for
   against; choosing among passing options is D41's.
 
 #### T-3c-08 The exit path does not lengthen with cold
-- **Kind:** BIO (model claim) · **Gate:** 3c · **Rule:** MED
+- **Kind:** BIO (model claim), **selection** (D41) · **Gate:** 3c · **Rule:** MED
 - **Metric:** median path in mm from leaving state 0 to open sky, by
   temperature band; and its ratio to the through-air shortest path from the
   same start to the nearest entrance (observer side).
 - **Target:** median ratio to the shortest path at most 3 **[declared]** in
   every band; coldest-band median over warmest-band median 0.8 to 1.25
   **[declared]** (spec 02: path length per trip independent of temperature).
-- **Controls, source:** as T-3c-07.
+- **Runs, controls, source:** as T-3c-07.
 
 #### T-3c-09 Intake per worker, default against the exit controls
 - **Kind:** BIO · **Gate:** 3c · **Rule:** REP
@@ -620,14 +856,14 @@ A **HUNGER** fixture **[declared]**: STD colonies of P3 age, food withheld for
 - **Source:** spec 18, D41.
 
 #### T-3c-10 The cold-season colony is not outbound
-- **Kind:** MNR · **Gate:** 3c · **Rule:** MED and ALL (no run above 0.25 **[declared]**)
+- **Kind:** MNR, **calibration** · **Gate:** 3h · **Rule:** MED and ALL (no run above 0.25 **[declared]**)
 - **Metric:** time-weighted share of workers in states 2–5 in the cold quarter,
   steady-state years only. Compared with v1.x as a share of time, never as trips
   per sim-day (spec 14).
 - **Target:** median at most 0.10 **[declared]**. v1.9.2: about half the
   colony (plan §8); one seed had 57–73% of workers in states 2–5 in winter
   (D21).
-- **Runs:** STD and OFF, S12, P3.
+- **Runs:** WINTER, C6 for the sweep; then STD at 3h, S6, and at 3i, S12.
 - **Controls:** no turn-back (spec 03, 14): should reproduce the cold-season
   foragers; `activity_input = ambient` (attribution).
 - **Source:** plan §8; spec 03, 14, 18; D21; lesson
@@ -637,7 +873,7 @@ A **HUNGER** fixture **[declared]**: STD colonies of P3 age, food withheld for
   **calibration** target. Under (c), (d) or (e) it is validation.
 
 #### T-3c-11 Nobody orbits the mouth in the cold
-- **Kind:** MNR · **Gate:** 3c · **Rule:** MED
+- **Kind:** MNR, **calibration** · **Gate:** 3h · **Rule:** MED
 - **Metric:** time-weighted share of workers within 10 mm **[declared]** of an
   entrance opening, inside or out, in the cold quarter.
 - **Target:** at most 0.10 **[declared]**.
@@ -645,7 +881,7 @@ A **HUNGER** fixture **[declared]**: STD colonies of P3 age, food withheld for
   D41 names).
 
 #### T-3c-12 Winter departures fall to near zero with no rule that names a season
-- **Kind:** BIO · **Gate:** 3c · **Rule:** MED
+- **Kind:** BIO · **Gate:** 3h · **Rule:** MED
 - **Metric:** departures per worker per sim-day in the cold quarter over the
   same in the warm quarter.
 - **Target:** at most 0.2 **[declared]**; wide because the evidence is the
@@ -658,10 +894,9 @@ A **HUNGER** fixture **[declared]**: STD colonies of P3 age, food withheld for
 #### T-3c-13 No idle ant stays outside
 - **Kind:** INV · **Gate:** 3c · **Rule:** ZERO
 - **Metric:** state-0 ants under open sky beyond the declared dwell.
-- **Target, by branch of X16 (open):** under 03's bookkeeping, a state-0 ant
-  outside leaves state 0 within one tick (spec 03 *States and exits*); under
-  18's, she stays in state 0 under homing and the dwell limit is the one spec 18
-  declares. Either way no ant is outside with no state that brings her home.
+- **Target:** none. Every trip and return limit is keyed to open sky (X16,
+  decided 2026-12-22); an idle ant under open sky leaves state 0 within one
+  tick (spec 03 row 2). No ant is outside with no state that brings her home.
 - **Source:** spec 03, 18; X16; proposed lesson `idle_ants_come_home` /
   `idle_ant_outside_goes_home` (name to be chosen).
 
@@ -675,15 +910,15 @@ A **HUNGER** fixture **[declared]**: STD colonies of P3 age, food withheld for
   `one_temperature_curve_for_every_rate`, `speed_control_delivers_what_it_shows`.
 
 #### T-3c-15 Winter with no winter code
-- **Kind:** BIO (model claim) · **Gate:** 3c · **Rule:** SIGN (positive
+- **Kind:** BIO (model claim) · **Gate:** 3h · **Rule:** SIGN (positive
   correlation of windowed dig rate, departures and emergences with windowed
   mean `activity`, each in ≥ 10 of 12 runs); the `activity = 1` control must
   lose the lull (cold/warm departure ratio above 0.8 **[declared]**)
-- **Runs:** STD, S12, at least three years (P3).
+- **Runs:** STD, S6 at 3h and S12 at 3i, P3; the control on S6.
 - **Source:** spec 02; lesson `no_winter_switches`.
 
 #### T-3c-16 Division of labour without castes
-- **Kind:** BIO (model claim) · **Gate:** 3c · **Rule:** PAIR (variance of
+- **Kind:** BIO (model claim) · **Gate:** 3i · **Rule:** PAIR (variance of
   per-worker lifetime forage share larger than in the *one threshold for all*
   control)
 - **Metric:** per-worker share of life in each state; its correlation with
@@ -692,7 +927,7 @@ A **HUNGER** fixture **[declared]**: STD colonies of P3 age, food withheld for
 
 #### T-3c-17 A standing nurse force stays when the colony is hungry
 - **Kind:** BIO (model claim) · **Gate:** 3c · **Rule:** PAIR (minimum windowed
-  share of workers inside during the 7-day HUNGER arm higher than in *one
+  share of workers inside during the 60-day HUNGER arm higher than in *one
   threshold for all*); absolute share reported
 - **Source:** spec 03; proposed lesson `whole_colony_does_not_empty`.
 
@@ -708,7 +943,7 @@ A **HUNGER** fixture **[declared]**: STD colonies of P3 age, food withheld for
   year and rescales with `YEAR`.
 
 #### T-3c-19 Environment results that are reported
-- **Kind:** BIO · **Gate:** 3c · **Rule:** REP
+- **Kind:** BIO · **Gate:** 3h · **Rule:** REP
 - **Metric:** (i) protein, not carbohydrate, limits growth: brood reared with
   prey doubled against honeydew doubled, by phase of the year (note 06: may hold
   in some phases only); (ii) lumpy prey makes population oscillate, against
@@ -717,18 +952,21 @@ A **HUNGER** fixture **[declared]**: STD colonies of P3 age, food withheld for
   sim-day, so v1.x's "transport binds first" may reverse; measured, not tuned
   back); (iv) *temperature food* control and *v1.x field* configuration.
 - **Source:** spec 15; note 06; knowledge base §9 (protein drives fecundity)
-  `[E]`; D46, D48 (can wait).
+  `[E]`; D46 (decided 2026-12-22: `APHID_DENSITY` 190 per m2); D48 (answered by X27).
 
 ---
 
 ## 8. Phase 3d — larval demand, fetch, in-nest navigation, brood development
 
 #### T-3d-01 Protein foraging tracks larval demand
-- **Kind:** BIO (model claim) · **Gate:** 3d · **Rule:** SIGN (peak
-  cross-correlation positive at a lag of 0 to 10 sim-days **[declared]** in
-  ≥ 10 of 12 runs)
+- **Kind:** BIO (model claim) · **Gate:** 3d · **Rule:** SIGN (over lags of −30
+  to 30 sim-days the strongest correlation, of either sign, is positive and lies at
+  0 to 10 **[declared]**, in ≥ 10 of 12 runs). Looking for a positive peak at 0 to
+  10 alone would find one in most pairs of unrelated series
 - **Metric:** windowed begging fraction of larvae against protein trips started
   per worker per sim-day; lag reported.
+- **Runs:** CREW for 200 sim-days, S12, prey arriving in the lumps of spec 15; the
+  controls on S6.
 - **Controls:** `no_contact_signal` and `no_queen_signal` (attribution of
   trips by source; reported).
 - **Source:** spec 06.
@@ -738,28 +976,29 @@ A **HUNGER** fixture **[declared]**: STD colonies of P3 age, food withheld for
 - **Metric:** fire count of spec 06 step 11, and protein trips whose drive
   crossed the trigger with larval increments since it was last zero, in every
   run in which larvae begged unfed.
-- **Target:** above zero in every such run. v1.9.2 probably fails this (D16,
-  arithmetic from the file, not run).
+- **Target:** above zero in every such run. v1.9.2 fails this: with
+  begging off it made 0 protein trips in 700 days, 3 seeds (D16, measured).
 - **Source:** spec 06; D16, D17 (open: `PDRIVE_GAIN` swept subject to
   reachability, "with spec 06's fire counter as acceptance"); proposed lesson
   `larval_contact_mobilises_foragers`.
 
 #### T-3d-03 Fetch earns its place, or is removed
-- **Kind:** BIO (model claim) · **Gate:** 3d · **Rule:** decision test
+- **Kind:** BIO (model claim), **selection** · **Gate:** 3d · **Rule:** decision test
 - **Metric:** fetch preconditions (a begging larva found, no meal in contact);
   share of those where a meal existed anywhere in the nest (observer side);
   fetches started, completed with a larva fed, abandoned by cause.
 - **Decision (spec 06, threshold fixed here):** in a matched ensemble, fetch on
   against `no_fetch`, compare time-averaged stalled fraction (diapausing larvae
   excluded) and workers emerged per meal brought home. If the 95% bootstrap
-  interval of both paired differences includes zero **and** fetches started
-  are below 5% of preconditions **[declared]**, fetch is removed.
-- **Runs:** STD, S12, P3.
+  interval of both paired ratios lies inside 0.9–1.11 **and** fetches started
+  are below 5% of preconditions **[declared]**, fetch is removed. If an interval
+  is too wide to say, fetch stays and the report says so.
+- **Runs:** CREW for 200 sim-days, S12 of each.
 - **Source:** spec 06; lesson `fetch_fire_rate_is_reported`. v1.9.2: state 8
   holds 0.009 and state 9 0.001 of seasonal worker time (REF).
 
 #### T-3d-04 In-nest targets are reached by memory and marks together
-- **Kind:** BIO · **Gate:** 3d · **Rule:** REP, with an attribution rule
+- **Kind:** BIO, **selection** · **Gate:** 3d · **Rule:** REP, with an attribution rule
 - **Metric:** per fetch and deliver: share reaching the place before
   `FETCH_TMAX`; path length over through-air distance; share of passage entries
   at choice points made where her own kind's mark was absent; for ants replaying
@@ -767,8 +1006,8 @@ A **HUNGER** fixture **[declared]**: STD colonies of P3 age, food withheld for
 - **Comparison:** *C. fellah* entered unmarked corridors "around 5%" of the
   time (note 02 (14), `[E, other genus]`): a comparison, not an input.
 - **Attribution rule (spec 18):** `place_memory_off` and `junction_marks_off`
-  are each run on matched seeds. If a removal leaves fetch success and path
-  length unchanged (PAIR not significant on both), the cue it removes is
+  are each run on matched seeds. If the 95% interval of both ratios, fetch success
+  and path length, lies inside 0.9–1.11 **[declared]** without a cue, that cue is
   dropped.
 - **Source:** spec 18, 06; X17 and X29 (decided).
 
@@ -776,6 +1015,7 @@ A **HUNGER** fixture **[declared]**: STD colonies of P3 age, food withheld for
 - **Kind:** BIO (model claim) · **Gate:** 3d · **Rule:** PAIR on each part
 - **Metric:** with prey arrival halved **[declared]**: time-averaged stalled
   fraction (diapausing larvae excluded) and emergences, against the default.
+- **Runs:** CREW for 200 sim-days, S12 of each arm; the control on S6.
 - **Target:** stalled fraction higher and emergence lower in the halved arm;
   larval starvation deaths per larva-day in the halved arm at most twice the
   default **[declared]** over the first 100 sim-days of scarcity. The `no_stall`
@@ -783,7 +1023,7 @@ A **HUNGER** fixture **[declared]**: STD colonies of P3 age, food withheld for
 - **Source:** spec 09.
 
 #### T-3d-06 First workers are smaller, without a flag
-- **Kind:** BIO · **Gate:** 3d (measured in STD and LIFE) · **Rule:** SIGN
+- **Kind:** BIO · **Gate:** 3i (measured in STD) · **Rule:** SIGN
   (mean adult size of the cohort reared at about 18 workers below that of the
   cohort reared at about 250, in ≥ 10 of 12 runs)
 - **Metric:** mean adult size by emergence cohort, against workers alive at
@@ -810,8 +1050,8 @@ A **HUNGER** fixture **[declared]**: STD colonies of P3 age, food withheld for
 
 ## 9. Phase 3e — excavation and spoil
 
-#### T-3e-01 Open volume per worker while the colony grows
-- **Kind:** BIO · **Gate:** 3e · **Rule:** MED
+#### T-3e-01 Open volume per worker while the colony grows (calibration)
+- **Kind:** BIO, **calibration** · **Gate:** 3e · **Rule:** MED
 - **Metric:** open volume over workers, time-averaged per 100-day window, in
   windows with 50 to 500 workers (the measured range), growth phase only.
 - **Target:** 40 to 80 mm³ (0.04 to 0.08 cm³) per worker.
@@ -837,13 +1077,15 @@ A **HUNGER** fixture **[declared]**: STD colonies of P3 age, food withheld for
     that configuration is declared.
   Whatever the branch, "cells per ant" changes meaning with slab thickness
   (15.625 mm³ as a cube, 31.25 mm³ as a footprint in a 5 mm slab, X4).
-- **Also:** if D33's threshold sweep (open) is run against this volume, it is
-  a **calibration** target and T-3e-02 to T-3e-04 carry the evidence.
+- **D33's thresholds are set against this volume and against nothing else in this
+  file** **[declared]**. T-3e-03, T-3e-04 and T-3e-06 then stay evidence.
 
 #### T-3e-02 Volume scales with workers with an exponent between 0.87 and 1
 - **Kind:** BIO · **Gate:** 3e · **Rule:** MED
 - **Metric:** slope of log open volume on log workers across the windows of
-  T-3e-01, per run, requiring at least a fourfold population range.
+  T-3e-01, per run, requiring at least a fourfold population range. A colony that
+  grows exponentially and digs at a fixed rate per ant also gives an exponent of
+  1, so a pass is no evidence of regulation; T-3e-04 is.
 - **Target:** 0.77 to 1.10 (0.87 to 1, ±0.1 **[declared]**).
 - **Source:** note 13 (1)(2)(7) `[E]` (proportional or sublinear is `[?]`
   between sources).
@@ -872,8 +1114,8 @@ A **HUNGER** fixture **[declared]**: STD colonies of P3 age, food withheld for
   100-worker LAYER control's.
 - **Source:** note 13 (1) (Rasse & Deneubourg 2001, *L. niger*) `[sec]`,
   hence the wide band; spec 07 ("the test that the rule regulates without a
-  volume term"). D34 (open) is also to be judged by this test, which makes it
-  a selection criterion for that decision.
+  volume term"). The trigger was decided on 2026-12-22 (D34: her
+  own last hour), not chosen by this test, so the test can still fail it.
 
 #### T-3e-05 Early group digging rate
 - **Kind:** BIO · **Gate:** 3e · **Rule:** MED
@@ -898,24 +1140,26 @@ A **HUNGER** fixture **[declared]**: STD colonies of P3 age, food withheld for
   around the source's 0.60. `dig_any_face` and a linear-response variant must
   switch in at most 2 of 12 runs **[declared]**.
 - **Source:** note 12 (5) (Toffin et al. 2009) `[E]`: 88% of 300-ant runs, 60%
-  of 50-ant runs; spec 07. X7 (open, dig recessed or projecting faces) and D34
-  (open) can change which faces win; the target is the same for every branch.
+  of 50-ant runs; spec 07. X7 (open, dig recessed or projecting faces) can
+  change which faces win; the target is the same for either.
 
 #### T-3e-07 Temperature rescales time, not shape
 - **Kind:** BIO · **Gate:** 3e · **Rule:** EQV (shape, band 0.8–1.25
   **[declared]**) and SIGN (rate)
-- **Metric:** LAYER-like 3D fixture of 100 workers at 15 and 30 °C
-  **[declared]**: tunnel length, width and meshedness at matched dug volume;
-  dig rate.
-- **Target:** shape measures equal; rate higher at 30 °C by the ratio of
-  `activity` at the two temperatures (rate ratio within 0.8–1.25 of the
-  `activity` ratio).
+- **Metric:** BLOCK at 15 and 30 °C **[declared]**: tunnel length, width and
+  meshedness at matched dug volume; dig rate.
+- **Target:** shape measures equal; rate higher at 30 °C by 2.12 to 3.18: 2.65,
+  what the measured 0.49 eV gives between these temperatures, ±20% **[declared]**.
+  The model's own `activity` ratio is about 2.41; judging by that would compare the
+  model with itself.
+- **Runs:** BLOCK, S6 per temperature.
 - **Source:** note 12 (17) (*L. flavus*: activation energy 0.49 eV, shape
   unchanged 15–30 °C) `[E]`; spec 07.
 
 #### T-3e-08 Closures are reopened
-- **Kind:** BIO · **Gate:** 3e · **Rule:** PAIR (closure durations shorter
-  than in `no_obstruction_digging`) and ALL (no closure that cuts off a live
+- **Kind:** BIO · **Gate:** 3e · **Rule:** PAIR (share of closures still open
+  after 1 sim-day lower than in `no_obstruction_digging`, whose closures may never
+  end, so that durations cannot be compared) and ALL (no closure that cuts off a live
   ant or item lasts longer than 1 sim-day **[declared]**, except as below)
 - **Metric:** distribution of closure durations by cause (T-INV-07); closures
   still open at run end with ants or items cut off.
@@ -925,13 +1169,13 @@ A **HUNGER** fixture **[declared]**: STD colonies of P3 age, food withheld for
 - **Depends on:** X8 (open): under (b) or (c) the founding plug is a closure
   that cuts off the queen until the first workers open it; it is exempt from
   the 1-sim-day limit until first eclosion and its duration after that is
-  reported. D51 and D35 (open): if fill is indistinguishable from soil to an
-  ant (D51 without option (a), (b) or (c)), filled passages may never reopen
+  reported. D51 and D35: the world stores fill apart (decided 2026-12-22); if an
+  ant does not feel the difference (open), filled passages may never reopen
   and this target is expected to fail; that is a finding, not a reason to loosen
   it.
 
 #### T-3e-09 No load is held beyond the measured drop hazard
-- **Kind:** MNR · **Gate:** 3e · **Rule:** ALL
+- **Kind:** INV · **Gate:** 3e · **Rule:** ALL
 - **Metric:** for every state-6 bout, the activity-weighted carry time
   ∫ `activity` dt in motion-seconds; share of bouts above
   ln(100) / `DROP_RATE_BASE` (184 motion-seconds at the default 0.025 s⁻¹).
@@ -947,16 +1191,19 @@ A **HUNGER** fixture **[declared]**: STD colonies of P3 age, food withheld for
   `haul_spoil_state_has_an_exit`.
 
 #### T-3e-10 Hauling time per pellet does not grow after the peak
-- **Kind:** MNR · **Gate:** 3e (pre-peak), 5 (post-peak) · **Rule:** MED
-- **Metric:** total state-6 worker time per pellet dug (relay carries
-  included), activity-weighted, in motion-seconds; before the peak, and more
-  than a year after it, in LIFE.
+- **Kind:** MNR · **Gate:** 5 · **Rule:** MED
+- **Metric:** state-6 worker time per carry bout, activity-weighted, in
+  motion-seconds, before the peak and more than a year after it, in LIFE; and
+  before the peak, the same time per pellet *dug*, relays included. After the peak
+  few pellets are dug while old spoil is still moved, so time per pellet dug would
+  grow in a colony without a fault.
 - **Target:** before the peak at most 280 motion-seconds **[declared: 7
   carriers at the 40-second spontaneous mean; 7 workers per pellet is the
   longest relay measured, *A. vollenweideri* at a new excavation, note 12
-  (11), other genus]**; post-peak over pre-peak at most 2 **[declared]**.
+  (11), other genus]** per pellet dug; time per bout, post-peak over pre-peak, at
+  most 2 **[declared]**.
   v1.9.2: 259 / 15.7 = 16.5 (our arithmetic from D31).
-- **Runs:** P3 (pre-peak) STD, S12; LIFE seasonal, S12, and OFF arm.
+- **Runs:** LIFE seasonal, S12.
 - **Source:** D31; X21 (can wait: update the "must not reproduce" figures to
   the ensemble's).
 
@@ -1028,6 +1275,9 @@ A **HUNGER** fixture **[declared]**: STD colonies of P3 age, food withheld for
 
 #### T-3f-02 Refill near the surface, about 2% of nest volume
 - **Kind:** BIO · **Gate:** 3f (COLUMN at 0.25 mm) · **Rule:** MED and PAIR
+- **Evaluable only if** `CELL_COMMIT` is at most 28 days (plan stage 7f): at 240
+  days nothing in an 88-day run may be filled, whatever the ants do.
+- **Runs:** COLUMN, S6.
 - **Metric:** in COLUMN at day 88: filled volume over open-plus-filled volume;
   share of filled volume in the top third of nest depth against the share of
   open volume in the top third.
@@ -1038,10 +1288,12 @@ A **HUNGER** fixture **[declared]**: STD colonies of P3 age, food withheld for
   3.7 to 7.0 cm depth, populous deeper nest untouched) `[E]`; spec 08.
 
 #### T-3f-03 The nest stops growing when the colony shrinks
-- **Kind:** MNR · **Gate:** 3f, measured in 5 · **Rule:** MED
+- **Kind:** MNR · **Gate:** 5 · **Rule:** MED
 - **Metric:** a *decline episode* is a fall of at least 25% **[declared]** in
   the 100-day mean worker count from its running maximum, lasting at least 200
-  sim-days **[declared]**. For each, open volume at its end over open volume at
+  sim-days **[declared]**. It ends when the count is back above that level, when the
+  queen dies, or when fewer than 50 workers are left. A nest that never changes also
+  passes, so this is a check. For each, open volume at its end over open volume at
   its start.
 - **Target:** at most 1.05 **[declared]**: the nest does not grow while the
   colony shrinks. Holds under both branches of X3, and is D32's recommended
@@ -1055,12 +1307,16 @@ A **HUNGER** fixture **[declared]**: STD colonies of P3 age, food withheld for
 
 #### T-3f-04 The late nest does not ratchet
 - **Kind:** MNR · **Gate:** 5 · **Rule:** by branch of X3
-- **Metric:** open volume per worker more than a year past the peak over the
-  same from year 2 to the peak, per run.
+- **Metric:** open volume summed over samples ÷ workers summed over the same
+  samples, more than a year past the peak, over the same from year 2 to the peak,
+  per run; only samples with at least 50 workers and the queen alive. A mean of
+  per-sample ratios, as REF has it, is ruled by the last few workers in a nest
+  built for hundreds.
 - **Target, by branch of X3 (open):**
-  - (a), shrink-tracking is pass/fail: MED at most 2 **[declared: more than
-    half way, on a log scale, from v1.9.2's 3.45 (14.06 / 4.08, REF) to perfect
-    tracking]**.
+  - (a), shrink-tracking is pass/fail: MED at most 1.3 **[declared: half way, on
+    a log scale, from v1.9.2 to perfect tracking]**. By this metric v1.9.2 gives
+    1.74 (1.47 to 2.28, 12 seeds): every seed fails. The band of 2 that stood here
+    belonged to the other estimator, and 9 of 12 seeds would have passed it.
   - (b), split: REP, with T-3f-03 the pass/fail half.
 - **No field datum** either way (note 13: no experiment shows a nest shrinking
   after population loss).
@@ -1071,7 +1327,7 @@ A **HUNGER** fixture **[declared]**: STD colonies of P3 age, food withheld for
   reproduce"); spec 08; lesson `nest_volume_tracks_population_both_ways`.
 
 #### T-3f-05 Winter vacancy is not abandonment
-- **Kind:** MNR · **Gate:** 3f · **Rule:** MED
+- **Kind:** MNR, **selection** (D14) · **Gate:** 3h · **Rule:** MED
 - **Metric:** open volume lost to fill during each cold quarter, over open
   volume at its start; steady-state years.
 - **Target:** at most 5% **[declared]** per cold quarter.
@@ -1090,8 +1346,11 @@ A **HUNGER** fixture **[declared]**: STD colonies of P3 age, food withheld for
 - **Kind:** MNR · **Gate:** 3f · **Rule:** MED
 - **Metric:** share of filled volume dug out again within 30 sim-days
   **[declared]**, excluding obstruction digs through closures; share of dug
-  volume refilled within `CELL_COMMIT`.
-- **Target:** each at most 10% **[declared]**.
+  volume filled again between `CELL_COMMIT` and three times `CELL_COMMIT` after it
+  was dug.
+- **Target:** each at most 10% **[declared]**; none filled before `CELL_COMMIT`,
+  which the rule forbids.
+- **Runs:** STD, S6, P3; the `fill_fast_signal` control must exceed 10%.
 - **Source:** lessons `dig_and_fill_cannot_chase_each_other`,
   `fresh_excavation_is_not_refilled`.
 
@@ -1121,11 +1380,11 @@ stage.
   reported in every branch.
 
 #### T-3g-02 The type-blind control collapses
-- **Kind:** REP · **Gate:** 3g · **Rule:** MED
+- **Kind:** INV · **Gate:** 3g · **Rule:** as the target says
 - **Metric:** the three probabilities of T-3g-01 under `type_blind_carry`
   (one `BROOD_SIGMA`, declared in the experiment file).
-- **Target:** each within 0.45 to 0.55 **[declared]**, pooled interval
-  including 0.5. v1.x: control about 5.5 for every stage (plan §8, published
+- **Target:** the pooled 95% interval of each lies inside 0.45 to 0.55
+  **[declared]**. v1.x: control about 5.5 for every stage (plan §8, published
   method unrecorded).
 - **Source:** spec 10; plan §3.10.
 
@@ -1158,7 +1417,9 @@ stage.
 - **Metric:** number and size of brood piles over time; fraction of brood
   outside any pile; in STD (wave on), windowed correlation of mean brood depth
   with the depth of the warmest nest layer.
-- **Target:** correlation positive in ≥ 10 of 12 runs (direction only); in OFF
+- **Target:** correlation positive in ≥ 10 of 12 runs (direction only), brood
+  below 60 mm left out and reported apart: the longest carry crosses
+  `BROOD_T_MARGIN` only above about 69 mm (`spec/checks/reach.py`); in OFF
   reported. Controls `no_isolation_bias`, known pile and *brood odour on*
   reported (D36 open: decided by them).
 - **Source:** spec 19, 10, 02, 14; note 14 (10) (*Pheidole morrisi*: brood
@@ -1187,121 +1448,105 @@ stage.
 
 ## 12. Phase 3h — sand-glass dormancy, larval diapause, overwintering
 
-The dormancy targets compare with v1.9.2, so each is judged in the OFF arm
-(spec 12: "the double dissociation as measured in v1.9.2 (no depth term) is
-reproduced in the `off` arm") and reported in STD with the queen's depth at
-onset logged. Spell 1 (founding) is excluded. TY runs with the default food
-phenology; a `food_phenology = temperature` arm is reported, because that is
-what v1.9.2's sweep had and laying can stop for want of food under X2 (b).
+**What this step can and cannot prove (X36).** `GLASS_LEN` is a parameter. The
+year-length sweep therefore shows that the clock is wired as intended, not that ants
+have one: a script of the season curve and the sand-glass, with no ants in it, gives
+v1.9.2's onset temperatures to within 0.2 °C at 300 days and above, its interval, and
+which years entrain (`spec/checks/trivial.py`). T-3h-01 to T-3h-06 are kept as **checks**, run on the
+QUEEN fixture. The evidence of this step is T-3h-08, a cohort of larvae that gets
+through a winter and wakes by depth, and of the finished colony T-3h-12. That the
+clock exists is recorded as an assumption (spec 12).
 
-**How onset is measured depends on X2 (open):** (a) the `dormant` flag, as
-v1.9.2; (b) the last egg before a spell of no laying of at least 5 sim-days,
-attributed to the clock if `dormant` was set when or before laying stopped and
-to the thermal stop otherwise, the flag kept as T-INV-17 only (spec 12 already
-writes (b)). Both are stated below; neither is chosen here.
+**Onset** is the last egg before the no-laying spell of at least 5 sim-days that
+contains the `dormant` flag. It is the clock's if the flag follows that egg within 2
+sim-days. If not, something else ended laying: the cold if she stood below
+`DIAPAUSE_T`, hunger if not (X2). Spell 1, founding, is excluded, and a
+cycle from onset to onset counts from the first onset after it.
+
+What the sand-glass alone gives with v2's start (`Q_GLASS0` 80, running from day 0),
+3,000 sim-days, OFF temperatures:
+
+| Year, days | Onset temperature of the air, °C | Onset to onset, days | Entrains |
+|---|---|---|---|
+| 200 | 10.8 | 400 | no |
+| 250 | 7.3 to 23.5 | 341 to 409 | no |
+| 300 | 11.8 | 300 | yes |
+| 365 | 18.2 | 365 | yes |
+| 450 | 22.9 | 450 | yes |
+| 550 | 24.8 | 550 | yes |
 
 #### T-3h-01 Onsets at the longer years are the clock's
-- **Kind:** REP · **Gate:** 3h · **Rule:** MED
-- **Metric (X2 (b) only):** share of steady-state onsets attributed to the
-  clock, per year length, sand-glass build.
-- **Target:** at least 0.8 **[declared]** at 365, 450 and 550 days; reported at
-  200, 250 and 300, where v1.9.2's thermal stop ended laying before the flag
-  flipped (HANDOFF §6; spec 12).
-- **Under X2 (a):** not defined; reported if the last-egg measure is logged.
-- **Runs:** TY, OFF and STD, S6 per year; SLAB at 365/450/550.
-- **Source:** spec 12; X2; proposed lesson `dormancy_onset_measured_on_last_egg`.
-- **Blocked under (b)** until reference task 1 (§1.10) gives v1.9.2's shares on
-  the same definition.
+- **Kind:** INV · **Gate:** 3h · **Rule:** ALL
+- **Metric:** share of steady-state onsets that are the clock's, per year length,
+  sand-glass build.
+- **Target:** 1 at 365, 450 and 550 days; reported at 200, 250 and 300. v1.9.2 on the
+  same definition: §1.10 item 1.
+- **Runs:** QUEEN. The share in STD, where she sits in soil that lags the air, is
+  reported with her depth.
+- **Source:** spec 12; X2; lesson `dormancy_onset_measured_on_last_egg` (proposed).
 
 #### T-3h-02 The interval holds at `GLASS_LEN`
-- **Kind:** REP · **Gate:** 3h · **Rule:** ALL
-- **Metric:** reactivation to onset, per steady-state event.
-- **Target:** within 1 sim-day of `GLASS_LEN` (195 days) in every event
-  counted: under (b), the clock-attributed events; under (a), every event.
-  v1.9.2: 196.0 in every TY arm and 195.0 in all 180 seasonal lifetime events
-  (REF; the extra day is the daily sampling grid).
-- **This is by construction under (a)** and close to it under (b) (spec 12: "both
-  were read from the flag, so both are true by construction"); it is not
-  evidence of an endogenous clock. T-3h-01, T-3h-03 and T-3h-04 are.
-- **Runs:** TY, OFF and STD, S6; LIFE seasonal OFF, S12.
-- **Source:** REF; spec 12; lesson `dormancy_interval_survives_rescaled_year`,
+- **Kind:** INV · **Gate:** 3h · **Rule:** ALL
+- **Metric:** reactivation to onset, per onset that is the clock's.
+- **Target:** within 2 sim-days of `GLASS_LEN` (195 days). v1.9.2, from the flag:
+  195.0 in all 180 seasonal lifetime events (REF).
+- **Runs:** QUEEN; reported in STD and LIFE.
+- **Source:** REF; spec 12; lessons `dormancy_interval_survives_rescaled_year`,
   `result_is_not_true_by_construction`.
 
 #### T-3h-03 The double dissociation
-- **Kind:** REP · **Gate:** 3h · **Rule:** ALL of the four inequalities, on
-  per-year medians at 365, 450 and 550 days
-- **Metric:** across the three years: spread (max − min) of median onset
-  `T_season` and spread of median interval, for the sand-glass build and the
-  thermal-gate variant.
-- **Target:** sand-glass onset-temperature spread at least 3 **[declared]**
-  times the variant's; variant interval spread at least 3 **[declared]** times
-  the sand-glass's (or above 30 days where the sand-glass spread is 0
-  **[declared]**); sand-glass onset temperature rises with year length; variant
-  interval rises with year length. v1.9.2 at these years: onset 18.19, 22.89,
-  24.81 °C (spread 6.62) against the v1.1 control's 9.84, 9.88, 9.91 (0.07);
-  interval 196 throughout against 268, 329, 392.5 (REF). Over 200–550 the
-  sand-glass onset ranged over 17.53 °C, 97% of the 18 °C swing; the control
-  1.87 °C (spec 12).
-- **Runs:** TY, OFF, S6 per year per build; STD reported (the variant then
-  reads local temperature at her depth and holds on that, not on `T_season`;
-  spec 12 *Control*).
-- **Source:** spec 12; REF; plan §8; lessons
-  `emergence_claim_is_identifiable`, `manipulation_separates_the_hypotheses`.
+- **Kind:** INV · **Gate:** 3h · **Rule:** ALL of the four inequalities, at 365, 450
+  and 550 days
+- **Metric:** across the three years: spread (max − min) of onset `T_season` and
+  spread of the interval, for the sand-glass build and the thermal-gate variant.
+- **Target:** sand-glass onset-temperature spread at least 3 **[declared]** times the
+  variant's; variant interval spread above 30 days **[declared]**; sand-glass onset
+  temperature rises with year length; variant interval rises with year length. v1.9.2
+  at these years: onset 18.19, 22.89, 24.81 °C (spread 6.62) against the v1.1
+  control's 9.84, 9.88, 9.91 (0.07); interval 196 throughout against 268, 329, 392.5
+  (REF).
+- **Runs:** QUEEN, both builds.
+- **Source:** spec 12; REF; plan §8; lessons `emergence_claim_is_identifiable`,
+  `manipulation_separates_the_hypotheses`.
 
 #### T-3h-04 The thermal-gate control behaves as v1.1 did
-- **Kind:** REP · **Gate:** 3h · **Rule:** ALL
-- **Metric:** thermal-gate variant, every year: median onset `T_season`; median
-  interval; median onset-to-onset.
-- **Target:** spread of median onset `T_season` across all six years at most
-  3 °C **[declared]** (v1.1: 9.84 to 9.92 °C medians, 1.87 °C spread over
-  events, REF and spec 12); median interval strictly increasing with year
-  (v1.1: 141, 184, 218, 268, 329, 392.5); median onset-to-onset within ±3%
-  **[declared]** of the year at every length (v1.1: 200, 250, 301, 365, 451,
-  561.5; it locks 1:1 everywhere).
-- **Runs:** TY, OFF, S6 per year (REF used 3 for this build). STD reported.
+- **Kind:** INV · **Gate:** 3h · **Rule:** ALL
+- **Metric:** thermal-gate variant, every year length: onset `T_season`; interval;
+  onset to onset.
+- **Target:** spread of onset `T_season` across all six years at most 3 °C
+  **[declared]** (v1.1: medians 9.84 to 9.92 °C, 1.87 °C over all events); interval
+  strictly increasing with year (v1.1: 141, 184, 218, 268, 329, 392.5); onset to onset
+  within ±3% **[declared]** of the year at every length (v1.1 locks 1:1 everywhere,
+  REF).
+- **Runs:** QUEEN.
 - **Source:** REF; spec 12; plan §3.10, §8 ("Thermal-gate control").
 
-#### T-3h-05 Entrainment fails below about 300 days, and only there
-- **Kind:** REP · **Gate:** 3h · **Rule:** as stated
-- **Metric:** per year, whether the sand-glass colony entrains: median
-  onset-to-onset within ±3% **[declared]** of `YEAR`.
-- **Reference (REF, flag-based):** entrained at 300 (300.0), 365 (365.0) and
-  450 (450.0); not at 200 (368.5) or 250 (385.0); founding failed at 200 (mean
-  workers 0.0, 0.0 to 2.6). At 550 the median is 508.0 (464 to 550), not
-  entrained by this definition, although spec 12 reports 550.0 from the earlier
-  two-seed sweep. The 550 case is unexplained in the reference.
-- **Target, under X2 (a):** v2 entrains at 300, 365 and 450 and fails at 200
-  and 250, with the lower boundary allowed to move by one sweep step (plan §8:
-  "same boundary, within one sweep step"), i.e. the smallest entrained year is
-  250, 300 or 365 and every longer year to 450 entrains. 550 reported.
-- **Under X2 (b):** blocked until reference task 1 re-measures the reference
-  onsets on the last egg; then the same rule against the re-measured
-  classification.
-- **Runs:** TY, OFF, S6. STD reported.
+#### T-3h-05 Entrainment fails below 300 days, and only there
+- **Kind:** INV · **Gate:** 3h · **Rule:** ALL
+- **Metric:** per year length, whether she entrains: the last three cycles, onset to
+  onset, each within ±3% **[declared]** of `YEAR`.
+- **Target:** the last column of the table above: entrained at 300, 365, 450 and 550,
+  not at 200 or 250. v1.9.2 the same (REF).
+- **Runs:** QUEEN.
 - **Source:** REF; spec 12; plan §8.
 
-#### T-3h-06 Where the colony entrains, the active fraction sits on 195 / year
-- **Kind:** REP · **Gate:** 3h · **Rule:** ALL (entrained years) and SIGN
-  (non-entrained years)
-- **Metric:** time-weighted active fraction of the queen (under (a): flag
-  clear; under (b): not in a halted spell), founding spell excluded.
-- **Target:** within ±0.05 **[declared]** of `GLASS_LEN` / `YEAR` at every
-  entrained year (v1.9.2's largest deviation where entrained: 0.033 at 365,
-  REF); below `GLASS_LEN` / `YEAR` by more than 0.05 at a non-entrained year
-  (v1.9.2 at 250: 0.520 against 0.780). Seasonal LIFE (365 days): v1.9.2 0.543
-  against 0.534 (REF), same rule.
-- **Runs:** TY OFF, S6; LIFE seasonal OFF, S12.
+#### T-3h-06 Where she entrains, the active fraction sits on 195 / year
+- **Kind:** INV · **Gate:** 3h · **Rule:** ALL
+- **Metric:** share of time the `dormant` flag is clear, whole entrained cycles only.
+- **Target:** within ±0.02 **[declared]** of `GLASS_LEN` / `YEAR` at every entrained
+  year. It is arithmetic: one 195-day interval in each year.
+- **Runs:** QUEEN; reported in LIFE.
 - **Source:** REF; plan §8; lesson `entrainment_cost_is_only_lost_days`.
 - **Not a claim:** 300 days is not an optimum (spec 12; lesson
   `sweep_arms_matched_on_what_is_compared`).
 
 #### T-3h-07 Chilling completes within one winter, and chill alone does not wake her
-- **Kind:** MNR · **Gate:** 3h · **Rule:** ALL
+- **Kind:** MNR, **selection** (D20) · **Gate:** 3h · **Rule:** ALL
 - **Metric:** every larval cohort and every queen that halts in autumn wakes in
   the following spring; no waking in the cold quarter.
 - **Target:** zero cohorts needing two winters; zero midwinter wakings. v1.8's
   chamber chilling needed two winters for a cohort (D20).
-- **Runs:** STD and OFF, S12, P3; with nurses present.
+- **Runs:** WINTER, S12, and OFF, S6, P3; with nurses present.
 - **Controls:** *chamber chilling* in OFF must trip the dwell flag, as in v1.8
   (spec 13); *queen-read diapause* must trip the liveness check in the orphan
   fixture.
@@ -1311,14 +1556,18 @@ writes (b)). Both are stated below; neither is chosen here.
   `chill_alone_does_not_wake_midwinter`, `seasonal_cue_is_unambiguous_on_both_limbs`.
 
 #### T-3h-08 A cohort overwinters and resumes; spring resumption depends on depth
-- **Kind:** BIO (model claim) · **Gate:** 3h · **Rule:** REP for survival;
-  SIGN for depth (STD) and REP (OFF)
+- **Kind:** BIO (model claim) · **Gate:** 3h · **Rule:** MED for survival; SIGN for
+  depth
 - **Metric:** halted larvae alive at reactivation over halted at onset; workers
   eclosing in the first 60 days of spring from overwintered larvae; days from
   waking to pupation against depth at waking.
-- **Target:** in STD, positive correlation of time-to-pupation with depth at
-  waking in ≥ 10 of 12 runs (the wave lags deep soil by up to 26–31 days at
-  1 m, note 15); in OFF, reported (expected near zero).
+- **Target:** at least half of the larvae halted at onset are alive at waking
+  **[declared]**, ensemble median (the founding sums give 75%,
+  `docs/review-2026-12-22/evidence/scripts/E-founding-calendar.py`); and within each
+  run days to pupation rise with depth at waking, in ≥ 10 of 12 runs (the wave lags
+  deep soil by up to 26–31 days at 1 m, note 15). With the wave off the correlation is
+  reported; it should be near zero.
+- **Runs:** WINTER, S12; with `soil_wave` off, S6; STD reported.
 - **Source:** spec 13; note 15 (1)(3) `[E]` (physics).
 
 #### T-3h-09 Orphans get a spring
@@ -1353,6 +1602,19 @@ writes (b)). Both are stated below; neither is chosen here.
 
 ## 13. Phase 3i — senescence, death, lifetime termination
 
+#### T-3h-12 A colony lives through short years, or does not
+- **Kind:** BIO (model claim) · **Gate:** 3i (it needs deaths by age, or no colony
+  could ever end) · **Rule:** as stated
+- **Metric:** workers alive on day 1,500; mean workers over the run; per seed and year
+  length.
+- **Target:** alive in at least 5 of 6 runs **[declared]** at 365 and at 250 days, and
+  fewer workers at 250 than at 365 in at least 5 of 6 seeds. At 200 days the outcome is
+  reported against v1.9.2, where no run ever had more than 5 workers. v1.9.2: alive in 6 of 6 at
+  365 and at 250, 0 of 6 at 200; mean workers 137 against 247, lower in 6 of 6 seeds
+  (REF).
+- **Runs:** TY, S6; a miss is run once more on V12's first six.
+- **Source:** X36; spec 12, 13, 14.
+
 #### T-3i-01 Lifetime runs end by themselves, and nothing is immortal
 - **Kind:** INV · **Gate:** 3i · **Rule:** ALL
 - **Metric:** every LIFE run ends in extinction with no live item or ant whose
@@ -1363,17 +1625,14 @@ writes (b)). Both are stated below; neither is chosen here.
   `run_ends_when_the_colony_is_extinct`.
 
 #### T-3i-02 An established queen with no workers starves
-- **Kind:** MNR · **Gate:** 3i · **Rule:** by branch of X1
+- **Kind:** MNR · **Gate:** 3i · **Rule:** ALL
 - **Metric:** cause of the queen's death; days from the last worker's death to
   hers; time-weighted workerless-queen time per run.
-- **Target, by branch of X1 (open):**
-  - (a) or (b), upkeep in every phase: in every run where the queen outlives
-    her workers, she dies of starvation, not senescence, before `Q_LIFE_DAYS`
-    (ALL). v1.9.2: one seasonal seed alone from day 4,670 to 5,881, and the
-    warm arm alone from about day 700 to 3,990, both ended by senescence (spec
-    14).
-  - (c), v1.x behaviour kept: REP; then it is the *free queen* control and the
-    attribution of T-5-02 cannot be made.
+- **Target:** in every run where the queen outlives her workers, she dies of
+  starvation, not senescence, before `Q_LIFE_DAYS`. v1.9.2: one seasonal seed
+  alone from day 4,670 to 5,881, and the warm arm alone from about day 700 to
+  3,990, both ended by senescence (spec 14). Upkeep in every phase was decided on
+  2026-12-22 (X1 (a)); the *free queen* control reports the v1.x behaviour.
 - **Source:** spec 11, 14; X1; proposed lessons `established_queen_can_starve`,
   `workerless_queen_is_reported`.
 
@@ -1391,7 +1650,7 @@ writes (b)). Both are stated below; neither is chosen here.
   `queen_lifespan_variance_is_declared`.
 
 #### T-3i-04 Worker lifespan by cohort under laboratory conditions
-- **Kind:** BIO · **Gate:** 3i · **Rule:** by branch of D39
+- **Kind:** BIO, **calibration** · **Gate:** 3i · **Rule:** by branch of D39
 - **Metric:** LAB22 fixture **[declared]** after Kramer et al.: callows from a
   colony of about 18 workers and from one of about 250, moved into queenless
   cohorts of similar size with brood to tend, constant 22 °C, no winter, food
@@ -1399,8 +1658,8 @@ writes (b)). Both are stated below; neither is chosen here.
 - **Target, by branch of D39 (open):**
   - (a), size from feeding and a FREE hazard mapping whose default sign
     matches Kramer: mean lifespan of the early cohort above the later
-    (PAIR), hazards converging by about 400 days of age (curves
-    indistinguishable after it, log-rank on survivors reported); with the
+    (PAIR); whether the hazards converge by about 400 days of age is reported only,
+    until the paper's table is read again (review finding C11); with the
     mapping at zero the difference must vanish (EQV, band 0.9–1.11
     **[declared]**). Because the sign is chosen to match, this is a
     **calibration** of direction and the evidence is that it vanishes at zero.
@@ -1440,7 +1699,8 @@ writes (b)). Both are stated below; neither is chosen here.
   Under every branch the D18 recommendation that food stay seasonal in every
   arm is undecided; if adopted, the arms must differ only in temperature
   (proposed lesson `warm_arm_differs_only_in_temperature`).
-- **Runs:** LIFE warm, S12; matched LIFE seasonal, S12.
+- **Runs:** LIFE warm, S12; matched LIFE seasonal, S12. LIFE seasonal OFF, S6, and
+  the *free queen* control, S6, are reported beside them.
 - **Source:** REF; D18; proposed lesson `warm_arm_founds_before_it_is_compared`.
 
 #### T-5-02 A warm winter costs energy as well as age
@@ -1453,8 +1713,8 @@ writes (b)). Both are stated below; neither is chosen here.
 - **Comparison:** v1.6 (three years): the warm queen aged 935 metabolic days
   against 636 seasonal; production changed sign across `CHILL_WARM_FLOOR` (spec
   12).
-- **Depends on:** D18 (only defined where both arms founded) and X1 (under
-  X1 (c) the queen's part is zero by construction).
+- **Depends on:** D18 (only defined where both arms founded). In the *free
+  queen* control the queen's part is zero by construction (X1).
 - **Source:** spec 11, 12, 14.
 
 #### T-5-03 Population level is reported and attributed, not targeted
@@ -1477,14 +1737,8 @@ writes (b)). Both are stated below; neither is chosen here.
 - **Comparison:** REF's table *Share of worker time by state*.
 - **Source:** plan §8 *Reference ensemble*; plan §9 *State health*.
 
-#### T-5-05 The thermal-year sweep matched on cycles lived
-- **Kind:** BIO · **Gate:** 5 · **Rule:** REP
-- **Metric:** TY repeated with every year length run for the same number of
-  thermal years (6 **[declared]**) rather than 1,500 days; mean workers and
-  active fraction per year length.
-- **Not a claim:** an ordering of population by year length is a duty cycle,
-  not an optimum (`CLAUDE.md` open items; spec 12).
-- **Source:** plan §7 phase 5; lesson `sweep_arms_matched_on_what_is_compared`.
+*T-5-05, the thermal-year sweep matched on cycles lived, was dropped on 2026-12-22:
+it was reported only, and its ordering of populations is a duty cycle, not a result.*
 
 ---
 
@@ -1499,7 +1753,8 @@ mm **[declared conversion]**: a void is tunnel where its breadth is under
 otherwise (note 11: "a definition, not a discovery").
 
 #### T-6-01 Tunnel thickness
-- **Kind:** BIO · **Gate:** 6 · **Rule:** MED
+- **Kind:** BIO · **Gate:** 6 · **Rule:** MED. One ant digging straight ahead makes a
+  tunnel in this band, because her body sets its width, so this is a check
 - **Metric:** mean tunnel thickness (largest inscribed sphere) per nest.
 - **Target:** 1.43 to 3.92 mm (the source's 1.68 to 3.67 mm, ±one `GEOM_RES`
   **[declared]**).
@@ -1556,7 +1811,7 @@ otherwise (note 11: "a definition, not a discovery").
   the inference that ants sit where temperature suits brood; spec 02.
 
 #### T-6-08 Volume per worker in the column
-- **Kind:** BIO · **Gate:** 6 · **Rule:** MED
+- **Kind:** BIO, **calibration** · **Gate:** 6 · **Rule:** MED
 - **Metric:** open volume over workers at day 88 in COLUMN.
 - **Target:** 35 to 80 mm³ per worker (0.035 to 0.08 cm³; the column alone
   gives 0.04 to 0.06, the wider band includes note 13's other sources). Total
@@ -1604,30 +1859,24 @@ Stated so they cannot become targets after the fact.
 
 | Decision | Targets | Effect |
 |---|---|---|
-| X1 queen energy budget | T-3b-06, T-3i-02, T-5-02 | Pass/fail under (a)/(b); vacuous or REP under (c) |
-| X2 dormancy onset measure | T-3h-01 to T-3h-06 | Onset by flag or last egg; T-3h-01 exists only under (b); T-3h-01 and T-3h-05 blocked under (b) until the reference is re-measured |
 | X3 nest ratchet | T-3f-04 | Pass/fail under (a); REP under (b) |
 | X4 cells per ant → mm³ | T-3e-01 | Role of the volume target and what SLAB is compared to |
 | X5 churn range | T-3f-01 | Pass band 2.5–17% under (b); REP under (a) |
 | X8 founding plug | T-3e-08, T-3a-05 | Founding seal exempt from the closure limit under (b)/(c) |
 | X12 brood put-down | T-3g-01 | Which rule is the default; target unchanged |
-| X14 newborn stores | T-3a-05, T-3b-04 | Reported newborn starvation depends on it |
-| X15 home-mark persistence | T-3c-04 | Pass/fail (and calibration) under (a); REP under (b) |
-| X16 idle trigger and bookkeeping | T-3c-13 | Which dwell limit applies |
 | D14 dig/fill gate | T-3f-05 | The test that decides (b) against (a) |
 | D18 warm arm | T-5-01, T-5-02 | Branch-specific; blocked under (d) |
 | D19 `Q_GLASS0` | T-3a-03 | Calibration; target unchanged |
 | D20 chilling temperature | T-3h-07 | The test that decides (b)/(c) |
-| D21 winter foraging stop | T-3c-10, T-3c-11 | Calibration under (a)/(b); validation otherwise |
+| D21 winter foraging stop | T-3c-10, T-3c-11 | The runs that set `DORMANT_T`; T-3c-12 and T-3c-15 are read beside them |
 | D24 halted larvae fed | T-3d-07 | Readout definition |
 | D25 queen lifespan | T-3i-03 | Spread required except under (a) |
-| D33, D34 dig thresholds and trigger | T-3e-01, T-3e-04, T-3e-06 | Become calibration or selection criteria if swept or chosen against them |
+| D33 dig thresholds | T-3e-01 | Set against this one only, so that T-3e-03, T-3e-04 and T-3e-06 stay evidence |
 | D37 brood statistic | T-3g-03 | Which statistic the slab is judged on |
 | D39 size and lifespan | T-3i-04, T-3d-06 | Branch-specific |
 | D41 exit rule | T-3c-07 to T-3c-09, T-3c-11 | The pre-registered criteria every option is judged against |
-| D42 trail clock | T-3c-01, T-3c-02 | Calibration under (c); validation under (a)/(b) |
-| D45 food calendar | T-3c-18, TY arms | Whether food rescales with `YEAR` |
-| D51, D35 fill distinguishable | T-3e-08 | Whether filled passages can reopen |
+| D45 food calendar | T-3c-18, T-3h-12 | Whether food rescales with `YEAR` |
+| D51, D35 does an ant feel fill (it is stored) | T-3e-08 | Whether filled passages can reopen |
 
 ---
 
@@ -1636,4 +1885,91 @@ Stated so they cannot become targets after the fact.
 Format: date; target ids; old text; new text; reason; whether any v2 output
 had been seen; who decided.
 
-*(none)*
+**2026-12-22, T-INV-06.** Old: "no ant or item ever inside solid, every tick".
+New: the same, with the ant's test written out as spec 16 step 4, tolerance
+`CLEAR_TOL` included. Reason: the surface built from voxels has an error of its
+own, so a test with no tolerance fails on an ant standing on flat ground. No v2
+output exists. Decided with the review plan the owner accepted (item 2.1).
+
+**2026-12-22, T-1-03.** Old: entries into tunnels of 0.5, 0.8, 1.2, 2 and 3 mm;
+"no entry where the clearance is below the body; entries where it is above".
+New: ants placed in the tunnel, sizes 0.5 and 0.7 against 1.2 (1.7 at 0.5 mm), 2
+and 3. Reason: a random walk almost never finds a 1.2 mm hole (0 of 480 in 30 s),
+so entries measured search and not fit; and 0.8 mm is inside the voxel error, where
+the answer depends on how the grid falls. No v2 output exists; a throwaway check of
+the body rule does (`docs/review-2026-12-22/evidence/results/S-body-pose.txt`).
+Decided in the same item.
+
+**2026-12-22, T-INV-07.** Old: spoil may move by "collapse" as well as by drop.
+New: the named causes are fill, drop and settling. Reason: spec 17 no longer has a
+collapse; loose spoil settles and a cut-off lump of soil stays and is counted
+(item 2.2, X32). No v2 output exists. Decided with the review plan.
+
+**2026-12-22, T-3b-06, T-3c-01, T-3c-02, T-3c-04, T-3c-13, T-3i-02, T-5-02.** Old:
+targets written "by branch of" X1, X15, X16 or D42. New: the branch that was
+decided; the others are removed. No band, count or threshold changed, except that
+T-3c-13 takes its limit, one tick, from spec 03's row 2 and T-3i-02's rule, once "by
+branch", is ALL. T-3a-05, T-3d-02, T-3e-04, T-3e-06 and T-3e-08 changed only in
+which decisions they call open. Reason: the decisions were taken on this date
+(OPEN-DECISIONS). No v2 output exists. Decided by the owner, with the review plan.
+
+**2026-12-22, HUNGER fixture; T-3b-01, T-3b-02, T-3b-03, T-3c-17.** Old: food
+withheld for 0, 1, 3 and 7 sim-days; T-3b-03 and T-3c-17 read the 7-day arm. New:
+0, 20, 60 and 150 metabolic days; T-3b-03 reads the 150-day arm and T-3c-17 the
+60-day arm. Reason: seven days burn 0.13 of a full crop, so nobody was hungry and no
+one could starve (review finding D10; `spec/checks/reach.py`). No band changed. No v2
+output exists. Decided with the review plan (item 4.5).
+
+**2026-12-22, the repair before the freeze.** Reason: the review found that the list could
+not be paid for, would reject a correct model, passed a script with no ants, and
+judged targets before their mechanisms exist (findings D1 to D14, C4, C5, C7, C8, C10,
+C11, A8, A14). No v2 output of any kind existed. Decided by the owner with the review
+plan (Q1, Q2, Q7, Q8 and items 4.2 to 4.7). Old text: this file at commit `3b6d85e`.
+
+- *Which targets decide.* Old: every target with a pass rule, about 85. New: 15 primary
+  targets and the checks; the rest are reported (sections 1.7, 1.8, 1.12). One
+  confirmation run on V12 for a primary target that misses. "No effect" now needs an
+  interval inside a band: T-3b-01, T-3c-06, T-3d-03, T-3d-04, T-3g-02.
+- *Cost.* New section 1.11. S12 for the colony after 3e, 3g and 3i, S6 elsewhere; colony
+  years of 200, 250 and 365 days only; T-5-05 dropped.
+- *Fixtures.* New: CREW, CREW-T, WINTER, QUEEN, BLOCK, V12. OFF now also sets
+  `activity_input = ambient`. FOUND20 and FOUND24 hold the temperature at the brood.
+  COLUMN states its clock, food and queen. HUNGER runs on CREW, with an arm at 40 days
+  added, and only T-3b-03 reads the arm at 150 days, when nearly all its ants are dead.
+- *Gates moved to the first step at which the target can be judged:* T-3b-02 to 3c;
+  T-3b-04, T-3b-05 to 3d; T-3b-06 to 3g; T-3c-10, T-3c-11, T-3c-12, T-3c-15, T-3c-19,
+  T-3f-05 to 3h; T-3c-16, T-3d-06, T-CV-04, T-CV-05 to 3i; T-3e-10, T-3f-03 to 5.
+- *Marked calibration:* T-1-05, T-3a-01, T-3c-02, T-3c-04, T-3c-10, T-3c-11, T-3e-01,
+  T-3i-04, T-6-08. *Marked selection:* T-3c-07, T-3c-08, T-3d-03, T-3d-04, T-3f-05,
+  T-3h-07. *Marked checks because something trivial passes them:* T-3a-02, T-3c-05,
+  T-3e-02, T-3e-13, T-3f-03, T-6-01.
+- *Tighter:* T-3a-04, a median first cohort of 8 instead of one worker; T-3f-04, at most
+  1.3 by a sum over workers instead of 2 by a mean of ratios, because v1.9.2 gives 1.74
+  by the first and would have passed 2 in 9 of 12 seeds; T-3h-08, half the cohort must
+  live, where survival was only reported; T-3d-01, the strongest correlation at any lag
+  must be the positive one, where a peak in a short window was enough; T-3h-05, 550 days
+  entrains too; T-3h-06, ±0.02 instead of ±0.05.
+- *Looser:* T-CV-04, 0.8 to 1.25 instead of 0.9 to 1.11, because v1.9.2 fails the old band
+  against itself in up to 39% of draws; T-3c-01, up to 7 e-folding times instead of 5,
+  because a full trail needs 6.1; T-1-01, 95% of patches instead of all, with
+  independent samples counted; T-3i-04 and T-3g-05, one clause each reported only.
+- *Restated:* T-3h-01 to T-3h-06, on a queen alone, as checks; the definition of onset
+  (X2). T-3e-07, against the measured 0.49 eV instead of the model's own curve. T-3e-08,
+  the share still open after a day, because durations without an end cannot be compared.
+  T-3e-09, true by construction. T-3e-10, time per carry. T-3f-02 and T-3f-07, against a
+  `CELL_COMMIT` of at most 28 days. T-INV-03, with the queen's own protein in it.
+  T-3b-03, mean store instead of mean crop. T-CV-03, without the expected half-time that
+  contradicted its band; section 4 says what a miss changes.
+- *New:* T-3h-12, a colony lives through years of 365 and 250 days.
+
+**2026-12-22, section 1.11 (the cost).** Old: 45 to 74 days at a peak of 1,320, one
+lifetime 8 to 13 days. New: 58 to 94, and 10 to 17. Reason: step 5.0 timed the ant that
+spec 16 describes, which walks to her head, gaster and antennae; the old speeds were of
+the voxel study's simpler ant. No target, fixture or pass rule changes. No v2 output had
+been seen: none exists.
+
+**2026-12-22, section 1.11 (the cost).** Old: 58 to 94 days at a peak of 1,320, one
+lifetime 10 to 17 days. New: 109 to 130, and 19 to 23. Reason: step 5.7 timed the engine,
+which lays marks, looks for open sky and has the acts, where step 5.0 had timed a
+benchmark without them. No target, fixture or pass rule changes. No v2 output had been
+seen: none exists.

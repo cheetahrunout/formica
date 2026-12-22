@@ -1,0 +1,18 @@
+# Step 5.7, gate 2.7 again: contact too is now a rate drawn at its most. Cloud machine, 2026-12-22.
+# cargo run --release -p formica-core --example gates_rest
+
+Gate 2.7. 100,000 rests each way, with nestmates and loose spoil coming and going and nothing to tell her,
+and her own hunger, which she knows of: chance of samples as different as these from one source
+(pass: above 0.01 for seed 1; the others show the spread).
+  seed 1: time 0.290, kind 0.999; mean rest 3.943 s drawn, 3.938 s rolled
+  seed 2: time 0.017, kind 0.935; mean rest 3.915 s drawn, 3.961 s rolled
+  seed 3: time 0.254, kind 0.744; mean rest 3.930 s drawn, 3.955 s rolled
+  seed 4: time 0.247, kind 0.354; mean rest 3.955 s drawn, 3.938 s rolled
+  seed 5: time 0.459, kind 0.685; mean rest 3.954 s drawn, 3.942 s rolled
+  seed 6: time 0.511, kind 0.411; mean rest 3.968 s drawn, 3.957 s rolled
+  rates 4% higher, to see that it can fail: time 1.96e-8
+
+Cost of one ant for one tick, 5,000 ants, one thread, 0.5 mm, contact left out (so many in this small world
+would touch hundreds each; gate 2.4 has contact in a nest):
+  all asleep       0.90 ns (5000 of 5000 at rest)
+  all walking   1852.29 ns (0 of 5000 at rest)

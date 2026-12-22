@@ -163,7 +163,8 @@ All references are `formica.html`. The tick is fixed at `dt = 1/60` s
     with confidence above `MEM_TRUST`, she enters state 8. Her **return
     memory** is her `brood` route anchored at a food act, if she holds one;
     the walk to the cache records a new one (document 18 part E).
-11. Else she gains `PDRIVE_GAIN` once, for this contact event. The gain is per
+11. Else she gains `PDRIVE_GAIN` once, for this contact event, up to the cap
+    `LITERAL_pdrive_cap` (2). The gain is per
     event and never multiplied by tick length (lesson
     `per_tick_reroll_does_not_change_a_probability`).
 12. Any ant that picks up or passes within contact of a meal item, in any

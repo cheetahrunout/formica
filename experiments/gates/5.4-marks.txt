@@ -1,0 +1,51 @@
+# Step 5.4, gate 4.1. Cloud machine, 4 cores, 2026-12-22.
+# cargo run --release -p formica-core --example gates_marks
+#
+# With a pass every 60 s for every mark, as spec 04 step 15 had it, part B gave for a mark laid
+# at an even pace (mean over exact, highest over lowest):
+#    decay time 37: 1.2232  5.061     98: 1.0360  1.845     2820: 1.0002  1.022
+
+A. What is read along the middle of a strip, over what was laid (0.082 per mm over 2.5 mm): mean of 12
+   headings, the lowest and highest of them, and the largest spread along one strip. On level ground also
+   all there is over all that was laid.
+   elements   slope      1 mm voxels                0.5 mm                     0.25 mm
+   2           0 deg   0.778 (0.696-0.809) 0.122   0.778 (0.696-0.809) 0.122   0.778 (0.696-0.809) 0.122   all 1.0036
+   2          30 deg   0.746 (0.674-0.807) 0.174   0.758 (0.696-0.807) 0.134   0.758 (0.696-0.807) 0.134
+   2          45 deg   0.750 (0.696-0.804) 0.226   0.765 (0.696-0.806) 0.186   0.765 (0.696-0.806) 0.186
+   2          60 deg   0.757 (0.695-0.816) 0.206   0.757 (0.695-0.816) 0.206   0.763 (0.695-0.816) 0.181
+   1           0 deg   0.993 (0.990-0.995) 0.007   0.993 (0.990-0.995) 0.007   0.993 (0.990-0.995) 0.007   all 0.9995
+   1          30 deg   0.989 (0.983-0.994) 0.014   0.990 (0.985-0.994) 0.012   0.991 (0.987-0.994) 0.012
+   1          45 deg   0.987 (0.979-0.993) 0.015   0.989 (0.984-0.994) 0.009   0.989 (0.984-0.994) 0.009
+   1          60 deg   0.989 (0.983-0.994) 0.012   0.990 (0.986-0.994) 0.012   0.991 (0.987-0.994) 0.011
+   0.5         0 deg   -                          1.000 (1.000-1.000) 0.000   1.000 (1.000-1.000) 0.000   all 1.0001
+   0.5        30 deg   -                          1.000 (1.000-1.000) 0.000   1.000 (1.000-1.000) 0.000
+   0.5        45 deg   -                          1.000 (1.000-1.000) 0.000   1.000 (1.000-1.000) 0.000
+   0.5        60 deg   -                          1.000 (1.000-1.000) 0.000   1.000 (1.000-1.000) 0.000
+
+B. A mark nobody renews, when an exact one is at a tenth of TRAIL_LOST; and one laid at an even pace.
+   decay time   s between passes: mark over exact                     laid evenly: mean over exact, highest over lowest
+         37    1.00: 1.0000   1.85: 1.0000   1.85: 1.0000              1.0004   1.079
+         98    1.00: 0.9998   4.90: 1.0001   4.90: 1.0001              1.0005   1.061
+       2820    60.00: 1.0000   141.00: 1.0001                          1.0002   1.022
+      28200    60.00: 0.9996   600.00: 1.0000                          -
+
+C. A trail as one returning forager lays it far from the food. What is there just before the next one comes,
+   over TRAIL_LOST, if she comes 10% sooner than it would end, and 10% later.
+   decay time 98: ends after 353 s, exactly 348; nothing left after 583 s, in 0 bricks; sooner 1.49, later 0.67
+   decay time 2820: ends after 10080 s, exactly 10026; nothing left after 16800 s, in 0 bricks; sooner 1.44, later 0.70
+
+D. Every tick is kept. One ant for one tick: 0.3583 steps of the use mark, should be 0.3583.
+   Deposits of a hundredth of a step: 0.00999. An ant who is always there: 0.9997 per mm2; a quarter of the time: 0.2499.
+
+E. Everyone walks, on 44 mm2 each. What the ground gets per second, and at a decay time of 28,200 s, against HOME_MAX 2,000.
+   Mm1: laid per mm walked, over HOME_DEP: 0.996. Per s 0.0369 per mm2; top 10%, 1%, 0.1%: 1.09, 1.20, 1.33 times the mean; the most 1.88, or 1958 per mm2
+   Half: laid per mm walked, over HOME_DEP: 1.039. Per s 0.0369 per mm2; top 10%, 1%, 0.1%: 1.08, 1.16, 1.26 times the mean; the most 1.72, or 1792 per mm2
+   Quarter: laid per mm walked, over HOME_DEP: 1.045. Per s 0.0381 per mm2; top 10%, 1%, 0.1%: 1.09, 1.19, 1.27 times the mean; the most 1.51, or 1621 per mm2
+
+F. Cost of one walking ant for one tick, 5,000 ants, one thread, 0.5 mm, best of 12:
+   laying nothing                         930 ns
+   home mark, and trail if she carries    1475 ns
+   one reading of one mark                60 ns
+
+G. A nest of 5,000 ants' size with four marks on every surface of it:
+   322940 elements in 81390 bricks, 28.9 MB; one decay pass of all four 37.4 ms

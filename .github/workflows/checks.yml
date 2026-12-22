@@ -1,0 +1,83 @@
+name: Checks
+
+# Protects the evidence the project rests on: the frozen builds, the replay of
+# reference runs, the log tool, and the agreement of the specification.
+on:
+  push:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: checks-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  frozen:
+    name: Frozen builds
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 tools/check_frozen.py
+
+  replay:
+    name: Replay of two reference runs
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: sh tools/check_replay.sh
+
+  log-tool:
+    name: Log tool (Python ${{ matrix.python }})
+    # Pinned: newer runner images have no Python 3.8 build.
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.8", "3.x"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - run: PYTHON=python sh tools/check_summariser.sh
+
+  spec:
+    name: Specification
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.x"
+      - run: python spec/checks/registry.py
+      - run: python spec/checks/reach.py -v
+      - run: python spec/checks/states.py
+      - run: python spec/checks/trivial.py -v
+      - run: python spec/checks/budget.py
+      - run: python spec/checks/freeze.py
+      - run: python spec/checks/selftest.py
+
+  engine:
+    name: Engine tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: cargo test --release --workspace --locked
+
+  wasm:
+    name: Native against wasm, and lints
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: rustup target add wasm32-unknown-unknown && rustup component add clippy
+      - run: sh tools/check_lints.sh
+      - run: sh tools/check_wasm.sh 6000 60 1 2 4

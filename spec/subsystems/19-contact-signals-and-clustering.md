@@ -68,10 +68,42 @@ state 0, not a state; every transition of document 03 applies in both.
    `STOP_BASE * (1 + LEAVE_BROOD_K*b + LEAVE_NESTMATE_K*n + LEAVE_QUEEN_K*q + LEAVE_MARK_K*h) / (1 + LEAVE_FORAGER_K*f)`.
    Marked ground raising stopping is the *L. niger* preference to settle on
    marked sites (note 02).
-6. A staying ant does not advance; she may turn in place. So she stays in
-   contact with what held her. That is the whole of clustering: nurses form one
+6. A staying ant neither advances nor turns. So she stays in contact with what
+   held her. That is the whole of clustering: nurses form one
    dense, lasting cluster and foragers loose, short-lived groups because their
    rates differ, not because anyone knows where the cluster is.
+
+6a. **Rest is a drawn time, not a roll every tick** (2026-12-22, OPEN-DECISIONS
+   X34). When she begins to stay she adds up the rates of everything that can
+   happen to her while she stays: leaving (step 4) and every rate-driven row of
+   document 03's table that she qualifies for. She draws the motion-time of her
+   next event from an exponential distribution with that total, and until then
+   the engine does nothing for her. When it comes, which event it is is drawn in
+   proportion to the rates.
+   **What the rates may read is only herself:** her age, stores, load and drives. She
+   **draws again** at once when one of these has changed (she is fed or fed from,
+   or falls), and in any
+   case after `REST_REDRAW` motion-seconds. That bounds what changes slowly
+   without an event: her own crop, and the temperature, which moves at most
+   0.003 C in 60 motion-seconds (arithmetic from `SEASON`).
+   **A rate that reads a sense** (changed in steps 5.6 and 5.7; X34), such as who is
+   in contact with her (step 4) or the spoil at her head (document 17 steps 3 and 5), is
+   added at the most it can be. What it is is asked when it might happen: with probability
+   actual over most it does, and otherwise she waits on from that moment, which can
+   be within the same tick. That is exact too (thinning; Lewis & Shedler 1979),
+   and nobody has to be told when something beside her changes.
+   So every such rate needs a most. Those that fall with contact have one (leaving: with
+   nobody there), and so have those that need a partner (feeding, nursing: with one
+   there). One that rises with the number in contact without limit, as stopping does in step
+   5, needs a number above which more company adds nothing; that is chosen in phase 3g.
+   A walking ant does the same with what is dear to find: draw first, ask if it matters.
+   At each of these her age, stores and drives are brought up to date for the
+   time passed. A draw is keyed by her id, the tick and the stream like any
+   other (plan 3.7), and the time of her next event is saved state.
+   An exponential wait has no memory, so drawing again changes nothing by
+   itself: for constant rates this is exactly the rule "each tick, with
+   probability `1 - exp(-rate * dt)`", and it is the definition, not a shortcut
+   that may be switched off. There is one state hash.
 
 ### The brood pile
 7. Pick-up is document 10 steps 1 to 4: a nurse at a brood item picks it up
@@ -167,6 +199,7 @@ and `research/16-movement-in-3d.md`, with how each was accessed.
 ## Parameters
 | Name | v1.x | v2 value | Unit | Class |
 |---|---|---|---|---|
+| `REST_REDRAW` *(new)* | none | 60 | motion-seconds, longest time between draws of a staying ant | implementation, checked by its test |
 | `LEAVE_BASE` *(new)* | none | to be set | per motion-second, activity-scaled | FREE |
 | `STOP_BASE` *(new)* | none | to be set | per motion-second, activity-scaled | FREE |
 | `LEAVE_BROOD_K` *(new)* | none (centroid pull) | to be set | per brood item in contact | FREE; direction [E] |
@@ -236,6 +269,8 @@ reported per run.
 - `brood_ordering_beats_its_type_blind_control` (the pile must hold the
   ordering of document 10)
 - `model_reads_no_colony_total`
+- `rest_schedule_matches_per_tick_rates` (step 6a)
+- `a_sleeping_ant_leaves_as_often_as_her_company_lets_her` (step 6a)
 
 Not in `lessons.md`, proposed: `no_ant_knows_a_coordinate`,
 `unread_signal_is_not_a_mechanism`, `queen_is_fed_by_contact_alone`.

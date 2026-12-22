@@ -48,8 +48,9 @@ Things the text shows that the comments do not say:
 - **The interval is measured on a flag that flips by construction.** Every
   interval figure below (196.0 in the thermal-year sweep, 195.0 in the
   reference ensemble) was read from `queen.dormant`, which is set exactly
-  `GLASS_LEN` sim-days after `glass = 0`. In the shorter thermal years a
-  thermal stop (`:1776`) had already ended laying before the flag flipped.
+  `GLASS_LEN` sim-days after `glass = 0`. At a year of 250 days a thermal stop
+  (`:1776`) had usually ended laying before the flag flipped; at 300 days and above
+  the flag did (last-egg runs, REFERENCE.md).
 
 **The warm arm (constant 22 C) does not become a colony.** HANDOFF section 6,
 reference ensemble: all 12 warm seeds made 13 to 15 workers in total; the last
@@ -88,8 +89,8 @@ on local temperature does (step 8; *3D notes*).
    the exemption is the mechanism.
 3. When `glass >= GLASS_LEN`: `dormant = true`. Laying stops (document 11 step
    16 requires active); she stops begging.
-4. While dormant: `chill += dt * thermal.termination(T_season)`, where
-   `termination` is the v1.x `termRate` curve held inside the thermal module
+4. While dormant: `chill += dt * thermal.chill_rate(T_season)`, where
+   `chill_rate` is the v1.x `termRate` curve held inside the thermal module
    (document 02), its cold factor named `CHILL_COLD_RATE`.
 5. While dormant, if `chill >= CHILL_NEED` and `T_season >= WAKE_T` (a
    comparison made inside `thermal`): `dormant = false`, `glass = 0`,
@@ -144,8 +145,14 @@ Separate what the rule asserts from what was found.
   swing (11.66 C at 300 days, 18.19 at 365, 22.89 at 450, 24.81 at 550), while
   the interval did not move. The v1.1 thermal-gate control did the opposite:
   onset 9.8 to 11.9 C (spread 1.87 C), interval 131 to 405 days, about 0.73 of
-  the year. At 300 days and below, the flag flipped after the thermal stop had
-  already ended laying, so the dissociation is clean only at 365, 450 and 550.
+  the year. On the last egg instead of the flag, the clock ended laying in 24 of 24
+  onsets at 300 days, 18 of 18 at 365, 15 of 18 at 450 and 12 of 12 at 550, but only 6 of 18 at 250,
+  where the cold came first. The published text put 300 with 250; that was wrong.
+- **None of this needs ants.** The season curve and the sand-glass alone give the same
+  interval, the same entrained years and, at 300 days and above, the same onset
+  temperatures to within 0.2 C (`spec/checks/trivial.py`). That an
+  *L. niger* queen has such a clock is an **assumption** of this model, taken from the
+  sources above; no run of the model can support it.
 - **Entrainment.** At 300 days and above the realised cycle equals the year
   (300.0, 365.0, 450.0, 550.0). At 250 and 200 it does not: 195 active days
   plus chilling do not fit, she misses springs, the cycle wanders (341 to 409
@@ -178,10 +185,11 @@ Separate what the rule asserts from what was found.
   reactivation is thermally triggered and the whole cycle moves with the curve.
 
 **How v2 measures onset.** On the last egg, not the flag.
-- Onset day is the day of the last egg laid before a spell of no laying of at
-  least 5 sim-days; the spell is attributed to the clock if `dormant` was set
-  when or before laying stopped, and to the thermal stop (`DIAPAUSE_T`) if
-  laying stopped first. Onset temperature is `T_season` and the queen's local
+- Onset day is the day of the last egg laid before the spell of no laying of at
+  least 5 sim-days that contains the `dormant` flag. The onset is the clock's if the
+  flag follows that egg within 2 sim-days. If not, laying had stopped already: for
+  the thermal stop if she stood below `DIAPAUSE_T`, for want of food if she did not.
+  Spells without a flag are ordinary pauses and are not onsets. Onset temperature is `T_season` and the queen's local
   temperature on that day.
 - Interval is reactivation to onset so defined. It is reported per event with
   its attribution; the claim "the interval holds at `GLASS_LEN`" is tested only
@@ -253,7 +261,7 @@ cycles lived).
 | `CHILL_COLD_RATE` (`LITERAL_termrate_extreme_cold`, name from document 02) | 0.6 (`:1683`) | same | chill units per sim-day | FREE |
 | `DIAPAUSE_T` | 14 | document 11 | C | FREE |
 | `SEASON.YEAR` | 365 | same; the experimental handle | sim-days | (document 02) |
-| `AMBIENT_FIXED` (document 02) | 22 (`:564`) | the warm arm's temperature; see *Open questions* 7 | C | FREE |
+| `AMBIENT_FIXED` (document 02) | 22 (`:564`) | 22, the warm arm's temperature; see *Open questions* 7 | C | FREE |
 
 ## Senses used
 | Sense | Radius | Note |
@@ -261,7 +269,10 @@ cycles lived).
 | `T_season` | none: a property of the world | v1.x reads `ambient`. See below |
 | Own state | | `glass`, `chill`, `dormant` |
 
-`T_season` is an environment read, which the one rule allows. It is not a
+`T_season` is an environment read, which the one rule allows. It is a field of
+`Senses` (plan 3.6) that only this clock and document 13's may read: every other
+rule reads the temperature where the ant stands
+(`only_the_dormancy_clocks_read_the_season`). It is not a
 temperature she could measure where she sits: in v1.x nothing in the world is
 at `ambient`. v2.0 keeps the read (OPEN-DECISIONS D20, option (a) for v2.0),
 and declares it, so the clock's timing stays comparable with v1.9.2 even with
@@ -369,7 +380,7 @@ endogenous clock fails.
 3. **Keeper report against the model.** If colonies kept above 15 C really do
    not enter dormancy `[?]`, the sand-glass is wrong for this species or the
    keepers are describing a warm dormancy they do not recognise. Research.
-4. **Two curves in the thermal module.** Accept `termination` as a named second
+4. **Two curves in the thermal module.** Accept `chill_rate` as a named second
    curve, or find a formulation on the activity curve. Document 02 proposes to
    accept it.
 5. **`GLASS_LEN` has no source for 195.** The mechanism is cited, the number is
@@ -390,5 +401,5 @@ endogenous clock fails.
    Decided before the v2 lifetime experiments (plan phase 5), and the v1.9.2
    reference arm should be rerun under whatever definition is chosen.
 8. **Measuring onset.** On the last egg, with attribution, as set out above.
-   The thermal-year events at 300 days and below need re-measuring on the
-   last egg in the reference ensemble before they are used as a v2 target.
+   The reference was measured again that way on 2026-12-22 (REFERENCE.md, *What
+   ended laying*).

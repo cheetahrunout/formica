@@ -1,0 +1,81 @@
+formica-bench, linux x86_64, 4 threads, bounds checks off
+ns: per ant-tick, one thread, the fastest try, then the median. M/s: million ant-ticks per second.
+samples: reads of the distance field. off: ants more than 0.1 mm from standing height.
+nest at    1 mm: 7004 shapes, 20.0 m of tunnel, 293 cm3 of void, 11226 bricks, 6.0 MB of field
+nest at  0.5 mm: 7004 shapes, 20.0 m of tunnel, 301 cm3 of void, 44965 bricks, 24.2 MB of field
+nest at 0.25 mm: 7004 shapes, 20.0 m of tunnel, 306 cm3 of void, 226967 bricks, 120.9 MB of field
+
+The study's ant, 5,000 of them, 0.5 mm
+                                                          ns   median      M/s  samples touching  blocked     off
+as the review timed it                                  1924     2005     0.52     13.0    13.46    1.73%    1.4%
+  in 32-bit floats                                      1840     1911     0.54     13.0    13.48    1.74%    1.4%
+  + contact by packed cells                             1908     1916     0.52     13.0    13.48    1.74%    1.4%
+  + contact by runs of cells                            1724     1748     0.58     13.0    13.48    1.74%    1.4%
+  + ants packed by place every 100 ticks                1323     1388     0.76     13.0    13.48    1.74%    1.4%
+  the same in 64 bits                                   1322     1354     0.76     13.0    13.47    1.74%    1.4%
+  geometry only                                          644      645     1.55     10.0     0.00    1.74%    1.5%
+
+The study's ant, 5,000 of them, 0.25 mm
+                                                          ns   median      M/s  samples touching  blocked     off
+as the review timed it                                  2617     2722     0.38     13.0    14.03    0.29%    0.1%
+  in 32-bit floats                                      2440     2565     0.41     13.0    14.02    0.29%    0.1%
+  + contact by packed cells                             2505     2521     0.40     13.0    14.02    0.29%    0.1%
+  + contact by runs of cells                            2266     2333     0.44     13.0    14.02    0.29%    0.1%
+  + ants packed by place every 100 ticks                2297     2387     0.44     13.0    14.02    0.28%    0.1%
+  the same in 64 bits                                   2421     2467     0.41     13.0    14.02    0.29%    0.1%
+  geometry only                                          916      941     1.09     10.0     0.00    0.31%    0.1%
+
+The ant of spec 16, 5,000 of them, 1 mm
+                                                          ns   median      M/s  samples touching  blocked     off
+every walk as the prototype made it                    23595    23665     0.04    423.0    12.47    0.01%    0.1%
+her own step careful, the other walks cheap             5759     5776     0.17     45.0    12.30    0.12%    0.1%
+  the same, four walks at a time                        3956     4145     0.25     52.0    12.30    0.12%    0.1%
+    of that, body only                                  1046     1051     0.96     31.0     0.00    0.14%    0.1%
+    body and antennae                                   1835     1850     0.54     52.1     0.00    0.13%    0.1%
+    body and contact                                    2342     2346     0.43     31.0    10.63    0.14%    0.1%
+
+The ant of spec 16, 5,000 of them, 0.5 mm
+                                                          ns   median      M/s  samples touching  blocked     off
+every walk as the prototype made it                    19053    23075     0.05    397.3    10.40    0.00%    0.0%
+her own step careful, the other walks cheap             4410     5653     0.23     45.0    10.35    0.05%    0.0%
+  the same, four walks at a time                        4028     4113     0.25     52.0    10.35    0.05%    0.0%
+    of that, body only                                  1328     1367     0.75     31.0     0.00    0.06%    0.0%
+    body and antennae                                   1883     1883     0.53     52.0     0.00    0.06%    0.0%
+    body and contact                                    2455     2544     0.41     31.0     9.52    0.06%    0.0%
+
+The ant of spec 16, 5,000 of them, 0.25 mm
+                                                          ns   median      M/s  samples touching  blocked     off
+every walk as the prototype made it                    27848    28032     0.04    389.0    11.17    0.00%    0.1%
+her own step careful, the other walks cheap             6339     6439     0.16     45.0    10.99    0.04%    0.1%
+  the same, four walks at a time                        4258     4277     0.23     52.0    10.99    0.04%    0.1%
+    of that, body only                                  1306     1351     0.77     31.0     0.00    0.05%    0.1%
+    body and antennae                                   2922     2935     0.34     52.0     0.00    0.05%    0.1%
+    body and contact                                    2873     2876     0.35     31.0     9.60    0.05%    0.1%
+
+The ant of spec 16 in smaller colonies
+                                                          ns   median      M/s  samples touching  blocked     off
+2600 ants, 158 cm3, 0.5 mm                              2278     2372     0.44     52.0     6.51    0.10%    0.0%
+1320 ants, 82 cm3, 0.5 mm                               2041     2098     0.49     52.0     4.03    0.03%    0.0%
+544 ants, 35 cm3, 0.5 mm                                1762     2417     0.57     52.0     2.29    0.03%    0.0%
+150 ants, 10 cm3, 0.5 mm                                2309     2341     0.43     52.0     3.59    0.02%    0.0%
+1320 ants, 79 cm3, 1 mm                                 2973     2992     0.34     52.1     4.38    0.13%    0.0%
+1320 ants, 83 cm3, 0.25 mm                              3331     3403     0.30     52.0     3.89    0.02%    0.0%
+
+Runs side by side, the ant of spec 16, million ant-ticks per second of the whole machine
+                                  runs     M/s    over one
+5000 ants, 0.5 mm                    1    0.23         1.0
+5000 ants, 0.5 mm                    4    0.95         4.0
+1320 ants, 0.5 mm                    1    0.30         1.0
+1320 ants, 0.5 mm                    4    1.37         4.6
+1320 ants, 0.25 mm                   1    0.27         1.0
+1320 ants, 0.25 mm                   4    1.19         4.4
+1320 ants, 1 mm                      1    0.37         1.0
+1320 ants, 1 mm                      4    1.35         3.6
+
+The same loop as the study's, in Node (its text says which)
+node res 0.5 ants 5000 ns/ant-tick 3220 ticks/s 62 neighbours 8.9 blocked 0.02
+node res 0.5 ants 5000 ns/ant-tick 3735 ticks/s 54 neighbours 8.9 blocked 0.02
+node res 0.5 ants 5000 ns/ant-tick 3817 ticks/s 52 neighbours 8.9 blocked 0.02
+node res 0.25 ants 5000 ns/ant-tick 3999 ticks/s 50 neighbours 10.2 blocked 0.00
+node res 0.25 ants 5000 ns/ant-tick 4640 ticks/s 43 neighbours 10.2 blocked 0.00
+node res 0.25 ants 5000 ns/ant-tick 5428 ticks/s 37 neighbours 10.2 blocked 0.00

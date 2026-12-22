@@ -100,7 +100,18 @@ source says so on purpose (`:254-255`).
    surfaces (plan 3.4), sparsely, at its own resolution `FIELD_RES` (default
    1 mm, a parameter, never finer than `GEOM_RES`). A storage element covers
    about `FIELD_RES` squared of surface. Nothing in a rule refers to the
-   element; rules read and write densities at points.
+   element; rules read and write densities at points. An element is a cube of
+   `FIELD_RES` in which something open shares a face with something solid, so
+   a floor and a wall have elements of their own (2026-12-22, step 5.4).
+1a. **Stored numbers** (2026-12-22, OPEN-DECISIONS X33). Every mark is a 32-bit
+   whole number of steps of `FIELD_STEP`, 10^-6 per mm2, which spans 0 to 4,295 per mm2.
+   Deposits are rounded to a step without bias: up with a probability equal to
+   the remainder, by a counter-based draw. The use mark of documents 07 and 08
+   uses the same format, but one tick of one ant is only a tenth of a step
+   there, so it is counted in whole ant-ticks per storage element and folded
+   into the mark once a sim-day. Each ant counts for the element under her
+   middle bead; an ant who stays is counted when she leaves, or at the end of
+   the day.
 2. The field unit is the v1.x unit. **A v1.x per-cell quantity becomes a
    density by dividing by the v1.x cell area, 6.25 mm2.** `TRAIL_MAX` 9 per
    cell becomes 1.44 per mm2; `HOME_MAX` 3 per cell, 0.48 per mm2;
@@ -118,7 +129,10 @@ source says so on purpose (`:254-255`).
 4. A deposit is an amount per mm walked. It is spread evenly over the strip of
    surface her body passes over, of width `MARK_STRIP_W`, so one pass adds
    `amount_per_mm / MARK_STRIP_W` to the density along her path. An ant
-   standing still deposits nothing.
+   standing still deposits nothing. An element the edge of the strip runs
+   through gets the share of its width that lies in the strip. Elements that
+   face away from her, such as the ceiling of a gallery under a thin floor, get
+   nothing.
 5. `MARK_STRIP_W` is 2.5 mm by default, the v1.x cell width, so one pass
    gives the v1.x density per pass. Her own width, `2*BODY_R` (about 1 mm,
    from head widths of 1.08 to 1.15 mm, research note 05), is swept as the
@@ -145,7 +159,18 @@ source says so on purpose (`:254-255`).
 **Home mark**
 
 13. Every ant that walks, in any state, deposits `HOME_DEP` per mm walked, up
-    to the cap `HOME_MAX`.
+    to the cap `HOME_MAX`. **The cap must stay out of reach** (OPEN-DECISIONS
+    X15): above what the nest walls would hold if every ant walked all day,
+    `SPEED * HOME_DEP * HOME_EVAP / 44 mm2` (44 mm2 of wall per worker, plan
+    3.1; arithmetic). That is 1.5 per mm2 at a decay time of 37 motion-seconds,
+    116 at 2,820 and 1,156 at 28,200. v1.x's cap of 0.48 would be reached with
+    a third of the colony walking and would flatten the gradient document 18
+    climbs. What v1.x's cap did to the gain is now `HOME_SAT`, in the ant.
+    These are means. Ants walking at random over open ground give the most
+    marked element 1.4 to 2.1 times the mean, which at 28,200 is 1,500 to 2,120
+    per mm2: about the cap of 2,000 (steps 5.4 and 5.5, one run each at three voxel
+    sizes; the highest is a single element). Traffic in a nest is less even, so at that end of the range the cap can be reached if everyone walks;
+    any hit is counted and reported.
 
 **Forager mark**
 
@@ -166,28 +191,43 @@ source says so on purpose (`:254-255`).
 15. Each field decays exponentially with an e-folding time: `TRAIL_EVAP`,
     `HOME_EVAP`, the forager mark's `FORAGER_MARK_TAU` and each junction
     mark's `JUNCTION_MARK_TAU`, all on one clock (open question 1;
-    OPEN-DECISIONS D42, not decided). The decay is exact for the
-    time elapsed since the point was last written, applied by a scheduled pass
-    or on read; no rule multiplies a field.
+    OPEN-DECISIONS D42: the motion clock, decided 2026-12-22). A scheduled
+    pass every `DECAY_PASS` (60 motion-seconds), or every twentieth of the
+    mark's own decay time if that is shorter, multiplies each value by
+    `exp(-pass / tau)` and rounds to a step without bias, as in step 1a.
+    (Changed 2026-12-22, step 5.4. A mark nobody renews decays alike in passes of
+    any length, but one that is being laid does not: at a decay time of 37 and a
+    pass of 60 it was 22% too strong on average and changed fivefold between
+    passes.) No rule multiplies a field. A shorter pass with ordinary rounding is not
+    more exact but wrong: small values stop falling and trails never end
+    (`docs/review-2026-12-22/evidence/results/E-field-format.txt`).
 16. Evaporation does not depend on temperature.
-17. A density below `FIELD_EPS` is zero and its storage is released.
+17. A density below `FIELD_EPS`, a tenth of the smallest threshold any rule
+    compares a mark with, is zero and its storage is released. Not so the use
+    mark: a day's passing traffic adds less than that. It ends by rounding.
 18. There is no other way a value falls. No rule removes, overwrites or
     counter-marks a trail.
 
 ### Surfaces that change
 19. Surface that ceases to exist (dug away, or covered by fill or settled
-    spoil) takes its field values with it. New surface starts at zero.
+    spoil) takes its field values with it. New surface starts at zero. Where
+    only part of an element's surface goes, or new surface joins it, the
+    element keeps the share that the old surface still has of the whole.
 
 ### Sensing
+19a. The density at a point is read between the elements around it, by how near
+    they are to a point half an element above the surface, those that have no
+    surface left out. So no reading depends on how the marks are stored.
 20. Three antennal samples of `trail` at `SENS_D` (4.5 mm, document 16) along
     the surface from her position: ahead, and at `SENS_A` to each side. Where
     there is no surface the sample reads as absent and loses every comparison.
 21. If the centre is at least both sides she keeps her heading. Otherwise she
     turns toward the larger side at `TURN*gain`, thermally scaled like all
     turning.
-22. `gain = sens*(1 + HOME_GAIN*home)` in state 3, with `home` the density
-    under her, and `EXPLORE_TRAIL_GAIN` times that in state 2.
-23. Heading noise has amplitude `WANDER*max(0, TRAIL_NOISE_REF - gain)`.
+22. `gain = sens*(1 + HOME_GAIN*min(home, HOME_SAT))` in state 3, with `home`
+    the density under her, and `EXPLORE_TRAIL_GAIN` times that in state 2.
+23. Heading noise is document 16 step 15's, with `WANDER` replaced by
+    `WANDER_TRAIL*max(0, TRAIL_NOISE_REF - gain)`.
 24. In state 3, while the trail density under her is below `TRAIL_LOST`, she
     switches to state 2 with hazard `TRAIL_LOST_RATE` per mm walked.
 25. The home, forager and junction marks are read at contact: the density
@@ -234,7 +274,11 @@ source says so on purpose (`:254-255`).
   entrance not higher than the arena (71.0, 15.6 and 17.1 ng). Shared with
   document 18.
 - **Densities converge with resolution.** The same run at `FIELD_RES` 2, 1 and
-  0.5 mm gives the same trail-following statistics.
+  0.5 mm gives the same trail-following statistics. All three hold the same
+  amount in total, but elements of 2 mm cannot show a strip of 2.5 mm: its
+  middle reads 22% low there, against 1% at 1 mm and none at 0.5 mm
+  (`experiments/gates/5.4-marks.txt`). A difference at 2 mm alone is therefore
+  no failure to converge.
 
 ## Evidence
 From knowledge base section 8 unless stated.
@@ -298,14 +342,15 @@ From knowledge base section 8 unless stated.
 | `TRAIL_FOOD_BOOST` | 22 | 22 | factor | E |
 | `TRAIL_BOOST_RANGE` | 34 px | 17 | mm of path since pickup | FREE |
 | `TRAIL_MAX` | 9 per cell | 1.44 | field units per mm2 | FREE |
-| `TRAIL_EVAP` | 0.9990 per tick | e-folding 16.7 (0.9417 retained per motion-s) | motion-s | FREE |
+| `TRAIL_EVAP` | 0.9990 per tick (e-folding 16.7 motion-s) | e-folding 2,820, the measured 47 minutes; second arm 98 (OPEN-DECISIONS D42, decided 2026-12-22) | motion-s | E, mean lifetime (note 01); swept |
 | `CROWD_K` | 0.10 per ant in a 12 px cell | 0.10 | per nestmate in contact | FREE |
 | `TRAIL_Q_PREY` *(new; `LITERAL_trail_quality`)* | 0.30 | 0.30 | factor | FREE |
 | `TRAIL_Q_BASE` *(new; `LITERAL_trail_quality`)* | 0.4 | 0.4 | factor | FREE |
 | `TRAIL_MIN_CROP` *(new; `LITERAL_trail_min_crop_to_deposit`)* | 0.05 | 0.05 | crop | FREE |
 | `HOME_DEP` | 0.030 per tick (1.8 per motion-s) | 0.082 | field units per mm walked | FREE |
-| `HOME_MAX` | 3 per cell | 0.48 | field units per mm2 | FREE |
-| `HOME_EVAP` | 0.99955 per tick | e-folding 37.0 (0.9734 retained per motion-s) | motion-s | FREE |
+| `HOME_MAX` | 3 per cell | 2,000: out of reach (step 13); any hit is reported | field units per mm2 | FREE |
+| `HOME_SAT` *(new)* | 3 per cell (the cap) | 0.48; re-derived with `HOME_EVAP` | field units per mm2, above which `HOME_GAIN` adds nothing | FREE |
+| `HOME_EVAP` | 0.99955 per tick | to be set before phase 3; 37 is v1.x's, 2,820 to 28,200 is the range the format is tested for (X15) | motion-s, e-folding | FREE |
 | `HOME_GAIN` | 0.85 per unit per cell | 5.31 | per (field unit per mm2) | FREE |
 | `FORAGER_MARK_DEP`, `FORAGER_MARK_MEMORY`, `FORAGER_MARK_TAU` *(new; `FORAGER_MARK_DECAY` retired)* | none | document 18 | | FREE |
 | `JUNCTION_KINDS`, `JUNCTION_DEP`, `JUNCTION_DEP_PATH`, `JUNCTION_MAX`, `JUNCTION_MARK_TAU` *(new)* | none | document 18 (rule); stored here | | FREE |
@@ -313,8 +358,11 @@ From knowledge base section 8 unless stated.
 | `TRAIL_NOISE_REF` *(new; `LITERAL_trail_follow_noise`)* | 1.6 | 1.6 | gain | FREE |
 | `TRAIL_LOST` *(new; `LITERAL_trail_lost`)* | 0.02 per cell | 0.0032 | field units per mm2 | FREE |
 | `TRAIL_LOST_RATE` *(new; `LITERAL_trail_lost`)* | 1.5 per motion-s | 0.068 | per mm walked | FREE |
-| `FIELD_EPS` *(new)* | none | below any threshold a rule uses | field units per mm2 | implementation |
+| `FIELD_EPS` *(new)* | none | 0.0003, a tenth of `TRAIL_LOST`, the smallest threshold | field units per mm2 | implementation |
+| `FIELD_STEP` *(new)* | none | 0.000001 | field units per mm2, one step of a stored mark | implementation |
+| `DECAY_PASS` *(new)* | 4 ticks | 60, or a twentieth of the mark's decay time if shorter (step 15) | motion-s between decay passes | implementation, checked by its test |
 | `SENS_MIN`, `SENS_MAX` | 0.15, 1.0 | document 03 | | FREE |
+| `WANDER_TRAIL` *(new)* | 2.3 (`WANDER` without its factor 4) | 0.086 | rad per square root of motion-s | FREE, v1.x converted |
 | `SENS_D`, `SENS_A`, `TURN`, `WANDER` | 9 px, 0.62, 3.4, 2.3 | 4.5 mm, 0.62 rad, document 16 | | FREE |
 | `CONTACT_GAP` | 12 px occupancy cell for crowding | 1, swept 0 to 2; gap between body outlines (OPEN-DECISIONS X27; document 16) | mm | FREE |
 | `EVAP_EVERY` | 4 ticks | dropped | | implementation |
@@ -372,6 +420,10 @@ From `lessons.md`:
 - `per_tick_reroll_does_not_change_a_probability` (the 3 to 2 hazard per mm)
 - `every_rule_fires` (deposition, cap refusals and the 3 to 2 switch are counted)
 - `new_measurable_is_recorded` (field budgets, fault 8)
+- `a_mark_decays_exactly_to_a_tenth_of_its_threshold` (steps 1a, 15)
+- `a_mark_laid_at_an_even_pace_holds` (step 15)
+- `one_tick_of_every_deposit_is_kept` (step 1a)
+- `home_mark_stays_below_its_cap_when_all_walk` (step 13)
 
 Needed and not in `lessons.md` (proposed): `trails_are_never_erased` (the
 deliberate absence, `:254-255`), `evaporation_is_a_scheduled_pass` (plan 3.4;
@@ -389,9 +441,9 @@ per tick; cold ants marking four times as much),
   there.
 - A trail crossing the mound lies on spoil that moves when the pile settles.
   Whether trails across the mound survive is unknown.
-- With all ants marking, the home mark may sit at `HOME_MAX` through the busy
-  nest. That would flatten the inside gradient document 18 climbs (step 9) and
-  set the nest-to-arena ratio by the cap (open question 8).
+- With all ants marking, v1.x's cap would hold the home mark flat through the
+  busy nest and set the nest-to-arena ratio itself; `HOME_MAX` is out of reach
+  for that reason (step 13).
 - Whether pheromone is deposited on walls and ceilings at all is unsourced
   (research note 16). The rule deposits on whatever surface she walks.
 
@@ -409,18 +461,13 @@ per tick; cold ants marking four times as much),
 - Junction marks have document 18's `junction_marks_off` control.
 
 ## Open questions
-1. **Which clock evaporation runs in.** The measured mean trail lifetime is
-   about 47 minutes (research note 01). Read on the motion clock (a
-   motion-second as a second of walking) it is about 2,800 motion-seconds,
-   170 times v1.9.2's 16.7; read on the development clock (a sim-day as a day,
-   at `DAY_SECONDS` 3,000 motion-seconds per sim-day, OPEN-DECISIONS D7) it is
-   about 98 motion-seconds, about 6 times v1.9.2's 16.7 (arithmetic: 47 min is
-   0.0326 of a day; at v1.x's 14 it was 0.46 motion-seconds). The two readings
-   now differ by a factor of about 29 instead of about 6,000. v1.9.2 sits
-   below both, justified only by "must outlast a round trip" (`:246`). The same question applies to the home mark, the forager mark and the
-   junction marks. The time compression is decided; the clock is not
-   (OPEN-DECISIONS D42). Until then the 70% branch target is the test and
-   `TRAIL_EVAP` is swept.
+1. **Which clock evaporation runs in.** Decided 2026-12-22 (OPEN-DECISIONS
+   D42): the motion clock, where a motion-second is a second of walking. The
+   measured mean trail lifetime of about 47 minutes (research note 01) is then
+   2,820 motion-seconds, 170 times v1.x's 16.7; the second arm is 98, the same
+   47 minutes read as a share of a day. At 16.7 it takes about 2,200 workers to
+   keep one trail alive (arithmetic, review finding B3). The home, forager and
+   junction marks are on the same clock; their times are not decided.
 2. **Three samples or two.** Document 16 step 16 supplies three; settled
    unless the prototype changes it.
 3. **Trail length and source quality effects** `[E]` are not in the rule.
@@ -438,7 +485,7 @@ per tick; cold ants marking four times as much),
    while standing. Decided by the nest-to-arena ratio target.
 7. **`MARK_STRIP_W`.** Decided 2026-12-13 (OPEN-DECISIONS D11): default
    2.5 mm, body width swept (step 5).
-8. **`HOME_MAX` against the 4 to 5 times target.** A cap reached on nest walls
-   makes the ratio a property of the cap and flattens the inside gradient.
-   Either the cap is set above any equilibrium the nest reaches, or the target
-   is declared to be met by construction and does not count.
+8. **`HOME_MAX` against the 4 to 5 times target.** Decided 2026-12-22
+   (OPEN-DECISIONS X15): the cap is set out of reach (step 13), so the ratio is
+   a result. `HOME_EVAP`, `HOME_SAT` and `HOME_GAIN` are set together against
+   it before phase 3.

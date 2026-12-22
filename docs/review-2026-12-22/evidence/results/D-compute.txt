@@ -1,0 +1,80 @@
+
+### V: v1.9.2-like, peak ~544
+phase runs sim-days ticks ant-ticks days16(lo..hi)
+1      60        60 1.08e+07 1.19e+09     0.0 ..     0.0
+3a    144     10800 6.45e+09 1.16e+11     0.1 ..     0.2
+3b    228     93840 1.69e+10 3.06e+12     3.4 ..     5.6
+3c    228    250800 4.51e+10 8.09e+12     8.9 ..    14.5
+3d    132    145200 2.61e+10 4.68e+12     5.2 ..     8.4
+3e    210     93252 2.03e+10 3.28e+12     3.6 ..     6.0
+3f    102     94200 1.70e+10 3.06e+12     3.4 ..     5.6
+3g    132    145200 2.61e+10 4.68e+12     5.2 ..     8.4
+3h    312    429600 7.73e+10 1.38e+13    15.1 ..    24.7
+3i     60     66720 1.20e+10 1.62e+12     1.8 ..     3.0
+5      84    396108 7.13e+10 1.19e+13    13.0 ..    21.2
+6       6      6600 1.19e+09 2.13e+11     0.3 ..     0.5
+ALL  1698   1732380 3.20e+11 5.45e+13    59.9 ..    98.0 days = 8.6..14.0 weeks
+   LIFE           10.3..16.8 days
+   TY             14.1..22.9 days
+   control arms   21.4..34.9 days
+   CV-RES 0.25    2.2..4.1 days
+   SLAB P3        3.7..6.1 days
+   STD P3 S12     3.7..6.1 days
+
+### H: honeydew ceiling, peak 1,320
+phase runs sim-days ticks ant-ticks days16(lo..hi)
+1      60        60 1.08e+07 1.19e+09     0.0 ..     0.0
+3a    144     10800 6.45e+09 1.16e+11     0.1 ..     0.2
+3b    228     93840 1.69e+10 7.19e+12     7.9 ..    13.0
+3c    228    250800 4.51e+10 1.90e+13    20.8 ..    34.0
+3d    132    145200 2.61e+10 1.10e+13    12.1 ..    19.8
+3e    210     93252 2.03e+10 7.30e+12     8.0 ..    13.2
+3f    102     94200 1.70e+10 7.08e+12     7.8 ..    12.9
+3g    132    145200 2.61e+10 1.10e+13    12.1 ..    19.8
+3h    312    429600 7.73e+10 3.24e+13    35.5 ..    57.9
+3i     60     66720 1.20e+10 3.34e+12     3.7 ..     6.2
+5      84    396108 7.13e+10 2.78e+13    30.4 ..    49.5
+6       6      6600 1.19e+09 5.00e+11     0.6 ..     1.2
+ALL  1698   1732380 3.20e+11 1.27e+14   139.2 ..   227.8 days = 19.9..32.5 weeks
+   LIFE           24.1..39.3 days
+   TY             33.0..53.6 days
+   control arms   50.3..81.9 days
+   CV-RES 0.25    5.2..9.6 days
+   SLAB P3        8.8..14.2 days
+   STD P3 S12     8.8..14.2 days
+
+### F: plan, peak 5,000
+phase runs sim-days ticks ant-ticks days16(lo..hi)
+1      60        60 1.08e+07 1.19e+09     0.0 ..     0.0
+3a    144     10800 6.45e+09 1.16e+11     0.1 ..     0.2
+3b    228     93840 1.69e+10 2.67e+13    29.5 ..    48.5
+3c    228    250800 4.51e+10 7.07e+13    77.5 ..   126.7
+3d    132    145200 2.61e+10 4.09e+13    45.0 ..    73.7
+3e    210     93252 2.03e+10 2.63e+13    29.0 ..    47.8
+3f    102     94200 1.70e+10 2.61e+13    28.8 ..    47.4
+3g    132    145200 2.61e+10 4.09e+13    45.0 ..    73.7
+3h    312    429600 7.73e+10 1.20e+14   132.0 ..   215.3
+3i     60     66720 1.20e+10 1.15e+13    12.8 ..    21.4
+5      84    396108 7.13e+10 1.03e+14   113.2 ..   184.1
+6       6      6600 1.19e+09 1.86e+12     2.4 ..     4.5
+ALL  1698   1732380 3.20e+11 4.69e+14   515.3 ..   843.3 days = 73.6..120.5 weeks
+   LIFE           89.7..145.9 days
+   TY             122.7..199.6 days
+   control arms   187.3..304.6 days
+   CV-RES 0.25    19.3..35.9 days
+   SLAB P3        32.6..53.0 days
+   STD P3 S12     32.6..53.0 days
+P3 k=1.0 one run, one thread alone: 0.38..0.61 days; with 15 others: x1.65
+P3 k=2.4 one run, one thread alone: 0.88..1.44 days; with 15 others: x1.65
+P3 k=9.2 one run, one thread alone: 3.29..5.35 days; with 15 others: x1.65
+LIFE k=1.0 one run, one thread alone: 2.09..3.39 days; with 15 others: x1.65
+LIFE k=2.4 one run, one thread alone: 4.88..7.94 days; with 15 others: x1.65
+LIFE k=9.2 one run, one thread alone: 18.13..29.49 days; with 15 others: x1.65
+
+### LEAN schedule (recommended in D1)
+V 23..37 days; of which LIFE 8..13
+H 54..88 days; of which LIFE 18..29
+F 200..326 days; of which LIFE 67..109
+arms in ctl: 46
+at gate-5 floor 2500 ticks/s x 5000 = 1.25e7 ant-ticks/s, F as written: 434 days
+ring area m2 0.04215621081250001 meals/day at rate 1 19.033529181843754

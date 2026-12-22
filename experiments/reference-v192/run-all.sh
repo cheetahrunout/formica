@@ -22,12 +22,12 @@ CSEEDS="20260828 101 102"
     for s in $YSEEDS; do
       f=$D/thermal-year/current-year$y-seed$s.spells.tsv
       [ -s $f ] && continue
-      echo "node probe-v192-thermal-year.js --build=current --year=$y --seed=$s --days=1500 --logdir=$D/thermal-year/logs > $f"
+      echo "node tools/probe-v192-thermal-year.js --build=current --year=$y --seed=$s --days=1500 --logdir=$D/thermal-year/logs > $f"
     done
     for s in $CSEEDS; do
       f=$D/thermal-year/v11-year$y-seed$s.spells.tsv
       [ -s $f ] && continue
-      echo "node probe-v192-thermal-year.js --build=v11 --year=$y --seed=$s --days=1500 > $f"
+      echo "node tools/probe-v192-thermal-year.js --build=v11 --year=$y --seed=$s --days=1500 > $f"
     done
   done
 } | xargs -P $P -I{} sh -c '{}'

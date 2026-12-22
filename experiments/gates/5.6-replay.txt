@@ -1,0 +1,31 @@
+# Step 5.6, gate 3.3 again, now with picking up and settling. Cloud machine, 4 cores, 2026-12-22.
+# sh tools/check_wasm.sh 50000 60 1 2 4
+# A state hash every 100 ticks. The three runs with one thread of their own ran side by side.
+
+60 ants, 51% at rest, 1 threads: 3.5 s; Seen { done: [1294, 1900, 0, 633], at_edge: 16, slides: 14, full: 0, refused: 98, not: [0, 86, 0, 12], taken_back: 0, falls: 16, disturbed: 412, touched: 45518 }
+wasm: 4.8 s
+wasm: 5.6 s
+60 ants, 51% at rest, 4 threads: 7.2 s; Seen { done: [1294, 1900, 0, 633], at_edge: 16, slides: 14, full: 0, refused: 98, not: [0, 86, 0, 12], taken_back: 0, falls: 16, disturbed: 412, touched: 45518 }
+60 ants, 51% at rest, 8 threads: 15.0 s; Seen { done: [1294, 1900, 0, 633], at_edge: 16, slides: 14, full: 0, refused: 98, not: [0, 86, 0, 12], taken_back: 0, falls: 16, disturbed: 412, touched: 45518 }
+ok    1 voxels per mm, 50000 ticks: simd as one native thread
+ok    1 voxels per mm, 50000 ticks: plain as one native thread
+ok    1 voxels per mm, 50000 ticks: 4 as one native thread
+ok    1 voxels per mm, 50000 ticks: 8 as one native thread
+60 ants, 51% at rest, 1 threads: 4.5 s; Seen { done: [1372, 2018, 0, 669], at_edge: 7, slides: 99, full: 0, refused: 77, not: [0, 0, 0, 77], taken_back: 0, falls: 2, disturbed: 2630, touched: 43579 }
+wasm: 5.1 s
+wasm: 9.2 s
+60 ants, 51% at rest, 4 threads: 7.4 s; Seen { done: [1372, 2018, 0, 669], at_edge: 7, slides: 99, full: 0, refused: 77, not: [0, 0, 0, 77], taken_back: 0, falls: 2, disturbed: 2630, touched: 43579 }
+60 ants, 51% at rest, 8 threads: 14.8 s; Seen { done: [1372, 2018, 0, 669], at_edge: 7, slides: 99, full: 0, refused: 77, not: [0, 0, 0, 77], taken_back: 0, falls: 2, disturbed: 2630, touched: 43579 }
+ok    2 voxels per mm, 50000 ticks: simd as one native thread
+ok    2 voxels per mm, 50000 ticks: plain as one native thread
+ok    2 voxels per mm, 50000 ticks: 4 as one native thread
+ok    2 voxels per mm, 50000 ticks: 8 as one native thread
+60 ants, 51% at rest, 1 threads: 6.1 s; Seen { done: [1440, 2120, 0, 697], at_edge: 11, slides: 3221, full: 0, refused: 117, not: [0, 0, 0, 117], taken_back: 0, falls: 0, disturbed: 3911, touched: 44124 }
+wasm: 6.9 s
+wasm: 13.5 s
+60 ants, 51% at rest, 4 threads: 9.6 s; Seen { done: [1440, 2120, 0, 697], at_edge: 11, slides: 3221, full: 0, refused: 117, not: [0, 0, 0, 117], taken_back: 0, falls: 0, disturbed: 3911, touched: 44124 }
+60 ants, 51% at rest, 8 threads: 17.3 s; Seen { done: [1440, 2120, 0, 697], at_edge: 11, slides: 3221, full: 0, refused: 117, not: [0, 0, 0, 117], taken_back: 0, falls: 0, disturbed: 3911, touched: 44124 }
+ok    4 voxels per mm, 50000 ticks: simd as one native thread
+ok    4 voxels per mm, 50000 ticks: plain as one native thread
+ok    4 voxels per mm, 50000 ticks: 4 as one native thread
+ok    4 voxels per mm, 50000 ticks: 8 as one native thread

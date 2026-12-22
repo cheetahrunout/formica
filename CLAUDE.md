@@ -1,187 +1,129 @@
 # CLAUDE.md — working context for Formica
 
-> **Formica 2 rebuild in progress (phase 0 closed 2026-12-13; phase 1 next).** Read
-> `docs/HANDOFF.md` first, then `docs/FORMICA2-PLAN.md`. Everything below
-> describes the v1.x single-file build, which is now frozen as a control.
+A *Lasius niger* colony simulator. **Formica 2** is being built: a Rust engine for a 3D nest,
+from the specification in `spec/`. The v1.x single-file build is frozen in `controls/` as what
+it is compared with.
 
-Conventions learned expensively. `CHANGELOG.md` records what each one cost —
-read that entry before overriding the rule it produced.
+Read `docs/HANDOFF.md` first (where the work stands, what is next), then the section of
+`docs/FORMICA2-PLAN.md` it points to. Conventions here were learned expensively;
+`CHANGELOG.md` records what each one cost. Read that entry before overriding a rule.
 
 ## The one rule
 
-**No ant may read a colony total.** Colony behaviour must emerge from local
-rules. One shared `WORKER_PROGRAM`, one `QUEEN_PROGRAM`. `colony.sugar`,
-`colony.larvae` etc. are *derived readouts for the UI only* — nothing in the
-model may read them back. If a fix requires an ant to know a global, the fix is
-wrong. Costs of "wrong" strategies must emerge from mechanics; never script a
-penalty.
+**No ant may read a colony total.** Colony behaviour must emerge from local rules: one worker
+program, one queen program, each handed only what she can sense where she stands. Totals
+(sugar, larvae, nest volume, closures) are counted by the observer, and nothing in the model
+may read them back. If a fix needs an ant to know a global, the fix is wrong. Costs of "wrong"
+strategies must emerge from mechanics; never script a penalty.
 
-Not only sums: v1.8 deleted `broodHalted()`, which had every larva read the
-queen's own state at any distance. Environment is fair game — `ambient` and
-`tempAt()` are read by everyone, queen included.
+It is not only about sums: v1.8 had to delete a rule by which every larva read the queen's own
+state at any distance. Environment is fair game, sensed locally: temperature is read by
+everyone, queen included. v1.9.2 broke the rule in at least five places (`spec/lessons.md`,
+`model_reads_no_colony_total`), which is the main reason for the rebuild.
 
-## Architecture
+## Layout
 
-Single file, `formica.html`. No dependencies, no build step. Open it directly.
+| | |
+|---|---|
+| `crates/formica-core` | the engine: world, edits, walking, the tick, marks, senses, loose spoil, and in time heat. No input or output |
+| `crates/formica-wasm` | the engine as a WebAssembly module; so far what the replay check needs |
+| `crates/formica-bench` | step 5.0's timings; throwaway, not the engine |
+| `spec/` | the rules, the parameter registry, the decisions, the targets. **Built from, not described after** |
+| `spec/checks/` | scripts that hold the specification together; read its README before changing them |
+| `docs/` | plan, handoff, and the review of 2026-12-22 whose plan is being worked through |
+| `experiments/` | what was run and what came out, checked in: reference ensemble, benchmarks, gates |
+| `controls/` | the three frozen v1.x builds, and how they work |
+| `tools/` | the log tool, the harness and probes for v1.x, the checks on frozen builds |
 
-- **Two clocks**: motion in real seconds, development in sim-days via
-  `DAY_SECONDS`. Keep them decoupled.
-- `thermNow` is the single thermal scalar; everything temperature-dependent
-  multiplies by it. Never add a second — `tScale` once did, on a different
-  curve, and hid for a long time. Same cost in v1.8, where `termRate()` had to
-  be hoisted to module scope so queen and larvae share one curve.
-- Worker states: 0 nest, 1 brood-carry, 2 explore, 3 follow trail, 4 recall
-  memory, 5 return, 6 haul spoil, 7 seek dig face, 8 fetch meal, 9 deliver meal.
-- **The world is three bands (v1.9)**: outworld on top, an impenetrable `ROCK`
-  cap, then soil to the bottom of a 316-row world. The only way through is the
-  seam at `entranceX`. Note `SOIL` and `WALL` are the same constant, so anything
-  testing solidity as `=== WALL` will walk straight through stone — test both.
-  `entranceY` must stay INSIDE the passage: put it on the sky side and homing
-  foragers arrive, are still not `inNest`, and park at the mouth until they die.
-- **One plane, two projections (v1.9.1).** The nest is drawn side-on and the
-  outworld from above; `view` selects which, `viewRows()` gives the row band.
-  Both always simulate — there is only one grid, and the seam is where an ant
-  crosses between regions. Anything aimed at the entrance from below will act
-  inside the seam, which is `OPEN`: that is how spoil ended up heaped in the
-  hole instead of on the surface.
+Still to come (plan section 5): `formica-rules`, `formica-observe`, `formica-lab`,
+`app/`. Nothing in core or rules may ever depend on `formica-observe`.
 
-## Testing
+## Checks
 
-Two ways, and they agree — checked, not assumed (v1.9.2).
+All of these run on every push; run the ones your change can touch before committing.
 
-**Headless (`harness.mjs`, node 22 or bun).** `load(file, expose, transform)`
-pulls the `<script>` out of a build, evaluates it in a function wrapper behind
-DOM stubs, and hands back live getters into its scope. ~17k ticks/sec, so a
-single run is slower than the browser — what it buys is parallel matched arms
-(`xargs -P4`) and no devtools timeout. `probe-v192-thermal-year.js` is the
-worked example, and it drives `formica-v1.1-legacy.html` through the same code
-path as the current build.
+```sh
+cargo test --release --workspace --locked      # engine, about 40 s once built
+for f in registry reach states trivial budget freeze selftest; do python3 spec/checks/$f.py; done
+sh tools/check_lints.sh                        # nothing in the engine that differs by machine
+sh tools/check_wasm.sh                         # native, wasm and threads: the same state hash
+python3 tools/check_frozen.py                  # hashes of the frozen builds, instant
+sh tools/check_summariser.sh                   # the log tool on every committed log
+sh tools/check_replay.sh                       # two reference runs byte for byte, minutes
+```
 
-- **Getters, not values, for every `let`.** `reset()` rebuilds `ants`, `brood`,
-  `larder` and `logC` outright; a reference captured before it keeps pointing at
-  the previous colony and reads as plausible, empty data.
-- `transform` rewrites the source before eval — that is how a legacy control
-  gets a handle it does not have, without editing a file kept so it cannot
-  drift. Assert inside it.
-- `indexedDB` is left undefined on purpose: the log path detects that and falls
-  back to the in-memory mirror, which is what a probe reads.
+## Changing the specification
 
-**Browser.** Open `formica.html`, set `running=false`, paste a probe into the
-console. Edge does ~39k ticks/sec (~46 sim-days/sec) and tests the real
-environment rather than a stub. `probe-v18-diapause.js` is the worked example
-and self-chunks so it never trips a devtools timeout.
+- A rule, its entry in `spec/parameters.toml` and its decision in `spec/OPEN-DECISIONS.md`
+  change in the same commit. So does the code, once there is code for it.
+- If building a rule shows that the spec is silent or wrong, repair the spec too, and say so in
+  the changelog. The code never quietly differs.
+- `spec/targets.md` is **frozen**. A target changes only with a dated entry in its section 18
+  that names it, then `python3 spec/checks/freeze.py --write`. Never because a result missed.
+- When a check fails, repair the spec, not the check.
 
-`reset(seed)` forces the PRNG *before* `buildWorld()` — assigning `seed`
-afterwards is too late. The seed goes into the log header, so any logged run
-replays. Use a forced seed for every matched control.
+## Writing the engine
 
-Probes are throwaway; `.gitignore` covers `*.out`, `*.log`, `*.tsv`.
+- **Lengths that a rule sees are in mm.** Voxels stay inside the storage modules; every rule
+  must give the same world at 1, 0.5 and 0.25 mm up to that resolution, so test at all three.
+- **A run is its seed.** The same seed gives the same run on any machine, in the browser and
+  on any number of threads. So: no hash map in the engine, nothing iterated in an order that
+  memory decides, `libm` for every sine, exponential and logarithm, no fused multiply-add, and
+  every random number drawn by `draw(seed, tick, who, stream, n)`, never from a shared stream.
+  A new use of chance gets its own `Stream`.
+- **Soil is counted, never measured:** whole ledger units, and the ledger closes after every
+  edit. The world changes only through `Store::put`.
+- **Two clocks.** Motion runs in motion-seconds, development in sim-days, `DAY_SECONDS` apart.
+- **One thermal curve.** Everything that depends on temperature multiplies by it. A second one
+  hid in v1.x for a long time, twice.
+- `is_solid` and `is_diggable` are exhaustive matches: a new material must decide both.
+- Safe Rust; `unsafe` only in the four-lane arithmetic, where it was measured to matter.
+- Look for a rule's plainest other implementation and test against it (`topo`, `store` and
+  `flood` each have one).
 
-**Run logs save themselves (v1.8b).** A download is not a save: the old path
-fired an anchor click and cleared `runLog` on the next line, so a blocked
-download lost the run silently. Now four tiers — an in-memory mirror written
-synchronously before anything can fail, IndexedDB, a granted folder, then a
-download as last resort. For an unattended night, grant the folder: the
-`saving:` readout in the control strip names the live tier, and *session only*
-means a reload will cost you the pile.
+## Non-negotiables, each learned the hard way
 
-`summarise-runs.py` triages a pile of logs into one line per run plus detail
-only where a flag trips. The flags encode failures this project has shipped, so
-a flag means go and look. Run it before reading any raw TSV. It groups dormancy
-timing by `CFG.SEASON.YEAR` and will name the invariant — interval or
-temperature — when a pile spans more than one thermal year. Stdlib only, and
-3.8+: it silently required 3.12 until v1.9.2, through one nested-quote f-string.
-
-**Non-negotiables, each learned the hard way:**
-
-1. **Assert every patch.** A `str_replace`/regex that silently misses produces
-   plausible-looking wrongness, not an error — three real bugs so far, plus two
-   near-misses in one v1.8 session from mangled escaping. A failed assert
-   discards the whole batch; re-apply the good hunks.
-2. **Time-average, never snapshot.** A single-sample "0% stalled" hid a 42% real
-   rate for several sessions.
-3. **Run the matched control before blaming your change.** Brood sorting looked
-   like it broke feeding until the control showed the deficit predated it.
-4. **A mechanism that never fires is broken, not safe.** Three now: two features
-   that looked like restraint, and v1.7's orphaned brood, which could neither
-   develop nor die for 6,853 days.
-5. **Verify against the file text — and against a run.** Assumptions about
-   what's in the file have been wrong repeatedly, and so have assumptions about
-   what the code does with it. v1.8's first larval-chill fix was derived from
-   the `tempAt` expression and was wrong: nurses hold brood ~4 °C *above*
-   ambient. The run caught it; the reasoning did not.
+1. **Assert every patch.** An edit that silently misses gives plausible wrongness, not an
+   error. A failed assert discards the whole batch; re-apply the good hunks.
+2. **Time-average, never snapshot.** A single-sample "0% stalled" hid a real 42% for several
+   sessions.
+3. **Run the matched control before blaming your change.** Brood sorting looked like it broke
+   feeding until the control showed that the deficit was older.
+4. **A mechanism that never fires is broken, not safe.** Orphaned brood in v1.7 could neither
+   develop nor die for 6,853 days. In step 5.1 the soil ledger closed perfectly while nothing
+   could be put back into a tunnel at 1 mm.
+5. **Verify against the file text, and against a run.** Assumptions about what is in a file
+   have been wrong repeatedly, and so has reasoning about what the code does with it.
+6. **A target must be able to fail.** Name the trivial model that fails it, and run that.
 
 ## Research posture
 
-Biology claims get web-searched and cited in source comments, marked
-literature-backed vs `[C]` keeper-consensus. Research before building — it has
-overturned planned designs more than once. Invented constants are labelled free
-parameters in source and swept, not defended.
+Biology claims get searched for and cited, each with its evidence class (`spec/README.md`):
+literature, keeper consensus, contested, or free. Research before building: it has overturned
+planned designs more than once. Invented constants are declared as free parameters and swept,
+not defended.
+
+## Frozen controls
+
+**Never develop, fix or tidy `controls/*.html`.** A bug in a control is part of the control.
+Need a handle one lacks? Rewrite it at load time with the harness `transform`, never on disk.
+Presentation-only edits must leave the `<script>` hash unchanged, must not contain the literal
+opening script tag, and must not add or remove a line above the script, because the specs cite
+line numbers. `CONTROLS.md` has the policy and the hashes. `controls/README.md` has how v1.9.2
+works, how to run it, and what it measured.
+
+Run logs (`*.tsv`) are fixtures: the log tool is tested against them. Do not delete or
+rewrite them.
 
 ## Housekeeping
 
-**The Field Manual is the long-form reference and it is not in this repo.** It
-lives as a published artifact — *Formica Field Manual*, v1.9.2, revised for
-the phase-0 close with the audit's corrections — and covers the governing
-constraint, architecture, all fifteen subsystems, method,
-measured results with their controls, free parameters and open items, at far
-more length than anything here. Read it before redesigning a subsystem, and
-update it in the same session you change one, or it silently goes stale: it sat
-at v1.8a through two world-geometry versions. Find it with `/artifacts`, or the
-gallery at claude.ai/code/artifacts.
-
-- Bump the header version string and add a `CHANGELOG.md` entry with every
-  change. Record failed attempts — often the informative part.
-- Extend the TSV run logging whenever a new measurable appears. Don't ask first.
-- **Frozen controls: never develop, fix or tidy them.** `formica-v1.1-legacy.html`
-  and `formica-global-legacy.html` are dead on purpose and carry a banner saying
-  so; a bug in a control is part of the control. Need a handle one lacks? Rewrite
-  at load time with the harness `transform`, never on disk. Presentation-only
-  edits must leave the `<script>` hash unchanged — and must not contain the
-  literal opening script tag, which the harness matches on. `CONTROLS.md` has the
-  policy, the hashes and the check.
-
-## Current state (v1.9.2)
-
-Emergent and measured: local trophallactic nutrition; brood annuli (egg 34.8 <
-pupa 65.9 < larva 70.3, ~19k observations; control shows all ~5.5).
-
-Dormancy onset is endogenous, and that is now *measured* rather than inferred
-from an annual curve under which it was not identifiable. Rescale
-`CFG.SEASON.YEAR` across 200–550 days and the reactivation→onset interval holds
-at 196.0 in all 18 steady-state events while the onset temperature moves over
-97% of the annual swing; the v1.1 thermal-gate control does the exact opposite
-(1.87 °C, interval 131→405). Below ~300 days the colony cannot entrain — 195
-active days plus the required chilling do not fit in the year — and at 200 it
-fails to found at all. That failure mode is specific to having a clock; the
-control locks 1:1 at every year length. The cost is not a penalty of its own:
-where the colony entrains, the time-weighted active fraction sits on 195/year
-and population tracks it; where it does not, a missed spring costs a whole
-year's activity and population tracks *that*.
-
-Nest volume is **not** the ~3 cells/ant previously claimed here — run 1 gives ~3
-only in years 0–2, 5–6 at steady state, ratcheting to 86 after the population
-peak as the nest fails to shrink with the colony.
-
-## Open items
-
-- **Lifetime (~15-year) matched pair, warm vs seasonal** — the experiment the
-  model owes. Run 1 reached day 12705, so the ~day-1000 wall is gone, but it is
-  not the pair: extinction on day 6531.6, half the file post-extinction padding
-  from the v1.8 bug. Rerun on v1.8a, the first build where both arms can share a
-  seed.
-- **The thermal-year sweep is not a lifetime result.** 1500 days is 5 cycles at
-  a 300-day year and 2.7 at 550, so the arms are not matched on seasons lived
-  and none is near equilibrium. The population ordering it produces is a duty
-  cycle (`GLASS_LEN` is a fixed 195 days, so a shorter year is more waking time
-  per calendar day), *not* an optimum at 300 days — do not repeat it as one.
-- Nest-size ratchet: population halved over 1530 days while cells retained 85%.
-  `CELL_COMMIT` shrink-lag is the suspect and is understated.
-- `LARVA_WINTER_DRAIN` (0.004/day, v1.8) not yet swept. Before it, diapausing
-  larvae were free for ~170 days a year — a suspect in `fatMean` sitting at its
-  1.600 cap in 26% of run-1 samples.
-- Late-year equilibrium population unconfirmed.
-- Backfill churn 3–8× above the ~2.5% traced-sediment benchmark; believed
-  structural (no middens, caches, resting chambers).
-- Absent biology: middens/corpse removal, depth stratification, tandem running
-  and relocation, alates, pathogens.
+- Add a `CHANGELOG.md` entry with every change. Record failed attempts; they are often the
+  informative part.
+- Update `docs/HANDOFF.md` at the end of a session, and the progress table in
+  `docs/review-2026-12-22/PLAN.md` section 13 when a step is done.
+- What a gate or benchmark printed goes into `experiments/`, with the command that made it.
+- Log every new measurable as soon as it exists. Don't ask first.
+- Probes are throwaway; `.gitignore` covers `*.out` and `*.log`.
+- The *Formica Field Manual* is a published page, not in this repository. It describes v1.9.2.
+  From phase 3 it is rewritten subsystem by subsystem, from the spec, in the session a
+  subsystem lands (plan section 12); v1.x once let it fall two versions behind.

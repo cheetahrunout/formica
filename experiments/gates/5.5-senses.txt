@@ -1,0 +1,44 @@
+# Step 5.5, gate 2.4: MISSED. Cloud machine, 4 cores (Xeon, 2.1 GHz), 2026-12-22.
+# cargo run --release -p formica-core --example gates_senses                 (part C)
+# cargo run --release -p formica-core --example gates_senses -- --short      (part A, B), turn about with
+# cargo run --release -p formica-bench --bin bench -- --kit                  (part A, B)
+#
+# ns for one walking ant and one tick on one thread, everyone awake, in the nest and the crowd of step 5.0.
+# The machine is shared and moves by a third from run to run, so A and B are the fastest of four
+# rounds of each program, one after the other.
+
+A. The parts both programs have: walking, contact, three antennae and the mark at each. Limit: 20%.
+                            engine   step 5.0's benchmark
+   1,320 ants, 0.5 mm        2,359    2,095    +13%
+   1,320 ants, 0.25 mm       3,388    2,601    +30%
+   5,000 ants, 0.5 mm        3,463    3,036    +14%
+   5,000 ants, 0.25 mm       4,074    3,801     +7%
+   (The engine's figure is the sum of the parts of B, each measured on top of walking.)
+
+B. Each part, and all of them together with what the benchmark left out: laying a mark on the
+   surface in every tick, and open sky at every look.
+                         walking  contact  antennae  marking  sky    all    over the benchmark
+   1,320 ants, 0.5 mm      985      364     1,010      361    151   3,688   +76%
+   1,320 ants, 0.25 mm   1,340      542     1,506      576    762   4,943   +90%
+   5,000 ants, 0.5 mm    1,121    1,039     1,303      441    292   4,773   +57%
+   5,000 ants, 0.25 mm   1,418    1,180     1,476      392    519   6,362   +67%
+   All together costs more than the sum: the parts push each other out of the cache.
+
+C. One full run, the fastest of ten, with the parts that are asked for seldom. "near" is how many
+   nestmates touch an ant. The last two columns are one look at the sky and one count of passages; the columns
+   before them are per tick, with a look every 2 mm of path (11 ticks in 60). "+ahead" asks in every tick, which no rule does:
+   only a digger on her way to a face asks.
+                                     body  +contact +antennae  +marking      +sky all these +passages    +ahead   +ground     one sky   one count
+   5000 ants, Half, 8.0 near         1064       899      1283       577       416      4543      2742     11308        66        2270       14956
+   5000 ants, Quarter, 8.8 near      1375      1230      1750       616       765      6311     11900     51888        73        4170       64911
+   1320 ants, Half, 2.8 near          933       472      1332       620       472      4421      2939     10426       108        2573       16032
+   1320 ants, Quarter, 3.0 near      1246       502      1611       700       849      4812     10744     39965        76        4631       58603
+   5000 ants, Mm1, 5.5 near          1156       738      1223       766       352      4599      1339      3845        56        1918        7305
+
+D. What was gained on the way, 1,320 ants at 0.5 mm. Results are the same bit for bit.
+                                           walking   all of B
+   as first written                          1,490      5,139
+   eight values read as whole words          1,373      5,029
+   bricks that hold the first layer of
+   their neighbours (9 to a side)              985      3,688
+   Four samples of the field at once: 107, 52 and 27 ns with everything in the cache.

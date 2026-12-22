@@ -1,0 +1,20 @@
+# Step 5.1, gates 1.2, 1.3a and 1.4. Cloud machine, one thread, 2026-12-22.
+# cargo run --release -p formica-core --example gates_store
+# Gates 1.1 and 1.5a are tests: cargo test --release -p formica-core
+
+nest: 99 chambers, 20.0 m of tunnel
+
+1 mm (built in 0.2 s)
+  1.2  0.8 MB: directory 0.4, 6186 bricks 0.4, 0 material planes 0.0, partly full places 0.0
+  1.4  flood fill: median 4.1 ms, highest 5.3; 469.7 cm3 open, 469690 of 469690 voxels reached
+  1.3a 5381 pellets, 0.0 voxels changed each: dig mean 0.7 us, 99th of 100 1.5; 5381 filled: mean 1.8 us, 99th of 100 3.1
+
+0.5 mm (built in 0.7 s)
+  1.2  3.7 MB: directory 2.1, 22492 bricks 1.6, 0 material planes 0.0, partly full places 0.0
+  1.4  flood fill: median 19.3 ms, highest 22.2; 385.8 cm3 open, 3086732 of 3086732 voxels reached
+  1.3a 5688 pellets, 4.0 voxels changed each: dig mean 1.0 us, 99th of 100 1.7; 5688 filled: mean 6.7 us, 99th of 100 14.7
+
+0.25 mm (built in 2.9 s)
+  1.2  18.7 MB: directory 12.3, 88515 bricks 6.4, 0 material planes 0.0, partly full places 0.0
+  1.4  flood fill: median 125.3 ms, highest 135.2; 347.3 cm3 open, 22230115 of 22230115 voxels reached
+  1.3a 5850 pellets, 32.0 voxels changed each: dig mean 9.0 us, 99th of 100 23.2; 5850 filled: mean 50.6 us, 99th of 100 100.1

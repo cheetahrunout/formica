@@ -1,0 +1,21 @@
+# year 300 seed 102 worker=true flags=85.6,373.0,673.0,973.0,1273.0 reacts=178.0,478.0,778.0,1078.0,1378.0
+300	102	lastEgg	3.19	T	23.48	resume	13.9	flagInSpell	none	flag-last	-	react->last	-
+300	102	lastEgg	20.31	T	21.24	resume	182.1	flagInSpell	85.6	flag-last	65.34	react->last	-
+300	102	lastEgg	205.08	T	16.96	resume	237.6	flagInSpell	none	flag-last	-	react->last	27.1
+300	102	lastEgg	271.76	T	24.98	resume	278.6	flagInSpell	none	flag-last	-	react->last	93.8
+300	102	lastEgg	372.85	T	11.86	resume	478.1	flagInSpell	373.0	flag-last	0.16	react->last	194.8
+300	102	lastEgg	481.85	T	12.66	resume	535.3	flagInSpell	none	flag-last	-	react->last	3.8
+300	102	lastEgg	565.15	T	24.81	resume	587.3	flagInSpell	none	flag-last	-	react->last	87.1
+300	102	lastEgg	608.70	T	22.85	resume	615.6	flagInSpell	none	flag-last	-	react->last	130.7
+300	102	lastEgg	672.92	T	11.84	resume	778.2	flagInSpell	673.0	flag-last	0.09	react->last	194.9
+300	102	lastEgg	787.30	T	13.63	resume	838.5	flagInSpell	none	flag-last	-	react->last	9.3
+300	102	lastEgg	867.05	T	24.88	resume	884.0	flagInSpell	none	flag-last	-	react->last	89.0
+300	102	lastEgg	903.21	T	23.47	resume	910.1	flagInSpell	none	flag-last	-	react->last	125.2
+300	102	lastEgg	972.87	T	11.85	resume	1078.2	flagInSpell	973.0	flag-last	0.14	react->last	194.9
+300	102	lastEgg	1117.73	T	19.27	resume	1123.1	flagInSpell	none	flag-last	-	react->last	39.7
+300	102	lastEgg	1124.83	T	20.47	resume	1134.7	flagInSpell	none	flag-last	-	react->last	46.8
+300	102	lastEgg	1164.05	T	24.76	resume	1169.8	flagInSpell	none	flag-last	-	react->last	86.0
+300	102	lastEgg	1174.90	T	25.00	resume	1185.6	flagInSpell	none	flag-last	-	react->last	96.9
+300	102	lastEgg	1272.41	T	11.93	resume	1378.1	flagInSpell	1273.0	flag-last	0.60	react->last	194.4
+300	102	lastEgg	1381.71	T	12.64	resume	1435.1	flagInSpell	none	flag-last	-	react->last	3.7
+300	102	lastEgg	1457.61	T	24.41	resume	1474.0	flagInSpell	none	flag-last	-	react->last	79.6

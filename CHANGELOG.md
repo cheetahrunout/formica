@@ -10,6 +10,403 @@ several of them were more informative than the fix.
 
 ---
 
+## Phase 1, step 5.7 — the 5,000-ant world and what it costs
+
+`gates_world` runs 5,000 and 1,300 ants in the study's nest, on one thread and on more, and
+`tools/bench_chrome.mjs` runs the same worlds in Chrome. **Gates 3.1 and 3.1b are missed by about half and 3.2 by a third on
+the estimate for the workstation, 3.4 at the ceiling of digging** (`experiments/gates/5.7-world.txt`; plan section 7). The budget
+is made again: **109 to 130 days for all targets, where 54 to 88 were accepted.** It goes back to the owner before
+phase 2, with the ways out in the plan.
+
+- **Nothing beside a sleeping ant wakes her any more** (spec 19 step 6a, X34). Every rate that reads a sense is drawn at
+  the most it can be, and what it is is asked when it might happen; for walking ants contact is worked out only when
+  asked for. Waking her at every change of contact was exact as well, but 370 of 2,500 sleepers were woken in every tick
+  because someone passed, each at more than the price of a walk. A nest half asleep now costs half. `rates` is handed the
+  ant alone, so the compiler sees to it. About 100 lines are gone, among them two that had needed repairs in 5.5.
+- **What slides with nobody near updates the distance field at the end of the tick,** those that lie together
+  in one go. One update is 1.3 million instructions; at the ceiling of digging at 0.25 mm a tick went from 89 to 45 ms, with every
+  move the same. A test compares the field with a fresh one, and fails if the last update is left out.
+- **My own test ant spoiled the first measurement.** She turned towards the home mark, and everyone else's, until 53 touched
+  each ant (215 at most) and a tick cost twice as much. No rule asks for that; she now only reads it. That ants can stand in one
+  another without limit is as spec 16 has it, and will show again where marks draw them.
+- An ant takes 19,000 instructions a tick at nearly three a clock. So it is arithmetic and not memory, and the savings the plan had
+  listed are small: looking up a brick only when it is not the last one, and marks in one brick at once, gave 6%.
+- **Tried and not kept as the default:** building for newer processors (AVX2). The same states, 10% faster among 1,300, nothing among 5,000.
+- Chrome ends in the same state as the native build with 5,000 ants, which nobody had checked with more than 60. The replay check now
+  also covers antennae, passages, the way ahead and the ground at her head, which its ants had never asked for.
+- Gate 2.4 measured again: 10 to 29% over the benchmark, still missed.
+
+---
+
+## Phase 1, step 5.6 — loose spoil
+
+A dropped pellet now slides and falls to its angle of repose, an ant touches loose spoil, picks it up,
+and lets go of hers sooner where some lies. `settle.rs`, `Act::Lift`, `Senses::pellets`; tests in
+`tests/settling.rs` and `tests/spoil.rs`. **Gate 1.5b passes** (`experiments/gates/5.6-spoil.txt`): 100,000 drops at
+each resolution and at bulk 1.0 and 1.3, residual exactly 0, settling always stopped, nothing left hanging.
+Replay (3.3) and rest (2.7) were run again, because both now have more in them, and pass.
+
+- **One pellet counted as five.** She touches "the exposed surface over the face of one pellet", and a lone pellet
+  has five bare faces. It is now never more than there is spoil for (spec 17 step 3, X32).
+- **Settling is not as cheap as spec 17 said.** "The worst case", 37 moves a pellet at 0.25 mm, was that of a small
+  cone. Among big heaps it is 175, and 260 at bulk 1.3. A pellet moved costs 0.5 ms in all at 0.25 mm and 0.2 at 0.5, three
+  to ten times the plan's estimate. At the average dig rate that is still nothing; gate 3.4 (step 5.7) tests the ceiling.
+- **Passes over the waiting list took seven times the moves** of always taking the lowest piece next: when one slid
+  out from under a tower, all above it came down by one voxel. From the top down was tried as well: fewer moves still, but
+  heaps 2 degrees too flat.
+- **Counting pellets in every tick was two thirds of the cost** of 500 ants on spoil (5.3 ms a tick at 0.25 mm,
+  now 1.8). She touches 26 at most, so the draw is made first and she counts only if it could matter. The result
+  is the same to the last pellet.
+- **At rest the same idea does more:** a rate that changes with nothing to tell her is drawn at the most it can be and
+  asked when it might happen (spec 19 step 6a, X34). As first built, every pellet moved woke all who rested near it, and
+  being brushed past made her count pellets again.
+- **What a change sets free was sought too widely:** every piece in a wide wedge behind it. Only the first solid piece back along each way
+  can move, so only that is looked at. The same moves, five times as fast; the gate went from 20 minutes to 4.
+- **The slope at the middle of a voxel is taken from one side,** so beside a lone voxel of spoil it pointed the wrong way,
+  and an ant with six pellets in reach touched none. A second sample of the test found it; the first had passed.
+- A body keeps spoil off all along her outline now, not only at her three beads (`in_way`).
+- The control of gate 2.7, a run with rates 2% too high, came out at p = 0.012 with the new rate in it, just short of being
+  caught. It is 4% now. The gate's own limit is as it was.
+- Not done: closures are not logged yet. The flag exists since step 5.1; its cause and duration come with step 5.12 and the
+  observer.
+
+---
+
+## Phase 1, step 5.5 — what an ant senses
+
+A program is now handed `Senses` and nothing else: who touches her, the marks at her antennae
+and under her, open sky, the passages around her, whether the way ahead is full, and the ground
+at her head. `senses.rs`, `near.rs`, `patch.rs`; fifteen tests in `tests/sensing.rs`, each against
+a plainer way of finding the same. Gate 2.4 in `experiments/gates/5.5-senses.txt`.
+
+- **Gate 2.4 is missed.** For walking, contact and antennae the engine is 7 to 30% dearer than
+  step 5.0's benchmark, run turn about with it; the limit was 20%. With what the benchmark left out,
+  laying marks and open sky, it is 57 to 90% dearer. It also shows that gate 3.1 will not be
+  reached as things stand: 0.21 million worker-ticks a second here where it asks for 1.0 on
+  the workstation. The benchmark had not come near either (0.33), and nobody had set the two side by side.
+- **An ant looks about her once every 2 mm of path** (`LOOK_EVERY`; spec 16 step 19a, X40). The specs
+  did not say when she has open sky and the passages, and counting passages costs 1.5 to 12 times what
+  everything else does. It is a rule by path, not a cache.
+- **Contact went through walls.** A gap of 1 mm between outlines reaches through a wall 1 mm
+  thick, so ants of two galleries would have held each other in place. There is no contact now
+  if the ground is halfway between them (spec 16 step 17). In the same way "the way ahead is
+  full" counted the ants of the gallery next door; it now counts only what is joined to her head.
+- **One of two could feel the other and not be felt,** when they lay parallel: the shortest line
+  between them is then not unique, and each found her own. It is worked out from the lower id.
+- **An edit could part two resting ants and wake neither,** because the ground between them is not the
+  ground under them. The test had passed by luck, on one seed; it now runs six worlds, and fails
+  without the repair.
+- **A counter threw away its overshoot.** Set back to 2 mm at each look, it gave 14 looks where 16
+  were due, and how many depended on how far she goes in a tick.
+- **Who digs first in a tick is drawn** (X41). The plan said the lower id, but ids follow age, so the
+  oldest would have won every dispute.
+- **Reading the field is twice to four times as fast,** bit for bit the same: bricks now hold the first
+  layer of their neighbours, nine voxels to a side, so the eight values around a place are always in one
+  brick. Walking went from 1.5 to 1.0 us. I had taken the cost for waiting on memory; with
+  twenty poses again and again, everything in the cache, it was as slow, so it was arithmetic.
+- Tried and dropped: open sky from interpolated distances (4.5 us a look, now 2.3), and passages by a
+  flood of single voxels (200 us and more at 0.25 mm, now 59 by rows of 64).
+- At 1 mm a crack of 0.7 mm that happens to lie on a voxel comes out 1 mm wide, and an ant fits it. That is
+  what 1 mm voxels do, not a fault of the count.
+
+---
+
+## Phase 1, step 5.4 — marks on surfaces
+
+Ants leave marks where they walk. The marks fade, and go when the ground they are on goes. `marks.rs`; gate 4.1 in `experiments/gates/5.4-marks.txt`.
+
+- **Gate 4.1 passes.** A trail nobody walks falls below `TRAIL_LOST` within a pass of when it
+  should, and leaves no storage behind. One that is walked again 10% sooner than that never
+  ends, and one walked 10% later does. A strip reads within 1% of what was laid, at any
+  heading, slope and voxel size.
+- **The spec's decay pass was wrong for marks that fade fast.** With a pass every 60 s, a mark
+  with a decay time of 37 s came out 22% too strong while it was being laid, and rose and fell
+  fivefold. The review's check of the format had only tried marks left alone, and those decay
+  alike in passes of any length. A pass is now at most a twentieth of a mark's decay time (spec
+  04 step 15; X33). Nothing changes at the trail's default of 2,820 s.
+- **Marks were first read at an ant's standing height.** That is half an element above the
+  ground only when elements are 1 mm. At 0.5 mm a reading on a slope now and then found no
+  mark at all. They are now read half an element above the surface, whatever its size.
+- **The use mark cannot have the lower limit the others have:** a day's passing traffic is less
+  than `FIELD_EPS`, and would have been set to 0 every night (spec 04 step 17).
+- **Memory is eight times what the plan's arithmetic said:** 29 MB for four marks on all of a
+  mature nest, not 3.5.
+- Marking costs a walking ant about 330 ns a tick on top of 1,240, one reading 90. Tried and
+  dropped: gathering a strip's elements without branches. The processor guessed wrong 38%
+  less often and it was slower all the same.
+- `HOME_EVAP` and the values of the forager and junction marks are still open. The engine stops
+  with their name if one is laid.
+
+---
+
+## Phase 1, step 5.3 — the tick
+
+A world runs: ants that walk, rest, dig and drop at random, by a program that is handed
+itself and its random numbers and not the world. `world.rs`, `rest.rs`, `hash.rs`,
+`random.rs`, and `crates/formica-wasm`. Results: `experiments/gates/5.3-replay.txt`, `5.3-rest.txt`.
+
+- **Gate 3.3 passes:** the state hash is the same every 100 ticks over 200,000 ticks at 1, 0.5
+  and 0.25 mm, natively at 1, 4 and 8 threads and in WebAssembly with vector instructions and
+  without. CI repeats it over 6,000 ticks on every push.
+- **Gate 2.7 passes:** 100,000 rests drawn as one waiting time cannot be told from 100,000
+  rolled tick by tick, though rates 2% higher can. An ant asleep costs 0.5 ns a tick and one
+  who walks about 1,200.
+- **Ants stood along the sides of the world for good.** Step 5.2's rule kept every bead
+  inside the world, and an ant who came to walk along a side then fitted at almost no other
+  heading. After 200,000 ticks a third of all walking ants were blocked there, one for 19
+  minutes. Every short test had passed; a run that cost four times too much showed it. Her
+  middle now stays an arm's length away: 0.9% blocked, nobody for a second.
+- **Two more faults, both found by checking every tick** that every body fits: a pellet could
+  leave an ant too little room, because distance is read between voxels and new spoil and old
+  ground together read nearer than either; such an edit is now taken back. And an ant who was
+  stuck had her pose worked out again, where the spec says she keeps it.
+- **What differs between machines is refused by a check** (`tools/check_lints.sh`): hash maps,
+  the standard library's sines, powers and logarithms, fused multiply-adds.
+- With 60 ants threads make a run slower, not faster. Gate 3.4 asks about 5,000, in step 5.7.
+
+---
+
+## Phase 1, step 5.2 — the distance field and the walker
+
+Ants can stand and walk on any surface: `field.rs`, `walk.rs`, `params.rs`. Results in
+`experiments/gates/5.2-walk.txt` and `5.2-field.txt`; a quick form of them runs in CI.
+
+- **Gate 2.1 is missed, by a little.** Where an ant stands, the 95th percentile of the error
+  in distance is 0.090 to 0.093 mm against 0.09, and 0.101 in a 1.7 mm tunnel, where the angle
+  misses too (15.9 degrees against 15). The field does as well as the voxel study's on the
+  study's own shapes. Most of the error is a constant; taking it off would pass the gate and
+  change no ant's step, so it was not done. Every movement test passes, so no smoother
+  surface is built. The owner can decide otherwise.
+- **Passed:** T-1-01 to T-1-06, no antenna reads through a 1 mm wall, and a pellet dug and
+  pressed back with the field made exact again in 0.14 to 0.19 ms (limit 0.2).
+- **Not adopted:** a coarse field of 0.5 mm samples. Its up is steadier than the fine one's,
+  but in a 1.7 mm tunnel it is 0.16 mm and 22 degrees out.
+- **The cheap walk alone failed T-1-03:** 34% of ants did not get through 1.2 mm. An ant now
+  looks again the careful way before she counts as blocked, and all of them pass.
+- **The spec contradicted a frozen target.** Holes rounded up by half a voxel made the
+  founding shaft up to 1.7 voxels too wide; T-1-06 allows one. The first test written for it
+  compared with the declared width plus a voxel, and passed. Built as declared, the shaft met
+  the target and no queen in 40 climbed it at 0.5 mm, though the check on room said that she
+  fits. Now its axis lies on the middle of a voxel and it is rounded up as far as the target
+  allows: 719 of 720 queens get out, over every width of the sweep. **Room for a body is not
+  proof that it gets through**, so the gate walks her.
+- **T-1-01 failed first at 1 mm,** 43 of 62 patches, because of the test: the box was shifted
+  against the grid and its walls built up to half a voxel from where its patches were drawn.
+- **The field update took 0.49 ms at first,** and two guesses at the cause were wrong; the
+  second made it slower. Timing each pass found it: short rows that the compiler did not
+  vectorise, and a loop whose length it did not know.
+- **Parameters** are read by their registry names, and a test holds their defaults against
+  `spec/parameters.toml`.
+
+---
+
+## Phase 1, step 5.1 — the world and its edits
+
+`crates/formica-core`: the voxel store, dig, drop, fill and shift, the ledger, the closure
+flag and the flood fill. Gate results in `experiments/gates/5.1-store.txt`.
+
+- **Gates:** the closure flag agrees with a brute-force count on a million neighbourhoods;
+  the synthetic nest of 5,000 workers takes 18.7 MB at 0.25 mm (limit 40) and is flooded in
+  0.13 s (limit 0.3); a pellet is dug in 9 µs and pressed back in 51; after 100,000 edits at
+  each resolution, at a bulk of 1.0 and 1.3, not one unit of soil is astray.
+- **Failed first: one material to a voxel.** At 1 mm a pellet is a quarter of a voxel, so
+  every dig leaves crumbs, and a voxel with crumbs of soil took no spoil and no fill. Of 240
+  pellets dug from a tunnel none could be put back. The ledger closed all the same, which is
+  why the test that found it plugs a tunnel. A voxel now holds units of each material.
+- **Also failed first: a pellet could pass through a wall.** "The nearest open places" to a
+  point on a thin wall are partly on its other side. A pellet now goes only where open space
+  leads from the ant's head or the place it fell.
+- **New layout.** The three frozen builds moved to `controls/`, unchanged (hashes and first
+  lines checked, two reference runs replayed byte for byte); harness, probes and log tool to
+  `tools/`; the site is put together from there. Citations of `formica.html:LINE` in the specs
+  mean `controls/formica.html`. The harness finds the builds itself, so a probe runs from any
+  directory. `CLAUDE.md` is rewritten for Formica 2; what it said about v1.x, with its
+  measured state and open items, is in `controls/README.md`. Without arguments the log tool
+  now reads the current directory, no longer its own.
+
+---
+
+## Phase 1, step 5.0 — what one ant costs
+
+`crates/formica-bench`: the first Rust in the repository. Results in `experiments/bench-5.0/`.
+
+- **The budget had timed the wrong ant.** The voxel study's ant reads the distance field 13
+  times a tick. The ant spec 16 describes walks along the surface to her head, her gaster
+  and three antennae. Written as the prototype had it, she costs 19 to 28 µs a tick, ten
+  times as much.
+- **A cheap walk was tried for everything, and failed.** One sample per step is enough for
+  antennae (nothing read through a 1 mm wall in 24,000 tries) but only 9% of queens and 95%
+  of workers got out of the founding chamber, against 91% and 99.8%. What works: her own
+  step with the slope over a footprint, the rest cheap; and the queen careful throughout,
+  since there is one of her. Four-corner footprints, cheaper still, lost ants in 1.2 mm
+  tunnels.
+- **Four walks at a time** gives the same answer bit for bit and brings her to 4.0 µs among
+  5,000 ants and 2.0 among 1,320, at 0.5 mm on a cloud machine.
+- **All targets together: 58 to 94 days** of the workstation at a peak of 1,320, not 45 to
+  74. Still an estimate, until the benchmark has run there.
+- **Two faults in the benchmark itself**, both caught by its own count columns: tries that
+  followed on from each other were not equal work, because ants crowd together with time;
+  and a contact search that counts an ant twice when two cells share a place in the table,
+  which the review's version did.
+- 32-bit floats alone save nothing. Bounds checks cost less than the machine's own noise
+  (two runs of each build), so the engine is written without `unsafe`.
+
+---
+
+## Review plan, stage 4 — targets that can fail, a cost, and the freeze
+
+`spec/targets.md` is frozen from here; `spec/checks/freeze.py` fails the build if a target
+changes without an entry in its section 18.
+
+- **15 targets decide**, not about 85. Each names a trivial model that must fail it, and
+  `spec/checks/trivial.py` runs that model through the target's own pass rule 400 times.
+  A primary target that misses gets one more run on seeds named beforehand.
+- **What writing that check turned up.** T-3d-01 asked for a positive peak at a lag of 0
+  to 10 days, which two unrelated series nearly always have; it now asks for the
+  strongest correlation at any lag. T-3e-02 (nest volume against workers) is passed by a
+  colony that digs at a fixed rate and grows exponentially, T-3c-05 by ants wandering at
+  random, T-6-01 by one ant's tunnel. All three are now checks, not evidence.
+- **The dormancy sweep is a check on a queen alone.** A script with no ants gives every
+  number it was to test. What step 3h has to show is a cohort of larvae that lives through
+  a winter and wakes by depth; what the finished colony has to show is that it lives
+  through years of 365 and 250 days.
+- **Cost:** 45 to 74 days of the whole workstation at a peak of 1,320 workers, summed by
+  `spec/checks/budget.py`. Fixtures of 150 ants replace three-year colonies in steps 3b to
+  3d, which had none to run.
+- **Reference data completed** (`run-owed.sh`, 42 runs on the frozen build). On the last egg
+  instead of the flag, the clock ends laying in all onsets at 300, 365 and 550 days, in 6
+  of 18 at 250, where the cold comes first, and with the queen's begging off no protein
+  forager ever leaves (0 trips in 3 seeds against 804 to 944).
+- **A fault in `summarise.py`:** the first onset-to-onset cycle ran from the founding onset.
+  Without it the 550-day year reads 550.0 in all six seeds and not "508.0, unexplained".
+- **The late nest, measured properly,** is 1.74 times the size per worker of mid-life
+  (1.47 to 2.28) and not 3.4 to 3.6: the old figure averaged ratios, and the last few
+  workers in a large nest ruled it.
+- `docs/FORMICA2-PLAN.md` has phase 1 in its new order with gates per worker, run times
+  from the measured Rust speed, and the target that decides each step of phase 3.
+- **Not done as the plan said:** the 150-day hunger arm serves one target only, since a
+  full ant lasts 145 days; and the colony at 200 and 250 days is judged at 3i, not 3h,
+  because before ants die of age no colony can fail to persist.
+
+---
+
+## Review plan, stage 3 — the specs are checked by scripts
+
+`spec/checks/` (standard library only, a few seconds) runs on every push.
+
+- **registry.py**: every parameter a spec names exists, has one value and unit in
+  both places, is read by a rule, and names its step while undecided; nothing phase 1
+  reads is undecided; the decision index matches the entries, and no spec calls a
+  decided item open.
+- **reach.py**: sums that show whether a rule can ever fire. Nine gaps are listed with
+  the step that repairs each; the check fails if one is repaired and still listed, or
+  outlives its step.
+- **states.py** reads the transition table of spec 03: in every state, place and load
+  something must end the stay. The table now has numbered rows in order of priority,
+  rows for placing fill and for giving up a route, and limits that are never reset, so
+  an ant going in and out of the mouth cannot restart them (X16 applied).
+- **selftest.py** puts 14 old faults back, one at a time, into a copy of the specs and
+  requires the check to notice, v1.9.2's hauling trap and the unlimited entrance
+  passage among them.
+- **What the checks found on their first run:** no value for the slope rule that phase 1
+  is gated on (now 35 degrees and a third of flat speed at 60, from the notes);
+  `APHID_DENSITY` with two values; 14 parameters that no rule named; 12 v1.x numbers with
+  no v2 rule (retired); a queen's start 8 mm below the centre of a chamber 6 mm high;
+  D48 waiting although X27 had answered it; a hunger test of 7 days that burns 13% of a
+  crop (now 0, 20, 60 and 150 metabolic days).
+
+---
+
+## Review plan, stage 2 — the specs phase 1 is built from, repaired
+
+No engine code yet and no simulator script changed. Every rule below was missing,
+stated twice, or impossible to follow as written.
+
+- **The body** (specs 16, 01, 11). An ant is three beads at standing height, not
+  one rigid capsule. She can turn a corner in a 1.7 mm tunnel, reverse in a dead
+  end and leave the founding chamber. The queen's shaft is checked as built.
+- **Soil and spoil** (17, 01, 07, 08). Soil is counted in whole ledger units; a
+  pellet has a rule for where it lands; settling must stop, and cannot leave
+  spoil hanging; fill is stored apart from soil. "Collapse" is gone, because no
+  rule made one.
+- **Marks** (04). 32-bit steps and an unbiased decay pass once a motion-minute. The
+  home mark's cap is out of reach; what v1.x's cap did is now in the ant.
+- **Antennae** (16) step 0.5 mm at a time. The planned 1.5 mm steps read the
+  tunnel behind a 1 mm wall 13% of the time.
+- **Rest** (19) is a drawn time, not a roll every tick, so a resting ant costs
+  almost nothing and there is one state hash.
+- **Season temperature** is a sense only the dormancy clocks may read.
+- **Decisions:** all eleven owner questions are recorded, with X31 to X39 added and
+  the index rebuilt from the entries. D16 is answered: larval contact sends out
+  nobody in v1.9.2. X2's stated reason was wrong and is corrected.
+- 18 named tests in `spec/lessons.md`.
+- **Failed attempts, all on a throwaway model.** (1) Projecting an ant's heading on
+  each new surface: 60% of ants circled the edge of the founding chamber and never
+  left; with it rotated, under 1%. (2) Lifting each bead "to the most open place":
+  it undid steps, so at 0.5 mm 42% of ants stuck at a bend and none was reported
+  blocked. (3) A tolerance band for standing height as the remedy: 17% got round
+  the bend at 0.25 mm, against 100% without it, because it parks beads on the
+  limit. (4) One voxel of tolerance in settling: slopes up to
+  53 degrees at 1 mm where 40 was asked for.
+
+---
+
+## Review plan, stages 0 and 1 — evidence protected, public claims corrected
+
+The owner accepted all eleven recommendations of the review plan. No simulator
+script changed; `formica.html` keeps its version string because it is frozen.
+
+- **Checks on every push** (`.github/workflows/checks.yml`): the script hash and
+  first line of all three frozen builds, two reference runs replayed byte for
+  byte, `summarise-runs.py` on every committed log under Python 3.8 and the
+  newest, and the registry. `CONTROLS.md` now lists `formica.html` v1.9.2 as the
+  third frozen build and is the only place the hashes are written.
+- **The nest can be scrolled on the live page.** One `overflow:hidden` cancelled
+  the scrollbar two lines above it, which hid about two thirds of the nest on a
+  desktop. The scrollbar had been marked "not verified" twice.
+- **False claims corrected** on the page, in `README.md`, `CLAUDE.md` and the
+  Field Manual: that v1.9.2 keeps the one rule; about 3 cells per ant; larval
+  hunger sending out foragers; the 196-day interval as evidence for a clock.
+- **`summarise-runs.py`** counts a colony once when it was saved by hand and then
+  ended, and `LARDER` says what it tests (mean fat below 1.0 beside a stocked
+  larder) in place of "starving".
+- The handoff is one page. The old one is `docs/handoff/2026-12-13.md`.
+- The site redeploys only when an HTML file changes.
+- **What nearly went wrong:** the obvious way to add a doctype and title adds
+  lines above the script and shifts every `formica.html:LINE` the specs cite. The
+  edits keep the line count, and the check now tests it.
+- **Not done:** the voxel study's benchmark code is still only on the
+  workstation, which a cloud session cannot reach.
+
+---
+
+## Review of 2026-12-22 — findings and a plan, nothing fixed yet
+
+A full review of the repository: v1.9.2 and its tools, the reference ensemble,
+the Formica 2 plan, the 19 specs, the registry and the 129 targets. No
+simulator, spec, target or tool was changed. Findings, plan and evidence are in
+`docs/review-2026-12-22/`.
+
+- **83 findings, 3 of them blockers.** Phase 1 cannot be built as the specs
+  stand (body pose, dropping a pellet, settling, surface-field format), and the
+  target list costs 1.4 to 2.3 years of a 16-thread machine at 5,000 workers.
+- **Decision D16 answered on v1.9.2:** with `QSOLICIT_GAIN = 0`, no protein
+  trip in 700 days in any of 3 seeds, against 804 to 944 by default. "Larval
+  hunger propagates nurse-by-nurse" is not what v1.9.2 does.
+- **Two errors in the reference summary's reading of dormancy.** Onset-to-onset
+  included the founding spell; without it, 550-day years lock at 550.0 in all
+  6 seeds. And at 300 days the clock, not the cold, ends laying.
+- **The dormancy dissociation is arithmetic of the clock's parameters.** A
+  script with no ants reproduces it, so it is a regression check, not evidence.
+- **Rust measured at about 1.8 times Node** on the voxel study's per-ant loop
+  (1.2 to 2.75 over 16 pairs), against 2.5 to 4 assumed.
+- **What went wrong on the way:** the first advice for founding was to re-tune
+  the price of a larval meal. Testing all founding changes together showed the
+  cause was a gap between two thresholds; closing it needs no re-tuning.
+- The reference ensemble re-ran byte for byte on another OS and Node version.
+
+---
+
 ## Formica 2, phase 0 — specification closed
 
 No simulator code changed: `formica.html` stays at v1.9.2 and is now the frozen
