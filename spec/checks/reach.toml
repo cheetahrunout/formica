@@ -1,0 +1,27 @@
+# What check 3.2 needs beside the registry.
+
+[facts]   # numbers that stand in text and not in the registry. The check fails when the text changes.
+wall_per_worker = { value = 44.0, file = "subsystems/04-pheromone-and-home-marking.md", text = "44 mm2 of wall per worker" }
+peak_workers = { value = 544, file = "../experiments/reference-v192/REFERENCE.md", text = "| Peak workers | 544 " }
+fed_larva_hunger_stops = { value = true, file = "subsystems/09-brood-development.md", text = "While `hunger >= LARVA_STALL` the larva accumulates nothing" }
+hunger_days = { value = 60.0, file = "targets.md", text = "during the 60-day HUNGER arm" }
+starve_days = { value = 150.0, file = "targets.md", text = "in the 150-day HUNGER arm" }
+refill_day = { value = 88, file = "targets.md", text = "in COLUMN at day 88" }
+dig_half_hours = { value = 5.0, file = "targets.md", text = "half-time 5.0 to 12.6 h" }
+dig_drive = { value = "use mark", file = "subsystems/07-excavation.md", text = "Her reading `u` is the mean mark per mm2" }
+densest = { value = 0.266, file = "../docs/review-2026-12-22/evidence/A-world.md", text = "1 ant per 3.76 mm2 = 0.266/mm2" }
+warmth_is_compared_over_a_carry = { value = true, file = "subsystems/10-brood-sorting.md", text = "if `off(T_now)` exceeds `off(T0)` by more than `BROOD_T_MARGIN`" }
+
+[now]
+step = "0"        # the last plan step that is finished; a gap may not outlive its step
+
+[known_gaps]      # check id = [step that repairs it, why it still fails]
+unfed_larva_can_starve = ["3a", "finding C1; repaired with C16 in plan item 7a"]
+queen_can_always_feed_or_recycle = ["3a", "finding C16; plan item 7a"]
+one_larva_does_not_trigger_at_once = ["3b", "finding B7; PDRIVE_GAIN has no value yet; plan item 7b"]
+leaving_is_graded_not_a_switch = ["3c", "finding B2; plan item 7c"]
+waypoint_can_be_reached = ["3c", "finding B14; plan item 7c"]
+scouts_search_where_the_food_is = ["3c", "finding B15; plan item 7c"]
+digging_can_start_in_time = ["3e", "finding A9; D34 is decided, the rule is written in plan item 7e"]
+a_fill_can_happen_before_it_is_measured = ["3f", "finding A8; plan item 7f"]
+brood_warmth_rule_reaches_the_nest = ["3g", "finding C10; plan item 7g"]

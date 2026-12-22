@@ -130,8 +130,12 @@ voxel; all lengths are millimetres.
 
 ### Slopes
 10. Speed does not differ between walking up and walking down.
-11. On an open surface steeper than a declared angle, speed is reduced. In a
-    tunnel, where walls are within reach on all sides, it is not.
+11. Under open sky (document 18 cue D), on ground steeper than
+    `SLOPE_SLOW_ANGLE`, her speed is multiplied by a factor that falls in a
+    straight line from 1 there to `SLOPE_SLOW_K` at 60 degrees, and stays at that
+    on anything steeper. Underground it is not reduced: no slowing was found where
+    walls are within reach `[?]`. The two ends are measured (35 stands for a
+    bridge at about 34 degrees that showed none); the line between them is FREE.
 12. *Variant, off by default:* her turning probability depends on the angle
     between her heading and the line of steepest slope, with longer
     persistence when aligned.
@@ -144,7 +148,7 @@ voxel; all lengths are millimetres.
 15. Wandering turns her heading each tick by a normally distributed angle of
     mean 0 and standard deviation `WANDER * sqrt(activity(T) * dt)`, about her
     up. The diffusion is then the same at any tick length and per mm walked at
-    any temperature. 0.34 is v1.x's noise converted (its uniform roll at 60 Hz
+    any temperature. A tick is `MOTION_DT` motion-seconds. 0.34 is v1.x's noise converted (its uniform roll at 60 Hz
     has variance 0.118 rad2 per motion-second); at `SPEED` it keeps a heading
     for about 370 mm, so she walks nearly straight between walls.
 
@@ -285,7 +289,8 @@ From `research/16-movement-in-3d.md`, with how each source was accessed.
 | `CONTACT_GAP` *(new)* | 25 to 45 px centre to centre in v1.x rules | 1, swept 0 to 2; gap between body outlines | mm | FREE; decided (owner, OPEN-DECISIONS X27) |
 | `CONTACT_R` | 25 to 45 px in v1.x rules | ≈ 4, worker–worker, derived from `CONTACT_GAP` (step 17); quoted only, never tested | mm | derived (D5's intent, X27) |
 | `SKY_HEIGHT`, `SKY_OPEN_FRAC` | none | owned by document 18 | mm; share | FREE |
-| `SLOPE_SLOW_ANGLE`, `SLOPE_SLOW_K` *(new)* | none | from the 60 degree result | degrees, factor | ? |
+| `SLOPE_SLOW_ANGLE` *(new)* | none | 35 (step 11) | degrees | E for the point, FREE for the line |
+| `SLOPE_SLOW_K` *(new)* | none | 0.33 (step 11) | share of flat speed at 60 degrees and steeper | E for the point, FREE for the line |
 | `GEOM_RES` *(new)* | 5 px cell | 0.25 (watched and architecture runs); 0.5 (ensembles, unless convergence shows a result moves); ladder 1 / 0.5 / 0.25 (D57) | mm | declared, with convergence study |
 
 ## Senses used

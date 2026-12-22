@@ -1,0 +1,18 @@
+# What check 3.3 needs beside the transition table of spec 03, which it reads there.
+
+[states]           # what an ant in each state can be carrying
+0 = ["none", "sugar"]
+1 = ["brood"]
+2 = ["none"]
+3 = ["none"]
+4 = ["none"]
+5 = ["none", "sugar", "prey"]
+6 = ["pellet"]
+7 = ["none"]
+8 = ["none"]
+9 = ["meal"]
+
+[no_limit]         # "state place" that may last, and why
+"0 inside" = "an idle ant in the nest is resting; document 19 governs where"
+"0 between" = "as inside: a passage is part of the nest"
+"5 sky" = "a lost ant goes on searching and is counted (lost_forager)"

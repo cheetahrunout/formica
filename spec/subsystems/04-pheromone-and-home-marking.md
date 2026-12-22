@@ -102,7 +102,7 @@ source says so on purpose (`:254-255`).
    about `FIELD_RES` squared of surface. Nothing in a rule refers to the
    element; rules read and write densities at points.
 1a. **Stored numbers** (2026-12-22, OPEN-DECISIONS X33). Every mark is a 32-bit
-   whole number of steps of 10^-6 per mm2, which spans 0 to 4,295 per mm2.
+   whole number of steps of `FIELD_STEP`, 10^-6 per mm2, which spans 0 to 4,295 per mm2.
    Deposits are rounded to a step without bias: up with a probability equal to
    the remainder, by a counter-based draw. The use mark of documents 07 and 08
    uses the same format, but one tick of one ant is only a tenth of a step
@@ -333,6 +333,7 @@ From knowledge base section 8 unless stated.
 | `TRAIL_LOST` *(new; `LITERAL_trail_lost`)* | 0.02 per cell | 0.0032 | field units per mm2 | FREE |
 | `TRAIL_LOST_RATE` *(new; `LITERAL_trail_lost`)* | 1.5 per motion-s | 0.068 | per mm walked | FREE |
 | `FIELD_EPS` *(new)* | none | 0.0003, a tenth of `TRAIL_LOST`, the smallest threshold | field units per mm2 | implementation |
+| `FIELD_STEP` *(new)* | none | 0.000001 | field units per mm2, one step of a stored mark | implementation |
 | `DECAY_PASS` *(new)* | 4 ticks | 60 | motion-s between decay passes | implementation, checked by its test |
 | `SENS_MIN`, `SENS_MAX` | 0.15, 1.0 | document 03 | | FREE |
 | `WANDER_TRAIL` *(new)* | 2.3 (`WANDER` without its factor 4) | 0.086 | rad per square root of motion-s | FREE, v1.x converted |

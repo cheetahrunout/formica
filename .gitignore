@@ -1,6 +1,7 @@
 *.out
 *.log
 node_modules/
+__pycache__/
 
 # Run logs are tracked, logs/ included. summarise-runs.py is tested against
 # real ones, and the v1.7 and v1.8a files cover the 24- and 28-column paths.

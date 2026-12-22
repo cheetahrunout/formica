@@ -146,7 +146,8 @@ one seed, 10-day samples): 47 eggs laid by day 20, 32 eaten, 15 workers by day
 40, glass first advancing at about day 36.
 
 ## The v2 rule
-The queen has stores `fat`, `muscle`, `crop`; counters `sperm`, `age`, `lay`;
+The queen has stores `fat` (`Q_FAT0` at the start), `muscle` (`Q_MUSCLE0`) and
+`crop`; counters `sperm`, `age`, `lay`;
 a begging level `solicit`; a flag `established`; and the clock of document 12.
 `crop` is one store in both phases (v1.x used `crop` then `fed`). All three
 stores are in one currency, the crop unit of document 05 (see *Stores and
@@ -377,7 +378,7 @@ arithmetic, not a run:
 | `LITERAL_trophic_egg_fraction` (`Q_TROPHIC_FRAC`) | 0.18 (`:1727`) | same | probability | FREE |
 | `LITERAL_founding_death_floor` | 0.001 (`:1735`) | removed; step 4 | | FREE |
 | `LITERAL_egg_scatter` | 14 x 10 and 16 x 12 px boxes (`:1727`, `:1834`) | removed; egg placed where she stands | mm (7 x 5 and 8 x 6 mm on the new basis) | FREE |
-| `LITERAL_queen_start_offset` | 16 px below cavity centre (`:968`) | 8 | mm | FREE |
+| `LITERAL_queen_start_offset` | 16 px below cavity centre (`:968`) | removed: she starts on the chamber floor (document 01) | mm | FREE |
 | `Q_LAY_MAX` | 24 | same | eggs per sim-day | FREE |
 | `Q_FEED_TARGET` | 1.6 | same | crop | FREE |
 | `Q_CROP` | 2.5 | same | crop capacity | FREE |

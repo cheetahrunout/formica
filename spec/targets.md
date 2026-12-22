@@ -458,7 +458,9 @@ clearance-limited behaviour converge.
 ## 6. Phase 3b — trophallaxis, crop and fat
 
 A **HUNGER** fixture **[declared]**: STD colonies of P3 age, food withheld for
-0, 1, 3 and 7 sim-days before a 2-sim-day measurement window, then restored.
+0, 20, 60 and 150 metabolic days before a 2-sim-day measurement window, then
+restored. A full crop lasts 56 metabolic days and a full fat store 89 more
+(spec 05, 14), so the third arm has empty crops and the fourth empty stores.
 
 #### T-3b-01 Unloading tracks colony hunger
 - **Kind:** BIO (model claim) · **Gate:** 3b · **Rule:** SIGN (positive
@@ -482,7 +484,7 @@ A **HUNGER** fixture **[declared]**: STD colonies of P3 age, food withheld for
 
 #### T-3b-03 Starvation is individual, and it fires
 - **Kind:** BIO (model claim) · **Gate:** 3b · **Rule:** FIRE
-- **Metric:** starvation deaths in the 7-day HUNGER arm among workers cut off
+- **Metric:** starvation deaths in the 150-day HUNGER arm among workers cut off
   from donors while the colony's mean crop is above zero.
 - **Target:** at least one such death in every run of that arm; the count and
   the mean crop at each death reported.
@@ -657,8 +659,8 @@ A **HUNGER** fixture **[declared]**: STD colonies of P3 age, food withheld for
 - **Kind:** INV · **Gate:** 3c · **Rule:** ZERO
 - **Metric:** state-0 ants under open sky beyond the declared dwell.
 - **Target:** none. Every trip and return limit is keyed to open sky (X16,
-  decided 2026-12-22); the dwell limit is the one step 3c writes into specs 03
-  and 18. No ant is outside with no state that brings her home.
+  decided 2026-12-22); an idle ant under open sky leaves state 0 within one
+  tick (spec 03 row 2). No ant is outside with no state that brings her home.
 - **Source:** spec 03, 18; X16; proposed lesson `idle_ants_come_home` /
   `idle_ant_outside_goes_home` (name to be chosen).
 
@@ -689,7 +691,7 @@ A **HUNGER** fixture **[declared]**: STD colonies of P3 age, food withheld for
 
 #### T-3c-17 A standing nurse force stays when the colony is hungry
 - **Kind:** BIO (model claim) · **Gate:** 3c · **Rule:** PAIR (minimum windowed
-  share of workers inside during the 7-day HUNGER arm higher than in *one
+  share of workers inside during the 60-day HUNGER arm higher than in *one
   threshold for all*); absolute share reported
 - **Source:** spec 03; proposed lesson `whole_colony_does_not_empty`.
 
@@ -714,7 +716,7 @@ A **HUNGER** fixture **[declared]**: STD colonies of P3 age, food withheld for
   sim-day, so v1.x's "transport binds first" may reverse; measured, not tuned
   back); (iv) *temperature food* control and *v1.x field* configuration.
 - **Source:** spec 15; note 06; knowledge base §9 (protein drives fecundity)
-  `[E]`; D46 (decided 2026-12-22: `APHID_DENSITY` 190 per m2); D48 (can wait).
+  `[E]`; D46 (decided 2026-12-22: `APHID_DENSITY` 190 per m2); D48 (answered by X27).
 
 ---
 
@@ -1648,7 +1650,14 @@ collapse; loose spoil settles and a cut-off lump of soil stays and is counted
 **2026-12-22, T-3b-06, T-3c-01, T-3c-02, T-3c-04, T-3c-13, T-3i-02, T-5-02.** Old:
 targets written "by branch of" X1, X15, X16 or D42. New: the branch that was
 decided; the others are removed. No band, count or threshold changed, except that
-T-3c-13 now takes its dwell limit from step 3c and T-3i-02's rule, once "by
+T-3c-13 takes its limit, one tick, from spec 03's row 2 and T-3i-02's rule, once "by
 branch", is ALL. T-3a-05, T-3d-02, T-3e-04, T-3e-06 and T-3e-08 changed only in
 which decisions they call open. Reason: the decisions were taken on this date
 (OPEN-DECISIONS). No v2 output exists. Decided by the owner, with the review plan.
+
+**2026-12-22, HUNGER fixture; T-3b-01, T-3b-02, T-3b-03, T-3c-17.** Old: food
+withheld for 0, 1, 3 and 7 sim-days; T-3b-03 and T-3c-17 read the 7-day arm. New:
+0, 20, 60 and 150 metabolic days; T-3b-03 reads the 150-day arm and T-3c-17 the
+60-day arm. Reason: seven days burn 0.13 of a full crop, so nobody was hungry and no
+one could starve (review finding D10; `spec/checks/reach.py`). No band changed. No v2
+output exists. Decided with the review plan (item 4.5).

@@ -139,10 +139,17 @@ and its own items. It reads nothing about the colony.
    and `LITERAL_prey_radius`); contact with an item is measured to that
    extent (OPEN-DECISIONS X27; document 16 step 17; document 05 step 13).
 8. *Growth.* `amount += rate * vigour(age/life) * dt`, capped at `cap`;
-   `vigour` is the v1.x arc. There is no temperature factor: honeydew per aphid
+   `vigour` is the v1.x arc (`LITERAL_aphid_vigour_arc`): it rises from 0 to 1 over
+   the first 18% of life, holds to 72%, and falls to 0 at the end. There is no temperature factor: honeydew per aphid
    is set by aphid species and host plant, not by weather (note 06, source 6).
 9. *Senescence.* At `age > life`, or at `APHID_SEASON_END`, the patch is
    removed. What it held is logged as lost.
+
+9a. *At the start.* If the run begins inside the aphid window, patches stand at
+   `APHID_DENSITY` already, each with the amount and an age drawn as
+   `LITERAL_seeded_patch_state` says; two of them lie `LITERAL_initial_close_patch_range`
+   from the entrance. Prey stand at the density steps 10 to 13 would give
+   (`LITERAL_initial_food`, as densities).
 
 **Prey**
 10. *Arrival.* A Poisson process at
@@ -208,7 +215,7 @@ motion-second times `activity`:
 | Path per sim-day at `activity` 0.25 | 77 mm | 16.5 m |
 | One 678 mm trip | 2.2 sim-days | 30.8 motion-seconds, 0.010 sim-day |
 | Trips per sim-day, at most, `activity` 1 | 0.45 | about 97 |
-| Ground swept per sim-day within `FOOD_SENSE_R` of her path, patch (20 mm wide), `activity` 1 | 0.006 m2 | 1.3 m2 |
+| Ground swept per sim-day she would touch an item from, patch (20 mm wide), `activity` 1 | 0.006 m2 | 1.3 m2 |
 | The same for a carcass (11 mm wide) | 0.003 m2 | 0.73 m2 |
 
 Overlap is ignored, so the swept figures are upper bounds; the arena is
@@ -230,7 +237,7 @@ this ground alone.
 |---|---|
 | Yield, cap and life of one patch | properties of one aphid colony |
 | Size and rot time of one carcass | properties of one insect |
-| `FOOD_SENSE_R`, crop size, carry size | properties of one ant |
+| Her reach (contact), crop size, carry size | properties of one ant |
 | The trip budget (document 03) | a path length, `TRIP_MAX` 678 mm; per sim-day it is set by speed and `DAY_SECONDS` (3,000) |
 | The number of entrances | one founding entrance at the arena centre, `ENTRANCE_W` 3 mm (OPEN-DECISIONS D2); extra entrances that digging opens are kept and counted (log column `entrances`), and do not change the food field |
 
@@ -302,7 +309,7 @@ this ground alone.
 | `APHID_ESTAB_END` *(new)* | none | -0.02 | as above | as above |
 | `APHID_SEASON_END` *(new)* | none | +0.29 | as above | as above |
 | `APHID_AUTUMN` *(new, switch)* | none | off | | FREE |
-| `ENV.APHID_MIN`, `ENV.APHID_MAX` | 3, 8 standing | `APHID_DENSITY` *(new)* 71 to 190 (v1.x counts on the full ring) | patches per m2 of eligible ground | FREE |
+| `APHID_DENSITY` *(new; `ENV.APHID_MIN`, `ENV.APHID_MAX`)* | 3, 8 standing | 190, swept 71 to 190 (v1.x counts on the full ring; OPEN-DECISIONS D46) | patches per m2 of eligible ground | FREE |
 | `LITERAL_aphid_respawn_rate` (`APHID_ESTAB_RATE`) | 0.5 (`:2318`) | same, inside the window only | per sim-day | FREE |
 | `ENV.APHID_LIFE` | 90 to 260 | 14 to 70, times `YEAR/365` | sim-days | FREE; v1.x range implausible against note 06 |
 | `ENV.APHID_RATE` | 7 to 17 | same | crop-loads per sim-day at plateau | FREE |
@@ -333,10 +340,10 @@ None by the environment. Taking from a source is by contact: the gap
 between her body outline and the item's extent (10 mm radius for a patch,
 5.5 mm for a carcass; v1.x 20 and 11 px, where the radius doubled as the
 detection distance) at most `CONTACT_GAP`, 1 mm (OPEN-DECISIONS X27;
-document 16). Whether a forager also detects a source from farther off
-(`FOOD_SENSE_R`, owned by document 03) is document 03's to justify as a
-sense; the extents here are item sizes, not sense radii. On the 3,000 s
-clock the ground a forager sweeps within it per sim-day is 214 times v1.x
+document 16). She does not detect a source from farther off: X27 gives food
+items the same contact rule as everything else, which closes OPEN-DECISIONS D48.
+The extents here are item sizes, not sense radii. On the 3,000 s
+clock the ground a forager sweeps per sim-day is 214 times v1.x
 (*Reach per sim-day*), so the choice weighs more per sim-day than it did.
 
 ## Stores and budgets

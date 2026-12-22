@@ -10,6 +10,33 @@ several of them were more informative than the fix.
 
 ---
 
+## Review plan, stage 3 — the specs are checked by scripts
+
+`spec/checks/` (standard library only, a few seconds) runs on every push.
+
+- **registry.py**: every parameter a spec names exists, has one value and unit in
+  both places, is read by a rule, and names its step while undecided; nothing phase 1
+  reads is undecided; the decision index matches the entries, and no spec calls a
+  decided item open.
+- **reach.py**: sums that show whether a rule can ever fire. Nine gaps are listed with
+  the step that repairs each; the check fails if one is repaired and still listed, or
+  outlives its step.
+- **states.py** reads the transition table of spec 03: in every state, place and load
+  something must end the stay. The table now has numbered rows in order of priority,
+  rows for placing fill and for giving up a route, and limits that are never reset, so
+  an ant going in and out of the mouth cannot restart them (X16 applied).
+- **selftest.py** puts 14 old faults back, one at a time, into a copy of the specs and
+  requires the check to notice, v1.9.2's hauling trap and the unlimited entrance
+  passage among them.
+- **What the checks found on their first run:** no value for the slope rule that phase 1
+  is gated on (now 35 degrees and a third of flat speed at 60, from the notes);
+  `APHID_DENSITY` with two values; 14 parameters that no rule named; 12 v1.x numbers with
+  no v2 rule (retired); a queen's start 8 mm below the centre of a chamber 6 mm high;
+  D48 waiting although X27 had answered it; a hunger test of 7 days that burns 13% of a
+  crop (now 0, 20, 60 and 150 metabolic days).
+
+---
+
 ## Review plan, stage 2 — the specs phase 1 is built from, repaired
 
 No engine code yet and no simulator script changed. Every rule below was missing,

@@ -370,8 +370,8 @@ Nothing at colony level. What must hold on every run:
 | `QUEEN_BODY_R` *(new)* | none | about 1.0 | mm, radius of her body without gaster | E-derived: half of mesosoma height 1.80 mm `[E]` and width about 1.9 mm (estimate) (note 19) |
 | `QUEEN_GASTER_ALLOW` *(new)* | none | 0.25, swept 0 to 0.25 at the 3 mm shaft; up to 0.5 only with a shaft of 3.5 mm or more | mm added to `QUEEN_BODY_R` | FREE (gaster unmeasured, note 19); bounded by the check on the built shaft |
 | `FOUND_PLUG_LEN` *(new)* | 0 (open) | 0 (open); plugged variant to be set | mm of loose spoil at the top of the shaft | FREE; open question 2 |
-| `MAX_ANTS`, `MAX_BROOD` | 6000, 4000 (`:231`) | a configured limit that ends the run | count | implementation |
-| `CHUNK` | none | owned by the voxel-engine study | implementation | not a model parameter |
+| `MAX_ANTS`, `MAX_BROOD` | 6000, 4000 (`:231`) | 20,000 each: a configured limit that ends the run | count | implementation |
+| `CHUNK` | none | 8, the side of a storage brick in voxels (plan 3.1) | implementation | not a model parameter |
 
 Unlabelled literals in v1.9.2, `[FREE]` candidates, with their v2 length: edge
 margin 2 px (1 mm; `:1435`); queen start offset 16 px below the chamber centre

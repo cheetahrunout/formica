@@ -253,7 +253,7 @@ cycles lived).
 | `CHILL_COLD_RATE` (`LITERAL_termrate_extreme_cold`, name from document 02) | 0.6 (`:1683`) | same | chill units per sim-day | FREE |
 | `DIAPAUSE_T` | 14 | document 11 | C | FREE |
 | `SEASON.YEAR` | 365 | same; the experimental handle | sim-days | (document 02) |
-| `AMBIENT_FIXED` (document 02) | 22 (`:564`) | the warm arm's temperature; see *Open questions* 7 | C | FREE |
+| `AMBIENT_FIXED` (document 02) | 22 (`:564`) | 22, the warm arm's temperature; see *Open questions* 7 | C | FREE |
 
 ## Senses used
 | Sense | Radius | Note |

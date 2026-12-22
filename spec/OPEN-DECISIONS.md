@@ -29,11 +29,11 @@ D39, D41, D44, D45, D49, D52, D54, D58.
 **Stored form decided, the rest open before phase 3** — X15, D5, D35, D51.
 
 **Open, can wait** — X20, X21, X22, X23, X24, X25, X26, X30, D15, D22, D24,
-D25, D38, D40, D43, D48.
+D25, D38, D40, D43.
 
 **Decided or answered** — X1, X6, X9, X10, X11, X14, X16, X17, X27, X28, X29,
 X31, X32, X33, X34, X35, X36, X37, X38, X39, D2, D3, D4, D6, D7, D8, D9, D11,
-D16, D26, D27, D31, D34, D42, D46, D47, D53, D55, D56, D57.
+D16, D26, D27, D31, D34, D42, D46, D47, D48, D53, D55, D56, D57.
 
 An entry is decided when it has a line "Decided" or "Answered". "Applied: not
 yet" means the specs do not say it yet; the step that will is named there. The
@@ -343,7 +343,9 @@ section 2), which the owner accepted as a whole:
 - **Decided, 2026-12-22:** the trigger is "senses open sky", and every trip and return limit is keyed
   to it: under open sky the trip limit runs; anywhere else the outbound or the
   return path limit runs (owner, with the review plan). No state is left without a running limit.
-- **Applied:** not yet; step 3c (plan item 7c).
+- **Applied:** spec 03 (transition table, what the limits count), spec 18 steps 5
+  and 11. The limits count path and are never reset, so that an ant going in and
+  out of the mouth cannot restart them.
 
 ### X17. Navigating to a remembered place inside the nest (fetch)
 - **Kind:** contradiction — and the reconciliation passes disagree on the fix.
@@ -1133,7 +1135,9 @@ in `formica.html:351` and the v1.9 changelog (checked by running `buildWorld`).
 - **Options:** (a) justify as a sense; (b) shrink to the item's real extent,
   with contact detection.
 - **Recommended:** (b), with reach-matched density revisited afterwards.
-- **Decide:** can wait *(before phase 3c)*.
+- **Answered, 2026-12-22, by X27:** (b). X27 already gives food items the one
+  contact rule; the 10 and 5.5 mm are the items' own extents. `FOOD_SENSE_R` is
+  removed.
 
 #### D49. Thermal anchors and prey arrival process
 - **Documents:** 02, 15.

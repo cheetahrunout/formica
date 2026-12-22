@@ -226,8 +226,8 @@ fields and is judged against the two controls under *Control*.
    steers by the rule of her state: explore (document 03), follow trail
    (document 04), recall memory (retrace her food route forward, cue A), or
    the spoil drop (document 17).
-5. If she spends `OUTBOUND_MAX` of path without leaving, she returns to
-   state 0 (document 03).
+5. If she spends `OUTBOUND_MAX` of path without open sky, all of it counted
+   since she left state 0, she returns to state 0 where she is (document 03).
 
 ### Coming home (state 5, and an idle ant outside)
 6. If she has a current route, she retraces it backward.
@@ -242,8 +242,8 @@ fields and is judged against the two controls under *Control*.
     no route memory underground.
 11. State 5 ends at her first contact with a nestmate who accepts food
     (document 05), or, carrying prey, when the drop condition of document 05
-    is met; or, after `RETURN_INWARD_MAX` of path, she puts the load down
-    (document 03). It does not depend on the queen.
+    is met; or, after `RETURN_INWARD_MAX` of path without open sky, inside or
+    between, she puts the load down (document 03). It does not depend on the queen.
 
 ### Idle ants
 12. An idle ant (state 0) that senses open sky goes to state 5 (document 03)
@@ -385,7 +385,7 @@ and `16-movement-in-3d.md`, with how each was accessed.
 | home mark: `HOME_DEP`, `HOME_EVAP`, `HOME_MAX`, `HOME_GAIN` | 0.03 per tick, 0.99955 per tick, 3, 0.85 | document 04 (restated per mm walked and as a time constant) | | FREE |
 | `FORAGER_MARK_DEP` *(new)* | none | to be set | field units per mm walked | FREE |
 | `FORAGER_MARK_MEMORY` *(new)* | none | to be set | sim-days since she last sensed open sky | FREE |
-| `FORAGER_MARK_TAU` *(new; was `FORAGER_MARK_DECAY` per sim-day)* | none | to be set; no shorter than the home mark's | e-folding, on the clock of document 04 step 15 (OPEN-DECISIONS D42) | FREE |
+| `FORAGER_MARK_TAU` *(new; was `FORAGER_MARK_DECAY` per sim-day)* | none | to be set; no shorter than the home mark's | motion-s, e-folding (document 04 step 15) | FREE |
 | `NEST_MARK_THRESHOLD` *(new)* | none (`inNest` was a cell type) | to be set, between the arena and nest-wall levels | home-mark field units | FREE |
 | `SKY_HEIGHT` *(new)* | none (`OPEN` was a cell type) | 20, at least five tunnel widths; swept | mm of clear air | FREE |
 | `SKY_OPEN_FRAC` *(new)* | none | 0.5; swept | share of the hemisphere above her, about world up | FREE |
@@ -400,7 +400,7 @@ and `16-movement-in-3d.md`, with how each was accessed.
 | `JUNCTION_DEP` *(new)* | none | to be set | field units per mm walked | FREE |
 | `JUNCTION_DEP_PATH` *(new)* | none | to be set | mm of path after a task act during which she marks | FREE |
 | `JUNCTION_MAX` *(new)* | none | to be set; as `HOME_MAX` until shown otherwise | field units per mm2 | FREE |
-| `JUNCTION_MARK_TAU` *(new)* | none | to be set; no shorter than the home mark's | e-folding, clock as OPEN-DECISIONS D42 | FREE |
+| `JUNCTION_MARK_TAU` *(new)* | none | to be set; no shorter than the home mark's | motion-s, e-folding (document 04 step 15) | FREE |
 | `JUNCTION_MARK_MIN` *(new)* | none | to be set; above `FIELD_EPS` | field units per mm2 | FREE |
 | `MEM_TRUST`, `MEM_DECAY` | 0.55, 0.45 | reused for route (place) confidence (document 06) | | FREE |
 | `CONTACT_GAP` (document 16) | none (reach radii 25 to 45 px) | 1, swept 0 to 2; gap between body outlines | mm | FREE (OPEN-DECISIONS X27) |
@@ -442,8 +442,8 @@ current choice record of at most `ROUTE_CHOICES_MAX`.
 |---|---|---|
 | Leaving the nest | open sky sensed; or `OUTBOUND_MAX` spent, to state 0 | `OUTBOUND_MAX` |
 | Coming home, outside | inside by the test; beyond `RETURN_MAX` she is counted lost and keeps searching (document 03) | `RETURN_MAX` |
-| Between (passage, unmarked gallery) | inside or outside by the tests | a few body lengths of path; a long stay here is a fault |
-| State 5 inside | first accepting contact; or `RETURN_INWARD_MAX`, load put down | `RETURN_INWARD_MAX` |
+| Between (passage, unmarked gallery) | inside or outside by the tests; the same path limits as inside run here (OPEN-DECISIONS X16) | the limit of her state; a long stay here is reported |
+| State 5 without open sky | first accepting contact; or `RETURN_INWARD_MAX`, load put down | `RETURN_INWARD_MAX` |
 | Idle outside | to state 5 at once (step 12) | one tick |
 
 ## Lessons

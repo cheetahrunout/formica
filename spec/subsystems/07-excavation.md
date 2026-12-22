@@ -104,7 +104,8 @@ geometry resolution is `GEOM_RES` (document 16).
    at a constant rate per sim-day present (stored as document 04 step 1a says:
    whole ant-ticks, folded in once a sim-day). A scheduled pass decays it with time
    constant `USE_TAU`. The mark is a surface field (plan 3.4), so its value is
-   time-averaged ants per mm2 of surface. Whether deposit and decay stop below
+   time-averaged ants per mm2 of surface. It starts at `USE_INIT` (0) everywhere,
+   and on a surface the moment it is dug. Whether deposit and decay stop below
    `REMODEL_T` is *Open questions* 4.
 2. Her reading `u` is the mean mark per mm2 over the surface within
    `USE_SENSE_R` of her, along the surface. It is a density in ants per mm2,

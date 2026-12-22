@@ -1,0 +1,53 @@
+# Exceptions the checks accept. Each needs a reason a reader can judge.
+
+[not_parameters]   # words in capitals that rule text quotes in code marks
+BCELL = "v1.x brood-map cell, quoted when v1.9.2 is described"
+CLAUDE = "file name"
+DIED = "v1.x log event"
+DIG_DENS_LO = "named in a v1.x comment and defined nowhere; spec 07 says so"
+DORMANCY = "v1.x log event"
+ENGINE = "file name"
+FAT_HUNGRY = "variant of spec 14, not in 2.0"
+FREE = "evidence class"
+NEST = "v1.x material"
+NEST_MIN = "v1.x material threshold"
+OCC_CELL = "v1.x occupancy cell"
+OPEN = "v1.x material"
+QUEEN = "file name"
+QUEEN_PROGRAM = "program"
+REFERENCE = "file name"
+ROCK = "v1.x material"
+SEASON = "group of parameters"
+SOIL = "v1.x material"
+SOIL_TOP = "v1.x row"
+STUDY = "file name"
+SURFACE_Y = "v1.x row"
+VOXEL = "file name"
+WALL = "v1.x material"
+WORKER_PROGRAM = "program"
+
+[arrays]           # parameters whose value is a list by design
+BROOD_SIGMA = "one distance per stage: egg, larva, pupa"
+LTT = "one per stage"
+SET = "one per stage"
+"ENV.APHID_LIFE" = "ends of a uniform draw per patch"
+"ENV.APHID_RATE" = "ends of a uniform draw per patch"
+"ENV.PREY_UNITS" = "ends of a uniform draw per carcass"
+LITERAL_nursing_propensity = "intercept and slope"
+LITERAL_carry_distance_spread = "ends of a uniform draw per carry"
+LITERAL_initial_close_patch_range = "ends of a uniform draw per patch"
+LITERAL_seeded_patch_state = "amount, and largest age as a share of life"
+LITERAL_aphid_vigour_arc = "three points of one curve"
+GOMPERTZ_A = "the two published fits, the ends of a mapping"
+GOMPERTZ_B = "the two published fits, the ends of a mapping"
+LARVA_LEN = "at hatching and at pupation"
+JUNCTION_KINDS = "a list of kinds"
+
+[unread]           # in the registry, but no rule text outside a Parameters table names them yet
+CHUNK = "storage only; no rule may depend on it (spec 01)"
+
+[units_differ]     # spec and registry state different units on purpose, until the step named
+Q_FAT0 = "3a: becomes 4 crop units (D26)"
+Q_BASAL = "3a: becomes 0.024 crop units per sim-day (D26)"
+GLASS_LARVA_AT = "the spec adds what the fraction comes to in days"
+

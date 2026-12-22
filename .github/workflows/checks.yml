@@ -55,4 +55,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.x"
-      - run: python -c "import tomllib; print(len(tomllib.load(open('spec/parameters.toml','rb'))), 'top-level tables')"
+      - run: python spec/checks/registry.py
+      - run: python spec/checks/reach.py -v
+      - run: python spec/checks/states.py
+      - run: python spec/checks/selftest.py
