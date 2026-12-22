@@ -1,0 +1,13 @@
+# year 450 seed 101 worker=true flags=79.4,474.5,924.5,1374.5 reacts=279.5,729.5,1179.5
+450	101	lastEgg	3.12	T	24.32	resume	14.0	flagInSpell	none	flag-last	-	react->last	-
+450	101	lastEgg	21.92	T	23.14	resume	39.7	flagInSpell	none	flag-last	-	react->last	-
+450	101	lastEgg	79.20	T	17.04	resume	341.0	flagInSpell	79.4	flag-last	0.21	react->last	-
+450	101	lastEgg	340.96	T	19.48	resume	348.5	flagInSpell	none	flag-last	-	react->last	61.4
+450	101	lastEgg	348.55	T	20.34	resume	354.4	flagInSpell	none	flag-last	-	react->last	69.0
+450	101	lastEgg	372.67	T	22.70	resume	394.0	flagInSpell	none	flag-last	-	react->last	93.2
+450	101	lastEgg	474.33	T	22.95	resume	729.6	flagInSpell	474.5	flag-last	0.19	react->last	194.8
+450	101	lastEgg	734.91	T	12.62	resume	800.0	flagInSpell	none	flag-last	-	react->last	5.4
+450	101	lastEgg	860.06	T	24.81	resume	865.2	flagInSpell	none	flag-last	-	react->last	130.5
+450	101	lastEgg	924.28	T	22.95	resume	1256.3	flagInSpell	924.5	flag-last	0.23	react->last	194.8
+450	101	lastEgg	1324.55	T	25.00	resume	1330.1	flagInSpell	none	flag-last	-	react->last	145.0
+450	101	lastEgg	1374.41	T	22.94	resume	-	flagInSpell	1374.5	flag-last	0.11	react->last	194.9

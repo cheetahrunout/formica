@@ -10,6 +10,33 @@ several of them were more informative than the fix.
 
 ---
 
+## Review of 2026-12-22 — findings and a plan, nothing fixed yet
+
+A full review of the repository: v1.9.2 and its tools, the reference ensemble,
+the Formica 2 plan, the 19 specs, the registry and the 129 targets. No
+simulator, spec, target or tool was changed. Findings, plan and evidence are in
+`docs/review-2026-12-22/`.
+
+- **83 findings, 3 of them blockers.** Phase 1 cannot be built as the specs
+  stand (body pose, dropping a pellet, settling, surface-field format), and the
+  target list costs 1.4 to 2.3 years of a 16-thread machine at 5,000 workers.
+- **Decision D16 answered on v1.9.2:** with `QSOLICIT_GAIN = 0`, no protein
+  trip in 700 days in any of 3 seeds, against 804 to 944 by default. "Larval
+  hunger propagates nurse-by-nurse" is not what v1.9.2 does.
+- **Two errors in the reference summary's reading of dormancy.** Onset-to-onset
+  included the founding spell; without it, 550-day years lock at 550.0 in all
+  6 seeds. And at 300 days the clock, not the cold, ends laying.
+- **The dormancy dissociation is arithmetic of the clock's parameters.** A
+  script with no ants reproduces it, so it is a regression check, not evidence.
+- **Rust measured at about 1.8 times Node** on the voxel study's per-ant loop
+  (1.2 to 2.75 over 16 pairs), against 2.5 to 4 assumed.
+- **What went wrong on the way:** the first advice for founding was to re-tune
+  the price of a larval meal. Testing all founding changes together showed the
+  cause was a gap between two thresholds; closing it needs no re-tuning.
+- The reference ensemble re-ran byte for byte on another OS and Node version.
+
+---
+
 ## Formica 2, phase 0 — specification closed
 
 No simulator code changed: `formica.html` stays at v1.9.2 and is now the frozen

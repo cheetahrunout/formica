@@ -1,0 +1,53 @@
+# Rust against Node, study full kit, 5,000 ants, synthetic nest 312-316 cm3, 300 ticks. Intel Xeon 2.1 GHz, 4 vCPU (shared cloud machine).
+# Session 1: other work running (load 4 to 6).
+rust res 0.5 ants 5000 ns/ant-tick 2366 ticks/s 85 neighbours 8.8 blocked 0.01 chk 366
+node res 0.5 ants 5000 ns/ant-tick 4137 ticks/s 48 neighbours 8.7 blocked 0.01
+rust res 0.25 ants 5000 ns/ant-tick 2702 ticks/s 74 neighbours 9.3 blocked 0.00 chk 930
+node res 0.25 ants 5000 ns/ant-tick 5120 ticks/s 39 neighbours 9.4 blocked 0.00
+rust res 0.5 ants 5000 ns/ant-tick 2306 ticks/s 87 neighbours 8.8 blocked 0.01 chk 366
+node res 0.5 ants 5000 ns/ant-tick 4088 ticks/s 49 neighbours 8.7 blocked 0.01
+rust res 0.25 ants 5000 ns/ant-tick 3332 ticks/s 60 neighbours 9.3 blocked 0.00 chk 930
+node res 0.25 ants 5000 ns/ant-tick 5263 ticks/s 38 neighbours 9.4 blocked 0.00
+rust res 0.5 ants 5000 ns/ant-tick 2288 ticks/s 87 neighbours 8.8 blocked 0.01 chk 366
+node res 0.5 ants 5000 ns/ant-tick 4655 ticks/s 43 neighbours 8.7 blocked 0.01
+rust res 0.25 ants 5000 ns/ant-tick 2840 ticks/s 70 neighbours 9.3 blocked 0.00 chk 930
+node res 0.25 ants 5000 ns/ant-tick 6387 ticks/s 31 neighbours 9.4 blocked 0.00
+GEOM
+rust res 0.5 ants 5000 ns/ant-tick 975 ticks/s 205 neighbours 0.0 blocked 0.01 chk 0
+node res 0.5 ants 5000 ns/ant-tick 1711 ticks/s 117 neighbours 0.0 blocked 0.01
+rust res 0.25 ants 5000 ns/ant-tick 968 ticks/s 207 neighbours 0.0 blocked 0.00 chk 0
+node res 0.25 ants 5000 ns/ant-tick 2758 ticks/s 73 neighbours 0.0 blocked 0.00
+# Session 2: machine nearly idle at the start (load falling from 2.7 to 1.0).
+rust res 0.5 ants 5000 ns/ant-tick 2197 ticks/s 91 neighbours 9.1 blocked 0.01 chk 843
+node res 0.5 ants 5000 ns/ant-tick 3293 ticks/s 61 neighbours 9.1 blocked 0.01
+rust res 0.25 ants 5000 ns/ant-tick 2495 ticks/s 80 neighbours 9.7 blocked 0.00 chk 317
+node res 0.25 ants 5000 ns/ant-tick 4480 ticks/s 45 neighbours 9.8 blocked 0.00
+rust res 0.5 ants 5000 ns/ant-tick 2075 ticks/s 96 neighbours 9.1 blocked 0.01 chk 843
+node res 0.5 ants 5000 ns/ant-tick 3400 ticks/s 59 neighbours 9.1 blocked 0.01
+rust res 0.25 ants 5000 ns/ant-tick 3522 ticks/s 57 neighbours 9.7 blocked 0.00 chk 317
+node res 0.25 ants 5000 ns/ant-tick 4326 ticks/s 46 neighbours 9.8 blocked 0.00
+rust res 0.5 ants 5000 ns/ant-tick 2261 ticks/s 88 neighbours 9.1 blocked 0.01 chk 843
+node res 0.5 ants 5000 ns/ant-tick 4780 ticks/s 42 neighbours 9.1 blocked 0.01
+rust res 0.25 ants 5000 ns/ant-tick 2917 ticks/s 69 neighbours 9.7 blocked 0.00 chk 317
+node res 0.25 ants 5000 ns/ant-tick 4930 ticks/s 41 neighbours 9.8 blocked 0.00
+rust res 0.5 ants 5000 ns/ant-tick 1918 ticks/s 104 neighbours 9.1 blocked 0.01 chk 843
+node res 0.5 ants 5000 ns/ant-tick 3435 ticks/s 58 neighbours 9.1 blocked 0.01
+rust res 0.25 ants 5000 ns/ant-tick 2526 ticks/s 79 neighbours 9.7 blocked 0.00 chk 317
+node res 0.25 ants 5000 ns/ant-tick 4576 ticks/s 44 neighbours 9.8 blocked 0.00
+rust res 0.5 ants 5000 ns/ant-tick 1850 ticks/s 108 neighbours 9.1 blocked 0.01 chk 843
+node res 0.5 ants 5000 ns/ant-tick 5081 ticks/s 39 neighbours 9.1 blocked 0.01
+rust res 0.25 ants 5000 ns/ant-tick 3044 ticks/s 66 neighbours 9.7 blocked 0.00 chk 317
+node res 0.25 ants 5000 ns/ant-tick 4287 ticks/s 47 neighbours 9.8 blocked 0.00
+GEOM
+rust res 0.5 ants 5000 ns/ant-tick 690 ticks/s 290 neighbours 0.0 blocked 0.01 chk 0
+node res 0.5 ants 5000 ns/ant-tick 1519 ticks/s 132 neighbours 0.0 blocked 0.01
+rust res 0.25 ants 5000 ns/ant-tick 906 ticks/s 221 neighbours 0.0 blocked 0.00 chk 0
+node res 0.25 ants 5000 ns/ant-tick 2335 ticks/s 86 neighbours 0.0 blocked 0.00
+rust res 0.5 ants 5000 ns/ant-tick 529 ticks/s 378 neighbours 0.0 blocked 0.01 chk 0
+node res 0.5 ants 5000 ns/ant-tick 1512 ticks/s 132 neighbours 0.0 blocked 0.01
+rust res 0.25 ants 5000 ns/ant-tick 919 ticks/s 218 neighbours 0.0 blocked 0.00 chk 0
+node res 0.25 ants 5000 ns/ant-tick 2136 ticks/s 94 neighbours 0.0 blocked 0.00
+rust res 0.5 ants 5000 ns/ant-tick 546 ticks/s 366 neighbours 0.0 blocked 0.01 chk 0
+node res 0.5 ants 5000 ns/ant-tick 1450 ticks/s 138 neighbours 0.0 blocked 0.01
+rust res 0.25 ants 5000 ns/ant-tick 890 ticks/s 225 neighbours 0.0 blocked 0.00 chk 0
+node res 0.25 ants 5000 ns/ant-tick 1966 ticks/s 102 neighbours 0.0 blocked 0.00
