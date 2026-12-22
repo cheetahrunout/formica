@@ -5,16 +5,21 @@ use crate::edit::Act;
 use crate::marks::*;
 use crate::params::Params;
 use crate::rest::Rates;
+use crate::senses::Senses;
 use crate::world::*;
 
 /// Rates per motion-second.
 #[derive(Clone, Copy, Debug)]
-pub struct AtRandom { pub stop: f64, pub leave: f64, pub dig: f64, pub drop: f64 }
+pub struct AtRandom {
+    pub stop: f64, pub leave: f64, pub dig: f64, pub drop: f64,
+    /// Each nestmate in contact slows her leaving by this share of `leave`, as spec 19 step 4.
+    pub hold: f64,
+}
 /// Resting half the time, and a pellet moved every minute.
-impl Default for AtRandom { fn default() -> AtRandom { AtRandom { stop: 0.1, leave: 0.1, dig: 0.05, drop: 0.05 } } }
+impl Default for AtRandom { fn default() -> AtRandom { AtRandom { stop: 0.1, leave: 0.1, dig: 0.05, drop: 0.05, hold: 0.2 } } }
 
 impl Program for AtRandom {
-    fn walks(&self, me: &Ant, p: &Params, chance: &Chance) -> Wish {
+    fn walks(&self, me: &Ant, _: &Senses, p: &Params, chance: &Chance) -> Wish {
         let turn = p.wander * TICK.sqrt() * normal(chance.draw(Stream::Wander, 0));
         let act = if me.load { chance.happens(self.drop, 1).then_some(Act::Drop) } else { chance.happens(self.dig, 1).then_some(Act::Dig) };
         let mut lay = [0.0; LAID];
@@ -22,9 +27,9 @@ impl Program for AtRandom {
         if me.load { lay[Mark::Trail as usize] = p.trail_base as f32; }
         Wish { turn: turn as f32, walk: (p.speed * TICK) as f32, act, stay: chance.happens(self.stop, 0), lay }
     }
-    fn rates(&self, me: &Ant) -> Rates {
+    fn rates(&self, me: &Ant, senses: &Senses, _: &Params) -> Rates {
         let mut r = Rates::default();
-        r.add(self.leave);
+        r.add(self.leave / (1.0 + self.hold * senses.touching().len() as f64));
         r.add(if me.load { self.drop } else { self.dig });
         r
     }

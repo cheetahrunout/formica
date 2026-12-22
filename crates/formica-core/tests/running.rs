@@ -1,7 +1,7 @@
 //! A run as a whole: the tick, rest, ids and the hash (step 5.3).
 use formica_core::{draw::*, params::*, random::*, rest::*, store::*, units::Res, world::*};
 
-const BUSY: AtRandom = AtRandom { stop: 0.5, leave: 0.5, dig: 2.0, drop: 2.0 };
+const BUSY: AtRandom = AtRandom { stop: 0.5, leave: 0.5, dig: 2.0, drop: 2.0, hold: 0.0 };
 
 /// T-INV-04 and T-INV-06 after every tick, with a pellet dug or dropped by each ant every
 /// half second.
@@ -45,20 +45,26 @@ fn threads_change_nothing() {
     assert!((1..one.len()).all(|k| !one[..k].contains(&one[k])), "a hash came twice");
     for threads in [2, 3, 8] { assert_eq!(run(threads), one, "{threads} threads"); }
 }
-/// Her random numbers are hers: what others do, or that there are others, moves none of them.
+/// Her random numbers are hers: where nobody can touch anybody, neither what others do nor that
+/// there are others moves her. Where they can, some of them are held or let go by who is there.
 #[test]
 fn an_ant_does_not_depend_on_who_is_updated_before_her() {
-    let quiet = AtRandom { stop: 0.5, leave: 0.5, dig: 0.0, drop: 0.0 };
-    let path = |gone: &[u32]| {
+    let quiet = AtRandom { stop: 0.5, leave: 0.5, dig: 0.0, drop: 0.0, hold: 0.5 };
+    let path = |gone: &[u32], gap: f64| {
         let mut w = small_world(Res::Half, 20, 5, 1);
+        w.params.contact_gap = gap;
         for id in gone { assert_eq!(w.remove(*id).unwrap().id, *id); }
         w.run(1200, 1, &quiet, |_| {});
         w.ants().iter().map(|a| (a.id, a.pose.middle)).collect::<Vec<_>>()
     };
-    let all = path(&[]);
-    let some = path(&[0, 7, 12]);
-    assert_eq!(some.len(), all.len() - 3);
-    for a in &some { assert!(all.contains(a), "ant {} went elsewhere", a.0); }
+    let moved = |gap: f64| {
+        let (all, some) = (path(&[], gap), path(&[0, 7, 12], gap));
+        assert_eq!(some.len(), all.len() - 3);
+        some.iter().filter(|a| !all.contains(a)).count()
+    };
+    // Outlines would have to lie 0.94 mm inside each other, which they never do.
+    assert_eq!(moved(-2.0 * Params::default().body_r), 0);
+    assert!(moved(1.0) > 0);
 }
 #[test]
 fn an_id_is_never_used_again() {

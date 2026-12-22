@@ -32,7 +32,7 @@ D39, D41, D44, D45, D49, D52, D54, D58.
 D25, D38, D40, D43.
 
 **Decided or answered** — X1, X2, X6, X9, X10, X11, X14, X16, X17, X27, X28, X29,
-X31, X32, X33, X34, X35, X36, X37, X38, X39, D2, D3, D4, D6, D7, D8, D9, D11,
+X31, X32, X33, X34, X35, X36, X37, X38, X39, X40, X41, D2, D3, D4, D6, D7, D8, D9, D11,
 D16, D26, D27, D31, D34, D42, D46, D47, D48, D53, D55, D56, D57.
 
 An entry is decided when it has a line "Decided" or "Answered". "Applied: not
@@ -100,6 +100,8 @@ section 2), which the owner accepted as a whole:
 | X37 First cohort (Q8) | median of at least 8 | owner |
 | X38 Walking (Q11) | free in 2.0, stated openly | owner |
 | X39 Page text (Q10) | may be corrected; the script may not | owner |
+| X40 Looking about her | sky and passages once every 2 mm of path | step 5.5, open to the owner |
+| X41 Who acts first | an order drawn anew each tick | step 5.5, open to the owner |
 
 ---
 
@@ -1177,6 +1179,8 @@ None is decided.
 - **Recommended:** (a) — one rule that reduces to D5 for workers.
 - **Decide:** before phase 1 (the engine's contact query).
 - **Decided, 2026-12-13:** gap between body outlines (owner): contact when the gap is at most `CONTACT_GAP`, default 1 mm, FREE, swept 0–2 mm; one rule for workers, the queen, brood and food items; for two workers it reproduces D5's ~4 mm. `Q_REACH` retired (closes D27). Spec 16 owns the geometry.
+- **Added, 2026-12-22, step 5.5:** no contact through ground (spec 16 step 17). The
+  walls between galleries can be 1 mm thick, which is the gap itself.
 
 ### X28. The rock cap forbids the extra entrances D2 allows
 - **Kind:** contradiction.
@@ -1440,6 +1444,34 @@ same day; "Q" numbers are the questions in its section 2.
 - **Decided, 2026-12-22:** text and styling may be corrected; the simulator script
   stays byte for byte the same (owner, Q10).
 - **Applied:** the same day (plan stage 1).
+
+### X40. How often she looks about her
+- **Kind:** open (found in step 5.5).
+- **Documents:** 16 step 19a, 18 cues D and E; plan §3.2.
+- **Question:** open sky and the passages around her are the two dear senses, and
+  the specs did not say when she has them. Asked in every tick by every walking ant,
+  counting passages costs 1.5 to 12 times what everything else about her does
+  (`experiments/gates/5.5-senses.txt`).
+- **Options:** (a) every tick; (b) once every so many mm of path; (c) every tick, but
+  worked out anew only now and then and called a cache.
+- **Not (c):** the plan allows no approximate cache, because nobody could say what
+  the rule then is.
+- **Decide:** before phase 3.
+- **Decided, 2026-12-22, step 5.5:** (b), by `LOOK_EVERY`, 2 mm, FREE, swept 0.5 to 4.
+  It is by path and not by time, so it does not depend on the tick, and cold does
+  not make her miss a junction. Taken by whoever built the step; the owner can
+  reverse it.
+
+### X41. Who acts first within a tick
+- **Kind:** contradiction.
+- **Documents:** plan §3.7; 03 open question 6.
+- **Question:** when two want the same soil in one tick, one has to come first. The
+  plan said the lower id. Ids are given at birth and never again, so in every dispute
+  the older ant would win.
+- **Decide:** before phase 3.
+- **Decided, 2026-12-22, step 5.5:** an order drawn anew each tick, keyed like any
+  other draw, so a run is still its seed. Taken by whoever built the step; the owner
+  can reverse it.
 
 ---
 

@@ -96,6 +96,16 @@ fn main() {
     b.say("ns: per ant-tick, one thread, the fastest try, then the median. M/s: million ant-ticks per second.");
     b.say("samples: reads of the distance field. off: ants more than 0.1 mm from standing height.");
 
+    // Only what gate 2.4 is measured against (step 5.5).
+    if args.iter().any(|a| a == "--kit") {
+        for (n, res) in [(5000, 0.5), (5000, 0.25), (1320, 0.5), (1320, 0.25)] {
+            let nest = Nest::new(n, 1);
+            let f = Arc::new(Field::new(&nest, res));
+            for (name, parts) in [("body", 0), ("body and contact", CONTACT), ("body and antennae", ANTENNAE)] { b.row::<f32>(&format!("{n} ants, {res} mm: {name}"), &nest, &f, n, Case { parts, ..SPEC }); }
+            b.row::<f32>(&format!("{n} ants, {res} mm: the kit"), &nest, &f, n, SPEC);
+        }
+        return;
+    }
     let big = Nest::new(5000, 1);
     let fields: Vec<Arc<Field>> = [1.0, 0.5, 0.25].iter().map(|&r| Arc::new(Field::new(&big, r))).collect();
     for f in &fields {

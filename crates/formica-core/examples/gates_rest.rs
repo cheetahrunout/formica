@@ -17,9 +17,10 @@ fn main() {
     let (_, faster) = rests_of(100_000, 9, 1.02);
     println!("  rates 2% higher, to see that it can fail: time {:.2e}", compare(&done[0].0, &faster).0);
 
-    println!("\nCost of one ant for one tick, 5,000 ants, one thread, 0.5 mm:");
-    for (name, p) in [("all asleep", AtRandom { stop: 1e9, leave: 0.0, dig: 0.0, drop: 0.0 }), ("all walking", AtRandom { stop: 0.0, leave: 1.0, dig: 0.0, drop: 0.0 })] {
+    println!("\nCost of one ant for one tick, 5,000 ants, one thread, 0.5 mm, contact left out (so many in this small world\nwould touch hundreds each; gate 2.4 has contact in a nest):");
+    for (name, p) in [("all asleep", AtRandom { stop: 1e9, leave: 0.0, dig: 0.0, drop: 0.0, hold: 0.0 }), ("all walking", AtRandom { stop: 0.0, leave: 1.0, dig: 0.0, drop: 0.0, hold: 0.0 })] {
         let mut w = small_world(Res::Half, 5000, 1, 4);
+        w.params.contact_gap = -10.0;
         w.run(60, 1, &p, |_| {});
         let n = w.ants().len() as u64;
         let ticks = if w.resting() > 0 { 36_000 } else { 200 };

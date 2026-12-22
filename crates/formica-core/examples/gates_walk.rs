@@ -233,7 +233,7 @@ fn antennae() {
             let b = Body::worker(&p, res);
             (0..400).map(|who| -> usize {
                 let Some(a) = Ant::put(&fix.f, &b, fix.put([2.0 * share(spread(place, who)) - 1.0, 0.1, -0.2]), None, place, who as u32) else { return 0 };
-                fix.f.antennae(&b, &a.pose, p.sens_d as f32, p.sens_a as f32).iter().filter(|e| fix.from(**e)[1] > c / 2.0).count()
+                fix.f.antennae(&b, &a.pose, p.sens_d as f32, p.sens_a as f32).iter().filter(|e| fix.from(e.at)[1] > c / 2.0).count()
             }).sum::<usize>()
         }).into_iter().sum();
         println!("  {:>4} mm, wall {wall} mm: {bad}", res.mm());

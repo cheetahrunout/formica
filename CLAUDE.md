@@ -25,7 +25,7 @@ everyone, queen included. v1.9.2 broke the rule in at least five places (`spec/l
 
 | | |
 |---|---|
-| `crates/formica-core` | the engine: world, edits, walking, the tick, and in time marks, senses, heat. No input or output |
+| `crates/formica-core` | the engine: world, edits, walking, the tick, marks, senses, and in time heat. No input or output |
 | `crates/formica-wasm` | the engine as a WebAssembly module; so far what the replay check needs |
 | `crates/formica-bench` | step 5.0's timings; throwaway, not the engine |
 | `spec/` | the rules, the parameter registry, the decisions, the targets. **Built from, not described after** |

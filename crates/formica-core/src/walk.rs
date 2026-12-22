@@ -6,7 +6,7 @@ use crate::units::Res;
 use crate::vec::*;
 
 /// No step along a surface is longer: longer ones step through thin walls (step 16).
-const STEP: f32 = 0.5;
+pub(crate) const STRIDE: f32 = 0.5;
 /// Most that one correction may move her towards standing height.
 const PULL: f32 = 0.3;
 /// Half the width of the footprint her up is averaged over (step 6c).
@@ -60,7 +60,7 @@ enum Care { Footprint, Full }
     let a = madd(way, add(up, n), -dot(way, n) / if one < 1e-3 { 1e-3 } else { one });
     unit(madd(a, n, -dot(a, n)))
 }
-#[inline(always)] fn steps(dist: f32) -> usize { ((dist / STEP).ceil() as usize).max(1) }
+#[inline(always)] fn steps(dist: f32) -> usize { ((dist / STRIDE).ceil() as usize).max(1) }
 #[inline(always)] fn pull(x: f32) -> f32 { if PULL < x { PULL } else if x < -PULL { -PULL } else { x } }
 
 impl Field {
@@ -185,7 +185,7 @@ impl Field {
 
     /// She stands in the air: the ground she stood on is gone (step 8), farther away than one
     /// step along a surface would take her back to.
-    #[inline] pub fn is_adrift(&self, b: &Body, at: P) -> bool { self.at(at).0 > b.r + STEP }
+    #[inline] pub fn is_adrift(&self, b: &Body, at: P) -> bool { self.at(at).0 > b.r + STRIDE }
     /// Straight down to the first surface, with her heading as it was. The soil under the
     /// world ends every fall.
     pub fn fall(&self, b: &Body, mut s: Stand) -> Stand {
@@ -193,30 +193,30 @@ impl Field {
         loop {
             let room = self.at(s.at).0 - b.r;
             if room < 0.05 || s.at[2] < 0.0 { return self.stand(s.at, s.way, b.r); }
-            s.at[2] -= if room < STEP { room } else { STEP };
+            s.at[2] -= if room < STRIDE { room } else { STRIDE };
         }
     }
 
-    /// The three places her antennae read (step 16): left, straight ahead and right. The
-    /// straight one goes on from her head.
-    pub fn antennae(&self, b: &Body, p: &Pose, reach: f32, spread: f32) -> [P; 3] {
+    /// Where her antennae read (step 16): left, straight ahead and right. The straight one goes
+    /// on from her head.
+    pub fn antennae(&self, b: &Body, p: &Pose, reach: f32, spread: f32) -> [Stand; 3] {
         let s = p.middle;
         let (cs, sn) = (libm::cosf(spread), libm::sinf(spread));
         let side = cross(s.up, s.way);
         let way = |sn: f32| add(mul(s.way, cs), mul(side, sn));
         if b.careful {
-            let go = |s: Stand, dist: f32| self.walk(s, dist, b.r, Care::Full).at;
+            let go = |s: Stand, dist: f32| self.walk(s, dist, b.r, Care::Full);
             return [go(Stand { way: way(sn), ..s }, reach), go(p.head, reach - b.arm), go(Stand { way: way(-sn), ..s }, reach)];
         }
         let (n, m) = (steps(reach), steps(reach - b.arm));
         let (far, on) = (reach / n as f32, (reach - b.arm) / m as f32);
         let mut x = Stand4::of([Stand { way: way(sn), ..s }, p.head, Stand { way: way(-sn), ..s }, s]);
-        let mut ahead = p.head.at;
+        let mut ahead = p.head;
         for k in 0..n {
             x = self.step4(x, F4::of([far, on, far, 0.0]), b.r);
-            if k + 1 == m { ahead = lane(x.at, 1); }
+            if k + 1 == m { ahead = x.lane(1); }
         }
-        [lane(x.at, 0), ahead, lane(x.at, 2)]
+        [x.lane(0), ahead, x.lane(2)]
     }
 
     /// Four cheap steps side by side, with one sample for each. No lane knows of the others.

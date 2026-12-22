@@ -167,9 +167,9 @@ source says so on purpose (`:254-255`).
     a third of the colony walking and would flatten the gradient document 18
     climbs. What v1.x's cap did to the gain is now `HOME_SAT`, in the ant.
     These are means. Ants walking at random over open ground give the most
-    marked element 1.5 to 1.9 times the mean, which at 28,200 is 1,600 to 1,960
-    per mm2: just below the cap of 2,000 (step 5.4). Traffic in a nest is less
-    even, so at that end of the range the cap can be reached if everyone walks;
+    marked element 1.4 to 2.1 times the mean, which at 28,200 is 1,500 to 2,120
+    per mm2: about the cap of 2,000 (steps 5.4 and 5.5, one run each at three voxel
+    sizes; the highest is a single element). Traffic in a nest is less even, so at that end of the range the cap can be reached if everyone walks;
     any hit is counted and reported.
 
 **Forager mark**

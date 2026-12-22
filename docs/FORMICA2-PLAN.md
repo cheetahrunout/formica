@@ -213,12 +213,11 @@ dependency, because every part is on the determinism-critical path):
   geometry.
 - **Queries the study did not benchmark.** The study's per-ant kit (13 field
   samples, one contact lookup, one deposit) predates three decided senses:
-  contact as the gap between body outlines (X27; the contact grid's cell is
-  set by the largest outline, the queen's 9 mm capsule, plus `CONTACT_GAP`;
-  results sorted by id before use), the open-sky read over the hemisphere
-  about world up (X11, D53), and the passages-around-her query for
-  junction-choice memory (spec 16 step 21, X29). The last two run only when
-  a rule asks for them; their cost is measured in phase 1 (gate 2.4).
+  contact as the gap between body outlines (X27; results sorted by id before
+  use), the open-sky read over the hemisphere about world up (X11, D53), and the
+  passages-around-her query for junction-choice memory (spec 16 step 21, X29).
+  The last two are taken once every `LOOK_EVERY` 2 mm of path (spec 16 step 19a,
+  X40): a rule, not a cache. Their cost is in the table of step 5.5 below.
 - **A resting ant is asleep** (spec 19 step 6a; X34). The time of her next
   event is drawn once and the tick loop skips her until then, or until
   something in contact with her, her body or the ground under her changes. That
@@ -247,11 +246,25 @@ dependency, because every part is on the determinism-critical path):
   equal to the plain code's bit for bit (tested). **Ants are kept in memory in the order
   they stand in the nest**, re-sorted every 100 ticks, and the contact grid stores cells
   that are neighbours along x side by side, so that nine look-ups serve for 27.
-  **Contact is then the dearest part** in a crowded nest: 1.1 to 1.6 us of the 4.0. Two savings are left
-  for step 5.5, neither of which can change a result: working each pair out once, and
-  skipping the antennae where there is no mark within `SENS_D`.
+  **Contact is then the dearest part** in a crowded nest: 1.1 to 1.6 us of the 4.0.
   32-bit floats save nothing by themselves; the four lanes need them. Bounds checks
   cost less than the noise, so the engine is written in safe Rust apart from the lanes.
+- **Cost of the engine itself, step 5.5** (`experiments/gates/5.5-senses.txt`; the same nest,
+  crowd and machine, turn about with the benchmark):
+
+  | One ant, one tick | 1,320 ants, 0.5 mm | 1,320, 0.25 mm | 5,000, 0.5 mm | 5,000, 0.25 mm |
+  |---|---|---|---|---|
+  | Walking, contact, antennae: the benchmark | 2.1 us | 2.6 us | 3.0 us | 3.8 us |
+  | The same in the engine | 2.4 us | 3.4 us | 3.5 us | 4.1 us |
+  | With marks laid and open sky | 3.7 us | 4.9 us | 4.8 us | 6.4 us |
+  | One count of passages, 11 a second at most | 16 us | 59 us | 15 us | 65 us |
+
+  Reading the field is what all of it is made of. Bricks therefore hold the first layer
+  of their neighbours (nine to a side, 1.4 times the memory), so that the eight values
+  around a place are always in one brick: walking went from 1.5 to 1.0 us. Left for step
+  5.7, none of which can change a result: working each touching pair out once, asking for the
+  antennae only where there is a mark within `SENS_D`, and giving them the two lanes that her
+  own step leaves idle.
 
 ### 3.3 Granular matter
 
@@ -437,9 +450,11 @@ deterministic. So:
   edits. Any pass over bricks (decay, statistics) is order-independent
   (integer operations) or visits in coordinate order.
 - **Two-phase ticks:** a parallel, read-only sense-and-decide phase; then a
-  serial apply phase in ant-id order for every write to shared state (edits,
-  field deposits, pickups, transfers). With counter-based random numbers this
-  gives identical results at any thread count.
+  serial apply phase for every write to shared state (edits, field deposits, pickups,
+  transfers). Moves and deposits come first and their order makes no difference;
+  those who edit then do so one after another in an order drawn anew each tick
+  (X41; ids follow age, so by id the oldest would win every dispute). With
+  counter-based random numbers this gives identical results at any thread count.
 - **Sleeping ants.** The time of a resting ant's next event is drawn when she
   begins to rest and again when a rate may have changed (spec 19 step 6a). It
   is saved state and part of the one state hash; there is no second mode that
@@ -726,7 +741,14 @@ the study's on the study's own shapes; the gate was set without room above it. O
 the error 0.05 to 0.07 mm is a constant: the field reads short near a wall that is
 not along the grid, and `CLEAR_TOL` covers that. Every ant passes the movement
 tests, so no surface net is built (section 3.2: only if the walker fails its corner
-tests); the owner can decide otherwise. 1.3b: lazy invalidation (re-compute field bricks on first query) before
+tests); the owner can decide otherwise. **2.4 as measured in step 5.5**
+(`experiments/gates/5.5-senses.txt`): missed. For the parts the benchmark also has, the
+engine is 7 to 30% dearer. With what the benchmark left out, laying marks and open sky, it is
+57 to 90% dearer. **3.1 will not be reached as things stand:** 4.8 us is 0.21 million
+worker-ticks per second on the cloud machine, and the benchmark itself gave 0.33 there,
+against the 1.0 asked of a workstation that ran the study's loop 1.2 times as fast. What
+speaks for the budget is that it counts no saving for ants asleep. Step 5.7 measures 3.1
+and 3.1b, and the budget is then made again. 1.3b: lazy invalidation (re-compute field bricks on first query) before
 anything else. 3.4, because of the serial apply phase: region-parallel edits in a
 fixed order (D7). 2.7: back to rolls every tick, with the cost entered in the budget.
 
@@ -1068,8 +1090,8 @@ All free and open source.
 |---|---|---|
 | Surface movement in 3D is harder than it looks | Phase 1 stalls, and everything waits on it | Prototype first, before any other engine work. Normal noise from binary voxels is acceptable only with the footprint average (measured); corners, thin walls and ceilings are untested. Gates 2.1 and 2.2; constrained surface nets as the fallback |
 | Antennal samples cross walls | `SENS_D` 4.5 mm is longer than a tunnel is wide; a projected sample can read a neighbouring gallery's trail through a 1 mm wall, breaking locality through geometry | Antennae march along the surface, never project (section 3.2); gate 2.3 |
-| Queries the study did not benchmark | The contact gap between outlines (X27) is measured (section 3.2). The open-sky hemisphere (X11, D53) and the passages-around-her query (X29) add to the per-ant cost by an unknown amount | Run only when a rule asks; nothing approximate cached; measured separately in gate 2.4 and included in gate 3.1 |
-| The engine is slower than planned for | Measured on a shared cloud machine, the ant of spec 16 costs 2.0 us a tick among 1,320 and 4.0 us among 5,000 (section 3.2); what behaviour adds is still a guess | The benchmark is run on the workstation before step 5.7; gates 3.1, 3.1b and 5 again before phase 2. If one fails, the budget is made again and goes to the owner |
+| Queries the study did not benchmark | Measured in step 5.5 (section 3.2): open sky adds 0.2 to 0.8 us a tick; counting passages 1.3 to 12 us for an ant that asks at every look | One look every 2 mm of path (X40); passages only for rules that need them; included in gate 3.1 |
+| The engine is slower than planned for | **It is.** On a shared cloud machine an ant with all her senses costs 3.7 us a tick among 1,320 and 4.8 us among 5,000 (section 3.2), where the budget was made from 2.0; what behaviour adds is still a guess, and so is what sleeping ants save | The benchmark is run on the workstation before step 5.7; gates 3.1, 3.1b and 5 again before phase 2. If one fails, the budget is made again and goes to the owner |
 | The target list costs more than the machine has | 58 to 94 days for all targets at a peak of 1,320, and any fault found late repeats the last steps | `spec/checks/budget.py` holds the sum and runs on every push; the runner prints the cost before it starts; fixtures of 150 ants stand in for colonies up to 3d; controls on 6 seeds |
 | Replacing global reads changes behaviour | v1.x results do not reappear | Section 8 attributes every difference; controls as variants |
 | A lesson lives only in v1.x code | An old bug returns | Lessons list in phase 0; reference ensemble; frozen build to consult |

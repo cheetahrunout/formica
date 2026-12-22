@@ -39,7 +39,7 @@ fn antennae_stay_in_the_tunnel() {
         let b = Body::worker(&p, res);
         for who in 0..100 {
             let Some(a) = Ant::put(&fix.f, &b, fix.put([0.0, 0.1, -0.2]), None, place, who) else { continue };
-            for e in fix.f.antennae(&b, &a.pose, p.sens_d as f32, p.sens_a as f32) { read += 1; assert!(fix.from(e)[1] < 1.35, "read across the wall at {res:?}"); }
+            for e in fix.f.antennae(&b, &a.pose, p.sens_d as f32, p.sens_a as f32) { read += 1; assert!(fix.from(e.at)[1] < 1.35, "read across the wall at {res:?}"); }
         }
     } assert!(read >= 300, "{read} readings at {res:?}"); }
 }

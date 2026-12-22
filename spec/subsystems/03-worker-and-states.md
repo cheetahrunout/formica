@@ -663,8 +663,9 @@ document 18), `walk_timeouts_scale_with_speed`, `one_budget_one_scaling`,
 5. **Should outbound ants accept food?** In v1.9.2 any ant in any state can
    receive. Document 05 proposes idle receivers only.
 6. **Update order.** v1.9.2 is sequential in index order. Plan 3.7 makes
-   results order-independent; two-party actions need the engine's conflict rule
-   (document 05, step 6).
+   results order-independent. Those who dig, drop or fill in one tick do so one after
+   another in an order drawn anew each tick (2026-12-22, OPEN-DECISIONS X41);
+   two-party actions still need a conflict rule (document 05, step 6).
 7. Decided 2026-12-13 (OPEN-DECISIONS X17): place memory plus junction marks,
    borrowed from *Camponotus fellah*, owned by document 18, with memory-off
    and marks-off controls (H5 above). Decided 2026-12-13 (OPEN-DECISIONS

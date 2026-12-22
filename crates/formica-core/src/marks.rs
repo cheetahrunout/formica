@@ -300,10 +300,13 @@ impl Marks {
         let lo = q.map(floor);
         let t = [q[0] - lo[0] as f32, q[1] - lo[1] as f32, q[2] - lo[2] as f32];
         let (mut sum, mut all) = (0.0, 0.0);
+        // Most of the eight are in the brick of the one before.
+        let (mut last, mut brick) = (brick_of(lo).0, self.find(brick_of(lo).0));
         for k in 0..8 {
             let up = [k & 1, k >> 1 & 1, k >> 2];
             let (b, i) = brick_of(plus(lo, up));
-            let Some(b) = self.find(b) else { continue };
+            if b != last { (last, brick) = (b, self.find(b)); }
+            let Some(b) = brick else { continue };
             if b.surface >> i & 1 == 0 { continue; }
             let w = (0..3).fold(1.0, |w, a| w * if up[a] == 1 { t[a] } else { 1.0 - t[a] });
             all += w;

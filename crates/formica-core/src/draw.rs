@@ -22,6 +22,8 @@ pub enum Stream {
     Lay = 7,
     /// Rounding what decay leaves of a mark; `who` is a brick of the marks.
     Decay = 8,
+    /// Whose turn it is when several act in one tick.
+    Turn = 9,
 }
 
 #[inline]

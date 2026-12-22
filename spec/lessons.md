@@ -246,7 +246,9 @@ a result file were first tried on a throwaway model in
 | `home_mark_stays_below_its_cap_when_all_walk` | v1.x's cap would be reached with a third of the colony walking, and a flat field cannot lead anyone home | With every ant walking all day no element reaches `HOME_MAX`; a hit is reported | §3.4; spec 04 step 13 | 04-pheromone | B4 |
 | `only_the_dormancy_clocks_read_the_season` | Specs 12 and 13 read a season temperature that `Senses` did not contain | `T_season` is in `Senses`; a lint refuses any other reader | §3.6; spec 12 | 12-dormancy | C12 |
 | `rest_schedule_matches_per_tick_rates` | Skipping only a resting ant's geometry leaves her at about 70% of a walking ant's cost | Time to leave and the kind of event have the same distribution as rolls every tick, with contacts changing | §3.7; spec 19 step 6a | 19-contact | E4 |
-| `a_sleeping_ant_wakes_when_touched` | A drawn waiting time is wrong as soon as something changes around her | Any change of contact, body, item in contact or ground under her makes her draw again | §3.7; spec 19 step 6a | 19-contact | E4 |
+| `a_sleeping_ant_wakes_when_touched` | A drawn waiting time is wrong as soon as something changes around her | Any change of contact, body, item in contact or ground under her makes her draw again, and so does an edit to the ground between her and a neighbour, which can part two or join them with neither standing on it | §3.7; spec 19 step 6a | 19-contact | E4; step 5.5 |
+| `nobody_touches_through_a_wall` | Contact as a gap of 1 mm between outlines reached through a wall 1 mm thick, and so held ants of two galleries together | Two ants on either side of a 1 mm wall are not in contact; the same two on one floor are | §3.6; spec 16 step 17 | 16-movement | step 5.5 |
+| `she_looks_about_her_every_few_mm` | A counter set back to its start at each look threw away what she had gone too far: 14 looks where 16 were due | The number of looks over a path is the same at every step length | §3.7; spec 16 step 19a | 16-movement | step 5.5 |
 
 ---
 

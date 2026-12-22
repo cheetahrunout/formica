@@ -83,7 +83,8 @@ state 0, not a state; every transition of document 03 applies in both.
    She **draws again** at once when any of those rates may have changed: a body
    or an item comes into or leaves contact with her, or one in contact changes
    in a way a rate reads (a larva becomes hungry, a nestmate begs); she is
-   touched, fed or fed from; the surface under her outline is edited; and in any
+   touched, fed or fed from; the surface under her outline is edited, or the ground
+   between her and someone within reach (document 16 step 17); and in any
    case after `REST_REDRAW` motion-seconds. That bounds what changes slowly
    without an event: her own crop, and the temperature, which moves at most
    0.003 C in 60 motion-seconds (arithmetic from `SEASON`).

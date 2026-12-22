@@ -24,6 +24,17 @@ mod imp {
     #[inline(always)] pub fn less(a: R, b: R) -> R { unsafe { _mm_cmplt_ps(a, b) } }
     #[inline(always)] pub fn pick(m: R, a: R, b: R) -> R { unsafe { _mm_or_ps(_mm_and_ps(m, a), _mm_andnot_ps(m, b)) } }
     #[inline(always)] pub fn bits(m: R) -> u32 { unsafe { _mm_movemask_ps(m) as u32 } }
+    #[inline(always)] pub fn bytes(a: [u64; 4]) -> [R; 8] {
+        unsafe {
+            let [a, b, c, d] = a.map(|x| _mm_set_epi64x(0, x as i64));
+            let (ab, cd) = (_mm_unpacklo_epi8(a, b), _mm_unpacklo_epi8(c, d));
+            // Four bytes of the four for each place, and each then the top of a word of 32 bits.
+            let (lo, hi) = (_mm_unpacklo_epi16(ab, cd), _mm_unpackhi_epi16(ab, cd));
+            let up = |x: __m128i| { let (l, h) = (_mm_unpacklo_epi8(x, x), _mm_unpackhi_epi8(x, x)); [_mm_unpacklo_epi16(l, l), _mm_unpackhi_epi16(l, l), _mm_unpacklo_epi16(h, h), _mm_unpackhi_epi16(h, h)] };
+            let ([p, q, r, s], [t, u, v, w]) = (up(lo), up(hi));
+            [p, q, r, s, t, u, v, w].map(|x| _mm_cvtepi32_ps(_mm_srai_epi32::<24>(x)))
+        }
+    }
 }
 #[cfg(all(target_arch = "wasm32", target_feature = "simd128"))]
 mod imp {
@@ -42,6 +53,15 @@ mod imp {
     #[inline(always)] pub fn less(a: R, b: R) -> R { f32x4_lt(a, b) }
     #[inline(always)] pub fn pick(m: R, a: R, b: R) -> R { v128_bitselect(a, b, m) }
     #[inline(always)] pub fn bits(m: R) -> u32 { i32x4_bitmask(m) as u32 }
+    #[inline(always)] pub fn bytes(a: [u64; 4]) -> [R; 8] {
+        let [a, b, c, d] = a.map(|x| u64x2(x, 0));
+        let lo = |a, b| i8x16_shuffle::<0, 16, 1, 17, 2, 18, 3, 19, 4, 20, 5, 21, 6, 22, 7, 23>(a, b);
+        let (ab, cd) = (lo(a, b), lo(c, d));
+        let (lo, hi) = (i16x8_shuffle::<0, 8, 1, 9, 2, 10, 3, 11>(ab, cd), i16x8_shuffle::<4, 12, 5, 13, 6, 14, 7, 15>(ab, cd));
+        let up = |x: v128| { let (l, h) = (i16x8_extend_low_i8x16(x), i16x8_extend_high_i8x16(x)); [i32x4_extend_low_i16x8(l), i32x4_extend_high_i16x8(l), i32x4_extend_low_i16x8(h), i32x4_extend_high_i16x8(h)] };
+        let ([p, q, r, s], [t, u, v, w]) = (up(lo), up(hi));
+        [p, q, r, s, t, u, v, w].map(|x| f32x4_convert_i32x4(x))
+    }
 }
 #[cfg(not(any(target_arch = "x86_64", all(target_arch = "wasm32", target_feature = "simd128"))))]
 mod imp {
@@ -60,6 +80,7 @@ mod imp {
     #[inline(always)] pub fn less(a: R, b: R) -> R { each(|i| if a[i] < b[i] { 1.0 } else { 0.0 }) }
     #[inline(always)] pub fn pick(m: R, a: R, b: R) -> R { each(|i| if m[i] != 0.0 { a[i] } else { b[i] }) }
     #[inline(always)] pub fn bits(m: R) -> u32 { (0..4).map(|i| ((m[i] != 0.0) as u32) << i).sum() }
+    #[inline(always)] pub fn bytes(a: [u64; 4]) -> [R; 8] { [0, 1, 2, 3, 4, 5, 6, 7].map(|k| a.map(|x| (x >> (8 * k)) as i8 as f32)) }
 }
 
 #[derive(Clone, Copy)] pub struct F4(imp::R);
@@ -68,6 +89,8 @@ impl F4 {
     #[inline(always)] pub fn all(a: f32) -> F4 { F4(imp::splat(a)) }
     #[inline(always)] pub fn from_whole(a: [i32; 4]) -> F4 { F4(imp::whole(a)) }
     #[inline(always)] pub fn get(self) -> [f32; 4] { imp::store(self.0) }
+    /// Eight signed bytes for each lane, lowest first: the first of all four lanes, and so on.
+    #[inline(always)] pub fn from_bytes(a: [u64; 4]) -> [F4; 8] { imp::bytes(a).map(F4) }
     /// Towards zero.
     #[inline(always)] pub fn whole(self) -> [i32; 4] { imp::cut(self.0) }
     #[inline(always)] pub fn root(self) -> F4 { F4(imp::root(self.0)) }

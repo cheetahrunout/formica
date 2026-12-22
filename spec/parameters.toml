@@ -4489,6 +4489,15 @@ v2_class = "FREE"
 owner = "subsystems/16-movement-on-surfaces.md"
 v2_note = "region of the sense \"the way ahead is full\" (spec 16 step 18)"
 
+[LOOK_EVERY]
+status = "new"
+subsystem = "16-movement"
+v2_value = 2
+v2_unit = "mm of path between one look at sky and passages and the next"
+v2_class = "FREE"
+owner = "subsystems/16-movement-on-surfaces.md"
+v2_note = "half of JUNCTION_R, so no junction is walked past unseen; swept 0.5 to 4 (spec 16 step 19a, OPEN-DECISIONS X40)"
+
 [AHEAD_FULL]
 status = "new"
 subsystem = "16-movement"

@@ -101,7 +101,8 @@ the share, in a 3 mm shaft and `SKY_HEIGHT` 20 mm only rays within about 9
 degrees of vertical escape, about 1% of the hemisphere (our arithmetic); on open
 ground the share is 1; at the lip of the mouth about one half. (Decided
 2026-12-13, OPEN-DECISIONS X11: this is the open-sky sense, an environment
-read.)
+read.) She has it from the last time she looked about her, at most
+`LOOK_EVERY` of path ago (document 16 step 19a).
 
 **E. Place memory: remembered junction choices**, inside the nest only
 (decided 2026-12-13, OPEN-DECISIONS X29). The idea that ants hold memories of
@@ -127,7 +128,8 @@ distance, and nothing is computed from positions.
   a junction; a gallery mouth on a chamber wall reads as a passage (3D notes).
   For each passage she also senses its *vertical sense*: up, level or down
   against gravity (document 16), level meaning within `CHOICE_LEVEL_ANGLE` of
-  the horizontal along the passage's way out of the patch.
+  the horizontal along the passage's way out of the patch. She counts when she
+  looks about her, every `LOOK_EVERY` of path (document 16 step 19a).
 - *A choice* is what she records at a junction: which branch she left by,
   counted in turn order about her up (her surface normal) from the passage she
   arrived by, together with the number of passages there and the branch's

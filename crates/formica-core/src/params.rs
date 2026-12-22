@@ -50,6 +50,14 @@ params! {
     JUNCTION_MAX junction_max = f64::NAN;
     JUNCTION_MARK_TAU junction_mark_tau = f64::NAN;
     USE_TAU use_tau = 15.0;
+    CONTACT_GAP contact_gap = 1.0;
+    AHEAD_R ahead_r = 4.0;
+    AHEAD_FULL ahead_full = 0.08;
+    LOOK_EVERY look_every = 2.0;
+    SKY_HEIGHT sky_height = 20.0;
+    SKY_OPEN_FRAC sky_open_frac = 0.5;
+    JUNCTION_R junction_r = 4.0;
+    CHOICE_LEVEL_ANGLE choice_level_angle = 30.0;
 }
 
 #[cfg(test)]

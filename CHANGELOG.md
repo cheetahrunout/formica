@@ -10,6 +10,45 @@ several of them were more informative than the fix.
 
 ---
 
+## Phase 1, step 5.5 — what an ant senses
+
+A program is now handed `Senses` and nothing else: who touches her, the marks at her antennae
+and under her, open sky, the passages around her, whether the way ahead is full, and the ground
+at her head. `senses.rs`, `near.rs`, `patch.rs`; fifteen tests in `tests/sensing.rs`, each against
+a plainer way of finding the same. Gate 2.4 in `experiments/gates/5.5-senses.txt`.
+
+- **Gate 2.4 is missed.** For walking, contact and antennae the engine is 7 to 30% dearer than
+  step 5.0's benchmark, run turn about with it; the limit was 20%. With what the benchmark left out,
+  laying marks and open sky, it is 57 to 90% dearer. It also shows that gate 3.1 will not be
+  reached as things stand: 0.21 million worker-ticks a second here where it asks for 1.0 on
+  the workstation. The benchmark had not come near either (0.33), and nobody had set the two side by side.
+- **An ant looks about her once every 2 mm of path** (`LOOK_EVERY`; spec 16 step 19a, X40). The specs
+  did not say when she has open sky and the passages, and counting passages costs 1.5 to 12 times what
+  everything else does. It is a rule by path, not a cache.
+- **Contact went through walls.** A gap of 1 mm between outlines reaches through a wall 1 mm
+  thick, so ants of two galleries would have held each other in place. There is no contact now
+  if the ground is halfway between them (spec 16 step 17). In the same way "the way ahead is
+  full" counted the ants of the gallery next door; it now counts only what is joined to her head.
+- **One of two could feel the other and not be felt,** when they lay parallel: the shortest line
+  between them is then not unique, and each found her own. It is worked out from the lower id.
+- **An edit could part two resting ants and wake neither,** because the ground between them is not the
+  ground under them. The test had passed by luck, on one seed; it now runs six worlds, and fails
+  without the repair.
+- **A counter threw away its overshoot.** Set back to 2 mm at each look, it gave 14 looks where 16
+  were due, and how many depended on how far she goes in a tick.
+- **Who digs first in a tick is drawn** (X41). The plan said the lower id, but ids follow age, so the
+  oldest would have won every dispute.
+- **Reading the field is twice to four times as fast,** bit for bit the same: bricks now hold the first
+  layer of their neighbours, nine voxels to a side, so the eight values around a place are always in one
+  brick. Walking went from 1.5 to 1.0 us. I had taken the cost for waiting on memory; with
+  twenty poses again and again, everything in the cache, it was as slow, so it was arithmetic.
+- Tried and dropped: open sky from interpolated distances (4.5 us a look, now 2.3), and passages by a
+  flood of single voxels (200 us and more at 0.25 mm, now 59 by rows of 64).
+- At 1 mm a crack of 0.7 mm that happens to lie on a voxel comes out 1 mm wide, and an ant fits it. That is
+  what 1 mm voxels do, not a fault of the count.
+
+---
+
 ## Phase 1, step 5.4 — marks on surfaces
 
 Ants leave marks where they walk. The marks fade, and go when the ground they are on goes. `marks.rs`; gate 4.1 in `experiments/gates/5.4-marks.txt`.

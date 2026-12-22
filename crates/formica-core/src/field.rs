@@ -14,7 +14,11 @@ use crate::vec::*;
 const PLAIN: u32 = u32::MAX;
 /// Nobody has asked for it yet (only in a field made on demand).
 const UNKNOWN: u32 = u32::MAX - 1;
-type Values = [i8; 512];
+/// Nine to a side: a brick's own eight, and the first of the bricks that follow. So the eight
+/// values around a place are always in one brick.
+type Values = [i8; SIDE * SIDE * SIDE];
+const SIDE: usize = 9;
+#[inline(always)] fn place(x: usize, y: usize, z: usize) -> usize { (x & 7) + SIDE * ((y & 7) + SIDE * (z & 7)) }
 
 #[derive(Clone)]
 pub struct Field {
@@ -30,6 +34,8 @@ pub struct Field {
     on_demand: bool,
     dir: Directory,
     bricks: Pool<Values>,
+    /// No solid voxel has ever been above this height, in mm.
+    top: f32,
     /// Over undisturbed ground, by height.
     plain: Vec<i8>,
     /// Stored value by squared distance, all alike past the band.
@@ -40,12 +46,14 @@ impl Field {
     /// The field all workers read, filled in wherever it is not plain. `band` in mm.
     pub fn new(s: &Store, band: f64, threads: usize) -> Field {
         let mut f = Field::empty(s, band, false);
-        // Only changed bricks and those within the band of them can differ from the plain.
+        // Only changed bricks and those within the band of them, and of a voxel more, can differ
+        // from the plain.
         const ASKED: u32 = u32::MAX - 2;
-        let far = f.band.div_ceil(8) as i32;
+        let far = (f.band + 1).div_ceil(8) as i32;
         let side = 2 * far + 1;
         let grid = s.brick_grid();
         for b in s.changed_bricks() {
+            if b[2] * 8 + 8 > s.shape.level { for (z, l) in s.solid_bits(b).iter().enumerate() { if *l != 0 { f.top = f.top.max((b[2] * 8 + z as i32 + 1) as f32 * f.eighth * 8.0); } } }
             for k in 0..side * side * side {
                 let c = [b[0] + k % side - far, b[1] + k / side % side - far, b[2] + k / side / side - far];
                 if (0..3).all(|k| c[k] >= 0 && c[k] < grid[k]) { f.dir.set(c, ASKED); }
@@ -79,21 +87,21 @@ impl Field {
         assert!(r <= 15, "a band of {band} mm at {mm}");
         let value: Vec<i8> = (0..256).map(|n: usize| (((n.min(r * r + 1) as f64).sqrt() - 0.5) * 8.0).round() as i8).collect();
         let at = |d: i32| value[((d * d) as usize).min(255)];
-        let plain = (0..shape.n[2]).map(|z| { let up = z - shape.level; if up >= 0 { at(up.min(99) + 1) } else { -at(up.max(-99)) } }).collect();
-        Field { shape, inv: shape.res.per_mm() as f32, eighth: (0.125 * mm) as f32, last: shape.n.map(|n| n as f32 - 1.01), band: r, on_demand,
+        let plain = (0..=shape.n[2]).map(|z| { let up = z - shape.level; if up >= 0 { at(up.min(99) + 1) } else { -at(up.max(-99)) } }).collect();
+        Field { shape, inv: shape.res.per_mm() as f32, eighth: (0.125 * mm) as f32, last: shape.n.map(|n| n as f32 - 1.01), band: r, on_demand, top: (shape.level as f64 * mm) as f32,
                 dir: Directory::new(shape.n, if on_demand { UNKNOWN } else { PLAIN }), bricks: Pool::default(), plain, value }
     }
 
     /// One brick from the bits, unless it is plain.
     fn brick(&self, s: &Store, b: Vox, w: &mut Work) -> Option<Values> {
         let lo = b.map(|c| c * 8);
-        self.work_out(s, lo, [8; 3], w);
-        let v: Values = w.out[..512].try_into().unwrap();
+        self.work_out(s, lo, [SIDE; 3], w);
+        let v: Values = w.out[..].try_into().unwrap();
         (v != self.plain_brick(b)).then_some(v)
     }
     fn plain_brick(&self, b: Vox) -> Values {
-        let mut v = [0; 512];
-        for (z, l) in v.chunks_mut(64).enumerate() { l.fill(self.plain.get(b[2] as usize * 8 + z).copied().unwrap_or(0)); }
+        let mut v = [0; SIDE * SIDE * SIDE];
+        for (z, l) in v.chunks_mut(SIDE * SIDE).enumerate() { l.fill(self.plain[b[2] as usize * 8 + z]); }
         v
     }
 
@@ -148,10 +156,12 @@ impl Field {
         let Some(first) = flips.first() else { return };
         let (mut lo, mut hi) = (first.at, first.at);
         for f in flips { for k in 0..3 { lo[k] = lo[k].min(f.at[k]); hi[k] = hi[k].max(f.at[k]); } }
+        for f in flips { if s.is_solid(f.at) { self.top = self.top.max((f.at[2] + 1) as f32 * self.eighth * 8.0); } }
         let r = self.band as i32;
-        for k in 0..3 { lo[k] = (lo[k] - r).max(0); hi[k] = (hi[k] + r).min(self.shape.n[k] - 1); }
+        // The last bricks hold one more than the world has.
+        for k in 0..3 { lo[k] = (lo[k] - r).max(0); hi[k] = (hi[k] + r).min(self.shape.n[k]); }
         // `sweep` does 16 along x as fast as one.
-        hi[0] = hi[0].max(lo[0] + 15).min(self.shape.n[0] - 1);
+        hi[0] = hi[0].max(lo[0] + 15).min(self.shape.n[0]);
         lo[0] = lo[0].min(hi[0] - 15).max(0);
         self.renew(s, lo, hi, w);
     }
@@ -166,16 +176,21 @@ impl Field {
         }
         let size = [0, 1, 2].map(|k| (hi[k] - lo[k] + 1) as usize);
         self.work_out(s, lo, size, w);
-        for bz in lo[2] >> 3..=hi[2] >> 3 { for by in lo[1] >> 3..=hi[1] >> 3 { for bx in lo[0] >> 3..=hi[0] >> 3 {
+        // A voxel at the start of a brick is also in the one before.
+        let grid = s.brick_grid();
+        let of = |k: usize| ((lo[k] - 1).max(0) >> 3, (hi[k] >> 3).min(grid[k] - 1));
+        let ((x0, x1), (y0, y1), (z0, z1)) = (of(0), of(1), of(2));
+        for bz in z0..=z1 { for by in y0..=y1 { for bx in x0..=x1 {
             let b = [bx, by, bz];
             let e = self.dir.brick(b);
             if e == UNKNOWN { continue; }
             let plain = self.plain_brick(b);
             let mut v = if e == PLAIN { plain } else { self.bricks[e] };
-            let (x0, x1) = ((bx * 8).max(lo[0]), (bx * 8 + 7).min(hi[0]));
-            for z in (bz * 8).max(lo[2])..=(bz * 8 + 7).min(hi[2]) { for y in (by * 8).max(lo[1])..=(by * 8 + 7).min(hi[1]) {
+            let (x0, x1) = ((bx * 8).max(lo[0]), (bx * 8 + 8).min(hi[0]));
+            for z in (bz * 8).max(lo[2])..=(bz * 8 + 8).min(hi[2]) { for y in (by * 8).max(lo[1])..=(by * 8 + 8).min(hi[1]) {
                 let from = ((z - lo[2]) as usize * size[1] + (y - lo[1]) as usize) * size[0] + (x0 - lo[0]) as usize;
-                let to = ((z & 7) << 6 | (y & 7) << 3 | (x0 & 7)) as usize;
+                let to = (x0 - bx * 8) as usize + SIDE * ((y - by * 8) as usize + SIDE * (z - bz * 8) as usize);
+                if x1 < x0 { continue; }
                 let n = (x1 - x0 + 1) as usize;
                 v[to..to + n].copy_from_slice(&w.out[from..from + n]);
             }}
@@ -201,21 +216,61 @@ impl Field {
         }}}
     }
 
-    #[inline(always)] fn voxel(&self, x: usize, y: usize, z: usize) -> i8 {
+    #[inline(always)] pub(crate) fn voxel(&self, x: usize, y: usize, z: usize) -> i8 {
         match self.dir.at(x, y, z) {
             PLAIN => self.plain[z],
-            e => { debug_assert!(e != UNKNOWN); self.bricks[e][x & 7 | (y & 7) << 3 | (z & 7) << 6] }
+            e => { debug_assert!(e != UNKNOWN); self.bricks[e][place(x, y, z)] }
         }
     }
-    /// The eight values around a place: x fastest, then y, then z.
-    #[inline(always)] fn corners(&self, [x, y, z]: [usize; 3]) -> [i8; 8] {
-        if x & 7 == 7 || y & 7 == 7 || z & 7 == 7 { return [0, 1, 2, 3, 4, 5, 6, 7].map(|k| self.voxel(x + (k & 1), y + (k >> 1 & 1), z + (k >> 2))); }
+    /// The distance at the middle of the voxel a place is in. Beyond the world's edge what is at
+    /// the edge goes on.
+    #[inline(always)] pub fn room(&self, p: P) -> f32 {
+        let [x, y, z] = [0, 1, 2].map(|k| ((p[k] * self.inv) as i32).clamp(0, self.shape.n[k] - 1) as usize);
+        self.voxel(x, y, z) as f32 * self.eighth
+    }
+    /// Above this there is nothing solid.
+    #[inline(always)] pub fn top(&self) -> f32 { self.top }
+    /// The least stored value that stands for at least this many mm of room, and for some.
+    pub fn at_least(&self, room: f32) -> i8 { ((room / self.eighth).ceil() as i8).max(1) }
+    /// The distance at the middle of a voxel. Outside the world all is solid.
+    pub fn value(&self, v: Vox) -> f32 { if self.shape.holds(v) { self.voxel(v[0] as usize, v[1] as usize, v[2] as usize) as f32 * self.eighth } else { -self.eighth } }
+    /// Of the `n` voxels along x from `lo` on, `y` and `z` further, those whose stored value is at
+    /// least `least`, a bit for each. Eight at a time.
+    pub fn row(&self, lo: Vox, y: i32, z: i32, n: i32, least: i8) -> u64 {
+        let (y, z) = (lo[1] + y, lo[2] + z);
+        if !(0..self.shape.n[1]).contains(&y) || !(0..self.shape.n[2]).contains(&z) { return 0; }
+        const HIGH: u64 = 0x8080_8080_8080_8080;
+        let add = (128 - least as u64) * 0x0101_0101_0101_0101;
+        let mut bits = 0;
+        for b in lo[0].max(0) >> 3..=(lo[0] + n - 1).min(self.shape.n[0] - 1) >> 3 {
+            let eight = match self.dir.at(b as usize * 8, y as usize, z as usize) {
+                PLAIN => if self.plain[z as usize] >= least { 0xFF } else { 0 },
+                e => {
+                    debug_assert!(e != UNKNOWN);
+                    let from = place(0, y as usize, z as usize);
+                    let eight: &[i8; 8] = self.bricks[e][from..from + 8].try_into().unwrap();
+                    let v = u64::from_le_bytes(eight.map(|x| x as u8));
+                    // `least` is above 0: a byte passes if it is not negative and adding makes it so.
+                    let m = ((v & !HIGH) + add) & !v & HIGH;
+                    (m >> 7).wrapping_mul(0x0102_0408_1020_4080) >> 56
+                }
+            };
+            let shift = b * 8 - lo[0];
+            bits |= if shift >= 0 { eight << shift } else { eight >> -shift };
+        }
+        bits & (!0 >> (64 - n))
+    }
+    /// The eight values around a place, a byte for each: x fastest, then y, then z.
+    #[inline(always)] fn corners(&self, x: usize, y: usize, z: usize) -> u64 {
         match self.dir.at(x, y, z) {
-            PLAIN => { let (a, b) = (self.plain[z], self.plain[z + 1]); [a, a, a, a, b, b, b, b] }
+            PLAIN => (self.plain[z] as u8 as u64 | (self.plain[z + 1] as u8 as u64) << 32) * 0x0101_0101,
             e => {
                 debug_assert!(e != UNKNOWN);
-                let (v, o) = (&self.bricks[e], x & 7 | (y & 7) << 3 | (z & 7) << 6);
-                [0, 1, 8, 9, 64, 65, 72, 73].map(|k| v[(o + k) & 511])
+                const LAST: usize = SIDE * SIDE + SIDE + 1;
+                let o = place(x, y, z);
+                let v: &[i8; LAST + 1] = self.bricks[e][o..o + LAST + 1].try_into().unwrap();
+                let two = |k: usize| u16::from_le_bytes([v[k] as u8, v[k + 1] as u8]) as u64;
+                two(0) | two(SIDE) << 16 | two(SIDE * SIDE) << 32 | two(LAST - 1) << 48
             }
         }
     }
@@ -225,7 +280,7 @@ impl Field {
         let q = [0, 1, 2].map(|k| { let x = p[k] * self.inv - 0.5; let x = if 0.0 < x { x } else { 0.0 }; if x < self.last[k] { x } else { self.last[k] } });
         let i = q.map(|x| x as i32);
         let [u, v, w] = [0, 1, 2].map(|k| q[k] - i[k] as f32);
-        let c = self.corners(i.map(|x| x as usize)).map(|x| x as f32);
+        let c = self.corners(i[0] as usize, i[1] as usize, i[2] as usize).to_le_bytes().map(|x| x as i8 as f32);
         let (ax, bx) = (c[1] - c[0], c[3] - c[2]);
         let (cx, dx) = (c[5] - c[4], c[7] - c[6]);
         let (x00, x10, x01, x11) = (c[0] + ax * u, c[2] + bx * u, c[4] + cx * u, c[6] + dx * u);
@@ -241,9 +296,9 @@ impl Field {
         let q = [0, 1, 2].map(|k| { let x = p[k] * inv - half; let x = zero.less(x).pick(x, zero); let l = F4::all(self.last[k]); x.less(l).pick(x, l) });
         let i = q.map(|x| x.whole());
         let [u, v, w] = [0, 1, 2].map(|k| q[k] - F4::from_whole(i[k]));
-        let mut c = [[0i32; 4]; 8];
-        for l in 0..4 { for (k, x) in self.corners(i.map(|a| a[l] as usize)).into_iter().enumerate() { c[k][l] = x as i32; } }
-        let c = c.map(F4::from_whole);
+        let mut c = [0; 4];
+        for l in 0..4 { c[l] = self.corners(i[0][l] as usize, i[1][l] as usize, i[2][l] as usize); }
+        let c = F4::from_bytes(c);
         let (ax, bx) = (c[1] - c[0], c[3] - c[2]);
         let (cx, dx) = (c[5] - c[4], c[7] - c[6]);
         let (x00, x10, x01, x11) = (c[0] + ax * u, c[2] + bx * u, c[4] + cx * u, c[6] + dx * u);
@@ -354,6 +409,10 @@ mod tests {
             }
             let fresh = Field::new(&s, band, 3);
             assert_eq!(f.stored(), fresh.stored());
+            let n = s.shape.n;
+            let highest = (0..n[2]).rev().find(|z| (0..n[1]).any(|y| (0..n[0]).any(|x| s.is_solid([x, y, *z])))).unwrap();
+            assert_eq!(fresh.top, (highest + 1) as f32 * res.mm() as f32);
+            assert!(f.top >= fresh.top);
             let g = s.brick_grid();
             let mut known = 0;
             for z in 0..g[2] { for y in 0..g[1] { for x in 0..g[0] {
@@ -363,6 +422,27 @@ mod tests {
                 if let Some(v) = get(&some) { known += 1; assert!(Some(v) == get(&fresh), "{b:?} on demand at {res:?}"); }
             }}}
             assert!(known > 0 && known < g[0] * g[1] * g[2]);
+        }
+    }
+    #[test]
+    fn a_row_is_its_voxels() {
+        for res in Res::ALL {
+            let (s, f) = riddled(res, 1.2);
+            let mut some = 0;
+            for k in 0..4000u64 {
+                let r = |j: u64, n: i32| (spread(j + 3, k) % n as u64) as i32;
+                // Also from outside the world, and into it.
+                let (lo, n, least) = ([0, 1, 2].map(|j| r(j, s.shape.n[j as usize] + 20) - 10), 1 + r(3, 60), 1 + r(4, 12) as i8);
+                let bits = f.row(lo, 1, 2, n, least);
+                for x in 0..n {
+                    let v = [lo[0] + x, lo[1] + 1, lo[2] + 2];
+                    let is = s.shape.holds(v) && f.voxel(v[0] as usize, v[1] as usize, v[2] as usize) >= least;
+                    assert_eq!(bits >> x & 1 == 1, is, "{v:?} at {res:?}");
+                    some += is as u32;
+                }
+                assert!(n == 64 || bits >> n == 0);
+            }
+            assert!(some > 1000);
         }
     }
     #[test]

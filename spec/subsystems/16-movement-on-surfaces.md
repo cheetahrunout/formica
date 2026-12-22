@@ -146,7 +146,8 @@ voxel; all lengths are millimetres.
 
 ### Slopes
 10. Speed does not differ between walking up and walking down.
-11. Under open sky (document 18 cue D), on ground steeper than
+11. Under open sky, as when she last looked about her (step 19a; document 18
+    cue D), on ground steeper than
     `SLOPE_SLOW_ANGLE`, her speed is multiplied by a factor that falls in a
     straight line from 1 there to `SLOPE_SLOW_K` at 60 degrees, and stays at that
     on anything steeper. Underground it is not reduced: no slowing was found where
@@ -197,6 +198,15 @@ voxel; all lengths are millimetres.
       her mandibles, so that is the only substrate reach and it needs no radius
       of its own (OPEN-DECISIONS D6, closed 2026-12-22). The engine reads it from
       the voxels, not from the distance field (plan 3.2).
+    **There is no contact through ground** (added 2026-12-22, X27): a wall
+    1 mm thick is no thicker than `CONTACT_GAP`, and the ants of two galleries
+    with such a wall between them would have held each other in place and passed
+    each other food. Two bodies whose outlines do not overlap are in contact only
+    if the middle of the shortest line between them is not in the ground, or
+    less than 0.1 mm deep in it, so that two at the lip of an edge still touch.
+    Contact is worked out once for a pair, from the lower id: two touch or neither
+    does. An edit can therefore change who touches whom with nobody moving, and
+    wakes those it may concern (document 19 step 6a).
     Contact sensing returns the ants and items in contact with her, by id.
     **Worker to worker** (our arithmetic): two 4 mm workers touch tip to tip
     at 4 mm centre to centre, so they are in contact up to about 5 mm end
@@ -215,9 +225,21 @@ voxel; all lengths are millimetres.
     movement and the dig rule (document 07): the number of other ants whose
     middle bead is within `AHEAD_R` of her head bead and in front of it, per mm2
     of surface there, is at least `AHEAD_FULL`. The default, 0.08 per mm2, is
-    two ants in 4 mm of a 2 mm tunnel (arithmetic).
+    two ants in 4 mm of a 2 mm tunnel (arithmetic). "There" is the open space
+    that is joined to her head bead without leaving that radius (added
+    2026-12-22): ants and walls of the gallery next door are not ahead of her.
 19. Every sensing call takes a radius and fails if it exceeds the declared
     maximum for that sense.
+19a. **She looks about her once every `LOOK_EVERY` of path** (added 2026-12-22,
+    OPEN-DECISIONS X40), and at once when she is new in the world or has fallen.
+    A look is what steps 20 and 21 need: the open sky above her and the passages
+    around her. Between looks she goes by what she saw at the last. What she went
+    too far is taken off the next stretch, so the distance between looks does not
+    depend on how far she goes in a tick. One who stays does not look, and does not
+    notice that a roof has gone until she walks. The default, 2 mm, is half of
+    `JUNCTION_R`: a gallery that joins hers is within reach for about 8 mm of path, or four looks.
+    Whatever is told by the path since the last look (losing open sky, reaching
+    a junction) is therefore known within `LOOK_EVERY`, not to the step.
 20. **Open sky** is an environment read, not a contact sense (decided
     2026-12-13, OPEN-DECISIONS X11): the share of the upper hemisphere above
     her along which no solid lies within `SKY_HEIGHT`, compared with
@@ -226,12 +248,20 @@ voxel; all lengths are millimetres.
     her surface normal (decided 2026-12-13, OPEN-DECISIONS D53): an ant on
     a wall under an overhang, or on a ceiling, reads covered; on a wall
     with nothing above it she reads the same sky as on the ground beside
-    it. This document supplies only the geometry query.
+    it. The engine takes it along 32 directions spread evenly over the
+    hemisphere, the same ones always; against 3,000 the share comes out
+    within 0.06 at worst (`tests/sensing.rs`). She has it from her last look (step
+    19a). This document supplies only the geometry query.
 21. **Passages around her** is a geometry query for document 18's junction
     memory (decided 2026-12-13, OPEN-DECISIONS X29): the number of separate,
     body-wide passages that cross the boundary of the region within
     `JUNCTION_R` of her, each with its turn rank about her surface normal
-    from the passage she arrived by and its vertical sense by gravity. It
+    from the passage she arrived by and its vertical sense by gravity.
+    Only passages count that she can get to without leaving the region, so
+    a gallery behind a wall is none. The one she arrived by is the one nearest to
+    straight behind her (both added 2026-12-22). Body-wide is where a bead has
+    room (step 4), and at 1 mm a hole one voxel wide is. It is asked at a look
+    (step 19a) and at no other time. It
     reads only local geometry (distance to solid and body clearance, steps 2
     and 3); it returns no position and no direction to anything beyond
     `JUNCTION_R`. Document 18 owns `JUNCTION_R` and what is done with the
@@ -301,6 +331,7 @@ From `research/16-movement-in-3d.md`, with how each source was accessed.
 | `MOTION_DT` *(new; was the literal 1/60)* | 1/60 | 1/60, tested at 1/30 (T-1-02) | motion-seconds per tick | declared, with convergence study |
 | `AHEAD_R` *(new)* | none | 4, about one body length | mm | FREE |
 | `AHEAD_FULL` *(new)* | none | 0.08 | ants per mm2 of surface ahead | FREE |
+| `LOOK_EVERY` *(new)* | none | 2, swept 0.5 to 4 (step 19a) | mm of path | FREE |
 | `SENS_D` | 9 px | 4.5 | mm | FREE |
 | `SENS_A` | 0.62 rad | 0.62 | rad | FREE |
 | `CONTACT_GAP` *(new)* | 25 to 45 px centre to centre in v1.x rules | 1, swept 0 to 2; gap between body outlines | mm | FREE; decided (owner, OPEN-DECISIONS X27) |
@@ -339,6 +370,8 @@ steering toward something reachable makes progress at every temperature.
 - `queen_fits_the_built_shaft`
 - `every_accepted_pose_fits`
 - `no_antenna_reads_through_a_1_mm_wall`
+- `nobody_touches_through_a_wall`
+- `she_looks_about_her_every_few_mm`
 
 (Names to be reconciled with `lessons.md`.)
 

@@ -32,10 +32,14 @@ One page on where the work stands. Update it at the end of every session.
 - **Step 5.4 is done:** marks on surfaces, their decay, the use mark and dig age, gate 4.1
   (`experiments/gates/5.4-marks.txt`). Spec 04 step 15 is changed: a fast mark decays in shorter
   passes.
-- **Next is step 5.5** (`docs/FORMICA2-PLAN.md` section 7): senses, contact, open sky and
-  passages, actions with their conflicts, gate 2.4. `World::is_clear` and `World::near` still
-  go through all ants, `Program` is given no senses yet, the queen is not in `World`, and
-  `Field::antennae` has to return which way is up as well, because `Marks::read` needs it.
+- **Step 5.5 is done, with its gate missed:** a program is handed `Senses` and nothing else
+  (`senses.rs`). Gate 2.4 (cost) is missed, by a little for what the benchmark also has and by 57 to
+  90% with marks and open sky (`experiments/gates/5.5-senses.txt`). Speed is now the main
+  worry: gate 3.1 will not be reached as things stand (plan section 7, *If a gate fails*).
+- **Next is step 5.6** (`docs/FORMICA2-PLAN.md` section 7): loose spoil, its drops and settling,
+  gate 1.5b. Not in `World` yet: the queen (she needs a field of her own, worked out where she
+  is, a longer body and so a farther reach in `Near`), and brood and food items, whose outlines
+  contact has to know as well. Three savings for step 5.7 are listed in plan section 3.2.
 
 ## Read in this order
 
@@ -52,6 +56,9 @@ measured.
 
 - **Gate 2.1:** accept the narrow miss, or have the smoother surface built (constrained
   surface nets) that the plan names for it. Nothing waits on the answer.
+- **Two rules that step 5.5 had to add** and that can be reversed: an ant looks about her every 2 mm of
+  path (OPEN-DECISIONS X40), and those who dig in the same tick take turns in a drawn order, not by
+  age (X41).
 - **Move the Field Manual's public link forward.** It is pinned to a version older
   than both rounds of corrections, so visitors still read the uncorrected text. On
   the manual's page on claude.ai: Share, then update the shared version.

@@ -1,14 +1,17 @@
 //! A run: the world, the ants in it, and the tick (plan 3.7). A tick has two phases. First
 //! every ant that is awake decides, on her own, from the world as the last tick left it; this
 //! may be done by many threads and changes nothing. Then what they decided is done, one ant
-//! after another in the order of their ids. So a run is the same at any number of threads.
+//! after another, in an order that threads have no part in. So a run is the same at any number
+//! of them.
 use crate::draw::*;
 use crate::edit::*;
 use crate::field::*;
 use crate::hash::Hash;
 use crate::marks::*;
+use crate::near::*;
 use crate::params::Params;
 use crate::rest::Rates;
+use crate::senses::*;
 use crate::store::*;
 use crate::units::*;
 use crate::vec::*;
@@ -31,6 +34,10 @@ pub struct Ant {
     pub stays: bool,
     /// Ticks she has been blocked on end (spec 16 step 7). No ant reads it.
     pub blocked: u32,
+    /// Whether there was open sky when she last looked about her, and how many mm she walks
+    /// before she looks again (spec 16 step 19a).
+    pub sky: bool,
+    look: f32,
     /// Staying: when `World::next` comes nothing happens, she only draws again.
     redraws: bool,
 }
@@ -58,21 +65,23 @@ impl Chance {
 }
 
 /// The program every worker follows. It is given herself and what she senses, and no more: the
-/// world is not among its arguments. (Her senses come with step 5.5.)
+/// world is not among its arguments.
 pub trait Program: Sync {
     /// She walks.
-    fn walks(&self, me: &Ant, p: &Params, chance: &Chance) -> Wish;
-    /// She stays: what can happen to her, and at which rates.
-    fn rates(&self, me: &Ant) -> Rates;
+    fn walks(&self, me: &Ant, senses: &Senses, p: &Params, chance: &Chance) -> Wish;
+    /// She stays: what can happen to her, and at which rates. She is asked again whenever
+    /// something she senses by contact has changed.
+    fn rates(&self, me: &Ant, senses: &Senses, p: &Params) -> Rates;
     /// And it has happened. If the wish is not to stay, she walks from now on.
     fn happens(&self, me: &Ant, which: usize) -> Wish;
 }
 
 /// What one ant decided.
 struct Intent { of: usize, ant: Ant, next: u64, act: Option<Act>, lay: [f32; LAID], dabs: std::ops::Range<usize> }
-/// What one thread's ants decided, and the strips they mark.
+/// What one thread's ants decided, the strips they mark, and who of those that stay they came
+/// to touch or no longer touch.
 #[derive(Default)]
-struct Part { intents: Vec<Intent>, dabs: Vec<Dab> }
+struct Part { intents: Vec<Intent>, dabs: Vec<Dab>, touched: Vec<u32>, near: Vec<Other>, touch: Vec<u32> }
 
 pub struct World {
     pub seed: u64,
@@ -82,12 +91,17 @@ pub struct World {
     /// Worked out from `store`, never saved.
     pub field: Field,
     pub marks: Marks,
+    pub(crate) sky: Sky,
+    pub(crate) who: Near,
     body: Body,
     /// In the order of their ids.
     ants: Vec<Ant>,
     /// For each of them the tick of her next event, 0 while she walks. Beside `ants`, because
     /// all of it is read every tick.
     next: Vec<u64>,
+    /// Their places in `ants` in the order they stand in the nest, renewed now and then. Neighbours
+    /// read the same ground, so this saves time; nothing else depends on it.
+    order: Vec<u32>,
     /// And from which tick on her presence is not in the marks yet: who stays is counted when
     /// she leaves, or at the end of the day.
     since: Vec<u64>,
@@ -106,8 +120,10 @@ pub struct Seen {
     /// Of those, the edits taken back because they left a body no room.
     pub taken_back: u64,
     pub falls: u64,
-    /// Staying ants who drew again because the ground at their feet changed.
+    /// Staying ants who drew again because the ground at their feet changed, and because someone
+    /// came into contact with them or left it.
     pub disturbed: u64,
+    pub touched: u64,
 }
 
 impl World {
@@ -115,25 +131,36 @@ impl World {
         let field = Field::new(&store, BAND, threads);
         let body = Body::worker(&params, store.shape.res);
         let marks = Marks::new(&store.shape, &params);
-        World { seed, tick: 0, params, store, field, marks, body, ants: vec![], next: vec![], since: vec![], born: 0, work: Work::default(), seen: Seen::default() }
+        let who = Near::new(&store.shape);
+        World { seed, tick: 0, params, store, field, marks, sky: Sky::default(), who, body, ants: vec![], next: vec![], order: vec![], since: vec![], born: 0, work: Work::default(), seen: Seen::default() }
     }
     pub fn ants(&self) -> &[Ant] { &self.ants }
+    pub(crate) fn body(&self) -> &Body { &self.body }
+    /// Will the coming tick look at her?
+    pub fn is_due(&self, id: u32) -> bool { self.next[self.index(id)] <= self.tick }
     /// How many stay.
     pub fn resting(&self) -> usize { self.next.iter().filter(|n| **n > 0).count() }
 
     /// A new worker on the surface nearest to a place, heading one of a few ways that fit.
     pub fn add(&mut self, at: P) -> Option<u32> {
-        let id = self.born;
-        let chance = self.chance(id);
-        let pose = (0..32).find_map(|n| {
+        let chance = self.chance(self.born);
+        (0..32).find_map(|n| {
             let a = std::f64::consts::TAU * share(chance.draw(Stream::Blocked, 1 + n));
-            let pose = self.field.pose(&self.body, self.field.stand(at, [libm::cos(a) as f32, libm::sin(a) as f32, 0.1], self.body.r));
-            self.field.fits(&self.body, &pose).then_some(pose)
-        })?;
+            self.add_facing(at, [libm::cos(a) as f32, libm::sin(a) as f32, 0.1])
+        })
+    }
+    /// The same with a heading, or nobody if she does not fit.
+    pub fn add_facing(&mut self, at: P, way: P) -> Option<u32> {
+        let id = self.born;
+        let pose = self.field.pose(&self.body, self.field.stand(at, way, self.body.r));
+        if !self.field.fits(&self.body, &pose) { return None; }
         self.born += 1;
-        self.ants.push(Ant { id, pose, load: false, stays: false, blocked: 0, redraws: false });
+        self.ants.push(Ant { id, pose, load: false, stays: false, blocked: 0, sky: false, look: 0.0, redraws: false });
         self.next.push(0);
         self.since.push(self.tick);
+        self.order.push(self.order.len() as u32);
+        self.who.put(Other { id, stays: false, at: pose.middle.at, way: pose.middle.way });
+        self.felt(id, None, Some(&pose.middle), self.tick);
         Some(id)
     }
     /// What she carried is the caller's to put down first.
@@ -142,17 +169,71 @@ impl World {
         self.count(i);
         self.since.remove(i);
         self.next.remove(i);
-        Some(self.ants.remove(i))
+        let a = self.ants.remove(i);
+        self.sort();
+        self.who.take(id);
+        self.felt(id, Some(&a.pose.middle), None, self.tick);
+        Some(a)
+    }
+
+    /// By the bits of their coordinates in turn, 4 mm at a time (Morton order).
+    fn sort(&mut self) {
+        let key = |i: u32| {
+            let c = self.ants[i as usize].pose.middle.at.map(|x| x as u64 >> 2);
+            (0..10).fold(0u64, |k, b| k | (c[0] >> b & 1) << (3 * b) | (c[1] >> b & 1) << (3 * b + 1) | (c[2] >> b & 1) << (3 * b + 2))
+        };
+        let mut all: Vec<(u64, u32)> = (0..self.ants.len() as u32).map(|i| (key(i), i)).collect();
+        all.sort_unstable();
+        self.order = all.into_iter().map(|x| x.1).collect();
     }
 
     fn chance(&self, who: u32) -> Chance { Chance { seed: self.seed, tick: self.tick, who } }
-    /// When something next happens to an ant who stays, from this tick on.
-    fn rest(&self, ant: &mut Ant, program: &impl Program) -> u64 {
-        let longest = (self.params.rest_redraw / TICK).round() as u64;
-        let wait = program.rates(ant).wait(TICK, self.chance(ant.id).draw(Stream::Rest, 0));
-        ant.redraws = wait.is_none_or(|w| w > longest);
-        self.tick + wait.unwrap_or(longest).min(longest)
+    /// She stays, and what she senses may have changed: on this tick she draws again.
+    fn draw_again(&mut self, i: usize, on: u64) { if self.ants[i].stays { self.ants[i].redraws = true; self.next[i] = on; } }
+    fn index(&self, id: u32) -> usize { self.ants.binary_search_by_key(&id, |a| a.id).expect("an ant who is there") }
+
+    /// Farther apart than this two ants cannot touch.
+    fn reach(&self) -> f32 { 2.0 * (self.body.arm + self.body.r) + self.params.contact_gap as f32 }
+    /// Are two in contact (spec 16 step 17)? Their outlines are near enough, and no ground is
+    /// between them: a wall 1 mm thick is no thicker than `CONTACT_GAP`. Worked out from the
+    /// lower id, so that both of them find the same.
+    #[inline] fn touch(&self, id: u32, a: &Stand, o: &Other) -> bool {
+        let h = self.body.arm;
+        let (middle, d2) = if id < o.id { between(a.at, a.way, o.at, o.way, h) } else { between(o.at, o.way, a.at, a.way, h) };
+        let (thick, most) = (2.0 * self.body.r, 2.0 * self.body.r + self.params.contact_gap as f32);
+        // A tenth of a mm: past the lip of an edge they still touch.
+        d2 < most * most && (d2 <= thick * thick || self.field.at(middle).0 > -0.1)
     }
+    /// Everyone she touched or touches draws again, if that has changed: when she falls, comes or
+    /// goes. (Who walks sees to it herself, in `decide`.)
+    fn felt(&mut self, id: u32, was: Option<&Stand>, is: Option<&Stand>, on: u64) {
+        let mut all = vec![];
+        for s in [was, is].into_iter().flatten() { self.who.around(s.at, self.reach(), |o| if o.stays && o.id != id { all.push(o); }); }
+        all.sort_unstable_by_key(|o| o.id);
+        all.dedup_by_key(|o| o.id);
+        for o in all {
+            let touch = |s: Option<&Stand>| s.is_some_and(|s| self.touch(id, s, &o));
+            if touch(was) != touch(is) { self.draw_again(self.index(o.id), on); self.seen.touched += 1; }
+        }
+    }
+    /// Who touches her, and who might after a step of this tick, both in the order of ids.
+    #[inline] fn contacts(&self, a: &Ant, near: &mut Vec<Other>, touch: &mut Vec<u32>) {
+        near.clear();
+        touch.clear();
+        self.who.around(a.pose.middle.at, self.reach() + STRIDE, |o| if o.id != a.id { near.push(o) });
+        near.sort_unstable_by_key(|o| o.id);
+        touch.extend(near.iter().filter(|o| self.touch(a.id, &a.pose.middle, o)).map(|o| o.id));
+    }
+    /// What one ant senses now: for tests and for whoever watches.
+    pub fn senses<R>(&self, id: u32, f: impl FnOnce(&Ant, &Senses) -> R) -> R {
+        let (me, mut near, mut touch) = (&self.ants[self.index(id)], vec![], vec![]);
+        self.contacts(me, &mut near, &mut touch);
+        f(me, &Senses { w: self, me, touch: &touch, looks: true })
+    }
+    /// Does she sense open sky from here (spec 16 step 20)?
+    fn is_open(&self, p: &Pose) -> bool { self.sky.is_open(&self.field, p.middle.at, self.params.sky_height as f32, self.params.sky_open_frac) }
+    /// A mark on the surface under a bead.
+    pub(crate) fn read(&self, s: &Stand, m: Mark) -> f32 { self.marks.read(madd(s.at, s.up, -self.body.r), s.up, m) }
 
     /// The surface under her middle bead.
     fn foot(&self, p: &Pose) -> P { madd(p.middle.at, p.middle.up, -self.body.r) }
@@ -164,51 +245,95 @@ impl World {
     }
 
     /// The first phase, for one ant.
-    fn decide(&self, of: usize, program: &impl Program, dabs: &mut Vec<Dab>) -> Intent {
-        let none = dabs.len()..dabs.len();
+    fn decide(&self, of: usize, program: &impl Program, part: &mut Part) {
+        let Part { intents, dabs, touched, near, touch } = part;
         let mut ant = self.ants[of];
         let chance = self.chance(ant.id);
-        let wish = if !ant.stays { program.walks(&ant, &self.params, &chance) } else {
-            if ant.redraws { let next = self.rest(&mut ant, program); return Intent { of, ant, next, act: None, lay: [0.0; LAID], dabs: none }; }
-            let which = program.rates(&ant).which(chance.draw(Stream::Event, 0));
-            program.happens(&ant, which)
+        let mut out = Intent { of, ant, next: 0, act: None, lay: [0.0; LAID], dabs: dabs.len()..dabs.len() };
+        self.contacts(&ant, near, touch);
+        let looks = !ant.stays && ant.look <= 0.0;
+        // What she went too far this time is taken off the next, or it would matter how far she
+        // goes in a tick.
+        if looks { (ant.sky, ant.look) = (self.is_open(&ant.pose), (ant.look + self.params.look_every as f32).max(0.0)); }
+        let me = ant;
+        let senses = Senses { w: self, me: &me, touch, looks };
+
+        let wish = if !ant.stays { program.walks(&ant, &senses, &self.params, &chance) } else {
+            let rates = program.rates(&ant, &senses, &self.params);
+            if ant.redraws {
+                // Rest is a drawn time (spec 19 step 6a). This tick is the first on which
+                // something can happen, so the draw stands for a roll on every tick from now.
+                let longest = (self.params.rest_redraw / TICK).round() as u64;
+                let wait = rates.wait(TICK, chance.draw(Stream::Rest, 0)).map(|w| w - 1);
+                if wait != Some(0) {
+                    out.ant.redraws = wait.is_none_or(|w| w > longest);
+                    out.next = self.tick + wait.unwrap_or(longest).min(longest);
+                    intents.push(out);
+                    return;
+                }
+            }
+            program.happens(&ant, rates.which(chance.draw(Stream::Event, 0)))
         };
         if wish.walk > 0.0 {
             let half_turn_or_so = || (std::f64::consts::PI * (0.5 + share(chance.draw(Stream::Blocked, 0)))) as f32;
-            let (pose, went) = self.field.advance(&self.body, &ant.pose, wish.turn, wish.walk, half_turn_or_so);
+            assert!(wish.walk <= STRIDE, "{} mm in a tick", wish.walk);
+            // Steep ground slows her under open sky, underground none does (spec 16 step 11).
+            let far = wish.walk * if ant.sky { slope_factor(ant.pose.middle.up, &self.params) } else { 1.0 };
+            let (pose, went) = self.field.advance(&self.body, &ant.pose, wish.turn, far, half_turn_or_so);
             // By the distance she has gone: who only turned lays nothing.
             if went == Went::On && wish.lay != [0.0; LAID] { self.marks.strip(&self.field, self.foot(&ant.pose), self.foot(&pose), add(ant.pose.middle.up, pose.middle.up), dabs); }
+            // Who stays and feels her come or go draws again.
+            for o in near.iter().filter(|o| o.stays) {
+                let before = touch.binary_search(&o.id).is_ok();
+                if self.touch(ant.id, &pose.middle, o) != before { touched.push(o.id); }
+            }
             ant.pose = pose;
-            ant.blocked = if went == Went::On { 0 } else { ant.blocked + 1 };
+            if went == Went::On { ant.look -= far; ant.blocked = 0; } else { ant.blocked += 1; }
         }
-        ant.stays = wish.stay;
-        let next = if ant.stays { self.rest(&mut ant, program) } else { 0 };
-        Intent { of, ant, next, act: wish.act, lay: wish.lay, dabs: none.start..dabs.len() }
+        // What she will draw from is what she senses when the tick is over.
+        (ant.stays, ant.redraws) = (wish.stay, wish.stay);
+        out.next = if ant.stays { self.tick + 1 } else { 0 };
+        (out.ant, out.act, out.lay, out.dabs.end) = (ant, wish.act, wish.lay, dabs.len());
+        intents.push(out);
     }
     /// One thread's share of the first phase.
     fn decide_part(&self, part: usize, parts: usize, program: &impl Program, out: &mut Part) {
         out.intents.clear();
         out.dabs.clear();
+        out.touched.clear();
         let now = self.tick;
-        let (from, to) = (self.ants.len() * part / parts, self.ants.len() * (part + 1) / parts);
-        for of in from..to { if self.next[of] <= now { let i = self.decide(of, program, &mut out.dabs); out.intents.push(i); } }
+        let (from, to) = (self.order.len() * part / parts, self.order.len() * (part + 1) / parts);
+        for of in &self.order[from..to] { let of = *of as usize; if self.next[of] <= now { self.decide(of, program, out); } }
     }
 
-    /// The second phase: first everyone moves and lays her marks, then edits are made, both in
-    /// the order of ids. Last comes what is due at the end of a tick.
-    fn apply<'a>(&mut self, parts: impl Iterator<Item = &'a Part> + Clone, program: &impl Program) {
+    /// The second phase: first everyone moves and lays her marks, in an order that makes no
+    /// difference. Then those who act do so, one after another in an order drawn anew
+    /// in every tick: ids follow age, and nobody should come first for being older. Last comes
+    /// what is due at the end of a tick.
+    fn apply<'a>(&mut self, parts: impl Iterator<Item = &'a Part> + Clone) {
         for p in parts.clone() { for i in &p.intents {
             self.count(i.of);
             self.ants[i.of] = i.ant;
             self.next[i.of] = i.next;
+            self.who.shift(other(&i.ant));
             if !i.dabs.is_empty() { self.marks.lay(&self.store, &p.dabs[i.dabs.clone()], &i.lay, self.chance(i.ant.id).draw(Stream::Lay, 0)); }
         }}
-        for p in parts { for i in &p.intents { if let Some(act) = i.act { self.act(i.of, act, program); } } }
+        for id in parts.clone().flat_map(|p| &p.touched) {
+            let i = self.index(*id);
+            self.draw_again(i, self.tick + 1);
+            self.seen.touched += 1;
+        }
+        let mut acts: Vec<(u64, usize, Act)> = parts.flat_map(|p| &p.intents).filter_map(|i| Some((self.chance(i.ant.id).draw(Stream::Turn, 0), i.of, i.act?))).collect();
+        acts.sort_unstable_by_key(|a| (a.0, a.1));
+        for (_, of, act) in acts { self.act(of, act); }
         self.tick += 1;
+        if self.tick % 100 == 0 { self.sort(); }
         if self.marks.is_day(self.tick) { for i in 0..self.ants.len() { self.count(i); } }
         self.marks.on(self.seed, self.tick);
     }
-    fn act(&mut self, of: usize, act: Act, program: &impl Program) {
+    /// Whoever comes later in the tick finds the world as those before her left it, so two can
+    /// never take the same soil or fill the same place.
+    fn act(&mut self, of: usize, act: Act) {
         let ant = self.ants[of];
         assert_eq!(ant.load, act != Act::Dig, "she carries one pellet or none");
         let key = self.chance(ant.id).draw(Stream::EditTie, 0);
@@ -244,11 +369,26 @@ impl World {
         // Those who stand where the ground has changed: they fall if it is gone (spec 16 step 8),
         // and who stays draws again (spec 19 step 6a).
         for i in near {
-            let mut a = self.ants[i];
-            if self.field.is_adrift(&self.body, a.pose.middle.at) { a.pose = self.fallen(&a); self.seen.falls += 1; }
-            if a.stays { self.next[i] = self.rest(&mut a, program); self.seen.disturbed += 1; }
-            self.ants[i] = a;
+            let a = self.ants[i];
+            if self.field.is_adrift(&self.body, a.pose.middle.at) {
+                (self.ants[i].pose, self.ants[i].look) = (self.fallen(&a), 0.0);
+                self.seen.falls += 1;
+                let a_now = self.ants[i];
+                self.who.shift(other(&a_now));
+                self.felt(a.id, Some(&a.pose.middle), Some(&a_now.pose.middle), self.tick + 1);
+            }
+            if a.stays { self.draw_again(i, self.tick + 1); self.seen.disturbed += 1; }
         }
+        // Whether two touch depends on the ground halfway between them, which may have changed
+        // with neither of them on it. To draw again once too often changes no chance. Four voxels:
+        // a flip farther off cannot move a surface past the place that is asked about.
+        let mm = self.store.shape.res.mm() as f32;
+        let far = self.reach() / 2.0 + 4.0 * mm;
+        let mut all = vec![];
+        for f in &flips { self.who.around(self.middle(f.at), far, |o| if o.stays { all.push(o.id); }); }
+        all.sort_unstable();
+        all.dedup();
+        for id in all { self.draw_again(self.index(id), self.tick + 1); }
     }
     fn still_fits(&self, a: &Ant) -> bool {
         let room = beads(&a.pose).map(|b| self.field.at(b).0).fold(f32::MAX, f32::min);
@@ -259,7 +399,9 @@ impl World {
     fn is_clear(&self, v: Vox) -> bool {
         let p = self.middle(v);
         let least = self.body.r + (self.store.shape.res.mm() / 2.0) as f32;
-        self.ants.iter().all(|a| beads(&a.pose).all(|b| { let d = sub(b, p); dot(d, d) >= least * least }))
+        let mut clear = true;
+        self.who.around(p, self.body.arm + least, |o| clear &= beads(&self.ants[self.index(o.id)].pose).all(|b| { let d = sub(b, p); dot(d, d) >= least * least }));
+        clear
     }
     /// Whose body touches the ground that changed, in the order of their ids.
     fn near(&self, flips: &[Flip]) -> Vec<usize> {
@@ -267,13 +409,12 @@ impl World {
         let at: Vec<P> = flips.iter().map(|f| self.middle(f.at)).collect();
         // Two voxels: between them is where a distance is read.
         let near = self.body.r + 2.0 * mm;
-        // No bead is farther from her middle than her arm, and no flip far from the first.
-        let far = self.body.arm + near + 4.0;
-        (0..self.ants.len()).filter(|i| {
-            let p = &self.ants[*i].pose;
-            let m = sub(p.middle.at, at[0]);
-            dot(m, m) <= far * far && beads(p).any(|b| at.iter().any(|q| { let d = sub(b, *q); dot(d, d) < near * near }))
-        }).collect()
+        // No bead is farther from her middle than her arm.
+        let mut all = vec![];
+        for p in &at { self.who.around(*p, self.body.arm + near, |o| all.push(o.id)); }
+        all.sort_unstable();
+        all.dedup();
+        all.into_iter().map(|id| self.index(id)).filter(|i| beads(&self.ants[*i].pose).any(|b| at.iter().any(|q| { let d = sub(b, *q); dot(d, d) < near * near }))).collect()
     }
     /// The pose she lands in: with her heading, or the nearest to it of sixteen that fits.
     fn fallen(&self, a: &Ant) -> Pose {
@@ -289,7 +430,7 @@ impl World {
     pub fn run(&mut self, ticks: u64, threads: usize, program: &impl Program, mut each: impl FnMut(&World)) {
         if threads <= 1 {
             let mut mine = Part::default();
-            for _ in 0..ticks { self.decide_part(0, 1, program, &mut mine); self.apply([&mine].into_iter(), program); each(self); }
+            for _ in 0..ticks { self.decide_part(0, 1, program, &mut mine); self.apply([&mine].into_iter()); each(self); }
             return;
         }
         let parts: Vec<Mutex<Part>> = (0..threads).map(|_| Mutex::default()).collect();
@@ -308,7 +449,7 @@ impl World {
                 let _guard = OrAbort;
                 let mut w = world.write().unwrap();
                 let all: Vec<_> = parts.iter().map(|p| p.lock().unwrap()).collect();
-                w.apply(all.iter().map(|p| &**p), program);
+                w.apply(all.iter().map(|p| &**p));
                 each(&w);
             }
         });
@@ -321,7 +462,8 @@ impl World {
         self.store.hash(&mut h);
         self.marks.hash(&mut h);
         for ((a, next), since) in self.ants.iter().zip(&self.next).zip(&self.since) {
-            h.add(a.id as u64 | (a.load as u64) << 32 | (a.stays as u64) << 33 | (a.redraws as u64) << 34);
+            h.add(a.id as u64 | (a.load as u64) << 32 | (a.stays as u64) << 33 | (a.redraws as u64) << 34 | (a.sky as u64) << 35);
+            h.number(a.look);
             h.add(*next);
             h.add(*since);
             h.add(a.blocked as u64);
@@ -341,6 +483,7 @@ impl World {
         }
     }
 }
+fn other(a: &Ant) -> Other { Other { id: a.id, stays: a.stays, at: a.pose.middle.at, way: a.pose.middle.way } }
 fn beads(p: &Pose) -> impl Iterator<Item = P> { [p.middle.at, p.head.at, p.gaster.at].into_iter() }
 
 /// A thread that fails would leave the others waiting for ever.

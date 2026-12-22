@@ -1,6 +1,6 @@
 //! Gate 4.1 (docs/FORMICA2-PLAN.md section 7): marks on surfaces and their decay, and what they
 //! cost. `cargo run --release -p formica-core --example gates_marks`
-use formica_core::{draw::*, field::*, marks::*, nest, params::*, random::*, rest::Rates, store::*, units::*, vec::*, world::*};
+use formica_core::{draw::*, field::*, marks::*, nest, params::*, random::*, rest::Rates, senses::*, store::*, units::*, vec::*, world::*};
 use std::time::Instant;
 include!("../tests/shared/marks.rs");
 
@@ -36,10 +36,12 @@ fn main() {
         let h = all_walk(res, 900.0, 7);
         println!("   {res:?}: laid per mm walked, over HOME_DEP: {:.3}. Per s {:.4} per mm2; top 10%, 1%, 0.1%: {:.2}, {:.2}, {:.2} times the mean; the most {:.2}, or {:.0} per mm2", h.per_mm, h.rate, h.busiest[0], h.busiest[1], h.busiest[2], h.most, h.most * h.rate * 28_200.0);
     }
-    println!("\nF. Cost of one walking ant for one tick, 5,000 ants, one thread, 0.5 mm, best of 12:");
+    println!("\nF. Cost of one walking ant for one tick, 5,000 ants, one thread, 0.5 mm, best of 12, contact left out:");
     for (name, lays) in [("laying nothing", false), ("home mark, and trail if she carries", true)] {
         let mut w = small_world(Res::Half, 5000, 1, 4);
-        let q = Lays(AtRandom { stop: 0.0, leave: 1.0, dig: 0.0, drop: 0.0 }, lays);
+        // So many in this small world would touch hundreds each.
+        w.params.contact_gap = -10.0;
+        let q = Lays(AtRandom { stop: 0.0, leave: 1.0, dig: 0.0, drop: 0.0, hold: 0.0 }, lays);
         w.run(60, 1, &q, |_| {});
         let best = (0..12).map(|_| { let t = Instant::now(); w.run(60, 1, &q, |_| {}); t.elapsed().as_secs_f64() }).fold(f64::MAX, f64::min);
         println!("   {name:<38} {:.0} ns", best * 1e9 / 60.0 / w.ants().len() as f64);
@@ -63,7 +65,7 @@ fn main() {
 }
 struct Lays(AtRandom, bool);
 impl Program for Lays {
-    fn walks(&self, me: &Ant, p: &Params, c: &Chance) -> Wish { let mut w = self.0.walks(me, p, c); if !self.1 { w.lay = [0.0; LAID]; } w }
-    fn rates(&self, me: &Ant) -> Rates { self.0.rates(me) }
+    fn walks(&self, me: &Ant, s: &Senses, p: &Params, c: &Chance) -> Wish { let mut w = self.0.walks(me, s, p, c); if !self.1 { w.lay = [0.0; LAID]; } w }
+    fn rates(&self, me: &Ant, s: &Senses, p: &Params) -> Rates { self.0.rates(me, s, p) }
     fn happens(&self, me: &Ant, k: usize) -> Wish { self.0.happens(me, k) }
 }
