@@ -1,26 +1,70 @@
-ants reaching the goal, 40 per placement, 12 placements of the grid
-res 0.25  100% round a right-angle bend in a 1.7 mm tunnel, 30 s: median 2.5 s, 90th percentile 7.1 s; fewest in one placement 40
-res 0.50   58% round a right-angle bend in a 1.7 mm tunnel, 30 s: median 2.0 s, 90th percentile 7.5 s; fewest in one placement 0
-res 0.25  100% the same, tunnel rounded up by half a voxel: median 2.1 s, 90th percentile 6.2 s; fewest in one placement 40
-res 0.50  100% the same, tunnel rounded up by half a voxel: median 2.5 s, 90th percentile 6.8 s; fewest in one placement 40
-res 0.25  100% turned in a dead end and came 10 mm back, 30 s: median 0.6 s, 90th percentile 0.7 s; fewest in one placement 40
-res 0.50   88% turned in a dead end and came 10 mm back, 30 s: median 0.6 s, 90th percentile 0.7 s; fewest in one placement 13
-res 0.25  100% the same, tunnel rounded up by half a voxel: median 0.6 s, 90th percentile 0.7 s; fewest in one placement 40
-res 0.50  100% the same, tunnel rounded up by half a voxel: median 0.6 s, 90th percentile 0.7 s; fewest in one placement 40
-res 0.25  100% from the founding chamber floor to the surface, 300 s: median 3.4 s, 90th percentile 26.8 s; fewest in one placement 40
-res 0.50  100% from the founding chamber floor to the surface, 300 s: median 5.0 s, 90th percentile 28.1 s; fewest in one placement 40
-res 0.25   42% the same, heading projected and not rotated: median 1.9 s, 90th percentile 6.4 s; fewest in one placement 12
-res 0.50   50% the same, heading projected and not rotated: median 1.9 s, 90th percentile 187.6 s; fewest in one placement 13
-res 0.25  100% the same, WANDER halved: median 2.2 s, 90th percentile 13.8 s; fewest in one placement 40
-res 0.50  100% the same, WANDER halved: median 3.3 s, 90th percentile 28.6 s; fewest in one placement 40
-res 0.25  100% the same, WANDER doubled: median 7.9 s, 90th percentile 27.6 s; fewest in one placement 40
-res 0.50  100% the same, WANDER doubled: median 9.3 s, 90th percentile 32.7 s; fewest in one placement 40
-res 0.25  queen, bead radius 1.00, in the built 3 mm shaft: fits 60/60 placements as declared, 60/60 with holes rounded up
-res 0.25  queen, bead radius 1.25, in the built 3 mm shaft: fits 60/60 placements as declared, 60/60 with holes rounded up
-res 0.25  queen, bead radius 1.50, in the built 3 mm shaft: fits 0/60 placements as declared, 37/60 with holes rounded up
-res 0.50  queen, bead radius 1.00, in the built 3 mm shaft: fits 60/60 placements as declared, 60/60 with holes rounded up
-res 0.50  queen, bead radius 1.25, in the built 3 mm shaft: fits 60/60 placements as declared, 60/60 with holes rounded up
-res 0.50  queen, bead radius 1.50, in the built 3 mm shaft: fits 0/60 placements as declared, 26/60 with holes rounded up
-res 1.00  queen, bead radius 1.00, in the built 3 mm shaft: fits 59/60 placements as declared, 60/60 with holes rounded up
-res 1.00  queen, bead radius 1.25, in the built 3 mm shaft: fits 0/60 placements as declared, 60/60 with holes rounded up
-res 1.00  queen, bead radius 1.50, in the built 3 mm shaft: fits 0/60 placements as declared, 60/60 with holes rounded up
+Share of 480 ants (40 in each of 12 placements of the voxel grid) that reach the goal;
+fewest of 40 in one placement; median time; largest share of blocked ticks for one ant.
+
+                                                          res 0.25                      res 0.50
+right-angle bend in a 1.7 mm tunnel          100.0%  40    2.6 s  1.4%        59.0%   0    1.9 s 99.3%
+  the same, correction may push back         100.0%  40    2.5 s  0.0%        58.3%   0    2.0 s  0.0%
+  the same, rounded up                       100.0%  40    2.1 s  0.0%       100.0%  40    2.5 s  0.0%
+  the same, rounded up, rough                100.0%  40    3.1 s  1.3%        98.1%  31    4.6 s  1.0%
+  the same, rough                            100.0%  40    2.8 s  4.3%         0.0%   0    NaN s 100.0%
+turn in a dead end, 10 mm back               100.0%  40    0.6 s  0.0%        94.2%  19    0.6 s 99.8%
+  the same, correction may push back         100.0%  40    0.6 s  0.0%        88.7%  13    0.6 s  0.0%
+  the same, rounded up                       100.0%  40    0.6 s  0.0%       100.0%  40    0.6 s  0.0%
+  the same, rounded up, rough                100.0%  40    0.7 s  4.4%       100.0%  40    0.7 s  1.8%
+  the same, rough                            100.0%  40    0.7 s  6.9%         0.2%   0   25.5 s 99.8%
+placed in a 0.5 mm tunnel, passes              0.0%   0    NaN s 100.0%         0.0%   0    NaN s 100.0%
+  0.7 mm                                       0.0%   0    NaN s 100.0%         0.0%   0    NaN s 100.0%
+  0.8 mm                                       4.4%   0    0.7 s 100.0%         0.0%   0    NaN s 100.0%
+  1.0 mm                                       3.5%   0    1.7 s 100.0%         0.0%   0    NaN s 100.0%
+  1.2 mm                                     100.0%  40    0.2 s  0.0%        25.0%   0    0.2 s 100.0%
+finds and enters a 1.2 mm tunnel               0.0%   0    NaN s  0.3%         0.0%   0    NaN s  0.1%
+  1.7 mm                                      85.8%  31    9.3 s  0.0%        34.6%   0    9.4 s  0.1%
+founding chamber to the surface               99.8%  39    3.5 s  0.0%       100.0%  40    4.2 s  0.0%
+  the same, heading projected                 40.2%  13    1.9 s  0.0%        40.0%  10    1.9 s  0.0%
+  the same, WANDER halved                     99.2%  39    1.9 s  0.0%       100.0%  40    3.4 s  0.0%
+  the same, WANDER doubled                    99.8%  39    9.0 s  0.0%       100.0%  40    8.4 s  0.0%
+queen (1.25) up the 3 mm shaft                91.2%  32   14.5 s  1.3%        82.9%   0   18.5 s  1.1%
+
+Antennae: two parallel 1.7 mm tunnels. Of 24,000 antenna points taken in one (4.5 mm along the
+surface, straight and 0.62 rad to each side), the share that ends up in the other:
+res 0.25  wall 1.0 mm, steps of 1.50 mm: 13.27%
+res 0.25  wall 1.0 mm, steps of 0.50 mm: 0.00%
+res 0.25  wall 1.0 mm, steps of 0.25 mm: 0.00%
+res 0.25  wall 0.5 mm, steps of 1.50 mm: 24.01%
+res 0.25  wall 0.5 mm, steps of 0.50 mm: 0.00%
+res 0.25  wall 0.5 mm, steps of 0.25 mm: 0.00%
+res 0.50  wall 1.0 mm, steps of 1.50 mm: 13.33%
+res 0.50  wall 1.0 mm, steps of 0.50 mm: 0.00%
+res 0.50  wall 1.0 mm, steps of 0.25 mm: 0.00%
+res 0.50  wall 0.5 mm, steps of 1.50 mm: 22.47%
+res 0.50  wall 0.5 mm, steps of 0.50 mm: 0.00%
+res 0.50  wall 0.5 mm, steps of 0.25 mm: 0.00%
+
+Queen: of 60 placements, how many leave room for her bead in the built shaft (as declared, rounded up):
+res 0.25  shaft 2.5 mm, bead radius 1.00: 60, 60
+res 0.25  shaft 2.5 mm, bead radius 1.25:  0, 34
+res 0.25  shaft 2.5 mm, bead radius 1.50:  0,  0
+res 0.25  shaft 3.0 mm, bead radius 1.00: 60, 60
+res 0.25  shaft 3.0 mm, bead radius 1.25: 60, 60
+res 0.25  shaft 3.0 mm, bead radius 1.50:  0, 37
+res 0.25  shaft 3.5 mm, bead radius 1.00: 60, 60
+res 0.25  shaft 3.5 mm, bead radius 1.25: 60, 60
+res 0.25  shaft 3.5 mm, bead radius 1.50: 60, 60
+res 0.50  shaft 2.5 mm, bead radius 1.00: 60, 60
+res 0.50  shaft 2.5 mm, bead radius 1.25: 10, 60
+res 0.50  shaft 2.5 mm, bead radius 1.50:  0,  0
+res 0.50  shaft 3.0 mm, bead radius 1.00: 60, 60
+res 0.50  shaft 3.0 mm, bead radius 1.25: 60, 60
+res 0.50  shaft 3.0 mm, bead radius 1.50:  0, 26
+res 0.50  shaft 3.5 mm, bead radius 1.00: 60, 60
+res 0.50  shaft 3.5 mm, bead radius 1.25: 60, 60
+res 0.50  shaft 3.5 mm, bead radius 1.50: 26, 60
+res 1.00  shaft 2.5 mm, bead radius 1.00: 12, 60
+res 1.00  shaft 2.5 mm, bead radius 1.25:  0, 30
+res 1.00  shaft 2.5 mm, bead radius 1.50:  0, 30
+res 1.00  shaft 3.0 mm, bead radius 1.00: 59, 60
+res 1.00  shaft 3.0 mm, bead radius 1.25:  0, 60
+res 1.00  shaft 3.0 mm, bead radius 1.50:  0, 60
+res 1.00  shaft 3.5 mm, bead radius 1.00: 60, 60
+res 1.00  shaft 3.5 mm, bead radius 1.25: 30, 60
+res 1.00  shaft 3.5 mm, bead radius 1.50: 30, 60

@@ -88,8 +88,8 @@ on local temperature does (step 8; *3D notes*).
    the exemption is the mechanism.
 3. When `glass >= GLASS_LEN`: `dormant = true`. Laying stops (document 11 step
    16 requires active); she stops begging.
-4. While dormant: `chill += dt * thermal.termination(T_season)`, where
-   `termination` is the v1.x `termRate` curve held inside the thermal module
+4. While dormant: `chill += dt * thermal.chill_rate(T_season)`, where
+   `chill_rate` is the v1.x `termRate` curve held inside the thermal module
    (document 02), its cold factor named `CHILL_COLD_RATE`.
 5. While dormant, if `chill >= CHILL_NEED` and `T_season >= WAKE_T` (a
    comparison made inside `thermal`): `dormant = false`, `glass = 0`,
@@ -261,7 +261,10 @@ cycles lived).
 | `T_season` | none: a property of the world | v1.x reads `ambient`. See below |
 | Own state | | `glass`, `chill`, `dormant` |
 
-`T_season` is an environment read, which the one rule allows. It is not a
+`T_season` is an environment read, which the one rule allows. It is a field of
+`Senses` (plan 3.6) that only this clock and document 13's may read: every other
+rule reads the temperature where the ant stands
+(`only_the_dormancy_clocks_read_the_season`). It is not a
 temperature she could measure where she sits: in v1.x nothing in the world is
 at `ambient`. v2.0 keeps the read (OPEN-DECISIONS D20, option (a) for v2.0),
 and declares it, so the clock's timing stays comparable with v1.9.2 even with
@@ -369,7 +372,7 @@ endogenous clock fails.
 3. **Keeper report against the model.** If colonies kept above 15 C really do
    not enter dormancy `[?]`, the sand-glass is wrong for this species or the
    keepers are describing a warm dormancy they do not recognise. Research.
-4. **Two curves in the thermal module.** Accept `termination` as a named second
+4. **Two curves in the thermal module.** Accept `chill_rate` as a named second
    curve, or find a formulation on the activity curve. Document 02 proposes to
    accept it.
 5. **`GLASS_LEN` has no source for 195.** The mechanism is cited, the number is

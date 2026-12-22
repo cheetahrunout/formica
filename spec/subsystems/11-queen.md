@@ -405,7 +405,7 @@ arithmetic, not a run:
 | `LITERAL_queen_speed` (`QUEEN_WALK_SPEED`, document 19) | 3.5 px per motion-second (`:1698`), unscaled; 24.5 mm per sim-day | 1.75, times `thermal.activity`; 5,250 mm per sim-day at activity 1 on the 3,000 s clock | mm per motion-second | FREE |
 | `QUEEN_HEAD_W` *(new)* | none | 1.62 | mm | E (Seifert 1992, note 19) |
 | `QUEEN_BODY_R` *(new)* | none | about 1.0 (mesosoma height 1.80 mm measured, width about 1.9 mm estimated) | mm | E for the mesosoma, estimate for the width |
-| `QUEEN_GASTER_ALLOW` *(new)* | none | swept 0 to 0.5 (bounded by the 3 mm shaft, D55); unmeasured | mm added to `QUEEN_BODY_R` for the gaster | FREE |
+| `QUEEN_GASTER_ALLOW` *(new)* | none | 0.25 (document 01 step 6; X31), swept 0 to 0.25 at the 3 mm shaft; unmeasured | mm added to `QUEEN_BODY_R` for the gaster | FREE |
 | `QUEEN_BODY_LEN` *(new)* | none | 9, swept 7 to 10 (published 6.6 to 10 mm; OPEN-DECISIONS D56) | mm | sec, swept |
 | `CONTACT_GAP` (document 16) | 26 px [13 mm] retinue, other cue radii larger | 1, swept 0 to 2; gap between body outlines (OPEN-DECISIONS X27) | mm | FREE |
 | `LITERAL_queen_steering` | 1.2, 1.2, 1.4 (`:1697`, `:1841`) | removed; she does not steer (step 17) | | FREE |

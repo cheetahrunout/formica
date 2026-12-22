@@ -221,10 +221,12 @@ reference values; they do not change a v2 target.
 
 #### T-1-03 A tunnel narrower than a body is not entered; a wider one is
 - **Kind:** INV · **Gate:** 1 · **Rule:** ALL
-- **Metric:** entries into test tunnels of diameter 0.5, 0.8, 1.2, 2 and 3 mm
-  **[declared]** against worker `BODY_R` 0.47 mm (D56).
-- **Target:** no entry where the clearance is below the body; entries where it
-  is above.
+- **Metric:** share of ants, placed in a straight test tunnel facing along it,
+  that pass 4 mm of it. Diameters 0.5, 0.7, 1.2, 2 and 3 mm **[declared]**, as
+  declared at 0.25 mm; at 0.5 mm, 0.5 and 0.7 as declared and 1.7, 2 and 3
+  rounded up (spec 16 step 4c), against worker `BODY_R` 0.47 mm (D56).
+- **Target:** none at 0.5 and 0.7 mm; all at the larger sizes, in every one of
+  12 placements of the voxel grid.
 - **Runs:** S6; 0.5 and 0.25 mm.
 - **Source:** spec 16; D56.
 
@@ -275,8 +277,8 @@ controls included, with rule ZERO unless stated. They are plan §9.
 | T-INV-03 | **Protein budget closes:** meals arrived = carried + lying + eaten + rotted (+ spoiled), every sample | spec 06, 15; `meal_is_conserved`, `food_is_never_destroyed_unnamed` (proposed) |
 | T-INV-04 | **Soil budget closes:** volume dug = volume carried + loose spoil ÷ bulk + volume restored by fill, residual zero every sample | spec 07, 17; plan §3.3; `spoil_mass_is_conserved`, `mound_mass_equals_digs` |
 | T-INV-05 | **Ant count closes:** eclosed − died = alive, by cause of death | plan §9; `every_death_is_logged_with_its_cause` |
-| T-INV-06 | **Solidity:** no ant or item ever inside solid, every tick | plan §9; X6; `solidity_test_covers_every_solid_material` |
-| T-INV-07 | **Closures and entrances are logged:** every closure has a start, an end or "open at run end", a cause (spoil, fill, collapse) and a duration; the `entrances` count is present in every sample. Closures are not failures (X6, D8); T-3e-08 judges them | plan §9; spec 01, 08 |
+| T-INV-06 | **Solidity:** no ant or item ever inside solid, every tick. For an ant: every bead of her pose has a clearance of at least its radius less `CLEAR_TOL` (spec 16 step 4) | plan §9; X6; `solidity_test_covers_every_solid_material` |
+| T-INV-07 | **Closures and entrances are logged:** every closure has a start, an end or "open at run end", a cause (fill, drop, settling) and a duration; the `entrances` count is present in every sample. Closures are not failures (X6, D8); T-3e-08 judges them | plan §9; spec 01, 08 |
 | T-INV-08 | **Soil-bound contact is logged:** every dig reaching the floor or sides of the 1 m block is an event (D4). In STD runs to P3 length the expected count is zero; any is reported with the result (REP) | spec 01; `world_boundary_contact_is_reported` (proposed) |
 | T-INV-09 | **Numerics:** no non-finite value, no negative store | plan §9 |
 | T-INV-10 | **Locality:** the maximum radius used per sense never exceeds its declared radius; no program reads a colony total, a position it could not sense, or another individual's state at a distance (model-isolation lint plus the runtime check) | plan §2, §9; `model_reads_no_colony_total`, `no_ant_knows_a_coordinate` (proposed), `brood_reads_no_other_individuals_state` |
@@ -363,7 +365,7 @@ clearance-limited behaviour converge.
 - **Kind:** CONV · **Gate:** 1 · **Rule:** EQV, band 0.95–1.05 **[declared]**
 - **Metric:** mean speed and turning radius of the random walk at 1, 0.5 and
   0.25 mm.
-- **Source:** spec 16 (which still says 1, 0.5 and 0.2 mm; D57 governs).
+- **Source:** spec 16; D57.
 
 #### T-CV-07 Field statistics do not depend on field resolution
 - **Kind:** CONV · **Gate:** 3c · **Rule:** EQV, band 0.9–1.11 **[declared]**
@@ -447,8 +449,9 @@ clearance-limited behaviour converge.
   (not run).
 - **Controls:** global queen (attribution: if founding outcome does not differ,
   the local senses carry no information, spec 11); `eclosion_endowment`.
-- **Depends on:** X14 (newborn stores, open), D1 (cavity, open; swept at 3a),
-  X8 (open or plugged shaft, open), D47.
+- **Depends on:** X14 and D47 (decided 2026-12-22: workers eclose empty, the
+  queen founds in mid-July), D1 (cavity, open; swept at 3a), X8 (open or plugged
+  shaft, open).
 
 ---
 
@@ -500,16 +503,15 @@ A **HUNGER** fixture **[declared]**: STD colonies of P3 age, food withheld for
 - **Source:** spec 05.
 
 #### T-3b-06 The queen is fed by contact alone
-- **Kind:** BIO · **Gate:** 3b and 3g · **Rule:** ALL (under X1 (a) or (b))
+- **Kind:** BIO · **Gate:** 3b and 3g · **Rule:** ALL
 - **Metric:** queen deaths by starvation while at least 10 **[declared]**
   workers are alive; time-averaged queen crop.
-- **Target, by branch of X1:**
-  - (a) or (b), she pays upkeep in every phase: no such death in any S12
-    STD run to P3 length.
-  - (c), v1.x behaviour, no cost after founding: vacuous; crop reported.
+- **Target:** no such death in any S12 STD run to P3 length. She pays upkeep in
+  every phase (X1 (a), decided 2026-12-22). In the *free queen* control the
+  target is vacuous and her crop is reported.
 - **Source:** D28; spec 19, 05, 11; proposed lesson
   `queen_is_fed_by_contact_alone`. Note 03: no *L. niger* retinue study.
-- **Depends on:** X1 (open), D26 (can wait, settled with X1), D28 (open).
+- **Depends on:** D28 (open). X1 and D26 decided 2026-12-22.
 
 ---
 
@@ -530,10 +532,9 @@ A **HUNGER** fixture **[declared]**: STD colonies of P3 age, food withheld for
   deposition reported.
 - **Source:** spec 04; note 01 (8): trail mean lifetime about 47 min `[E]`
   (Beckers et al. 1993, abstract).
-- **Depends on:** D42 (open: which clock trail evaporation runs on). Under
-  D42 (a) or (b), `TRAIL_EVAP` is set from the 47-minute lifetime on that
-  clock and the realised lifetime is reported against 47 minutes. Under (c) it
-  is FREE, fitted to T-3c-02.
+- **Depends on:** nothing open. D42 was decided 2026-12-22: `TRAIL_EVAP` is the
+  47-minute lifetime on the motion clock, 2,820 motion-seconds, with 98 as the
+  second arm, and the realised lifetime is reported against 47 minutes.
 
 #### T-3c-02 Naive ants on trail alone choose the marked branch about 70% of the time
 - **Kind:** BIO · **Gate:** 3c · **Rule:** MED
@@ -546,10 +547,9 @@ A **HUNGER** fixture **[declared]**: STD colonies of P3 age, food withheld for
 - **Source:** note 01 (1) (Grüter, Czaczkes & Ratnieks 2011, *L. niger*) `[E]`,
   number as summarised; spec 04; D11 (strip width decided by this target and
   `FIELD_RES` convergence).
-- **Depends on:** D42. Under (c) this is a **calibration** target for the
-  trail decay (C6 sweep, S12 check), and under (a) or (b) a validation
-  target. `MARK_STRIP_W` (D11) is swept against it in every branch, which makes
-  the strip width a calibration on it too.
+- **Depends on:** nothing open. The trail decay is set from a measurement (D42,
+  decided 2026-12-22), so for it this is a validation target. `MARK_STRIP_W`
+  (D11) is swept against it, so for the strip width it is a calibration.
 
 #### T-3c-03 Sugar is recruited to, protein is not
 - **Kind:** BIO · **Gate:** 3c · **Rule:** REP; direction pre-registered
@@ -570,12 +570,10 @@ A **HUNGER** fixture **[declared]**: STD colonies of P3 age, food withheld for
   (measured 15.6 / 17.1: the entrance was not higher than the arena).
 - **Runs:** STD, S12; also T-CV-07.
 - **Source:** note 01 (9) (Lenoir et al. 2009) `[E]`; spec 04, 18.
-- **Depends on:** X15 (open). Under X15 (a), a long home-mark lifetime with
-  the cap above any reachable equilibrium and "the 4–5× ratio as the target",
-  this is pass/fail, and a calibration target if the lifetime is swept against
-  it. Under X15 (b), keep spec 04's values, no gradient inside, ratio met by
-  construction: REP. D43 (can wait) is the fallback if the ratio is not
-  reached.
+- **Depends on:** X15, decided 2026-12-22 as (a): a long home-mark lifetime with
+  the cap out of reach and the 4–5× ratio as the target. So this is pass/fail,
+  and a calibration target if the lifetime is swept against it. D43 (can wait)
+  is the fallback if the ratio is not reached.
 
 #### T-3c-05 Home-mark density falls with distance from the entrance outside
 - **Kind:** BIO · **Gate:** 3c · **Rule:** SIGN (negative Spearman correlation
@@ -658,10 +656,9 @@ A **HUNGER** fixture **[declared]**: STD colonies of P3 age, food withheld for
 #### T-3c-13 No idle ant stays outside
 - **Kind:** INV · **Gate:** 3c · **Rule:** ZERO
 - **Metric:** state-0 ants under open sky beyond the declared dwell.
-- **Target, by branch of X16 (open):** under 03's bookkeeping, a state-0 ant
-  outside leaves state 0 within one tick (spec 03 *States and exits*); under
-  18's, she stays in state 0 under homing and the dwell limit is the one spec 18
-  declares. Either way no ant is outside with no state that brings her home.
+- **Target:** none. Every trip and return limit is keyed to open sky (X16,
+  decided 2026-12-22); the dwell limit is the one step 3c writes into specs 03
+  and 18. No ant is outside with no state that brings her home.
 - **Source:** spec 03, 18; X16; proposed lesson `idle_ants_come_home` /
   `idle_ant_outside_goes_home` (name to be chosen).
 
@@ -717,7 +714,7 @@ A **HUNGER** fixture **[declared]**: STD colonies of P3 age, food withheld for
   sim-day, so v1.x's "transport binds first" may reverse; measured, not tuned
   back); (iv) *temperature food* control and *v1.x field* configuration.
 - **Source:** spec 15; note 06; knowledge base §9 (protein drives fecundity)
-  `[E]`; D46, D48 (can wait).
+  `[E]`; D46 (decided 2026-12-22: `APHID_DENSITY` 190 per m2); D48 (can wait).
 
 ---
 
@@ -738,8 +735,8 @@ A **HUNGER** fixture **[declared]**: STD colonies of P3 age, food withheld for
 - **Metric:** fire count of spec 06 step 11, and protein trips whose drive
   crossed the trigger with larval increments since it was last zero, in every
   run in which larvae begged unfed.
-- **Target:** above zero in every such run. v1.9.2 probably fails this (D16,
-  arithmetic from the file, not run).
+- **Target:** above zero in every such run. v1.9.2 fails this: with
+  begging off it made 0 protein trips in 700 days, 3 seeds (D16, measured).
 - **Source:** spec 06; D16, D17 (open: `PDRIVE_GAIN` swept subject to
   reachability, "with spec 06's fire counter as acceptance"); proposed lesson
   `larval_contact_mobilises_foragers`.
@@ -872,8 +869,8 @@ A **HUNGER** fixture **[declared]**: STD colonies of P3 age, food withheld for
   100-worker LAYER control's.
 - **Source:** note 13 (1) (Rasse & Deneubourg 2001, *L. niger*) `[sec]`,
   hence the wide band; spec 07 ("the test that the rule regulates without a
-  volume term"). D34 (open) is also to be judged by this test, which makes it
-  a selection criterion for that decision.
+  volume term"). The trigger was decided on 2026-12-22 (D34: her
+  own last hour), not chosen by this test, so the test can still fail it.
 
 #### T-3e-05 Early group digging rate
 - **Kind:** BIO · **Gate:** 3e · **Rule:** MED
@@ -898,8 +895,8 @@ A **HUNGER** fixture **[declared]**: STD colonies of P3 age, food withheld for
   around the source's 0.60. `dig_any_face` and a linear-response variant must
   switch in at most 2 of 12 runs **[declared]**.
 - **Source:** note 12 (5) (Toffin et al. 2009) `[E]`: 88% of 300-ant runs, 60%
-  of 50-ant runs; spec 07. X7 (open, dig recessed or projecting faces) and D34
-  (open) can change which faces win; the target is the same for every branch.
+  of 50-ant runs; spec 07. X7 (open, dig recessed or projecting faces) can
+  change which faces win; the target is the same for either.
 
 #### T-3e-07 Temperature rescales time, not shape
 - **Kind:** BIO · **Gate:** 3e · **Rule:** EQV (shape, band 0.8–1.25
@@ -925,8 +922,8 @@ A **HUNGER** fixture **[declared]**: STD colonies of P3 age, food withheld for
 - **Depends on:** X8 (open): under (b) or (c) the founding plug is a closure
   that cuts off the queen until the first workers open it; it is exempt from
   the 1-sim-day limit until first eclosion and its duration after that is
-  reported. D51 and D35 (open): if fill is indistinguishable from soil to an
-  ant (D51 without option (a), (b) or (c)), filled passages may never reopen
+  reported. D51 and D35: the world stores fill apart (decided 2026-12-22); if an
+  ant does not feel the difference (open), filled passages may never reopen
   and this target is expected to fail; that is a finding, not a reason to loosen
   it.
 
@@ -1363,17 +1360,14 @@ writes (b)). Both are stated below; neither is chosen here.
   `run_ends_when_the_colony_is_extinct`.
 
 #### T-3i-02 An established queen with no workers starves
-- **Kind:** MNR · **Gate:** 3i · **Rule:** by branch of X1
+- **Kind:** MNR · **Gate:** 3i · **Rule:** ALL
 - **Metric:** cause of the queen's death; days from the last worker's death to
   hers; time-weighted workerless-queen time per run.
-- **Target, by branch of X1 (open):**
-  - (a) or (b), upkeep in every phase: in every run where the queen outlives
-    her workers, she dies of starvation, not senescence, before `Q_LIFE_DAYS`
-    (ALL). v1.9.2: one seasonal seed alone from day 4,670 to 5,881, and the
-    warm arm alone from about day 700 to 3,990, both ended by senescence (spec
-    14).
-  - (c), v1.x behaviour kept: REP; then it is the *free queen* control and the
-    attribution of T-5-02 cannot be made.
+- **Target:** in every run where the queen outlives her workers, she dies of
+  starvation, not senescence, before `Q_LIFE_DAYS`. v1.9.2: one seasonal seed
+  alone from day 4,670 to 5,881, and the warm arm alone from about day 700 to
+  3,990, both ended by senescence (spec 14). Upkeep in every phase was decided on
+  2026-12-22 (X1 (a)); the *free queen* control reports the v1.x behaviour.
 - **Source:** spec 11, 14; X1; proposed lessons `established_queen_can_starve`,
   `workerless_queen_is_reported`.
 
@@ -1453,8 +1447,8 @@ writes (b)). Both are stated below; neither is chosen here.
 - **Comparison:** v1.6 (three years): the warm queen aged 935 metabolic days
   against 636 seasonal; production changed sign across `CHILL_WARM_FLOOR` (spec
   12).
-- **Depends on:** D18 (only defined where both arms founded) and X1 (under
-  X1 (c) the queen's part is zero by construction).
+- **Depends on:** D18 (only defined where both arms founded). In the *free
+  queen* control the queen's part is zero by construction (X1).
 - **Source:** spec 11, 12, 14.
 
 #### T-5-03 Population level is reported and attributed, not targeted
@@ -1604,16 +1598,12 @@ Stated so they cannot become targets after the fact.
 
 | Decision | Targets | Effect |
 |---|---|---|
-| X1 queen energy budget | T-3b-06, T-3i-02, T-5-02 | Pass/fail under (a)/(b); vacuous or REP under (c) |
 | X2 dormancy onset measure | T-3h-01 to T-3h-06 | Onset by flag or last egg; T-3h-01 exists only under (b); T-3h-01 and T-3h-05 blocked under (b) until the reference is re-measured |
 | X3 nest ratchet | T-3f-04 | Pass/fail under (a); REP under (b) |
 | X4 cells per ant → mm³ | T-3e-01 | Role of the volume target and what SLAB is compared to |
 | X5 churn range | T-3f-01 | Pass band 2.5–17% under (b); REP under (a) |
 | X8 founding plug | T-3e-08, T-3a-05 | Founding seal exempt from the closure limit under (b)/(c) |
 | X12 brood put-down | T-3g-01 | Which rule is the default; target unchanged |
-| X14 newborn stores | T-3a-05, T-3b-04 | Reported newborn starvation depends on it |
-| X15 home-mark persistence | T-3c-04 | Pass/fail (and calibration) under (a); REP under (b) |
-| X16 idle trigger and bookkeeping | T-3c-13 | Which dwell limit applies |
 | D14 dig/fill gate | T-3f-05 | The test that decides (b) against (a) |
 | D18 warm arm | T-5-01, T-5-02 | Branch-specific; blocked under (d) |
 | D19 `Q_GLASS0` | T-3a-03 | Calibration; target unchanged |
@@ -1621,13 +1611,12 @@ Stated so they cannot become targets after the fact.
 | D21 winter foraging stop | T-3c-10, T-3c-11 | Calibration under (a)/(b); validation otherwise |
 | D24 halted larvae fed | T-3d-07 | Readout definition |
 | D25 queen lifespan | T-3i-03 | Spread required except under (a) |
-| D33, D34 dig thresholds and trigger | T-3e-01, T-3e-04, T-3e-06 | Become calibration or selection criteria if swept or chosen against them |
+| D33 dig thresholds | T-3e-01, T-3e-04, T-3e-06 | Become calibration criteria if swept against them |
 | D37 brood statistic | T-3g-03 | Which statistic the slab is judged on |
 | D39 size and lifespan | T-3i-04, T-3d-06 | Branch-specific |
 | D41 exit rule | T-3c-07 to T-3c-09, T-3c-11 | The pre-registered criteria every option is judged against |
-| D42 trail clock | T-3c-01, T-3c-02 | Calibration under (c); validation under (a)/(b) |
 | D45 food calendar | T-3c-18, TY arms | Whether food rescales with `YEAR` |
-| D51, D35 fill distinguishable | T-3e-08 | Whether filled passages can reopen |
+| D51, D35 does an ant feel fill (it is stored) | T-3e-08 | Whether filled passages can reopen |
 
 ---
 
@@ -1636,4 +1625,30 @@ Stated so they cannot become targets after the fact.
 Format: date; target ids; old text; new text; reason; whether any v2 output
 had been seen; who decided.
 
-*(none)*
+**2026-12-22, T-INV-06.** Old: "no ant or item ever inside solid, every tick".
+New: the same, with the ant's test written out as spec 16 step 4, tolerance
+`CLEAR_TOL` included. Reason: the surface built from voxels has an error of its
+own, so a test with no tolerance fails on an ant standing on flat ground. No v2
+output exists. Decided with the review plan the owner accepted (item 2.1).
+
+**2026-12-22, T-1-03.** Old: entries into tunnels of 0.5, 0.8, 1.2, 2 and 3 mm;
+"no entry where the clearance is below the body; entries where it is above".
+New: ants placed in the tunnel, sizes 0.5 and 0.7 against 1.2 (1.7 at 0.5 mm), 2
+and 3. Reason: a random walk almost never finds a 1.2 mm hole (0 of 480 in 30 s),
+so entries measured search and not fit; and 0.8 mm is inside the voxel error, where
+the answer depends on how the grid falls. No v2 output exists; a throwaway check of
+the body rule does (`docs/review-2026-12-22/evidence/results/S-body-pose.txt`).
+Decided in the same item.
+
+**2026-12-22, T-INV-07.** Old: spoil may move by "collapse" as well as by drop.
+New: the named causes are fill, drop and settling. Reason: spec 17 no longer has a
+collapse; loose spoil settles and a cut-off lump of soil stays and is counted
+(item 2.2, X32). No v2 output exists. Decided with the review plan.
+
+**2026-12-22, T-3b-06, T-3c-01, T-3c-02, T-3c-04, T-3c-13, T-3i-02, T-5-02.** Old:
+targets written "by branch of" X1, X15, X16 or D42. New: the branch that was
+decided; the others are removed. No band, count or threshold changed, except that
+T-3c-13 now takes its dwell limit from step 3c and T-3i-02's rule, once "by
+branch", is ALL. T-3a-05, T-3d-02, T-3e-04, T-3e-06 and T-3e-08 changed only in
+which decisions they call open. Reason: the decisions were taken on this date
+(OPEN-DECISIONS). No v2 output exists. Decided by the owner, with the review plan.

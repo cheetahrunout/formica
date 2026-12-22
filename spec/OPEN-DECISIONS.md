@@ -20,20 +20,24 @@ to the owner.
 
 ## Index by deadline
 
-**Before phase 1** — all decided on 2026-12-13; see *Decided* below.
-(X6, X9, X10, X11, X17; D2, D3, D4, D5 (the definition), D7, D8, D9, D11.)
+**Open, before phase 1** — none.
 
-**Before phase 3** — X1–X5, X7, X8, X12–X16, X18, X19; D1, D5 (the rates), D6,
-D10, D12–D14, D16–D21, D23, D27–D30, D32–D34, D36, D37, D39, D41, D42, D44,
-D45.
+**Open, before phase 3** — X2, X3, X4, X5, X7, X8, X12, X13, X18, X19, D1, D10,
+D12, D13, D14, D17, D18, D19, D20, D21, D23, D28, D29, D30, D32, D33, D36, D37,
+D39, D41, D44, D45, D49, D52, D54, D58.
 
-**Can wait** — X20–X26; D15, D22, D24, D25, D26, D35, D38, D40, D43, D46–D49.
+**Stored form decided, the rest open before phase 3** — X15, D5, D35, D51.
 
-**Raised 2026-12-13 while applying the decisions** — before phase 1: X27, X28,
-X29, D53, D55, D56 (all decided the same day); before phase 3: D51,
-D52, D54; can wait: X30.
+**Open, can wait** — X20, X21, X22, X23, X24, X25, X26, X30, D15, D22, D24,
+D25, D38, D40, D43, D48.
 
-**Answered in this pass** — D31.
+**Decided or answered** — X1, X6, X9, X10, X11, X14, X16, X17, X27, X28, X29,
+X31, X32, X33, X34, X35, X36, X37, X38, X39, D2, D3, D4, D6, D7, D8, D9, D11,
+D16, D26, D27, D31, D34, D42, D46, D47, D53, D55, D56, D57.
+
+An entry is decided when it has a line "Decided" or "Answered". "Applied: not
+yet" means the specs do not say it yet; the step that will is named there. The
+index is checked against the entries by `spec/checks/` (review plan, stage 3).
 
 ---
 
@@ -66,13 +70,36 @@ questions.
 | D56 Body sizes | worker `BODY_R` 0.47 mm; queen 9 mm long (7–10); brood width 0.5 × length (0.3–0.7) | owner, after note 19 |
 | D57 Resolution | ladder 1 / 0.5 / 0.25 mm (was 1 / 0.5 / 0.2); finest level 0.25 mm for watched and architecture runs; ensembles at 0.5 mm unless convergence shows a result moves | owner, after the voxel study |
 
-**Spec and plan changes these require (not yet made):** spec 17 and 03 —
+**Spec and plan changes the 2026-12-13 decisions required (made since):** spec 17 and 03 —
 replace the haul timeout with the drop hazard and add obstruction digging;
 spec 08 — drop the body-clearance check (D8) and the settling exemption
 wording (X6); plan §9 — the new invariant; spec 01 — entrance and queen
 dimensions; spec 02 and plan §3.4 — soil wave on by default; specs 16, 07, 08
 — `activity`; spec 18 and 06 — in-nest navigation; plan §3.3/§3.8 and the voxel
 study — the time-compression factor (D7).
+
+**Taken on 2026-12-22**, with the review plan (`docs/review-2026-12-22/PLAN.md`
+section 2), which the owner accepted as a whole:
+
+| Item | Decision | By |
+|---|---|---|
+| X31 Pose | three beads at standing height; turns on the spot; holes rounded up | owner |
+| X32 Edits and spoil | soil counted in units; `drop`; settling that must stop | owner |
+| X33 Marks | 32-bit steps of 10^-6 per mm2, a decay pass every 60 motion-seconds | owner |
+| X34 Rest | a drawn time, drawn again when something changes | owner |
+| D35, D51 Fill (Q5) | stored as its own material | owner |
+| D6 Ground reach | contact at the head | owner |
+| X15, D42 Trail and home mark (Q9) | motion clock; trail 2,820 motion-seconds; the home mark's cap out of reach, its values before phase 3 | owner |
+| D46 Colony size (Q1) | what 190 aphids per m2 feed, up to about 1,300; one run at 5,000 | owner |
+| D47, X14 Founding (Q3) | mid-July; workers eclose empty | owner |
+| D26, X1 Queen's budget (Q4) | crop units for all; upkeep in every phase | owner |
+| D34 What makes an ant dig (Q6) | how crowded she was in the last hour | owner |
+| X16 Trip limits | keyed to open sky | owner |
+| X35 Deciding targets (Q2) | 10 to 15 | owner |
+| X36 Dormancy step (Q7) | colony results that can fail | owner |
+| X37 First cohort (Q8) | median of at least 8 | owner |
+| X38 Walking (Q11) | free in 2.0, stated openly | owner |
+| X39 Page text (Q10) | may be corrected; the script may not | owner |
 
 ---
 
@@ -98,6 +125,9 @@ study — the time-compression factor (D7).
 - **Recommended:** (a), with (c) as the control that attributes upkeep against
   ageing.
 - **Decide:** before phase 3.
+- **Decided, 2026-12-22:** (a), everything in crop units, upkeep charged in every phase (owner, with the review plan, Q4;
+  with D26). The free queen stays as the control.
+- **Applied:** not yet; step 3a (plan item 7a).
 
 ### X2. The published dormancy interval was read from a flag that flips by construction
 - **Kind:** contradiction — presented as a finding; true by construction.
@@ -116,6 +146,12 @@ study — the time-compression factor (D7).
   The reference events at 300 days and below must be re-measured before they
   become a target.
 - **Decide:** before phase 3.
+- **Correction, 2026-12-22 (review finding D4).** The reason above is wrong at 300
+  days. There the last egg came 0.02 to 0.83 days before the flag in all 8 events
+  (2 seeds), so the clock ended laying, not the cold. And option (b) as worded
+  also catches ordinary pauses: only 19 to 33% of the spells it finds contain
+  the flag. The definition is fixed with the full set of last-egg runs (plan
+  item 4.7).
 
 ### X3. "The nest must not ratchet" is a design goal, not biology
 - **Kind:** contradiction.
@@ -266,6 +302,10 @@ study — the time-compression factor (D7).
   recommends (b) with 0 as a swept arm; (c) only with evidence. **The 05 and
   09 defaults currently disagree (0 vs 0.70/0.25) and must be made one.**
 - **Decide:** before phase 3.
+- **Decided, 2026-12-22:** workers eclose empty and are fed by contact, option (a); the counted
+  source of option (b) is the control. The queen founds in mid-July, so that the
+  first workers meet honeydew (owner, with the review plan, Q3; with D47).
+- **Applied:** not yet; step 3a (plan item 7a).
 
 ### X15. Home-mark persistence and saturation
 - **Kind:** contradiction.
@@ -279,7 +319,12 @@ study — the time-compression factor (D7).
   reachable equilibrium; (b) keep 04's values, accept no gradient inside and
   declare the ratio target met by construction.
 - **Recommended:** (a), with the 4–5× ratio as the target.
-- **Decide:** before phase 3.
+- **Decide:** before phase 1 (the range the storage must hold); before phase 3 (the values).
+- **Decided, 2026-12-22:** (a). The range is decided: 32-bit steps of 10^-6 per mm2, tested from a
+  decay time of 37 to 28,200 motion-seconds, with the cap out of reach at 2,000
+  per mm2 (X33; owner, with the review plan). The values of `HOME_EVAP`, `HOME_SAT` and `HOME_GAIN` are
+  set together before phase 3.
+- **Applied:** spec 04 steps 1a, 13, 15 and 22.
 
 ### X16. "Inside", the idle-ant trigger, and exit bookkeeping (03 vs 18)
 - **Kind:** contradiction.
@@ -295,6 +340,10 @@ study — the time-compression factor (D7).
 - **Recommended:** trigger "senses open sky"; 03's bookkeeping (every walk
   timeout is a path budget, and state 5 has a budget and a lost counter).
 - **Decide:** before phase 3.
+- **Decided, 2026-12-22:** the trigger is "senses open sky", and every trip and return limit is keyed
+  to it: under open sky the trip limit runs; anywhere else the outbound or the
+  return path limit runs (owner, with the review plan). No state is left without a running limit.
+- **Applied:** not yet; step 3c (plan item 7c).
 
 ### X17. Navigating to a remembered place inside the nest (fetch)
 - **Kind:** contradiction — and the reconciliation passes disagree on the fix.
@@ -493,8 +542,11 @@ in `formica.html:351` and the v1.9 changelog (checked by running `buildWorld`).
 - **Options:** (a) use `CONTACT_R`; (b) declare a separate substrate-reach
   radius in spec 16.
 - **Recommended:** (b).
-- **Decide:** before phase 3 (spec 16 must name it before phase 1 code reads
-  it).
+- **Decide:** before phase 1.
+- **Decided, 2026-12-22:** closed. The reach is contact at the head, `CONTACT_GAP` beyond her head
+  bead; no separate radius (owner, with the review plan). She digs, picks up and puts down with her
+  mandibles, so option (b) would be a second number for the same place.
+- **Applied:** spec 16 step 17; specs 07, 08, 17.
 
 #### D7. Pellet volume against the time compression
 - **Documents:** 07, 08, 17; plan §3.3, §3.8.
@@ -651,6 +703,10 @@ in `formica.html:351` and the v1.9 changelog (checked by running `buildWorld`).
   tuned — one cheap run against a headline claim. If confirmed, correct
   `CLAUDE.md` and the Field Manual.
 - **Decide:** before phase 3.
+- **Answered, 2026-12-22:** no. With `QSOLICIT_GAIN` = 0 v1.9.2 made 0 protein
+  trips in 700 days in all 3 seeds, against 804 to 944 with begging on
+  (`docs/review-2026-12-22/evidence/scripts/D-qsol.mjs`). `CLAUDE.md`, the page,
+  `README.md` and the Field Manual were corrected the same day.
 
 #### D17. `PDRIVE_GAIN` reachability in v2
 - **Documents:** 06, 03.
@@ -658,7 +714,7 @@ in `formica.html:351` and the v1.9 changelog (checked by running `buildWorld`).
   motion-second; (b) proportional (exponential) decay instead of linear;
   (c) drop the larval channel and keep only queen begging.
 - **Recommended:** (a), with spec 06's fire counter as acceptance.
-- **Decide:** before phase 3.
+- **Decide:** before phase 3, together with D52 (the decay rate is one of the rates D52 moves).
 
 #### D18. The warm arm's definition
 - **Documents:** 02, 12, 11, 14, 15; plan §8 and phase 5.
@@ -791,7 +847,10 @@ in `formica.html:351` and the v1.9 changelog (checked by running `buildWorld`).
   a worker's `METAB`); (b) a real unit for every store (mg of sugar
   equivalent); (c) separate scales with a declared efficiency.
 - **Recommended:** (a) for v2.0.
-- **Decide:** can wait *(but X1 needs it; settle the two together)*.
+- **Decide:** before phase 3.
+- **Decided, 2026-12-22:** (a): 1 queen-fat unit = 4 crop units, one budget for all (owner, with the review plan, Q4; with
+  X1). Founding cannot be built without it.
+- **Applied:** not yet; step 3a (plan item 7a).
 
 #### D27. The queen's reach (`Q_REACH`)
 - **Documents:** 11, 16, 19.
@@ -893,6 +952,11 @@ in `formica.html:351` and the v1.9 changelog (checked by running `buildWorld`).
 - **Recommended:** (a), with the fast sense used only for turning back unladen;
   judged by the add-workers test and the slab's shape transition.
 - **Decide:** before phase 3.
+- **Decided, 2026-12-22:** (b), against the recommendation above: how crowded **she** has been in the
+  last hour makes an ant dig; the slow mark is kept for filling only (owner, with the review plan, Q6).
+  A mark that averages 15 days cannot start digging before day 4.4, and the
+  targets want hours (review finding A9).
+- **Applied:** not yet; step 3e (plan item 7e).
 
 #### D35. Dig age and the fill product
 - **Documents:** 08, 17.
@@ -903,7 +967,10 @@ in `formica.html:351` and the v1.9 changelog (checked by running `buildWorld`).
   (b) a time-stamp field; the fill product as loose spoil (can fall from a
   ceiling) or consolidated soil.
 - **Recommended:** (a); fill consolidated and diggable at `SPOIL_DIG_RATE`.
-- **Decide:** can wait.
+- **Decide:** before phase 1 (what is stored); before phase 3 (what an ant reads).
+- **Decided, 2026-12-22:** fill is a solid material of its own, and the day a surface was exposed is
+  stored (owner, with the review plan, Q5). Whether an ant reads an age or a mark that fades stays open.
+- **Applied:** spec 01 step 8; spec 08.
 
 ### Brood
 
@@ -992,7 +1059,10 @@ in `formica.html:351` and the v1.9 changelog (checked by running `buildWorld`).
   70% branch-accuracy target.
 - **Recommended:** (c) until the time compression (D7) is decided, with all
   three marks on one clock.
-- **Decide:** before phase 3.
+- **Decide:** before phase 1 (the range the storage must hold); before phase 3 (the value).
+- **Decided, 2026-12-22:** the motion clock. `TRAIL_EVAP` is 2,820 motion-seconds, the measured 47
+  minutes, with 98 as the second arm (owner, with the review plan, Q9).
+- **Applied:** spec 04 step 15.
 
 #### D43. Does a resting ant mark?
 - **Documents:** 04, 18, 19.
@@ -1035,7 +1105,11 @@ in `formica.html:351` and the v1.9 changelog (checked by running `buildWorld`).
   ring 117.5–165 mm around the central entrance; (c) a sourced density.
 - **Recommended:** (b), with the open field as a configuration and the
   population change reported, not tuned away.
-- **Decide:** can wait *(before phase 3 at the latest)*.
+- **Decide:** before phase 3.
+- **Decided, 2026-12-22:** the food supply is taken at its upper default, `APHID_DENSITY` 190 per m2,
+  and the colony reaches whatever size that feeds, up to about 1,300 workers. One
+  flagship run at 5,000 workers gets more food (owner, with the review plan, Q1).
+- **Applied:** the budget and the targets, plan item 4.2; spec 15, plan item 7c.
 
 #### D47. The founding colony and the aphid calendar
 - **Documents:** 15, 11, 12, 02.
@@ -1046,7 +1120,11 @@ in `formica.html:351` and the v1.9 changelog (checked by running `buildWorld`).
 - **Options:** (a) accept it and measure at 3a; (b) shift `PEAK` or the
   mapping; (c) seed patches regardless.
 - **Recommended:** (a).
-- **Decide:** can wait *(measured at 3a)*.
+- **Decide:** before phase 3.
+- **Decided, 2026-12-22:** the queen founds in mid-July, 0.05 of a year before the summer peak
+  instead of 0.07 after it (owner, with the review plan, Q3; with X14). In a small calculation first-year
+  worker survival goes from 12% to 81%; it is inside the published flight season.
+- **Applied:** not yet; step 3a (plan item 7a).
 
 #### D48. `FOOD_SENSE_R` beyond contact
 - **Documents:** 15, 03.
@@ -1061,6 +1139,7 @@ in `formica.html:351` and the v1.9 changelog (checked by running `buildWorld`).
 - **Documents:** 02, 15.
 - **Note:** `THERM_ZERO` / `THERM_REF` anchors, and Poisson against renewal prey
   arrival, are open questions inside those documents; both can wait.
+- **Decide:** before phase 3.
 
 ## Raised while applying the decisions (2026-12-13)
 
@@ -1133,7 +1212,10 @@ None is decided.
   time; (b) a digger's mark on fill (D35 option a) marks it as recent;
   (c) an obstructed ant digs any soil.
 - **Recommended:** decide with D35; (b) reuses its mechanism.
-- **Decide:** before phase 3.
+- **Decide:** before phase 1 (what is stored); before phase 3 (what an ant reads).
+- **Decided, 2026-12-22:** the world stores fill as its own material (owner, with the review plan, Q5; with D35), so the
+  question can be asked. Whether an ant feels the difference stays open.
+- **Applied:** spec 01 step 8; spec 07.
 
 ### D52. Behavioural rates written per sim-day under the new clock
 - **Documents:** 06 (`PDRIVE_DECAY`), 11 (`Q_SOLICIT_DECAY`), 07
@@ -1220,6 +1302,110 @@ Also noted, not separate decisions: the new clock gives a forager about 97 trips
 per sim-day (v1.x 0.45), so v1.x's "transport binds before supply" may reverse
 (spec 15; measure it, do not tune it back); spec 03's winter `DORMANT_T`
 arithmetic was done without the soil wave and needs redoing.
+
+---
+
+## Raised and decided with the review plan (2026-12-22)
+
+The review of 2026-12-22 (`docs/review-2026-12-22/`) found that phase 1 could not
+be built as the specs stood. Its plan was accepted as a whole by the owner the
+same day; "Q" numbers are the questions in its section 2.
+
+### X31. The pose of an ant
+- **Kind:** contradiction (review findings A1, A17).
+- **Documents:** 16, 01, 11; plan §3.2; targets T-INV-06, T-1-03.
+- **Question:** spec 16 put her middle "on the surface" and also "at standing
+  height"; as one rigid capsule she cannot turn a corner in a tunnel under
+  1.9 mm or turn round in a dead end.
+- **Decide:** before phase 1.
+- **Decided, 2026-12-22:** three beads, each held at standing height; she fits
+  where each has room, less a declared voxel error; she may turn on the spot;
+  declared holes are rounded up when built. The queen likewise, allowance
+  0.25 mm (owner, with the review plan).
+- **Tried first:** `evidence/results/S-body-pose.txt`. It changed the rule twice.
+  A heading must be **rotated** round a curve: projected, 40% of the ants left
+  the founding chamber; rotated, more than 99%. And the correction to standing
+  height **may not undo a step**: at 0.5 mm it held 42% of the ants at a bend with
+  no tick counted as blocked. A tolerance band for the height, the first remedy
+  tried, was worse: 17% got round the bend at 0.25 mm, against 100% without it.
+  It parks every bead on the limit.
+
+### X32. Dropping, settling and partly full voxels
+- **Kind:** contradiction (review findings A3, A4, A5, A13).
+- **Documents:** 17, 01, 07, 08; plan §3.1, §3.3.
+- **Question:** the edit function had no way to drop a pellet; spoil looser than
+  soil created soil; settling had no algorithm and could hang in the air; the
+  spec and the plan removed voxels in different orders.
+- **Decide:** before phase 1.
+- **Decided, 2026-12-22:** soil is counted in ledger units everywhere; a dropped
+  pellet fills the free supported places nearest where it lands, outside every
+  body, or the drop is refused; one voxel order; every settling move ends
+  strictly lower and what waits is saved; only exposed pellets are touched, 26 at
+  most (owner, with the review plan).
+- **Tried first:** `evidence/results/S-settling.txt`: settling always stopped,
+  soil was conserved exactly, slopes within 4 degrees of the one asked for.
+
+### X33. How a mark is stored
+- **Kind:** contradiction (review findings A10, B4).
+- **Documents:** 04, 07, 08; plan §3.4; X15, D42.
+- **Question:** 16-bit values with frequent decay never let a trail end, and the
+  use mark rounds to zero.
+- **Decide:** before phase 1.
+- **Decided, 2026-12-22:** 32-bit steps of 10^-6 per mm2, a decay pass every 60
+  motion-seconds, rounding without bias; the use mark counted in whole ant-ticks
+  (owner, with the review plan). Checked in `evidence/results/E-field-format.txt`.
+
+### X34. Rest as a drawn time
+- **Kind:** open (review finding E4).
+- **Documents:** 19, 03; plan §3.2, §3.5, §3.7.
+- **Question:** a resting ant costs about 70% of a walking one. Letting her sleep
+  changes how random numbers are drawn, so it must be settled before the tick
+  loop is written.
+- **Decide:** before phase 1.
+- **Decided, 2026-12-22:** she draws the time of her next event and draws again
+  when a rate may have changed. This is the definition, not a switch, so there is
+  one state hash (owner, with the review plan).
+
+### X35. How many targets decide a release
+- **Documents:** targets.md; plan §8. **Question:** about 85 targets had to pass
+  together, which rejects a correct model more often than not.
+- **Decide:** before phase 1 (targets are fixed before any v2 output).
+- **Decided, 2026-12-22:** 10 to 15 targets decide; the rest are measured and
+  reported (owner, Q2).
+- **Applied:** not yet; plan items 4.2 and 4.3.
+
+### X36. What the dormancy step must prove
+- **Documents:** 12, 13; targets.md; plan phase 3h. **Question:** the
+  dissociation test is passed by a script with no ants, because the clock's
+  length is a parameter.
+- **Decide:** before phase 1 (targets are fixed before any v2 output).
+- **Decided, 2026-12-22:** colony results that can fail: cohorts survive winter,
+  resumption depends on depth, the colony persists or not at 200 and 250 days.
+  The clock is recorded as an assumption (owner, Q7).
+- **Applied:** not yet; plan item 4.4.
+
+### X37. The smallest acceptable first cohort
+- **Documents:** 11, 09; targets.md. **Question:** one worker counted as a pass.
+- **Decide:** before phase 1 (targets are fixed before any v2 output).
+- **Decided, 2026-12-22:** a median of at least 8 workers at 20 and at 24 °C, until
+  a published *L. niger* count is found (owner, Q8).
+- **Applied:** not yet; plan item 4.5.
+
+### X38. Walking costs no energy
+- **Documents:** 05, 14, 15. **Question:** a trip costs a forager nothing beyond
+  her resting upkeep.
+- **Decide:** before phase 3.
+- **Decided, 2026-12-22:** not in 2.0. It is stated openly and empty trips are
+  counted. No source gives a value, and adding one is a rule change that needs its
+  own control (owner, Q11).
+- **Applied:** not yet; step 3c (plan item 7c).
+
+### X39. Correcting the text of the frozen page
+- **Documents:** `CONTROLS.md`, `formica.html`, the Field Manual.
+- **Decide:** can wait.
+- **Decided, 2026-12-22:** text and styling may be corrected; the simulator script
+  stays byte for byte the same (owner, Q10).
+- **Applied:** the same day (plan stage 1).
 
 ---
 

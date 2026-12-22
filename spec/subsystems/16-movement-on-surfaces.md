@@ -44,22 +44,41 @@ voxel; all lengths are millimetres.
    the same thing to an ant: surface.
 
 ### The body
-3. An ant is a capsule of length `BODY_LEN` and radius `BODY_R`: the set
-   of points within `BODY_R` of a segment along her heading, of length
-   `BODY_LEN - 2 * BODY_R`, so that tip to tip she is `BODY_LEN` long. She
-   has a continuous position (the segment's midpoint) on the surface, a
-   heading in the tangent plane there, and the surface normal as her up.
-   The capsule is her outline, for clearance, enclosure and contact
-   (step 17).
-   The queen's capsule radius is `QUEEN_BODY_R` plus `QUEEN_GASTER_ALLOW`
+3. **Her pose is three beads** (changed 2026-12-22, OPEN-DECISIONS X31): a
+   middle bead at her position, a head bead and a gaster bead. Each is a
+   sphere of radius `BODY_R` whose centre is held at `STAND_H` (= `BODY_R`,
+   0.47 mm) above the surface, so she rests on it. The head and gaster beads
+   are reached by going `(BODY_LEN - 2 * BODY_R) / 2` = 1.53 mm **along the
+   surface** from the middle bead, forward and back along her heading (step 6),
+   so she bends round a corner and tip to tip is `BODY_LEN` long on flat
+   ground. Her heading is in the tangent plane at the middle bead and the
+   surface normal there is her up.
+   Her **outline** has two uses. Clearance and enclosure (steps 4, 6, 7 and
+   *Stores and budgets*) use the beads and the two straight pieces joining
+   them: every point within `BODY_R` of head–middle–gaster. Contact between
+   bodies (step 17) uses the straight capsule of length `BODY_LEN` and radius
+   `BODY_R` about her middle and heading, because it is cheap and its error is
+   under a millimetre.
+   The queen is built the same way: beads of radius `QUEEN_BODY_R` plus
+   `QUEEN_GASTER_ALLOW` (0.25 mm by default, so 1.25 mm)
    (document 01, from research note 19; decided 2026-12-13, OPEN-DECISIONS
-   D3). Her capsule length is `QUEEN_BODY_LEN` 9 mm, swept 7 to 10 mm
+   D3). Her length is `QUEEN_BODY_LEN` 9 mm, swept 7 to 10 mm
    (published range 6.6 to 10 mm, one paper 9.66 mm `[sec]`; head plus
    mesosoma measure 4.4 mm `[E]`; note 19; decided 2026-12-13, OPEN-DECISIONS
    D56). A worker's `BODY_R` is 0.47 mm, half the measured worker head width
    of 0.93 mm (Seifert 1992; our arithmetic; D56).
-4. She fits where her capsule fits. A gap narrower than `2 * BODY_R` is
-   impassable; she deflects as from a wall.
+4. **She fits where every bead has room:** the distance from each bead's
+   centre to the nearest solid is at least `BODY_R - CLEAR_TOL`. `CLEAR_TOL`
+   is the error of a surface built from voxels, not an ability to squeeze:
+   0.10 mm at `GEOM_RES` 0.25, 0.15 at 0.5, 0.25 at 1. A tunnel under about
+   0.8 mm as built is impassable, one of 1.2 mm is passable at 0.25 mm (*What
+   should emerge*). No ant is ever in a pose that does not fit; T-INV-06 is
+   checked with this same tolerance.
+4c. **A declared hole is rounded up when it is built:** every voxel whose
+   centre lies within half a voxel outside the declared shape is air too
+   (documents 01, and every test fixture unless it says "as declared"). At
+   0.5 mm a 1.7 mm tunnel built as declared is impassable in some placements of
+   the voxel grid; rounded up it is passable in all.
 4a. **Brood items are bodies of declared size.** Each egg, larva and cocoon
    has a length by stage: `EGG_LEN`, `LARVA_LEN` (growing from 1 to 4 mm),
    `COCOON_LEN` (decided 2026-12-13, OPEN-DECISIONS D9; document 10 owns the
@@ -80,12 +99,29 @@ voxel; all lengths are millimetres.
 
 ### Moving
 6. Each tick she advances `speed * activity(T) * dt` along her heading,
-   staying at standing height above the surface. Where the surface curves, her
-   heading is carried along it, so she walks up a wall, across a ceiling or
-   over an edge without a special case.
-7. If the way ahead is blocked for her body, she turns by a random angle.
-   Where the block is loose spoil, fill or collapse across her way, document
-   07's obstruction digging decides whether she digs through it instead
+   along the surface: so she walks up a wall, across a ceiling or over an edge
+   without a special case. A walk along the surface goes in steps of at most
+   0.5 mm. In each step she moves straight ahead, is then brought back to
+   standing height along the surface normal (or, where there is less room than
+   that, to the place near her with most), and carries her heading on.
+   a. **The heading is rotated, not projected:** it turns by the rotation that
+      takes the old surface normal to the new one. Projecting it onto the new
+      tangent plane loses the part that crosses a groove, and ants end up
+      circling the rim of a chamber: 40% left the founding chamber in 100 s
+      instead of 100%.
+   b. **The height correction may not undo the step.** Where it leaves her
+      less than half a step from where she was, it is made again without its
+      part along her heading. Otherwise a tight tunnel returns her to where
+      she came from, tick after tick, and nothing records that she is stuck.
+7. If the pose she would reach does not fit (step 4), she is **blocked**: she
+   does not move and may **turn on the spot** by an angle drawn uniformly
+   between 90 and 270 degrees. If she does not fit at the new heading either,
+   she keeps her pose and draws again on the next tick. Blocked ticks are
+   counted per ant and reported; an ant blocked for more than
+   `BLOCKED_REPORT` motion-seconds on end is logged with her position, never
+   moved by the engine.
+   Where the block is loose spoil or fill across her way, document 07's
+   obstruction digging decides whether she digs through it instead
    (OPEN-DECISIONS X6/D8).
 8. If the surface under her is removed (dug away, or spoil that slid), she
    falls to the first surface below and continues. A fall has no cost unless
@@ -105,29 +141,41 @@ voxel; all lengths are millimetres.
     multiplied by the same `activity(T)` as speed. The turning circle is the
     same size at every temperature.
 14. Arrival is a region or a sense, never a point (document 18).
-15. Wandering adds a zero-mean perturbation to heading, in a form that gives
-    the same diffusion at any tick length.
+15. Wandering turns her heading each tick by a normally distributed angle of
+    mean 0 and standard deviation `WANDER * sqrt(activity(T) * dt)`, about her
+    up. The diffusion is then the same at any tick length and per mm walked at
+    any temperature. 0.34 is v1.x's noise converted (its uniform roll at 60 Hz
+    has variance 0.118 rad2 per motion-second); at `SPEED` it keeps a heading
+    for about 370 mm, so she walks nearly straight between walls.
 
 ### Sensing geometry
 16. Antennal samples are taken at three points `SENS_D` ahead along the
     surface: straight ahead and at plus and minus `SENS_A`. Fields are read
-    there, at the field's own resolution.
+    there, at the field's own resolution. Each point is reached by walking the
+    surface as in step 6, in steps of at most 0.5 mm. Coarser steps read
+    through walls: with three steps of 1.5 mm, 13% of the points taken in one
+    1.7 mm tunnel landed in its neighbour behind a 1 mm wall; with 0.5 mm steps
+    none of 24,000 did, nor behind a 0.5 mm wall
+    (`docs/review-2026-12-22/evidence/results/S-body-pose.txt`).
 17. **Contact is the gap between body outlines** (decided 2026-12-13,
     OPEN-DECISIONS X27; it replaces D5's centre-to-centre radius). Two
     bodies are in contact when the shortest distance between their
     outlines is at most `CONTACT_GAP`: default 1 mm, about antennal reach
     beyond the head, FREE, swept 0 to 2 mm. One rule for every pair and
     every document. The outlines are:
-    - a worker: her capsule (step 3);
-    - the queen: her capsule, radius `QUEEN_BODY_R` plus
+    - a worker: her straight capsule (step 3);
+    - the queen: her straight capsule, radius `QUEEN_BODY_R` plus
       `QUEEN_GASTER_ALLOW` (step 3; documents 01 and 11). Her reach is her
       outline plus `CONTACT_GAP`; `Q_REACH` (document 11) is retired;
     - a brood item: its outline by stage from document 10's lengths
       (`EGG_LEN`, `LARVA_LEN`, `COCOON_LEN`; step 4a);
     - a food item: its extent (step 4b);
     - a surface, for "in contact with" the substrate (a dig face, a deposit,
-      loose spoil; documents 07, 08, 17): the surface itself (a separate
-      substrate reach is OPEN-DECISIONS D6, still open).
+      loose spoil; documents 07, 08, 17): the surface itself, within
+      `CONTACT_GAP` of **her head bead**. She digs, picks up and puts down with
+      her mandibles, so that is the only substrate reach and it needs no radius
+      of its own (OPEN-DECISIONS D6, closed 2026-12-22). The engine reads it from
+      the voxels, not from the distance field (plan 3.2).
     Contact sensing returns the ants and items in contact with her, by id.
     **Worker to worker** (our arithmetic): two 4 mm workers touch tip to tip
     at 4 mm centre to centre, so they are in contact up to about 5 mm end
@@ -143,8 +191,10 @@ voxel; all lengths are millimetres.
     Density is a count of ants over the surface area within a declared
     radius, counted by id and never by subtracting herself.
 18. "The way ahead is full" is one sense with one definition, used by both
-    movement and the dig rule (document 07): the density of ants in a declared
-    region in front of her.
+    movement and the dig rule (document 07): the number of other ants whose
+    middle bead is within `AHEAD_R` of her head bead and in front of it, per mm2
+    of surface there, is at least `AHEAD_FULL`. The default, 0.08 per mm2, is
+    two ants in 4 mm of a 2 mm tunnel (arithmetic).
 19. Every sensing call takes a radius and fails if it exceeds the declared
     maximum for that sense.
 20. **Open sky** is an environment read, not a contact sense (decided
@@ -173,6 +223,17 @@ Nothing at the colony level by itself. What must hold:
 - Mean speed and turning circle are independent of tick length and of geometry
   resolution: the same walk at 1, 0.5 and 0.25 mm gives the same statistics.
 - A tunnel narrower than a body is not entered; one wider is.
+- An ant turns a right-angle corner in a 1.7 mm tunnel, comes back out of a
+  dead end, and walks from the founding chamber to the surface
+  (`worker_turns_a_corner_at_1_7_mm`, `worker_reverses_in_a_dead_end`,
+  `worker_leaves_the_founding_chamber`). A throwaway check of steps 3 to 7 did
+  this for 480 ants over 12 placements of the grid: all at 0.25 mm, rough walls
+  included, except 1 ant in 480 that had not left the chamber in 100 s; at
+  0.5 mm at least 98% where the tunnel is rounded up, 59 to 94% where it is
+  not, and **none** in a rough 1.7 mm tunnel that is not
+  (`docs/review-2026-12-22/evidence/results/S-body-pose.txt`). So tunnels ants
+  dig themselves will come out wider at 0.5 mm than at 0.25: a convergence
+  result to look for, not a surprise.
 - Targets fixed in advance from `research/16-movement-in-3d.md`, for
   *L. niger*: no speed difference between up and down a slope; speed on a 60
   degree open incline about one third of flat.
@@ -207,12 +268,18 @@ From `research/16-movement-in-3d.md`, with how each source was accessed.
 | `BODY_LEN` *(new)* | none | 4 | mm | E, approximate |
 | `QUEEN_BODY_R`, `QUEEN_GASTER_ALLOW` | none | see document 01 | mm | E (note 19) plus FREE |
 | `EGG_LEN`, `LARVA_LEN`, `COCOON_LEN` | none (points) | owned by document 10 (0.5; 1 to 4 with growth; about 4) | mm | C (note 19), swept |
+| `STAND_H` *(new)* | none | = `BODY_R`, 0.47; height of a bead's centre above the surface | mm | derived (X31) |
+| `CLEAR_TOL` *(new)* | none | 0.10 at `GEOM_RES` 0.25; 0.15 at 0.5; 0.25 at 1 (step 4) | mm | declared, with convergence study |
+| `BLOCKED_REPORT` *(new)* | none | 60 | motion-seconds | observer only |
 | `BODY_R` *(new)* | none | 0.47 (half the worker head width 0.93 mm, Seifert 1992; D56) | mm | E-derived |
 | `QUEEN_BODY_LEN` *(new)* | none | 9, swept 7 to 10 (published 6.6 to 10; D56) | mm | sec, swept |
 | `BROOD_WIDTH_FRAC` | none | owned by document 10 (0.5, swept 0.3 to 0.7) | ratio | FREE |
 | `SPEED` | 44 px/s | 22 | mm per motion-second | FREE |
 | `TURN` | 3.4 per second | 3.4 | radians per motion-second, activity-scaled | FREE |
-| `WANDER` | 2.3 | tick-independent form | heading diffusion | FREE |
+| `WANDER` | 2.3 | 0.34, swept 0.17 to 0.68 (step 15) | rad per square root of motion-second | FREE, v1.x converted |
+| `MOTION_DT` *(new; was the literal 1/60)* | 1/60 | 1/60, tested at 1/30 (T-1-02) | motion-seconds per tick | declared, with convergence study |
+| `AHEAD_R` *(new)* | none | 4, about one body length | mm | FREE |
+| `AHEAD_FULL` *(new)* | none | 0.08 | ants per mm2 of surface ahead | FREE |
 | `SENS_D` | 9 px | 4.5 | mm | FREE |
 | `SENS_A` | 0.62 rad | 0.62 | rad | FREE |
 | `CONTACT_GAP` *(new)* | 25 to 45 px centre to centre in v1.x rules | 1, swept 0 to 2; gap between body outlines | mm | FREE; decided (owner, OPEN-DECISIONS X27) |
@@ -232,7 +299,8 @@ and the passages-around-her query within `JUNCTION_R` (step 21; document 18).
 ## Stores and budgets
 - **Ant count.** Movement never creates or destroys an ant.
 - **Enclosure.** Solid may not be placed where any part of an ant's outline
-  (step 3) or a brood or food item's outline (steps 4a, 4b) is. The test is by id over the bodies in that space.
+  (step 3: beads and the pieces joining them) or a brood or food item's outline
+  (steps 4a, 4b) is. The test is by id over the bodies in that space.
 
 ## States and exits
 None of its own. It guarantees what every state's exit depends on: an ant
@@ -243,6 +311,12 @@ steering toward something reachable makes progress at every temperature.
 - `no_ant_is_buried`
 - `solidity_tests_cover_every_solid_material`
 - `homing_target_is_reachable`
+- `worker_turns_a_corner_at_1_7_mm`
+- `worker_reverses_in_a_dead_end`
+- `worker_leaves_the_founding_chamber`
+- `queen_fits_the_built_shaft`
+- `every_accepted_pose_fits`
+- `no_antenna_reads_through_a_1_mm_wall`
 
 (Names to be reconciled with `lessons.md`.)
 
@@ -260,7 +334,7 @@ This document is the 3D design. What the phase 1 prototype must settle:
   speed and encounter rate.
 - **Connectivity.** Document 08 uses the (6,26) convention for the voxels.
   For a body it is clearance that matters: two open regions are connected for
-  an ant only if her capsule passes.
+  an ant only if her beads pass (step 4).
 - **Traffic.** With real tunnel widths, ants passing through each other in a
   2 mm tunnel is unphysical. Evidence says narrow-tunnel traffic limits flow
   and that turning back at a crowded face regulates digging. Step 18 carries
@@ -272,7 +346,9 @@ Not an emergence claim, so no rule variant beyond the slope variant in step
 12. The acceptance tests under *What should emerge* stand in its place.
 
 ## Open questions
-1. Surface representation: decided by the phase 1 prototype.
+1. Surface representation: the derived distance field (plan 3.1), decided by
+   the voxel study; the phase 1 prototype confirms it on steps 3 to 7. The
+   body itself is decided (OPEN-DECISIONS X31).
 2. Whether lifetime runs are affordable at 0.25 mm: decided by the prototype's
    throughput figure and the convergence study.
 3. Body-to-body exclusion in tunnels: deferred; decide after the first
@@ -285,7 +361,7 @@ Not an emergence claim, so no rule variant beyond the slope variant in step
    Contact: decided 2026-12-13 (OPEN-DECISIONS X27): a gap between outlines
    of at most `CONTACT_GAP` (step 17). Open sky: decided 2026-12-13
    (OPEN-DECISIONS D53): the hemisphere about world up (step 20).
-6. **The queen's capsule length.** Decided 2026-12-13 (OPEN-DECISIONS D56):
+6. **The queen's length.** Decided 2026-12-13 (OPEN-DECISIONS D56):
    `QUEEN_BODY_LEN` 9 mm, swept 7 to 10 mm.
 7. **Brood item width.** Decided 2026-12-13 (OPEN-DECISIONS D56): width is
    `BROOD_WIDTH_FRAC` 0.5 of length, swept 0.3 to 0.7, owned by document

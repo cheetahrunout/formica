@@ -219,6 +219,36 @@ They are not in the changelog. Line references are where the behaviour sits in
 
 ---
 
+## From the review of 2026-12-22
+
+Rules the specs lacked or stated twice, found before any engine code
+(`docs/review-2026-12-22/FINDINGS.md`; the letters are its findings). Those with
+a result file were first tried on a throwaway model in
+`docs/review-2026-12-22/evidence/`. Same columns as above.
+
+| Test | What happened | What v2 must guarantee | Plan mechanism | Sub | From |
+|---|---|---|---|---|---|
+| `worker_turns_a_corner_at_1_7_mm` | A rigid 4 mm capsule at one tangent cannot turn a corner in a tunnel narrower than 1.9 mm; spec 16 also gave her middle two heights at once | A worker walks round a square bend in a 1.7 mm tunnel at every ladder level | §3.2; spec 16 steps 3–6 | 16-movement | A1; `S-body-pose.txt` |
+| `worker_reverses_in_a_dead_end` | A blocked ant could only turn a little and try again; in a blind tunnel she never got out | She turns on the spot and leaves a dead end | §3.2; spec 16 step 7 | 16-movement | A1; `S-body-pose.txt` |
+| `worker_leaves_the_founding_chamber` | With her heading projected on each new surface, ants circled the edge between floor and wall and 60% never left; with the heading rotated, fewer than 1% | All workers placed in the built founding chamber reach open sky in the declared time | §3.2; spec 16 step 6 | 16-movement | A1; `S-body-pose.txt` |
+| `queen_fits_the_built_shaft` | A 3 mm shaft cut at 1 mm voxels came out too narrow for the queen in some positions | The build checks a full path for the queen at every ladder level, and refuses the world otherwise | §3.1; spec 01 step 6 | 01-world | A17; `S-body-pose.txt` |
+| `every_accepted_pose_fits` | A correction to standing height undid a step without counting as blocked: at 0.5 mm, 42% of ants stuck at a bend and 0% of their ticks reported blocked | After any move, every bead has room by the same test that admits a step, and a move that gained nothing is reported as blocked | §3.2; spec 16 steps 4, 6 | 16-movement | A1; `S-body-pose.txt` |
+| `no_antenna_reads_through_a_1_mm_wall` | Three steps of 1.5 mm put 13% of antenna points in the tunnel behind a 1 mm wall; steps of 0.5 mm put none there | Antennal samples stay on the surface she stands on | §3.2; spec 16 step 16 | 16-movement | A16; `S-body-pose.txt` |
+| `drop_finds_a_place_or_is_refused` | The edit function had no drop operation at all | A dropped pellet lies on something, outside every body, or she keeps it | §3.3; spec 17 step 2 | 17-spoil | A3; `S-settling.txt` |
+| `bulked_spoil_conserves_soil` | Spoil at 1.3 times the volume of soil, counted in voxels, created 30% more soil per dig | The ledger residual is exactly 0 at every `SPOIL_BULK` | §3.3; spec 17 step 1 | 17-spoil | A4; `S-settling.txt` |
+| `settling_terminates` | No rule made settling stop | Every settling move ends strictly lower, and at most `SETTLE_MAX` are made per edit | §3.3; spec 17 steps 9–11 | 17-spoil | A5; `S-settling.txt` |
+| `no_spoil_hangs_after_an_ant_leaves` | Spoil held up only by an ant would have stayed in the air when she walked off | Voxels that waited for a body are settled when it has gone; the waiting list is saved | §3.3; spec 17 step 11 | 17-spoil | A5; `S-settling.txt` |
+| `fill_is_told_from_soil` | Two specs needed to know fill from soil and the world did not store it | Fill is a solid of its own, in the voxel, the surface and the snapshot | §3.1; spec 01 step 8 | 08-backfill | A6 |
+| `buried_pellets_are_not_touched` | A pellet count by volume made an ant on a mound "touch" hundreds and drop her load at once | She touches exposed pellets only, `PELLET_TOUCH_MAX` at most | §3.3; spec 17 step 3 | 17-spoil | A13 |
+| `a_mark_decays_exactly_to_a_tenth_of_its_threshold` | In 16 bits with a pass every 4 ticks a mark stops falling at 1.04 to 100 times its threshold | Each mark follows its exponential within 1% down to a tenth of the smallest threshold | §3.4; spec 04 steps 1a, 15 | 04-pheromone | A10; `E-field-format.txt` |
+| `one_tick_of_every_deposit_is_kept` | One tick of the use mark is a tenth of a step and rounded to nothing | The mean of many single-tick deposits equals the declared deposit | §3.4; spec 04 step 1a | 04-pheromone | A10; `E-field-format.txt` |
+| `home_mark_stays_below_its_cap_when_all_walk` | v1.x's cap would be reached with a third of the colony walking, and a flat field cannot lead anyone home | With every ant walking all day no element reaches `HOME_MAX`; a hit is reported | §3.4; spec 04 step 13 | 04-pheromone | B4 |
+| `only_the_dormancy_clocks_read_the_season` | Specs 12 and 13 read a season temperature that `Senses` did not contain | `T_season` is in `Senses`; a lint refuses any other reader | §3.6; spec 12 | 12-dormancy | C12 |
+| `rest_schedule_matches_per_tick_rates` | Skipping only a resting ant's geometry leaves her at about 70% of a walking ant's cost | Time to leave and the kind of event have the same distribution as rolls every tick, with contacts changing | §3.7; spec 19 step 6a | 19-contact | E4 |
+| `a_sleeping_ant_wakes_when_touched` | A drawn waiting time is wrong as soon as something changes around her | Any change of contact, body, item in contact or ground under her makes her draw again | §3.7; spec 19 step 6a | 19-contact | E4 |
+
+---
+
 ## Gaps this list exposes in the plan
 
 Rows above marked "None explicit" have no enforcing mechanism in plan sections

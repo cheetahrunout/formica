@@ -292,7 +292,9 @@ protein foragers (fault 11), and it loses most at contact range.
 3. Then the action of the state she is now in, owned by the document named.
 
 **Transition table.** Hazards written "at rate r" mean probability
-`r*activity(T)*dt` per tick.
+`1 - exp(-r*activity(T)*dt)` per tick, which does not depend on the length of a
+tick. A staying ant draws the time of her next event from the same rates
+instead (document 19 step 6a).
 
 | From | What she senses | To | Owner of the trigger |
 |---|---|---|---|
@@ -303,7 +305,7 @@ protein foragers (fault 11), and it loses most at contact range.
 | 0 | mature; `cold_memory <= COLD_MEMORY_BLOCK`; `crop < EXIT_CROP`; at rate `LEAVE_RATE_S*ready*(1-crop/EXIT_CROP)` | 4 if she trusts a sugar memory; else 3 with probability `sens`; else 2 | 05 |
 | 0 | dig drive (local crowding) and roll | 7 | 07 |
 | 0 | `inside`, unladen, touching `n` loose pellets; at rate `PICKUP_RATE_PER_PELLET*n`: picks one up | 6 | 17 |
-| 2, 3, 4, 5, 8 | unladen; her way ahead blocked by loose spoil, fill or collapse; obstruction-digging roll of document 07: digs one pellet from it | 6 | 07 |
+| 2, 3, 4, 5, 8 | unladen; her way ahead blocked by loose spoil or fill; obstruction-digging roll of document 07: digs one pellet from it | 6 | 07 |
 | 1 | item gone | 0 | |
 | 1 | within `BROOD_DROP_R` of her chosen drop point, or carry budget spent: puts the item down | 0 | 10 |
 | 2, 3, 4 | `inside` and outbound budget spent | 0 | |
@@ -318,7 +320,7 @@ protein foragers (fault 11), and it loses most at contact range.
 | 5 | `inside` and inward budget spent: prey is put down | 0 | |
 | 6 | outside, at a crest: pellet dropped | 5 | 17 |
 | 6 | drop hazard, at rate `DROP_RATE_BASE + DROP_RATE_PER_PELLET*n` (`n` loose pellets touched): pellet dropped where she is | 0 if `inside`, else 5 | 17 |
-| 7 | a diggable face in contact: digs | 6 | 07 |
+| 7 | a diggable face in contact, and `u < DIG_USE` or `DIG_SEEK_MIN` walked (document 07 step 8): digs | 6 | 07 |
 | 7 | dig-search budget spent | 0 | |
 | 8 | in contact with a meal item: takes one | 9 | 06 |
 | 8 | fetch budget spent, or the search of document 06 ends | 0 | 06 |
@@ -495,8 +497,8 @@ temperature she senses; until it is, the 10 C value has never been exercised.
 | `MEM_DECAY` | 0.45 | dropped; see fault 9 | | |
 | `DORMANT_T` | 10, never read | 10, cold turn-back (proposal, document 14) | C, local | FREE |
 | `COLD_MEMORY_DECAY`, `COLD_MEMORY_BLOCK` *(new)* | none | document 14 | per sim-day; threshold | FREE |
-| `LEAVE_RATE_P` *(new; `LITERAL_leave_rate_protein`)* | 1.6 | 1.6 | per motion-s at activity 1 | FREE |
-| `LEAVE_RATE_S` *(new; `LITERAL_leave_rate_sugar`)* | 1.1 | 1.1 | per motion-s at activity 1 | FREE |
+| `LEAVE_RATE_P` *(new; `LITERAL_leave_rate_protein`)* | 1.6 | undecided on the new clock: 1.6 is v1.x's | per motion-s at activity 1 | FREE |
+| `LEAVE_RATE_S` *(new; `LITERAL_leave_rate_sugar`)* | 1.1 | undecided on the new clock: 1.1 is v1.x's | per motion-s at activity 1 | FREE |
 | `NEST_BOUND_HP` *(new; `LITERAL_nurse_role_split`)* | 0.5 | 0.5 | `hp` threshold for nursing condition | FREE |
 | `READY_FLOOR` *(new; `LITERAL_eager_hp_weighting`)* | 0.10 | 0.10 | factor | FREE |
 | `BROOD_DROP_R` *(new; `LITERAL_brood_drop_radius`)* | 4 px | 2 | mm | FREE |

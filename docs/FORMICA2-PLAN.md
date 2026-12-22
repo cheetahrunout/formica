@@ -106,8 +106,8 @@ These are the choices that would force a rewrite if made late.
   length (D56). Extra entrances
   may emerge where digging breaks through to the surface: they are kept and
   counted (log column `entrances`), never prevented.
-- **Materials:** air, soil (diggable), loose spoil, glass (undiggable,
-  transparent to the viewer; slab only). The default world has no rock
+- **Materials:** air, soil (diggable), loose spoil, fill (soil put back by
+  ants), glass (undiggable, transparent to the viewer; slab only). The default world has no rock
   (stones are absent biology); the v1.x rock cap, which forced every ant
   through one seam, is gone (X28).
 - **Nest thickness is a parameter.** The default is the full volume. A thin
@@ -132,10 +132,11 @@ dependency, because every part is on the determinism-critical path):
   any resolution.
 - **Only what differs from the background is stored, in 8x8x8 bricks of one
   bit per voxel** (air or solid): 64 bytes, one cache line. A 2-bit material
-  plane (soil, loose spoil, glass) is attached only to bricks that hold a
-  solid other than the background's. Uniform bricks are tile flags with no
-  payload. **Occupancy is the only geometric state;** every other geometric
-  quantity is derived from it.
+  plane (soil, loose spoil, fill, glass) is attached only to bricks that hold
+  a solid other than the background's. Uniform bricks are tile flags with no
+  payload. **Occupancy is the only geometric state** apart from a sparse list
+  of voxels that are partly full (spec 01 step 13a), kept in the ledger, the
+  state hash and every keyframe; every other geometric quantity is derived.
 - **Directory: two levels, no hashing.** A dense top table over the world of
   64x64x64-voxel nodes, each a 512-entry table of indices into one brick
   pool. Two dependent loads per lookup, and no iteration-order question.
@@ -150,7 +151,11 @@ dependency, because every part is on the determinism-critical path):
   solid. It is computed lazily per brick from the bits by an exact integer
   separable distance transform (Felzenszwalb & Huttenlocher) and recomputed
   exactly in a small box after each edit. Being a pure function of
-  occupancy, its caching, laziness and eviction cannot change a result. It is
+  occupancy, its caching, laziness and eviction cannot change a result. The
+  band is kept at 1.2 mm although two questions reach further, because a wider
+  one makes every edit several times dearer: whether the queen fits (up to
+  1.5 mm) and what solid lies within `CONTACT_GAP` of a head bead (1.47 mm) are
+  answered by reading the voxels, when a rule asks. The field is
   rebuilt on load (section 3.9). The field and the bits are separate pools:
   the hot loop never touches the bits, and the topology test never
   touches the field.
@@ -188,15 +193,19 @@ dependency, because every part is on the determinism-critical path):
 - **Her up is the footprint normal:** the gradient averaged over a +-0.3 mm
   footprint (five samples), which halves normal noise (measured at 0.2 mm:
   95th percentile 8 to 15 degrees against 19 to 24 for one sample) and is
-  closer to what six legs feel. Clearance is the same field sampled at head
-  and gaster after projection to standing height, for a capsule of
-  `BODY_R` 0.47 mm (D56). A smoother reconstruction (constrained surface
+  closer to what six legs feel. Her pose is three beads of radius `BODY_R`
+  0.47 mm (D56), each at standing height, head and gaster reached along the
+  surface (spec 16 steps 3 to 7; X31). Clearance is the same field sampled at
+  the beads. A heading is rotated from one normal to the next, never
+  projected. A smoother reconstruction (constrained surface
   nets) is tried only if the walker fails its corner tests.
 - **Antennae march along the surface.** `SENS_D` (4.5 mm) is longer than a
   tunnel is wide, so a straight-line point projected to the nearest surface
   can land in a neighbouring gallery through a 1 mm wall and read its trail.
-  Antennal points are reached by marching along the surface (about three
-  extra samples each), as spec 16 step 16 says "along the surface";
+  Antennal points are reached by marching along the surface in steps of at most
+  0.5 mm (spec 16 step 16): nine steps each, 27 samples for the three, against
+  the 13 of the study's kit. Three steps of 1.5 mm read the gallery behind a
+  1 mm wall 13% of the time (measured on a throwaway walker). A single
   projection is not allowed, because it would break locality through
   geometry.
 - **Queries the study did not benchmark.** The study's per-ant kit (13 field
@@ -207,12 +216,13 @@ dependency, because every part is on the determinism-critical path):
   about world up (X11, D53), and the passages-around-her query for
   junction-choice memory (spec 16 step 21, X29). The last two run only when
   a rule asks for them; their cost is measured in phase 1 (gate 2.4).
-- **Resting ants reuse exact cached geometry.** An ant whose pose has not
-  changed, and none of whose bricks within her body's reach carries a newer
-  edit epoch than her cache, reuses her cached distance, normal and
-  clearance: one epoch comparison, exact. If half the colony rests, the
-  geometry half of the hot loop halves. Each ant also keeps a handle to the
-  brick under her and its neighbours, so most samples skip the directory.
+- **A resting ant is asleep** (spec 19 step 6a; X34). The time of her next
+  event is drawn once and the tick loop skips her until then, or until
+  something in contact with her, her body or the ground under her changes. That
+  saves the contact and field work too, not only the geometry: skipping the
+  geometry alone left a resting ant at about 70% of a walking one's cost
+  (measured on the study's loop). Each walking ant keeps a handle to the brick
+  under her and its neighbours, so most samples skip the directory.
   **No approximate cache:** re-using a pose after an edit nearby, or sampling
   geometry every k ticks, would be a model change and goes through the
   convergence study if ever wanted.
@@ -235,11 +245,12 @@ dependency, because every part is on the determinism-critical path):
   *L. niger*, measured for building; research note 18). Outside, the
   slope-crest rule (spec 17) still decides where spoil piles form. Drops inside
   are backfill or relay, picked up again by others.
-- Dropped pellets accumulate into loose spoil voxels that settle to an angle of
-  repose by a local cellular rule.
+- Dropped pellets become loose spoil beside the ant and settle to an angle of
+  repose by a local rule in which every move ends strictly lower, so it stops
+  (spec 17 steps 2 and 9 to 11). What waits to settle is saved state.
 - **Closures are allowed.** Spoil drops and settling are not tested, and fills
   have no body-clearance guard: nothing forbids narrowing or sealing a passage.
-  An ant whose way is blocked by loose spoil, fill or collapse digs through it
+  An ant whose way is blocked by loose spoil or fill digs through it
   (obstruction digging, spec 07; loose material digs faster than undisturbed
   soil). Closures are logged with their duration (log column `closures`;
   OPEN-DECISIONS X6, D8; research note 18). The topology test refuses no
@@ -251,18 +262,18 @@ dependency, because every part is on the determinism-critical path):
 **Edits** (voxel study section 5):
 
 - **One edit function; a pellet is executed voxel by voxel.** Rules speak in
-  mm3; the engine executes a pellet as a sequence of single-voxel changes in
-  a deterministic order (the face voxel with most air in its
-  26-neighbourhood, ties by a counter-based draw, never scan order; spec 07
-  step 8). A 0.25 mm3 pellet is exactly 16 voxels at 0.25 mm and 2 at
+  soil units; the engine executes a pellet as a sequence of single-voxel
+  changes, the voxel nearest the edit's point first, ties by a counter-based
+  draw, never scan order (spec 01 step 13a; the point is spec 07 step 9's).
+  A 0.25 mm3 pellet is exactly 16 voxels at 0.25 mm and 2 at
   0.5 mm; at 1 mm it is a quarter of a voxel.
 - **An integer volume ledger.** Volume is counted in integer units of
   1/64,000 mm3: a voxel is 1,000 units at 0.25 mm, 8,000 at 0.5 mm, 64,000
   at 1 mm, and a pellet 16,000. A dig removes exactly what the ant then
-  carries; a fill site accumulates units and flips a voxel when it holds a
-  voxel's worth (spec 08 step 7). Mass balance is exact at every resolution
-  with no rounding rule; at 1 mm the per-site remainder is storage detail
-  (spec 07, *3D notes*).
+  carries. A voxel of loose spoil holds its volume's units divided by
+  `SPOIL_BULK`, rounded once to a whole number; a voxel is solid while it is at
+  least half full. Mass balance is exact at every resolution and bulking value
+  (tried: residual 0; spec 17, *3D notes*).
 - **The (6,26) simple-point test is an engine tool, not a guard.** Closures
   are allowed and dug through (X6 / D8), so nothing about connectivity is
   "guaranteed by construction" and no edit is refused for topology. The test
@@ -272,8 +283,8 @@ dependency, because every part is on the determinism-critical path):
   a bounded local search, then a flood fill if the bound is hit (section 9).
   On digs the air-side half is never applied (it would forbid every
   anastomosis); the solid-side half can flag a dig that leaves a lump of soil
-  attached to nothing. Whether such a lump falls as loose spoil (spec 17
-  step 10) is for specs 07 and 17 to decide before phase 3.
+  attached to nothing. In 2.0 such a lump stays where it is and is counted (spec
+  17 step 9); whether it should fall is decided before phase 3.
 - **Edit rate on the decided clock** (estimates; the study's figures assumed
   `DAY_SECONDS` 14). A sim-day is 3,000 x 60 = 180,000 ticks, so edits per
   tick = colony pellets per sim-day / 180,000. An ant digging at the
@@ -284,7 +295,9 @@ dependency, because every part is on the determinism-critical path):
   digging at the group rate at once, is **2.7 to 8 digs per tick**. Each dug
   pellet is also dropped, perhaps picked up again (relay, backfill) and
   settled, so total edits are a small multiple of digs (estimate 2 to 4
-  times). At 0.25 mm an edit with its exact field update costs an estimated
+  times; a pellet dropped on the summit of a cone changes about six times the
+  voxels of its dig at 0.25 mm, measured on the rule of spec 17). Idle ants on
+  spoil may add more than all digging (spec 17, *3D notes*). At 0.25 mm an edit with its exact field update costs an estimated
   0.05 to 0.15 ms in Rust (the study's 0.1 to 0.3 ms at 0.2 mm scaled by
   voxel count); 20 to 40 us at 0.5 mm. The average is negligible; only near
   the ceiling do edits approach the hot loop's 2 to 3.6 ms per tick. The
@@ -302,12 +315,16 @@ dependency, because every part is on the determinism-critical path):
   and dig age are **surface fields on the same grid, not per-voxel fields**
   (voxel study 3): spec 07 already defines them on surface patches, and per
   voxel they would multiply memory for no resolved quantity.
-- Storage: a sparse grid of 4x4x4 bricks of `u16` fixed point at
-  `FIELD_RES`, separate from the geometry. Field values are integers, so a
+- Storage: a sparse grid of 4x4x4 bricks of `u32` whole steps of 10^-6 per mm2
+  at `FIELD_RES`, separate from the geometry. Field values are integers, so a
   deposit sums to the same value in any order (section 3.7). Fields are
   created and destroyed with the surface they sit on (spec 01 step 14).
-- Evaporation and decay are scheduled passes, never per-tick multipliers
-  hidden in a rule. A pass visits only field bricks, never the geometry.
+- Evaporation and decay are scheduled passes every 60 motion-seconds, rounded
+  without bias, never per-tick multipliers hidden in a rule. The use mark is
+  counted in whole ant-ticks and folded in once a sim-day (spec 04 step 1a;
+  X33). 16-bit values were 1.04 to 100 times too strong at the trail's
+  threshold and lost the use mark altogether. Four marks on a mature nest take
+  about 3.5 MB (arithmetic). A pass visits only field bricks, never the geometry.
 - Temperature is analytic in v2.0: ambient curve plus surface warmth decaying
   with depth, as v1.x, plus the damped soil temperature wave (closed form,
   research note 15), **on by default** (`soil_wave`; OPEN-DECISIONS X9). v2.0 is
@@ -320,6 +337,8 @@ dependency, because every part is on the determinism-critical path):
 
 - Structure-of-arrays storage that grows. There is no silent population cap;
   reaching a configured limit ends the run loudly.
+- Each ant is awake or asleep; an asleep one carries the time of her next event
+  (section 3.7).
 - Stable ids for every ant and brood item for life, so histories and the
   inspector work.
 - Brood is three kinds of item (worker-destined, male, trophic egg), each of
@@ -343,7 +362,9 @@ fn queen (me: &QueenState, senses: &Senses, rng: &mut Rng) -> Action
   temperature, the open-sky read (the share of the hemisphere above her,
   about world up by gravity (D53), clear for
   `SKY_HEIGHT`, as spec 18 defines; `SKY_OPEN_FRAC`; OPEN-DECISIONS X11), and
-  the ant's own memory. Nothing else exists to be read.
+  the ant's own memory. One more field, the season temperature `T_season`, is
+  there for the dormancy clocks of specs 12 and 13 only, and a lint refuses any
+  other reader (D20). Nothing else exists to be read.
 - In-nest navigation is memory plus contact marks (OPEN-DECISIONS X17;
   research note 02, addendum on Heyman et al. 2019): spec 18's place memory —
   the choices she made at junctions on the way to a few known places, which
@@ -382,7 +403,7 @@ deterministic. So:
 - **No FMA (`mul_add`) and no relaxed SIMD** in the model, including in
   dependencies; never store or branch on a NaN (section 9, numerics).
 - **Integers for the world:** occupancy, materials, the volume ledger, field
-  values (fixed-point `u16`/`u32`) and the distance field (from integer
+  values (`u32` steps) and the distance field (from integer
   squared distances). Integer sums are associative, so a parallel deposit
   gives the same answer in any order. Ant pose may be `f64` under the rules
   above; a fixed-point pose is the fallback if the native-against-wasm hash
@@ -394,8 +415,12 @@ deterministic. So:
   serial apply phase in ant-id order for every write to shared state (edits,
   field deposits, pickups, transfers). With counter-based random numbers this
   gives identical results at any thread count.
-- **Derived caches** (the distance field, resting-ant poses) are pure
-  functions of state; nothing approximate is cached (section 3.2).
+- **Sleeping ants.** The time of a resting ant's next event is drawn when she
+  begins to rest and again when a rate may have changed (spec 19 step 6a). It
+  is saved state and part of the one state hash; there is no second mode that
+  rolls every tick.
+- **Derived caches** (the distance field) are pure functions of state; nothing
+  approximate is cached (section 3.2).
 - **CI from the first commit:** a state hash (occupancy bits, ledger, the bit
   patterns of ant poses, field values) every N ticks, compared between the
   native build and wasm32 under Node or a headless browser, and between 1, 4
@@ -407,7 +432,8 @@ deterministic. So:
 
 ### 3.8 Time
 
-- Fixed motion tick. Development in sim-days. The compression between them,
+- Fixed motion tick, `MOTION_DT` 1/60 motion-second, declared and tested at
+  1/30 (every run time is proportional to it). Development in sim-days. The compression between them,
   `DAY_SECONDS`, is one declared parameter: **3,000 motion-seconds per
   sim-day** in v2 (14 in v1.x; OPEN-DECISIONS D7). That gives an average ant
   enough motion time to haul single real pellets at measured *Lasius* dig
@@ -625,7 +651,7 @@ Node measurements.
    3.3).
 2. **Distance field and walker: the movement prototype.** Field per brick,
    footprint normal, clearance, antennae marching along the surface, the
-   resting-ant cache; in the slab, a 3D test cavity and a 2 mm tunnel. Its
+   rest schedule; in the slab, a 3D test cavity and a 2 mm tunnel. Its
    rule code is throwaway; it confirms or overturns the distance-field
    representation (section 3.2).
 3. **A 5,000-ant random-walk, random-dig world** with two-phase ticks,
@@ -657,15 +683,15 @@ and the 3,000 s clock, D7; tick-based gates do not depend on the clock):
 | 1.4 | Full flood fill of the nest at 0.25 mm | under 0.3 s (the study's 0.5 s at 0.2 mm, scaled) |
 | 1.5 | Ledger after 10^5 random digs, fills, drops and settles at each ladder level | soil budget residual exactly zero |
 | 2.1 | Distance and footprint-normal accuracy on the tunnel, chamber and slab cases at 0.25 mm | distance p95 under 0.09 mm (a fifth of `BODY_R`; the study asked 0.08 at 0.2 mm); normal p95 under 15 degrees |
-| 2.2 | Spec 16 acceptance | random-walk occupancy proportional to area within 10% in a closed cavity; a 0.6 mm gap never entered, a 1.2 mm gap entered (`2 * BODY_R` = 0.94 mm) |
+| 2.2 | Spec 16 acceptance | random-walk occupancy proportional to area within 10% in a closed cavity; ants placed in a 0.5 or 0.7 mm tunnel never pass, in a 1.2 mm tunnel always (T-1-03; `2 * BODY_R` = 0.94 mm); she turns a corner, reverses in a dead end and leaves the founding chamber (spec 16) |
 | 2.3 | Antennal march on two parallel tunnels 1 mm apart | no sample read across the wall |
-| 2.4 | Cost per ant-tick at 0.25 mm | geometry under 0.35 us; full kit under 0.7 us; contact-gap, open-sky and passages-around-her queries reported separately |
+| 2.4 | Cost per walking ant-tick at 0.25 mm, antennae at 0.5 mm steps (27 samples) | geometry under 0.35 us; full kit under 0.7 us; contact-gap, open-sky and passages-around-her queries reported separately |
 | 2.5 | Coarse walking field (0.5 mm samples from 0.25 mm bits) | report accuracy and cost; adopt if within 2.1 |
-| 2.6 | Resting-ant cache on against off | identical state hash |
+| 2.6 | Rest schedule (spec 19 step 6a) against rolls every tick, contacts changing | same distribution of time to leave and of the kind of event, p above 0.01 on 10^5 rests; cost of a sleeping ant reported |
 | 3.1 | Ticks/s, 5,000 ants, one thread | at least 250 at 0.25 mm and 300 at 0.5 mm (at 250, a sim-day at full population is 12 minutes) |
 | 3.2 | Ticks/s in Chrome, wasm32, one Web Worker | at least 120 |
 | 3.3 | State hash every 100 ticks over 200,000 ticks (just over one sim-day on this clock, so daily passes are included; the study's 100,000 is half a sim-day) | identical native and wasm32, and at 1, 4 and 8 threads |
-| 3.4 | 8 threads against one on a single run, at the average and at the ceiling edit rate (section 3.3) | at least 4 times |
+| 3.4 | 8 threads against one on a single run, at the average and at the ceiling edit rate (section 3.3), the ceiling including spoil that idle ants shift | at least 4 times |
 | 4 | Keyframe at 0.25 mm | under 6 MB, written in under 50 ms; load plus field rebuild under 2 s on 8 threads; replay from a keyframe reproduces the hash; scrub latency reported per keyframe interval |
 | 5 | 16 concurrent runs at 0.5 mm, 5,000 ants each | aggregate at least 2,500 ticks/s (the study's 3 sim-days/s at 14 s; about 0.014 sim-days/s, 1,200 sim-days per wall-clock day, at 3,000 s); report 0.25 mm and the L3 effect |
 | 6 | Walk statistics (speed, turning, coverage, encounter rate) at 1, 0.5 and 0.25 mm, same seed | reported against spec 16 *What should emerge* |
@@ -846,7 +872,7 @@ tunnel width and clearance-limited behaviour converge.
 - **Budgets:** brood, sugar, protein, soil mass, ant count. Soil closes
   exactly, in the integer volume ledger (section 3.3).
 - **Solidity:** no ant or item is ever inside solid.
-- **Closures:** every closure of a passage (by spoil, fill or collapse) is
+- **Closures:** every closure of a passage (by a drop, settling or a fill) is
   logged with its duration (`closures`); closures are allowed, not failures.
   Detection: the engine's simple-point flag (section 3.3) marks where a
   closure may have begun; the observer confirms it with a bounded search
@@ -1010,12 +1036,12 @@ All free and open source.
 |---|---|---|
 | Surface movement in 3D is harder than it looks | Phase 1 stalls, and everything waits on it | Prototype first, before any other engine work. Normal noise from binary voxels is acceptable only with the footprint average (measured); corners, thin walls and ceilings are untested. Gates 2.1 and 2.2; constrained surface nets as the fallback |
 | Antennal samples cross walls | `SENS_D` 4.5 mm is longer than a tunnel is wide; a projected sample can read a neighbouring gallery's trail through a 1 mm wall, breaking locality through geometry | Antennae march along the surface, never project (section 3.2); gate 2.3 |
-| Queries the study did not benchmark | The contact gap between outlines (X27), the open-sky hemisphere (X11, D53) and the passages-around-her query (X29) add to the per-ant cost by an unknown amount | Run only when a rule asks; exact caching only; measured separately in gate 2.4 and included in gate 3.1 |
+| Queries the study did not benchmark | The contact gap between outlines (X27), the open-sky hemisphere (X11, D53) and the passages-around-her query (X29) add to the per-ant cost by an unknown amount | Run only when a rule asks; nothing approximate cached; measured separately in gate 2.4 and included in gate 3.1 |
 | Throughput figures are Node numbers | Every timing in the voxel study was measured in Node; the Rust factor (2.5 to 4 times) and the behaviour overhead (30 to 50%) are estimates, so D7's run times could be off either way | Gates 3.1 and 5 replace the estimates with Rust measurements before phase 2; a failed gate goes back to the owner with numbers |
 | Replacing global reads changes behaviour | v1.x results do not reappear | Section 8 attributes every difference; controls as variants |
 | A lesson lives only in v1.x code | An old bug returns | Lessons list in phase 0; reference ensemble; frozen build to consult |
 | Research overturns a proposed direction in section 4 | Spec rework | It has happened before and is the point of doing research first |
-| 0.25 mm geometry costs too much | Watched and architecture runs become slow; ensembles at the finest level impractical. What fine resolution costs is edits, flood fills, snapshots and L3 residency, not the per-ant loop (within 23% of 1 mm, measured) | The 1 / 0.5 / 0.25 mm ladder with ensembles at 0.5 mm (D57); sparse storage with an analytic background; exact resting-ant caching; intra-run parallelism; gates 1.3, 3.1 and 5. Memory is not the limit: about 85 MB per run at 0.25 mm (estimate), and wasm32 holds tens of times that |
+| 0.25 mm geometry costs too much | Watched and architecture runs become slow; ensembles at the finest level impractical. What fine resolution costs is edits, flood fills, snapshots and L3 residency, not the per-ant loop (within 23% of 1 mm, measured) | The 1 / 0.5 / 0.25 mm ladder with ensembles at 0.5 mm (D57); sparse storage with an analytic background; resting ants asleep (X34); intra-run parallelism; gates 1.3, 3.1 and 5. Memory is not the limit: about 85 MB per run at 0.25 mm (estimate), and wasm32 holds tens of times that |
 | Edit rate | At the ceiling (most of a mature colony digging at the measured group rate) edits approach the hot loop's cost, and they run in the serial apply phase, which can cap the threading gain D7's run times assume | On the 3,000 s clock the average is about 0.0035 digs per tick (section 3.3), so the study's risk of tens of edits per tick is gone; gate 3.4 is measured at the ceiling rate; region-parallel edits in a fixed order if it fails; a dig duration (spec 07) lowers the peak further |
 | Native against browser replay | A recorded run does not replay in the browser; found late, it invalidates recordings | The determinism rules of section 3.7 (no iterated hash map, `FxHasher` differs between wasm32 and x86-64; no FMA or relaxed SIMD in any dependency; `libm`; integer world) and the state-hash CI test from the first commit |
 | Closure detection misses or mis-times closures | Closure durations, the main new readout of X6, are wrong | Local simple-point flag on every voxel turned solid, bounded search, full flood fill at keyframes and periodically (section 9); flag against flood fill compared on generated nests in phase 1 (step 12) |
@@ -1090,14 +1116,14 @@ the decisions above; where they conflict, the decision wins.
   distance field never saved, surface fields on a separate 1 mm grid, memory
   per run.
 - Section 3.2: the per-ant query design: distance field, footprint normal,
-  clearance, antennae marching along the surface, exact resting-ant caching,
+  clearance, antennae marching along the surface, resting ants asleep (X34),
   and the decided queries the study did not benchmark (X27, X11/D53, X29).
 - Section 3.3: one edit function, pellets executed voxel by voxel, the
   integer volume ledger (1/64,000 mm3 units), the simple-point test as an
   engine tool only, and the edit rate restated for real dig rates on the
   3,000 s clock.
 - Section 3.4: use mark, occupancy history and dig age are surface fields,
-  not per-voxel fields; integer `u16` field bricks.
+  not per-voxel fields; integer field bricks (`u32` since 2026-12-22, X33).
 - Section 3.7: determinism rules (no iterated hash map, no FMA or relaxed
   SIMD, integer world, pool order, two-phase ticks, native-against-wasm
   state-hash CI, model on the CPU).

@@ -94,7 +94,7 @@ while `T_season` does not.
    counted as hungry or stalled by anyone who touches it (document 06 step 2).
 5. While `diap`: `hunger += LARVA_WINTER_DRAIN * thermal.activity(T_local) * dt`,
    where `T_local` is the temperature where the larva lies.
-6. While `diap`: `chill += dt * thermal.termination(T_season)`, the same curve
+6. While `diap`: `chill += dt * thermal.chill_rate(T_season)`, the same curve
    and the same input as the queen (document 12 step 4).
 7. While `diap`, if `chill >= CHILL_NEED` and `T_season >= WAKE_T` (compared
    inside `thermal`): `diap = false`, `chill = 0`, `glass = 0`.
@@ -134,7 +134,7 @@ separate parameter controls first-year larval diapause.
   deep brood pays more in the autumn shoulder, when deep soil is still above
   10 C (our arithmetic from document 02 step 12, not a run).
 - Steps 6 and 7 keep v1.9.2's input (the season, not the chamber) and v1.9.2's
-  curve, now `thermal.termination` with its cold factor named
+  curve, now `thermal.chill_rate` with its cold factor named
   `CHILL_COLD_RATE` (document 02).
 - The `eff > 0` hunger gate (`:1958`) is document 09's to keep or drop. It is a
   thermal halt and belongs with the thermal-gate control, not here.
@@ -245,7 +245,8 @@ From `lessons.md`:
 - `chilling_completes_within_one_winter` (v1.8: chamber chilling)
 - `chill_alone_does_not_wake_midwinter` (both conditions in step 7)
 - `seasonal_cue_is_unambiguous_on_both_limbs` (v1.8: the rejected thermal gate)
-- `one_termination_curve` (v1.8: `termRate` hoisted)
+- `one_termination_curve` (v1.8: `termRate` hoisted; `chill_rate` in v2)
+- `only_the_dormancy_clocks_read_the_season`
 - `diapause_is_not_free` (`LARVA_WINTER_DRAIN`)
 - `orphan_cohort_still_gets_a_spring` (probe C)
 - `brood_budget_closes` (v1.8: 2,800 missing brood)

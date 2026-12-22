@@ -103,7 +103,9 @@ resolution is `GEOM_RES` (document 16). A fill places one load of volume
 1. The **use mark** of document 07: mean per mm2 over the surface within
    `USE_SENSE_R`, reading `u` in ants per mm2.
 2. **Dig age**: a surface field stamped when a dig exposes the surface
-   (document 07 step 10), read on contact.
+   (document 07 step 10), read on contact. Stored as the day it was exposed
+   (OPEN-DECISIONS D35, storage decided 2026-12-22); whether an ant reads an age
+   or a mark that fades is *Open questions* 6.
 
 ### A fill site
 3. A **deposit** at a point on the nest surface in contact with her head
@@ -133,7 +135,7 @@ resolution is `GEOM_RES` (document 16). A fill places one load of volume
    `FILL_SEEK_MAX` and then drops it as loose spoil; a hauler continues out.
    Either may drop it sooner by document 17's drop hazard, which applies to
    every laden ant.
-7. Placing the load turns the deposit into solid at once, after condition 3c
+7. Placing the load turns the deposit into the material `fill` at once, after condition 3c
    is tested again at that moment. If it fails she keeps the load and step 6
    continues. The ant who placed it gets `dg = 1` and returns to state 0.
 8. No ant counts open volume. There is no floor on nest size. The founding
@@ -161,7 +163,7 @@ resolution is `GEOM_RES` (document 16). A fill places one load of volume
     *3D notes* on each element of a deposit, not to refuse it but to flag
     that a closure may have begun; the observer confirms it by flood-fill
     and logs each closure in the `closures` column: when it began, its cause
-    (fill, drop, settling or collapse), the volume and the ants and items cut
+    (fill, drop or settling), the volume and the ants and items cut
     off, and when it ended, with its duration.
 
 The body-clearance check (`FILL_CHECK_R`) and the topology guard of the
@@ -434,12 +436,11 @@ Whether this deserves its own state number is for document 03.
    measured analogue (a building pheromone, lifetime 800 to 1,200 s, far
    shorter than `CELL_COMMIT`). If none is found, replace it with a mark the
    digger lays that decays over `CELL_COMMIT`.
-7. **Fill product.** Spoil (diggable at `SPOIL_DIG_RATE`, but loose and liable
-   to fall from a ceiling under document 17 step 10) or consolidated soil. No
-   source says whether refilled soil differs to an ant (note 13). Obstruction
-   digging (document 07 step 13) assumes ants can tell fill from undisturbed
-   soil; if fill is consolidated and indistinguishable, a filled passage is
-   not dug through by that rule (document 07 *Open questions* 11).
+7. **Fill product.** Decided 2026-12-22 (OPEN-DECISIONS D35, D51): a solid of
+   its own, `fill`. It does not slide or fall, holds as much soil per mm3 as
+   undisturbed soil, and is dug at `SPOIL_DIG_RATE`. No source says whether
+   refilled soil differs to an ant (note 13), so whether she can tell it from
+   undisturbed soil is open until phase 3 (document 07 *Open questions* 11).
 8. **Churn benchmark.** Plan step 3f says "churn against the 2.5% benchmark".
    The research gives 2.5% as a lower bound of a range to 17%, measured by a
    definition the model must reproduce (deposit in a different depth band).

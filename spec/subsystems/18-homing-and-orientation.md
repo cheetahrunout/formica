@@ -197,8 +197,8 @@ read by tactile contact, decide whether an ant enters a corridor.
   kind k therefore lie on the passages leading away from places of kind k,
   densest near them, including on every junction on the way. Only ants who
   have done the task lay its mark. The mark is capped at `JUNCTION_MAX` and
-  decays with `JUNCTION_MARK_TAU`, no shorter than the home mark's (clock:
-  OPEN-DECISIONS D42, not decided here).
+  decays with `JUNCTION_MARK_TAU`, no shorter than the home mark's, on
+  the motion clock (OPEN-DECISIONS D42).
 - *Read.* She reads mark k at the three antennal samples, touching the
   surface, as for the home and forager marks (cue C).
 
@@ -387,15 +387,15 @@ and `16-movement-in-3d.md`, with how each was accessed.
 | `FORAGER_MARK_MEMORY` *(new)* | none | to be set | sim-days since she last sensed open sky | FREE |
 | `FORAGER_MARK_TAU` *(new; was `FORAGER_MARK_DECAY` per sim-day)* | none | to be set; no shorter than the home mark's | e-folding, on the clock of document 04 step 15 (OPEN-DECISIONS D42) | FREE |
 | `NEST_MARK_THRESHOLD` *(new)* | none (`inNest` was a cell type) | to be set, between the arena and nest-wall levels | home-mark field units | FREE |
-| `SKY_HEIGHT` *(new)* | none (`OPEN` was a cell type) | to be set; at least five tunnel widths, about 20 | mm of clear air | FREE |
-| `SKY_OPEN_FRAC` *(new)* | none | 0.5 proposed | share of the hemisphere above her, about world up | FREE |
+| `SKY_HEIGHT` *(new)* | none (`OPEN` was a cell type) | 20, at least five tunnel widths; swept | mm of clear air | FREE |
+| `SKY_OPEN_FRAC` *(new)* | none | 0.5; swept | share of the hemisphere above her, about world up | FREE |
 | `OUTBOUND_MAX`, `RETURN_MAX`, `RETURN_INWARD_MAX` (document 03) | none; 34 px of the queen (`:1317`) | document 03 | mm of path | FREE |
 | `SENS_D`, `SENS_A` (document 16) | 9 px, 0.62 rad | 4.5 mm, 0.62 rad | | FREE |
 | `PLACE_MEM_N` *(new)* | none (v1.x state 8 aimed at a pile by global search) | to be set; small, "a few" (note 02, addendum); swept down to 0 | routes (places) per ant | FREE |
 | `ROUTE_CHOICES_MAX` *(new)* | none | to be set; small (darkness evidence, note 01 source 7); swept down to 0 | junction choices per route | FREE |
 | `CHOICE_ERR` *(new)* | none | to be set; swept including 0 | probability per junction that the recalled choice is wrong | FREE |
-| `JUNCTION_R` *(new)* | none | to be set; more than half a gallery width, about one body length; swept | mm, radius of the patch whose leaving passages are counted | FREE |
-| `CHOICE_LEVEL_ANGLE` *(new)* | none | to be set | degrees from horizontal within which a passage counts as level | FREE |
+| `JUNCTION_R` *(new)* | none | 4: more than half a gallery width, about one body length; swept | mm, radius of the patch whose leaving passages are counted | FREE |
+| `CHOICE_LEVEL_ANGLE` *(new)* | none | 30; swept | degrees from horizontal within which a passage counts as level | FREE |
 | `JUNCTION_KINDS` *(new)* | none | `brood`, `food` | list of mark kinds | FREE |
 | `JUNCTION_DEP` *(new)* | none | to be set | field units per mm walked | FREE |
 | `JUNCTION_DEP_PATH` *(new)* | none | to be set | mm of path after a task act during which she marks | FREE |
@@ -516,7 +516,7 @@ and nothing computes a direction from positions (OPEN-DECISIONS X29).
   is measured with the controls. *C. fellah* was studied in a modular
   artificial nest (note 02, addendum); how far its scheme carries to a deep
   3D nest is unknown.
-- Digging, fill and collapse change the nest under a stored route: a branch
+- Digging, fill and settling spoil change the nest under a stored route: a branch
   added or sealed changes a junction's passage count, which cue E's recall
   rule turns into a nearest-vertical-sense choice or a broken route. Routes
   that no longer lead anywhere lose confidence by `MEM_DECAY`.
@@ -566,9 +566,10 @@ removes is unnecessary and is dropped. `PLACE_MEM_N`, `ROUTE_CHOICES_MAX` and
    much longer than the ~47 min trail; document 04 has `HOME_TAU` 37
    motion-seconds against `TRAIL_TAU` 16.7, a ratio of about 2, and a cap
    that may saturate the nest. At `DAY_SECONDS` 3,000, 37 motion-seconds is
-   about 0.012 sim-days, against 2.6 sim-days at 14 (arithmetic); which
-   clock the marks run on is OPEN-DECISIONS D42. Homing by gradient needs a persistent,
-   unsaturated field. Decided with document 04.
+   about 0.012 sim-days, against 2.6 sim-days at 14 (arithmetic). Homing by
+   gradient needs a persistent, unsaturated field. Decided 2026-12-22 (X15,
+   D42): the motion clock, a cap out of reach, and a lifetime set before phase
+   3 against the 4 to 5 times target.
 3. **Form and capacity of route memory.** Waypoints with loop cuts are one
    honest form; swept. Accuracy should degrade in dim light (note 01), which
    v2.0 does not have.

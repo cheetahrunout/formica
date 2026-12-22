@@ -252,3 +252,4 @@ After the third session, step 5.0 starts.
 |---|---|
 | 0 | 0.2, 0.3 and 0.4 done 2026-12-22, except deleting two merged branches (owner). **0.1 open:** needs the workstation |
 | 1 | Done 2026-12-22. The Field Manual's public link still points to an older version (owner) |
+| 2 | Done 2026-12-22. Item 2.7 differs from the text above in one point: a change of temperature does not wake a resting ant; the longest rest between draws (60 motion-seconds) bounds it |

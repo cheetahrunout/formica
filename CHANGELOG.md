@@ -10,6 +10,40 @@ several of them were more informative than the fix.
 
 ---
 
+## Review plan, stage 2 — the specs phase 1 is built from, repaired
+
+No engine code yet and no simulator script changed. Every rule below was missing,
+stated twice, or impossible to follow as written.
+
+- **The body** (specs 16, 01, 11). An ant is three beads at standing height, not
+  one rigid capsule. She can turn a corner in a 1.7 mm tunnel, reverse in a dead
+  end and leave the founding chamber. The queen's shaft is checked as built.
+- **Soil and spoil** (17, 01, 07, 08). Soil is counted in whole ledger units; a
+  pellet has a rule for where it lands; settling must stop, and cannot leave
+  spoil hanging; fill is stored apart from soil. "Collapse" is gone, because no
+  rule made one.
+- **Marks** (04). 32-bit steps and an unbiased decay pass once a motion-minute. The
+  home mark's cap is out of reach; what v1.x's cap did is now in the ant.
+- **Antennae** (16) step 0.5 mm at a time. The planned 1.5 mm steps read the
+  tunnel behind a 1 mm wall 13% of the time.
+- **Rest** (19) is a drawn time, not a roll every tick, so a resting ant costs
+  almost nothing and there is one state hash.
+- **Season temperature** is a sense only the dormancy clocks may read.
+- **Decisions:** all eleven owner questions are recorded, with X31 to X39 added and
+  the index rebuilt from the entries. D16 is answered: larval contact sends out
+  nobody in v1.9.2. X2's stated reason was wrong and is corrected.
+- 18 named tests in `spec/lessons.md`.
+- **Failed attempts, all on a throwaway model.** (1) Projecting an ant's heading on
+  each new surface: 60% of ants circled the edge of the founding chamber and never
+  left; with it rotated, under 1%. (2) Lifting each bead "to the most open place":
+  it undid steps, so at 0.5 mm 42% of ants stuck at a bend and none was reported
+  blocked. (3) A tolerance band for standing height as the remedy: 17% got round
+  the bend at 0.25 mm, against 100% without it, because it parks beads on the
+  limit. (4) One voxel of tolerance in settling: slopes up to
+  53 degrees at 1 mm where 40 was asked for.
+
+---
+
 ## Review plan, stages 0 and 1 — evidence protected, public claims corrected
 
 The owner accepted all eleven recommendations of the review plan. No simulator
