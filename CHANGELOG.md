@@ -10,6 +10,35 @@ several of them were more informative than the fix.
 
 ---
 
+## Review plan, stages 0 and 1 — evidence protected, public claims corrected
+
+The owner accepted all eleven recommendations of the review plan. No simulator
+script changed; `formica.html` keeps its version string because it is frozen.
+
+- **Checks on every push** (`.github/workflows/checks.yml`): the script hash and
+  first line of all three frozen builds, two reference runs replayed byte for
+  byte, `summarise-runs.py` on every committed log under Python 3.8 and the
+  newest, and the registry. `CONTROLS.md` now lists `formica.html` v1.9.2 as the
+  third frozen build and is the only place the hashes are written.
+- **The nest can be scrolled on the live page.** One `overflow:hidden` cancelled
+  the scrollbar two lines above it, which hid about two thirds of the nest on a
+  desktop. The scrollbar had been marked "not verified" twice.
+- **False claims corrected** on the page, in `README.md`, `CLAUDE.md` and the
+  Field Manual: that v1.9.2 keeps the one rule; about 3 cells per ant; larval
+  hunger sending out foragers; the 196-day interval as evidence for a clock.
+- **`summarise-runs.py`** counts a colony once when it was saved by hand and then
+  ended, and `LARDER` says what it tests (mean fat below 1.0 beside a stocked
+  larder) in place of "starving".
+- The handoff is one page. The old one is `docs/handoff/2026-12-13.md`.
+- The site redeploys only when an HTML file changes.
+- **What nearly went wrong:** the obvious way to add a doctype and title adds
+  lines above the script and shifts every `formica.html:LINE` the specs cite. The
+  edits keep the line count, and the check now tests it.
+- **Not done:** the voxel study's benchmark code is still only on the
+  workstation, which a cloud session cannot reach.
+
+---
+
 ## Review of 2026-12-22 — findings and a plan, nothing fixed yet
 
 A full review of the repository: v1.9.2 and its tools, the reference ensemble,

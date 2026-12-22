@@ -2,7 +2,7 @@
 
 What v2 is validated against. Every target has a metric, a value, a tolerance,
 a pass rule and an ensemble, and every target is fixed **before any v2 output
-exists**, so v2 cannot be tuned to pass after the fact (`docs/HANDOFF.md` §5
+exists**, so v2 cannot be tuned to pass after the fact (`docs/handoff/2026-12-13.md` §5
 step 2; plan §8 *Method*).
 
 Status: **draft for the close of phase 0.** Written 2026-12-13 against

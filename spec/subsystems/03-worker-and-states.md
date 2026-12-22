@@ -108,7 +108,7 @@ The highest 100-day share in state 6 (windows with at least 20 workers) is
 0.736 (0.669 to 0.790). Two worker states trap a large share of the colony:
 state 6 (fault 1) and the outbound states when cold (fault 3). The warm arm
 never becomes a colony (13 to 15 workers in all) and is not a reference for
-occupancy (`docs/HANDOFF.md` section 6).
+occupancy (`docs/handoff/2026-12-13.md` section 6).
 
 **Faults.**
 
@@ -162,7 +162,7 @@ occupancy (`docs/HANDOFF.md` section 6).
     about 0.9 departures per sim-day. Derived from the file text, not
     measured; it is consistent with the cold-season orbit of fault 3.
 11. **Larval contact cannot trigger a protein trip; only the queen's begging
-    can** (unconfirmed by a run; `docs/HANDOFF.md` section 6). The gain from a
+    can** (unconfirmed by a run; `docs/handoff/2026-12-13.md` section 6). The gain from a
     hungry larva is `PDRIVE_GAIN*dt` = 0.0058 per successful nursing roll
     (`:1112`). The roll succeeds at most `3.2*dt` per tick (`:1098`), so the
     mean gain is at most 0.019 per motion-second, and only when no cache is

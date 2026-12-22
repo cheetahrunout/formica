@@ -1,7 +1,8 @@
 # CLAUDE.md — working context for Formica
 
-> **Formica 2 rebuild in progress (phase 0 closed 2026-12-13; phase 1 next).** Read
-> `docs/HANDOFF.md` first, then `docs/FORMICA2-PLAN.md`. Everything below
+> **Formica 2 rebuild in progress (phase 0 closed 2026-12-13).** Read
+> `docs/HANDOFF.md` first, then `docs/FORMICA2-PLAN.md`. The work now follows
+> `docs/review-2026-12-22/PLAN.md`: no engine code before its stages 2 and 4. Everything below
 > describes the v1.x single-file build, which is now frozen as a control.
 
 Conventions learned expensively. `CHANGELOG.md` records what each one cost —
@@ -121,8 +122,8 @@ parameters in source and swept, not defended.
 ## Housekeeping
 
 **The Field Manual is the long-form reference and it is not in this repo.** It
-lives as a published artifact — *Formica Field Manual*, v1.9.2, revised for
-the phase-0 close with the audit's corrections — and covers the governing
+lives as a published artifact — *Formica Field Manual*, v1.9.2, revised on
+2026-12-22 with the review's corrections — and covers the governing
 constraint, architecture, all fifteen subsystems, method,
 measured results with their controls, free parameters and open items, at far
 more length than anything here. Read it before redesigning a subsystem, and
@@ -135,23 +136,31 @@ gallery at claude.ai/code/artifacts.
 - Extend the TSV run logging whenever a new measurable appears. Don't ask first.
 - **Frozen controls: never develop, fix or tidy them.** `formica-v1.1-legacy.html`
   and `formica-global-legacy.html` are dead on purpose and carry a banner saying
-  so; a bug in a control is part of the control. Need a handle one lacks? Rewrite
+  so, and `formica.html` v1.9.2 is frozen with them; a bug in a control is part of the control. Need a handle one lacks? Rewrite
   at load time with the harness `transform`, never on disk. Presentation-only
   edits must leave the `<script>` hash unchanged — and must not contain the
-  literal opening script tag, which the harness matches on. `CONTROLS.md` has the
-  policy, the hashes and the check.
+  literal opening script tag, which the harness matches on, nor add or remove a
+  line above the script, because the specs cite line numbers. `CONTROLS.md` has
+  the policy and the hashes; `tools/check_frozen.py` checks them, on every push.
 
 ## Current state (v1.9.2)
 
-Emergent and measured: local trophallactic nutrition; brood annuli (egg 34.8 <
-pupa 65.9 < larva 70.3, ~19k observations; control shows all ~5.5).
+From the reference ensemble (`experiments/reference-v192/REFERENCE.md`: 12 seeds
+seasonal, 12 warm, 6 per thermal year), which replaces the single-run figures
+that stood here. Corrected 2026-12-22.
 
-Dormancy onset is endogenous, and that is now *measured* rather than inferred
-from an annual curve under which it was not identifiable. Rescale
-`CFG.SEASON.YEAR` across 200–550 days and the reactivation→onset interval holds
-at 196.0 in all 18 steady-state events while the onset temperature moves over
-97% of the annual swing; the v1.1 thermal-gate control does the exact opposite
-(1.87 °C, interval 131→405). Below ~300 days the colony cannot entrain — 195
+**v1.9.2 breaks the one rule** in at least five places (`spec/lessons.md`,
+`model_reads_no_colony_total`). Emergent and measured: local trophallactic
+exchange; brood annuli (egg 33 < pupa 54 < larva 100 px, 1.8M observations;
+control shows all ~5.5). **Larval contact sends out no foragers**; the queen's
+begging does (`QSOLICIT_GAIN` = 0: 0 protein trips in 700 days, 3 seeds, against
+804 to 944).
+
+The dormancy clock is an **assumption, not a result**. The interval is 195 days
+(196 on the probe's daily sample) because `GLASS_LEN` is 195, and a script with
+no ants reproduces every onset temperature (`evidence/scripts/C-clock.py` in the
+review). The year-length sweep is a regression check that the clock is wired as
+intended, with v1.1's thermal gate as the contrast. Below ~300 days the colony cannot entrain — 195
 active days plus the required chilling do not fit in the year — and at 200 it
 fails to found at all. That failure mode is specific to having a clock; the
 control locks 1:1 at every year length. The cost is not a penalty of its own:
@@ -159,17 +168,22 @@ where the colony entrains, the time-weighted active fraction sits on 195/year
 and population tracks it; where it does not, a missed spring costs a whole
 year's activity and population tracks *that*.
 
-Nest volume is **not** the ~3 cells/ant previously claimed here — run 1 gives ~3
-only in years 0–2, 5–6 at steady state, ratcheting to 86 after the population
-peak as the nest fails to shrink with the colony.
+Nest volume is **not** ~3 cells/ant: 6.4 in years 0–2, 4.1 from year 2 to the
+population peak, 14 more than a year after it, as the nest fails to shrink with
+the colony. The late figure depends on the averaging: the ratio of late to early
+is 3.6 by sample and 1.7 weighted by workers while the queen lives.
+
+A seasonal colony peaks at 544 workers (449–618) around day 1,115; the queen dies
+on day 5,881 in every seed. State 6 (haul spoil) holds 37.7% of all worker time.
 
 ## Open items
 
-- **Lifetime (~15-year) matched pair, warm vs seasonal** — the experiment the
-  model owes. Run 1 reached day 12705, so the ~day-1000 wall is gone, but it is
-  not the pair: extinction on day 6531.6, half the file post-extinction padding
-  from the v1.8 bug. Rerun on v1.8a, the first build where both arms can share a
-  seed.
+v1.9.2 is frozen, so none of these will be fixed in it; they are inputs to
+Formica 2.
+
+- **The lifetime pair, warm vs seasonal, has been run and is not a comparison.**
+  All 12 warm colonies fail at founding (13–15 workers at most), so the pair says
+  nothing about the cost of a missing winter.
 - **The thermal-year sweep is not a lifetime result.** 1500 days is 5 cycles at
   a 300-day year and 2.7 at 550, so the arms are not matched on seasons lived
   and none is near equilibrium. The population ordering it produces is a duty
@@ -180,7 +194,6 @@ peak as the nest fails to shrink with the colony.
 - `LARVA_WINTER_DRAIN` (0.004/day, v1.8) not yet swept. Before it, diapausing
   larvae were free for ~170 days a year — a suspect in `fatMean` sitting at its
   1.600 cap in 26% of run-1 samples.
-- Late-year equilibrium population unconfirmed.
 - Backfill churn 3–8× above the ~2.5% traced-sediment benchmark; believed
   structural (no middens, caches, resting chambers).
 - Absent biology: middens/corpse removal, depth stratification, tandem running

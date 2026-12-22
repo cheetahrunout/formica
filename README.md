@@ -10,51 +10,70 @@ step, no dependencies.
 individual local rules, or it doesn't count. There is one shared worker program
 and one queen program; everything else follows.
 
-That constraint is what makes the results interesting. The nest sizes itself,
-the brood sorts itself into rings, and a colony denied a winter underperforms —
-none of it scripted, all of it measured against a matched control.
+That constraint is what makes the results interesting: the brood sorts itself
+into rings with nobody assigning a place.
 
-## What emerges
+**v1.9.2 does not fully keep the rule.** An audit found that its model code
+reads the brood count, the size of the nest and the number of workers in at
+least five places (`spec/lessons.md`, `model_reads_no_colony_total`). That is
+the main reason for the rebuild, *Formica 2*: a new engine in which an ant's
+program is handed only what she can sense. It is specified in `spec/` and
+planned in `docs/FORMICA2-PLAN.md`; no engine code exists yet. v1.9.2 is frozen
+as what the rebuild is compared with.
+
+## What v1.9.2 does, as measured
+
+Figures are medians over the seeds of the reference ensemble
+(`experiments/reference-v192/REFERENCE.md`) unless another source is named.
 
 - **Nutrition** — carbohydrate lives in individual crops and moves by
-  trophallaxis, with transfer volume set by the *receiver's* empty space. Larval
-  hunger propagates nurse-by-nurse. The queen begs when the larder runs dry.
+  trophallaxis, with transfer volume set by the *receiver's* empty space. Protein
+  foragers go out because the queen begs when the larder runs dry. Contact with
+  hungry larvae sends out nobody, contrary to what this page used to say: with
+  her begging off, 0 protein trips in 700 days, against 804 to 944 with it on (3
+  seeds; `docs/review-2026-12-22/evidence/D-targets.md`).
 - **Nest volume** — ants dig when crowded and backfill when space stands
-  unused. Volume tracks population at ~3 cells per ant across a 15× range,
-  because enlarging the nest spreads everyone out and stops the digging.
+  unused. Volume does not hold a fixed ratio to population: 6.4 cells per ant in
+  years 0 to 2, 4.1 from there to the population peak, and 14 more than a year
+  after it, because the nest hardly shrinks when the colony does.
 - **Brood sorting** — no egg/larva/pupa rooms. An ant carries an item a random
   direction by a distance that depends only on what it is, and isolated items
   are likeliest to be picked up. Concentric annuli fall out of that balance:
-  egg 34.8 < pupa 65.9 < larva 70.3, pooled over ~19,000 observations, against
-  a control showing all three at ~5.5.
-- **The year** — dormancy is endogenous, not thermal, and that is separated from
-  the thermometer rather than asserted. Rescale the environmental year from 200
-  to 550 days and she still stops exactly 196 days after reactivation, at
-  whatever temperature that lands on — 11.7 °C under a 300-day year, 24.8 under
-  a 550-day one, spanning 97% of the annual swing. The v1.1 thermal-gate build,
-  run through the same sweep, does the opposite: it holds the temperature to
-  1.9 °C and lets the interval slide from 131 days to 405. Chilling arms
-  reactivation; spring warmth triggers it. Winter cannot be skipped, only spent
-  warm.
+  egg 33 < pupa 54 < larva 100 px from the centre of the brood, in 216 of 231
+  windows. The control without sorting shows all three at ~5.5 (`CHANGELOG.md`).
+- **The year** — dormancy is run by an internal clock, which is an assumption
+  built into the model and not something it discovered. The queen stops 195 days
+  after reactivation (196 on a daily sample) because a parameter says so, at
+  whatever temperature that falls on: 11.7 °C under a 300-day year, 24.8 under
+  a 550-day one. The v1.1 build, which stops on temperature, does the opposite.
+  The comparison shows that the clock works as intended. It is not evidence that
+  real colonies have one; that rests on the literature cited in the source. A
+  short script with no ants gives the same temperatures
+  (`docs/review-2026-12-22/evidence/scripts/C-clock.py`).
 
 ## Files
 
 | | |
 |---|---|
-| `formica.html` | current build (v1.9.2) |
+| `formica.html` | v1.9.2, the last v1.x build, **frozen**; also the live page |
+| `docs/HANDOFF.md` | where the work stands: read this first |
+| `docs/FORMICA2-PLAN.md`, `spec/` | the plan and the specification of Formica 2 |
+| `docs/review-2026-12-22/` | full review of all of the above, and the plan being worked through |
+| `experiments/reference-v192/` | the reference ensemble on v1.9.2 |
 | `CHANGELOG.md` | version history, research basis, measured results, and the failed attempts |
 | *Formica Field Manual* | long-form technical reference — published separately as an artifact, not in this repo |
 | `lasius_niger_knowledge_base.md` | biology reference the design draws on |
 | `harness.mjs` | loads any build headless under node or bun, for parallel matched arms |
-| `probe-v192-thermal-year.js` | worked example: the sweep that separated the dormancy clock from the thermometer |
+| `probe-v192-thermal-year.js` | worked example: the sweep that rescales the year under the dormancy clock and under the v1.1 thermal gate |
 | `summarise-runs.py` | triages a pile of run logs; flags encode failures this project has shipped |
+| `tools/` | checks run on every push: frozen builds, replay of reference runs, the log tool |
 | `CONTROLS.md` | what is deliberately frozen, what each control proves, and why deleting it breaks a claim |
 | `formica-v1.1-legacy.html` | **frozen at v1.1**, never developed — the thermal-gate control the endogenous-dormancy result is measured against |
 | `formica-global-legacy.html` | **frozen at v0.1**, never developed — the pre-governing-rule baseline |
 
 ## Long runs
 
-Marathon mode is on by default. Every run logs itself — a 24-column TSV sample
+Marathon mode is on by default. Every run logs itself — a 28-column TSV sample
 every 10 sim-days plus event lines for dormancy, reactivation and queen death.
 When a colony goes extinct the log downloads and a fresh run starts, so a
 machine left overnight produces one file per colony lifetime.

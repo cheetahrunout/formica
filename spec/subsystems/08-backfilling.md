@@ -65,7 +65,7 @@ of:
 - **The global floor** above. The plan's direction: remove it.
 - **The ratchet.** Run 1: population halved over 1,530 days while cells kept
   85%, ending at 86 cells per ant. Reference ensemble (seasonal, 10 seeds of the partial ensemble; the complete 12-seed figures are in `experiments/reference-v192/REFERENCE.md`,
-  `docs/HANDOFF.md` section 6): about 6 cells per ant in years 0 to 2, 4 from
+  `docs/handoff/2026-12-13.md` section 6): about 6 cells per ant in years 0 to 2, 4 from
   year 2 to the population peak, 15 more than a year after the peak. Open
   defect in plan section 8.
 - **Churn.** 92% of excavation refilled in v1.3; 20% cumulative and 7% in

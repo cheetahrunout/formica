@@ -1,4 +1,4 @@
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<!DOCTYPE html><html lang="en"><meta charset="utf-8"><title>Formica v1.9.2</title><meta name="viewport" content="width=device-width, initial-scale=1">
 <style>
 /* ============================================================
    FORMICA — Lasius niger colony simulator
@@ -31,7 +31,7 @@ header .sub{color:var(--dim);font-size:11px;letter-spacing:.08em}
 /* --- the canvas is the hero --- */
 .stage{position:relative;border:1px solid var(--line);background:#0D0A07;
   max-height:62vh;overflow-y:auto;
-  border-radius:2px;overflow:hidden;line-height:0}
+  border-radius:2px;line-height:0}
 canvas{width:100%;height:auto;display:block;touch-action:none}
 
 /* --- vitals strip --- */
@@ -139,7 +139,7 @@ footer b{color:var(--bone);font-weight:600}
 </div>
 
 <footer>
-  <b>The nest tracks the colony both ways.</b> Crowding drives excavation and
+  <b>This is the frozen v1.9.2 build, and parts of this text were corrected in December 2026.</b> An audit and a twelve-colony reference run showed that three earlier claims here were wrong; they are marked <i>corrected</i> below. The simulator itself has not changed. Two display faults are known and left as they are: with <i>Seasons</i> on, the temperature readout does not follow the season, and <i>Enter diapause</i> does nothing.<br><br><b>The nest tracks the colony both ways, but not equally.</b> Crowding drives excavation and
   surplus space drives backfilling, with a wide gap between the two so neither
   chases the other. A cell is only filled when its excavated neighbours form a
   single run around it &mdash; a condition that provably cannot sever a gallery or
@@ -168,15 +168,15 @@ footer b{color:var(--bone);font-weight:600}
   <b>The nest is dug, not drawn.</b> Workers start in the chamber a founding queen
   excavated and enlarge it themselves. Nobody measures the nest: an ant digs when
   the space around her is crowded, and enlarging it spreads everyone out, which
-  stops the digging. Volume proportional to population falls out of that loop —
-  measured at 2.5 to 3.6 cells per ant across a fourfold change in colony size.
+  stops the digging. <i>Corrected:</i> the nest does not hold a fixed size per ant. Over twelve colony lifetimes it averaged
+  6.4 cells per ant in the first two years, 4.1 up to the population peak and 14 more than a year after it, because it hardly shrinks when the colony does.
   Spoil is hauled to the mouth, which is where the mound comes from.<br><br>
   <b>No global food variables.</b> Carbohydrate lives in individual crops and moves
   by trophallaxis, where the volume passed is set by the receiver's empty space.
-  Larval hunger reaches foragers one nurse-to-larva contact at a time, and the queen
-  begs her attendants when the larder runs dry. No ant, including her, can read a
-  colony total. The crop and larder figures below are derived readouts only —
-  nothing in the model reads them back.<br><br>
+  Protein foragers are sent out by the queen, who begs her attendants when the larder runs dry. <i>Corrected:</i> contact with hungry larvae sends out nobody. With the queen's begging switched off, no protein trip was made in 700 days.
+  The aim is that no ant can read a colony total. <i>Corrected:</i> this build does not fully meet it. The founding queen reads the brood count and whether there are workers yet, filling reads the size of the nest, and a new worker's lifespan depends on the number of workers. That is
+  the main reason for the rebuild now under way. The crop and larder figures above are readouts only —
+  nothing in the model reads those back.<br><br>
   <b>One program per caste.</b> Every worker runs the same <code>WORKER_PROGRAM</code>;
   the queen runs <code>QUEEN_PROGRAM</code>. Castes, trails, traffic, brood placement and
   colony size are emergent, not scripted. Aphid colonies establish, peak and senesce on

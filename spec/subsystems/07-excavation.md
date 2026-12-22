@@ -68,7 +68,7 @@ All references are `formica.html`. Units are v1.x: px, and cells of 5 px.
   between is stable. The relation describes onset, not equilibrium.
 - Measured before the reference ensemble: 2.5 to 3.6 early; 4.61 at day 860
   (v1.9); 5.67 at day 850 (v1.9.1); 5 to 6 at steady state and 86 late in run 1.
-- **Reference ensemble (v1.9.2, seasonal, 10 seeds of the partial ensemble; the complete 12-seed figures are in `experiments/reference-v192/REFERENCE.md`; `docs/HANDOFF.md`
+- **Reference ensemble (v1.9.2, seasonal, 10 seeds of the partial ensemble; the complete 12-seed figures are in `experiments/reference-v192/REFERENCE.md`; `docs/handoff/2026-12-13.md`
   section 6):** about 6 cells per ant in years 0 to 2, 4 from year 2 to the
   population peak, and 15 more than a year after the peak. The claimed early
   band of 2.5 to 3.6 does not hold.

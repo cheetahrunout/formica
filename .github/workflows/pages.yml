@@ -3,6 +3,8 @@ name: Deploy to GitHub Pages
 on:
   push:
     branches: [main]
+    # Only what the site serves. A docs-only push does not redeploy it.
+    paths: ["*.html", ".github/workflows/pages.yml"]
   workflow_dispatch:
 
 permissions:

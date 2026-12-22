@@ -1,0 +1,88 @@
+FORMICA RUN SUMMARY
+7 file(s), 2 completed run(s), 3 in progress, 2 unreadable
+  in progress: formica-run001-partial-day2790.tsv  run 1  day 2790, pop 359  (excluded from the aggregates below)
+  in progress: formica-run001-partial.tsv  run 1  day 2390, pop 340  (excluded from the aggregates below)
+  in progress: formica-run002-partial.tsv  run 2  day 790, pop 280  (excluded from the aggregates below)
+All rates time-weighted. Flags mark known failure modes; see script header.
+
+===========================================================================================================================
+PER RUN
+===========================================================================================================================
+file                       run        seed   yr    days  peak    @day extinct   queen   emrg  surv      c/ant stall fat@cap  flags
+---------------------------------------------------------------------------------------------------------------------------
+formica-run001-colony_exti   1    20260828  365    5879   486    2560    5381       -   1568   41%    5.3->45   22%     39%  PADDING,FROZENx3,RATCHET,LARDER
+formica-run001-manual_save   1           -  365   12705   644    2941    6522    5879   3140     -    5.3->32   17%     44%  PADDING,FROZENx3,IMMORTAL,RATCHET,LARDER
+formica-run001-manual_rese  !! colony never had a live worker
+thermal-year-sweep-v192.ts  !! no usable data rows
+
+===========================================================================================================================
+FLAGGED RUNS (2 of 2)
+===========================================================================================================================
+
+--- formica-run001-colony_extinct-day5879.tsv  (run 1, seed 20260828, ended: colony extinct)
+    PADDING   498 d logged after extinction
+    FROZEN    emerged stopped at day 4720, 660 d before the last ant died
+    FROZEN    digs stopped at day 3310, 2070 d before the last ant died
+    FROZEN    bEaten stopped at day 4450, 930 d before the last ant died
+    RATCHET   cells/ant 5.3 -> 45.3
+    LARDER    30 samples with mean fat below 1.0 beside a stocked larder (max 98 units)
+    budget    laid 3783 vs accounted 3783 (residual +0)
+
+--- formica-run001-manual_save-day12705.tsv  (run 1, seed -, ended: manual save)
+    PADDING   6183 d logged after extinction
+    FROZEN    emerged stopped at day 5852, 670 d before the last ant died
+    FROZEN    digs stopped at day 5932, 590 d before the last ant died
+    FROZEN    meals stopped at day 5882, 640 d before the last ant died
+    IMMORTAL  brood present but static for 6853 d
+    RATCHET   cells/ant 5.3 -> 31.6
+    LARDER    21 samples with mean fat below 1.0 beside a stocked larder (max 192 units)
+
+===========================================================================================================================
+CHECKPOINTS
+===========================================================================================================================
+
+--- formica-run001-colony_extinct-day5879.tsv
+         day    amb    pop   cells   c/ant  eggs  larv  diap stall    fat larder
+          40   19.9     16     241    15.1     0     0     0     0  0.399      0
+         800   15.4    148     720     4.9     1   240   240     0  1.600     47
+        1560   11.0    170    1014     6.0     0   226   226     0  1.600     76
+        2320    8.0    360    2475     6.9     0   232   232     1  1.600    263
+        3080    7.0    331    3214     9.7     0   204   204     1  1.599    193
+        3840    8.4     19    2243   118.1     0    41    41    15  1.501      7
+        4600   11.8     32    2121    66.3     0    43    43     1  1.599     16
+        5361   16.3      3    2094   698.0     0     0     0     0  1.485      3
+        5381   19.3      1    2094  2094.0     2     0     0     0  1.600      3
+
+--- formica-run001-manual_save-day12705.tsv
+         day    amb    pop   cells   c/ant  eggs  larv  diap stall    fat larder
+          41   19.8     16     241    15.1     0     0     0     0  0.405      0
+         961   13.3     84     299     3.6     0   120     0   120  1.572    140
+        1881   17.6    217    1448     6.7    28   213     0     0  1.600    125
+        2801   15.6    401    3056     7.6    20   181     0   178  1.580    299
+        3721   15.2    507    3493     6.9     0   218     0     0  1.600    330
+        4641   17.9    251    2931    11.7     0   169     0   142  1.481    111
+        5561   12.9    197    2344    11.9     0   127     0     1  1.008    192
+        6482   20.1      5    2125   425.0     0    15     0     2  1.597     79
+        6522   24.3      2    2125  1062.5     0    15     0     2  1.458     79
+
+===========================================================================================================================
+ACROSS ALL RUNS
+===========================================================================================================================
+peak population   n=2  min 486  median 565  max 644  spread 1.3x
+lifespan (days)   n=2  min 5381  median 5951  max 6522
+egg->adult        n=1  median 41%  range 41-41%
+queen death (day) n=1  median 5879  range 5879-5879
+
+dormancy onset    steady-state events, founding year excluded
+  founding yr     run 1: day 80 at 13.9C, run 1: day 80 at 13.9C
+    year runs   n          onset temp (C)           phase of year        react->onset (d)
+     365    2  30        18.2-18.2 (0.00)      0.211-0.211 (0.00)      195.0-195.0 (0.00)
+  NOTE: zero variance, but only one thermal year in this pile.
+        Under a noiseless annual curve an endogenous clock and a
+        thermal gate are observationally identical - this is not
+        evidence for the sand-glass. Rescale CFG.SEASON.YEAR and
+        rerun to separate them.
+reactivation temp 12.0-12.0 C over 32 events
+
+flag tally        FROZEN 6/2  PADDING 2/2  RATCHET 2/2  LARDER 2/2  IMMORTAL 1/2
+

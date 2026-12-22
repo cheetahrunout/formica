@@ -41,7 +41,8 @@ Rules for every item:
 
 ## 2. Decisions for the owner
 
-Answering "go with the recommendations" is enough to start everything.
+**Decided on 2026-12-22: the owner accepted every recommendation below.** They are
+entered in `spec/OPEN-DECISIONS.md` by item 2.8.
 
 | # | Question | Recommendation | Why | Needed for |
 |---|---|---|---|---|
@@ -244,3 +245,10 @@ the repair.
 3. **Freeze:** 4.7 first (it needs v1.9.2 runs), then 4.2 to 4.6, 4.8 and 4.1.
 
 After the third session, step 5.0 starts.
+
+## 13. Progress
+
+| Stage | State |
+|---|---|
+| 0 | 0.2, 0.3 and 0.4 done 2026-12-22, except deleting two merged branches (owner). **0.1 open:** needs the workstation |
+| 1 | Done 2026-12-22. The Field Manual's public link still points to an older version (owner) |

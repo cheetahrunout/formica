@@ -30,7 +30,8 @@ project has actually shipped, so a flag means "go and look", not "unusual":
                 starvation mechanism was effectively idle (rule 4)
     STALL       time-weighted stalled-larva fraction above threshold
     NODIAP      no larva ever entered diapause in a seasonal run
-    LARDER      workers starving with a stocked larder they never drew on
+    LARDER      mean worker fat below 1.0 while the larder held food. Low
+                reserves beside stored food, not proof that anyone starved
     SHORT       colony died before it established
 
 All rates here are time-weighted, never snapshots (rule 2).
@@ -264,13 +265,33 @@ def analyse(f):
     if has("larderU") and has("fatMean"):
         bad = [r for r in live if r[I["larderU"]] > 0 and r[I["fatMean"]] < 1.0]
         if len(bad) > 2:
-            F.append(("LARDER", f"{len(bad)} samples starving on a stocked larder "
+            F.append(("LARDER", f"{len(bad)} samples with mean fat below 1.0 beside a stocked larder "
                                 f"(max {max(r[I['larderU']] for r in bad):.0f} units)"))
     if a["extinct"] and a["extinct"] < SHORT_DAYS:
         F.append(("SHORT", f"dead by day {a['extinct']:.0f}"))
 
     a["flags"] = F
     return a
+
+
+def mark_superseded(runs):
+    """A run saved by hand and then left to finish is on disk twice. The hand
+    save is then an earlier piece of the later file: its rows are the first
+    rows of the other, exactly. Mark it, so that one colony counts once.
+
+    Only hand saves are folded in. Two finished files with equal rows are a
+    replay, and counting both is what was asked for."""
+    ok = [a for a in runs if not a.get("error") and not a.get("partial")]
+    for a in ok:
+        if a["reason"] != "manual save":
+            continue
+        for b in ok:
+            if (b is a or b.get("superseded_by") or a["cols"] != b["cols"]
+                    or len(b["rows"]) < len(a["rows"])):
+                continue
+            if b["rows"][:len(a["rows"])] == a["rows"]:
+                a["superseded_by"] = os.path.basename(b["path"])
+                break
 
 
 def checkpoints(a, n=8):
@@ -301,7 +322,9 @@ def report(runs, detail=False):
     # a colony. Counting it would double every run that has one on disk and
     # drag the lifespan and peak-population aggregates down.
     part = [a for a in runs if not a.get("error") and a.get("partial")]
-    ok = [a for a in runs if not a.get("error") and not a.get("partial")]
+    dup = [a for a in runs if a.get("superseded_by")]
+    ok = [a for a in runs if not a.get("error") and not a.get("partial")
+          and not a.get("superseded_by")]
     bad = [a for a in runs if a.get("error")]
     out = []
     P = out.append
@@ -309,12 +332,16 @@ def report(runs, detail=False):
     P("FORMICA RUN SUMMARY")
     P(f"{len(runs)} file(s), {len(ok)} completed run(s)"
       + (f", {len(part)} in progress" if part else "")
+      + (f", {len(dup)} earlier save(s) of a run listed below" if dup else "")
       + (f", {len(bad)} unreadable" if bad else ""))
     for a in part:
         P("  in progress: %s  run %s  day %.0f, pop %s"
           "  (excluded from the aggregates below)"
           % (os.path.basename(a["path"]), a.get("run"),
              a.get("days", 0), a.get("end_pop", 0)))
+    for a in dup:
+        P("  earlier save: %s  day %.0f  (same run as %s, not counted twice)"
+          % (os.path.basename(a["path"]), a.get("days", 0), a["superseded_by"]))
     P("All rates time-weighted. Flags mark known failure modes; see script header.")
     P("")
 
@@ -534,6 +561,7 @@ def main(argv):
         return 1
 
     runs = [analyse(parse(p)) for p in paths]
+    mark_superseded(runs)
     text = report(runs, detail)
     print(text)
 

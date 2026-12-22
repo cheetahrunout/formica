@@ -4,7 +4,7 @@ Every open question and cross-document contradiction found while reconciling
 subsystem documents 01–15, 18 and 19 with the 0.2 mm geometry and the research
 notes. Compiled from six parallel reconciliation passes plus the v1.9.2
 reference ensemble, on the workstation, 2026-12-13. Covers every item in
-`docs/HANDOFF.md` section 7.
+`docs/handoff/2026-12-13.md` section 7.
 
 How to read an entry: **Kind** is *contradiction* (two documents, or a document
 and the evidence, disagree) or *open* (nothing decides it yet). **Decide**
