@@ -138,7 +138,7 @@ dependency, because every part is on the determinism-critical path):
   plane (soil, loose spoil, fill, glass) is attached only to bricks that hold
   a solid other than the background's. Uniform bricks are tile flags with no
   payload. **Occupancy is the only geometric state** apart from a sparse list
-  of voxels that are partly full (spec 01 step 13a), kept in the ledger, the
+  of voxels that are partly full or mixed (spec 01 step 13a), kept in the ledger, the
   state hash and every keyframe; every other geometric quantity is derived.
 - **Directory: two levels, no hashing.** A dense top table over the world of
   64x64x64-voxel nodes, each a 512-entry table of indices into one brick

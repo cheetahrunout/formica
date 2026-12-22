@@ -239,10 +239,15 @@ plan 3.1), and every rule below must give the same world at 1, 0.5 and
     its point first, ties by a counter-based draw, never by scan order.
     **A voxel can be partly full.** What a pellet leaves over stays where it is
     as a whole number of units: the voxel counts as solid while it holds at
-    least half of what it can. Only partly full voxels need a stored count; it
-    is part of the ledger, the state hash and every snapshot. At 0.25 mm with
-    `SPOIL_BULK` 1 there are none (a pellet is exactly 16 voxels); at 1 mm, or
-    with looser spoil, there are.
+    least half of what it can. What a voxel less than half full holds are
+    crumbs: they take no space from anyone, and are dug like the rest.
+    **A voxel can hold a mixture** (2026-12-22, OPEN-DECISIONS X32): a pellet
+    put down on crumbs buries them. The units of each material are kept, their
+    volumes add up, the voxel counts as the material with the most volume, and
+    a dig takes spoil first, then fill, then soil. Only partly full and mixed
+    voxels need stored counts; they are part of the ledger, the state hash and
+    every snapshot. At 0.25 and 0.5 mm with `SPOIL_BULK` 1 there are none (a
+    pellet is exactly 16 voxels, or 2); at 1 mm, or with looser spoil, there are.
 14. Every edit checks, in order: the enclosure test (no solid where any ant
     body or brood item is; document 16) and the soil-volume budget (document
     17), kept as an exact integer ledger (plan 3.3). The simple-point test is

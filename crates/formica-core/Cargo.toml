@@ -1,0 +1,11 @@
+[package]
+name = "formica-core"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+description = "The engine of Formica 2: world, fields, agents, senses, actions, time. No input or output."
+
+[dependencies]
+# Sine, cosine and logarithm from one pure-Rust source, so that native and browser agree
+# to the last bit (plan 3.7).
+libm = { version = "0.2", default-features = false }

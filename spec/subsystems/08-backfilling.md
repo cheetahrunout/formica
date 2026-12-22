@@ -110,7 +110,8 @@ resolution is `GEOM_RES` (document 16). A fill places one load of volume
 ### A fill site
 3. A **deposit** at a point on the nest surface in contact with her head
    (within `CONTACT_GAP` of her body outline at the head; document 16
-   step 17, OPEN-DECISIONS X27) is the open space nearest that surface, accreted against it, of volume
+   step 17, OPEN-DECISIONS X27) is the open space nearest that surface, accreted against it and
+   reached from her head through open space, of volume
    `PELLET_VOL`. The point is a fill site if all hold:
    a. `u < FILL_USE` at her position;
    b. every surface the deposit would cover has dig age of at least

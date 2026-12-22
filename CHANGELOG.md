@@ -10,6 +10,25 @@ several of them were more informative than the fix.
 
 ---
 
+## Phase 1, step 5.1 — the world and its edits
+
+`crates/formica-core`: the voxel store, dig, drop, fill and shift, the ledger, the closure
+flag and the flood fill. Gate results in `experiments/gates/5.1-store.txt`.
+
+- **Gates:** the closure flag agrees with a brute-force count on a million neighbourhoods;
+  the synthetic nest of 5,000 workers takes 18.7 MB at 0.25 mm (limit 40) and is flooded in
+  0.13 s (limit 0.3); a pellet is dug in 9 µs and pressed back in 51; after 100,000 edits at
+  each resolution, at a bulk of 1.0 and 1.3, not one unit of soil is astray.
+- **Failed first: one material to a voxel.** At 1 mm a pellet is a quarter of a voxel, so
+  every dig leaves crumbs, and a voxel with crumbs of soil took no spoil and no fill. Of 240
+  pellets dug from a tunnel none could be put back. The ledger closed all the same, which is
+  why the test that found it plugs a tunnel. A voxel now holds units of each material.
+- **Also failed first: a pellet could pass through a wall.** "The nearest open places" to a
+  point on a thin wall are partly on its other side. A pellet now goes only where open space
+  leads from the ant's head or the place it fell.
+
+---
+
 ## Phase 1, step 5.0 — what one ant costs
 
 `crates/formica-bench`: the first Rust in the repository. Results in `experiments/bench-5.0/`.

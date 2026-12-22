@@ -2,7 +2,9 @@
 
 Phase 1, step 5.0 of `docs/FORMICA2-PLAN.md`. Not the engine: throwaway loops over a made-up
 nest, to find out what the engine will cost and which ways of writing it are worth having.
-`src/nest.rs`, the nest generator, stays; phase 1's gates and the test fixtures use it.
+The nest generator now lives in `formica-core` (`src/nest.rs`), for the gates and the test
+fixtures. The copy here stays as it is, so that the timings already recorded can be repeated;
+the whole crate can go once the workstation has run it.
 
 ```
 cargo run --release -p formica-bench --bin bench -- --out experiments/bench-5.0/workstation.txt

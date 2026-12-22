@@ -45,10 +45,11 @@ many voxels, and no rule below mentions a voxel.
    a. it falls straight down from the centre of her head bead (document 16
       step 3) to the first solid below. On the floor that is at her feet; from
       a wall or a ceiling it falls to the floor;
-   b. its units go to the free places nearest that point: air, or spoil not yet
-      full, resting on solid, outside the outline of every ant and item, and at
-      most `DROP_REACH` (1.5 mm) away. Nearest first, ties by a counter-based
-      draw, counting what this pellet has already filled;
+   b. its units go to the free places nearest that point: air, or a place not
+      yet full, resting on solid, outside the outline of every ant and item, at
+      most `DROP_REACH` (1.5 mm) away and reached from that point through open
+      space (else a pellet would pass through a thin wall). Nearest first, ties
+      by a counter-based draw, counting what this pellet has already filled;
    c. **if they do not hold the whole pellet the drop is refused.** She keeps
       it, stays in state 6 and rolls again on the next tick. Refusals are
       counted and logged. A pellet is never split between an ant and the ground.
@@ -116,8 +117,9 @@ per-pellet term and step 6's crest take over.
    c. of the places it could slide to it takes the lowest, ties by a
       counter-based draw. **Every move ends strictly lower than it began**, so
       the total height falls with each one and settling must stop.
-   A place more than half full of units is solid; less than that lies as crumbs
-   that anything can walk through, and falls like the rest.
+   A place at least half full is solid (document 01 step 13a); less than that
+   lies as crumbs that anything can walk through. Crumbs of spoil fall like the
+   rest; crumbs of soil and fill stay where they are.
 10. **The waiting list.** Loose spoil is looked at again when something within
     `SETTLE_REACH` of it changed: an edit, another piece moving, or an ant or
     item leaving. The list is part of the saved state (snapshot and state hash).

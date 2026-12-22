@@ -1358,6 +1358,10 @@ same day; "Q" numbers are the questions in its section 2.
   most (owner, with the review plan).
 - **Tried first:** `evidence/results/S-settling.txt`: settling always stopped,
   soil was conserved exactly, slopes within 4 degrees of the one asked for.
+- **Added in step 5.1, 2026-12-22:** a voxel can hold a mixture. The first store
+  allowed one material to a voxel, and at 1 mm no pellet could then be put back
+  into a dug tunnel: all 80 of its open voxels held crumbs of soil. And a pellet
+  goes only to places reached through open space, or it would pass a thin wall.
 
 ### X33. How a mark is stored
 - **Kind:** contradiction (review findings A10, B4).
