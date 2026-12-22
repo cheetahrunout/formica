@@ -63,6 +63,17 @@ many voxels, and no rule below mentions a voxel.
    touched. On a flat bed of spoil `n` is about 15 (arithmetic); counted by
    volume, as before 2026-12-22, it was 39. She then holds it as a hauler in
    state 6.
+   **`n` is never more than there is loose spoil for within that reach** (step
+   5.6, OPEN-DECISIONS X32): a lone pellet has five bare faces and would else
+   count as five, and she would let go beside it at four times the measured rate.
+   Crumbs (document 01 step 13a) are bare all round and count by their volume, or a
+   pellet would count at 0.5 mm and not at 1 mm, where it fills a quarter of a voxel.
+   Bare means bare to the open space joined to her head within that reach, so not
+   what is behind a wall. Measured on a level bed: 13.8, 14.4 and 14.3 at 1, 0.5
+   and 0.25 mm; what is in reach there is 14.3 pellets (arithmetic).
+   She takes the pellet from the loose spoil nearest her head that she can reach,
+   and from what lies under it once that is gone. If less than a pellet is
+   there she takes nothing and rolls again.
    Pellets change hands by being put down and picked up, never directly.
    Outside, no pick-up by default: fetching surface spoil back in is
    document 08's variant `fill_fetches_spoil` (OPEN-DECISIONS D32, open).
@@ -113,7 +124,8 @@ per-pellet term and step 6's crest take over.
    b. otherwise it slides when, in one of the 8 horizontal directions, the way
       out at its own level is free as far as a landing place that is lower by
       more than `tan(SPOIL_REPOSE)` × the distance plus half an element. It
-      looks as far as `SETTLE_REACH` (2 mm, and at least 4 elements);
+      looks as far as `SETTLE_REACH` (2 mm, and at least 4 elements). It does not
+      pass between two solids that meet at an edge;
    c. of the places it could slide to it takes the lowest, ties by a
       counter-based draw. **Every move ends strictly lower than it began**, so
       the total height falls with each one and settling must stop.
@@ -123,11 +135,16 @@ per-pellet term and step 6's crest take over.
 10. **The waiting list.** Loose spoil is looked at again when something within
     `SETTLE_REACH` of it changed: an edit, another piece moving, or an ant or
     item leaving. The list is part of the saved state (snapshot and state hash).
-    It is worked through in coordinate order, at most `SETTLE_MAX` moves per
-    tick; the rest waits for the next tick.
-11. Spoil does not slide or fall into the outline of an ant or brood item. A
+    The lowest piece on it is always next (then by its coordinates), with what each
+    move sets free put on the list at once, for at most `SETTLE_MAX` moves per tick; the
+    rest waits for the next tick. (Changed in step 5.6 from passes over the list:
+    a tower then came down one element at a time, with seven times the moves.
+    From the top down a heap comes out 2 degrees too flat.)
+11. Spoil does not slide or fall into the outline of an ant or brood item, nor
+    where a body near it would then not fit (document 01 step 14). A
     piece blocked that way **stays on the waiting list** until it can move, so
-    no spoil is left hanging when she walks away.
+    no spoil is left hanging when she walks away. The list says who is in its way,
+    and it is looked at again when one of them has moved or gone.
 12. Neither settling nor a dropped pellet is tested for topology or body
     clearance (decision X6 / D8). The enclosure rule does apply to both
     (steps 2 and 11). With no cap (OPEN-DECISIONS X28) nothing
@@ -258,6 +275,9 @@ step 3, or a fill carrier (document 08 step 5).
 - `settling_terminates`
 - `no_spoil_hangs_after_an_ant_leaves`
 - `buried_pellets_are_not_touched`
+- `a_lone_pellet_counts_once`
+- `nothing_is_forgotten_and_nothing_hangs`
+- `drops_and_picks_up_as_often_as_the_rates_say`
 
 (Names to be reconciled with `lessons.md`.)
 
@@ -290,14 +310,28 @@ step 3, or a fill carrier (document 08 step 5).
   stopped every time, soil was conserved to the unit at bulking 1 and 1.3, and
   the cone stood at 34.7, 39.7 and 45.7 degrees for a repose of 34, 40 and 45 at
   0.25 mm; at 0.5 and 1 mm within 4 degrees of it, always on the steep side.
-- **Its cost.** That cone took about 37 moves per pellet at 0.25 mm, 5 at 0.5
-  and 1 at 1 mm: the worst case, every pellet on the summit. A pellet dug,
-  dropped and settled there changes about 100 voxels, six times the 16 of the
-  dig alone.
+- **In the engine** (step 5.6, `experiments/gates/5.6-spoil.txt`): 100,000 pellets
+  dug anywhere and dropped anywhere, half of them on six heaps, with bodies in the
+  way: settling always stopped, the residual was 0 all along, and nothing hung
+  once nobody was in its way. The same cones stand within 1.6 degrees of the script's:
+  true to the repose asked for within 1.1 degrees at 0.25 mm, and up to 4.3 too steep at 0.5
+  and 1 mm.
+- **Its cost.** That cone took about 34 moves per pellet at 0.25 mm, 5 at 0.5
+  and 1 at 1 mm. This was called the worst case here until step 5.6, and it is
+  not: a piece goes 2 mm at most in a move, so a pellet takes more the longer the
+  flank, and a dig in the foot of a heap brings down what stands above it.
+  Among heaps of some thousands of pellets it is 175 moves a drop at 0.25 mm (260
+  at bulk 1.3), 14 at 0.5 and 2 at 1 mm. The longest slide took 127 ticks of
+  `SETTLE_MAX` moves, two seconds.
 - **Churn may cost more than digging.** An idle ant standing on spoil picks up
   and drops about once every 3 seconds at these rates (`n` = 15; arithmetic), so
   500 of them make about 6 edits a tick against 0.0035 digs. Phase 1's edit-rate
-  gate runs with such a load.
+  gate runs with such a load. Measured in step 5.6, ants who wander on and off 16
+  cm2 of spoil: 500 made 1.8 to 2 edits a tick, which cost 0.4 ms at 0.5 mm and 1.0
+  at 0.25 on top of the 0.8 to 0.9 ms of the ants themselves. Two things keep it that low, and
+  neither changes a result: she counts what she touches only when the draw leaves it
+  open (at 26 pellets, the most, her chance in a tick is 4.7% laden and 1.3% not),
+  and at rest as document 19 step 6a says.
 
 ## Control
 Rule variant *free spoil*: pellets vanish when dropped and fills need none.

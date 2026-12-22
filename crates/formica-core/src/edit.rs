@@ -11,7 +11,11 @@ use std::cmp::Reverse;
 use std::collections::BinaryHeap;
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
-pub enum Act { Dig, Drop, Fill }
+pub enum Act { Dig, Drop, Fill, Lift }
+impl Act {
+    /// Does it end with a pellet in her mandibles, or without the one she had?
+    pub const fn takes(self) -> bool { match self { Act::Dig | Act::Lift => true, Act::Drop | Act::Fill => false } }
+}
 
 /// Why an edit does not happen. The ant keeps what she holds, or stays empty.
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
@@ -192,6 +196,33 @@ impl Store {
         Err(Refused::TooLittleRoom)
     }
 
+    /// A pellet of the loose spoil an ant can touch from here (spec 17 step 3): the nearest
+    /// first, reached through open space, and what lies under it once that is gone.
+    pub fn plan_lift(&self, from: Fine, key: u64) -> Result<Plan, Refused> {
+        let mut l = Local::new(self, from);
+        let start = self.shape.res.voxel(from);
+        if self.is_solid(start) { return Err(Refused::TooLittleSoil); }
+        let mut near: BinaryHeap<Near> = BinaryHeap::new();
+        for v in l.flood(self, start) { if self.is_loose(v) { near.push(Reverse((l.distance2(self, v), tie(key, v), v))); } }
+        let mut left = PELLET;
+        let mut places = vec![];
+        while let Some(Reverse((_, _, v))) = near.pop() {
+            let mut h = self.held(v);
+            let u = h.spoil.min(left);
+            places.push((v, u));
+            left -= u;
+            if left == 0 { return Ok(Plan { act: Act::Lift, places }); }
+            h.spoil = 0;
+            if !self.is_solid(v) || self.makes_solid(h) { continue; }
+            for w in faces(v) {
+                if l.has(w, SEEN) || !self.shape.holds(w) || l.distance2(self, w) > l.reach2 { continue; }
+                l.mark(w, SEEN);
+                if self.is_loose(w) { near.push(Reverse((l.distance2(self, w), tie(key, w), w))); }
+            }
+        }
+        Err(Refused::TooLittleSoil)
+    }
+
     /// Carries a plan out, on the world it was made for.
     pub fn carry_out(&mut self, plan: &Plan) -> Done {
         let mut done = Done::default();
@@ -204,11 +235,12 @@ impl Store {
                     self.change(v, h, &mut done);
                     done.at_edge |= v[2] == 0 || (0..2).any(|k| v[k] == 0 || v[k] == self.shape.n[k] - 1);
                 }
+                Act::Lift => { assert!(h.spoil >= units, "the plan is not for this world"); h.spoil -= units; self.change(v, h, &mut done); }
                 Act::Drop => { h.spoil += units; self.change(v, h, &mut done); }
                 Act::Fill => { h.fill += units; self.change(v, h, &mut done); }
             }
         }
-        self.carry(if plan.act == Act::Dig { PELLET as i64 } else { -(PELLET as i64) });
+        self.carry(if plan.act.takes() { PELLET as i64 } else { -(PELLET as i64) });
         done
     }
 
@@ -217,20 +249,26 @@ impl Store {
         let mut done = Done::default();
         for &(v, units) in plan.places.iter().rev() {
             let mut h = self.held(v);
-            match plan.act { Act::Drop => h.spoil -= units, Act::Fill => h.fill -= units, Act::Dig => unreachable!("digging encloses nobody") }
+            match plan.act { Act::Drop => h.spoil -= units, Act::Fill => h.fill -= units, Act::Dig | Act::Lift => unreachable!("to take soil away encloses nobody") }
             self.change(v, h, &mut done);
         }
         self.carry(PELLET as i64);
         done
     }
 
-    /// Loose spoil from one voxel to a lower one, as much as fits (spec 17 step 9).
-    pub fn shift(&mut self, from: Vox, to: Vox) -> Done {
-        let (mut a, mut b) = (self.held(from), self.held(to));
+    /// Loose spoil from one voxel to a lower one, as much as fits (spec 17 step 9); and how much.
+    pub fn shift(&mut self, from: Vox, to: Vox) -> (Done, u32) {
         assert!(to[2] < from[2], "spoil only goes down");
-        let u = a.spoil.min(self.room(to, Spoil));
-        a.spoil -= u;
-        b.spoil += u;
+        let u = self.held(from).spoil.min(self.room(to, Spoil));
+        assert!(u > 0, "nothing goes from {from:?} to {to:?}");
+        (self.pass(from, to, u), u)
+    }
+    /// Takes that back, if it was the last thing to happen to these places.
+    pub(crate) fn unshift(&mut self, from: Vox, to: Vox, units: u32) -> Done { self.pass(to, from, units) }
+    fn pass(&mut self, from: Vox, to: Vox, units: u32) -> Done {
+        let (mut a, mut b) = (self.held(from), self.held(to));
+        a.spoil -= units;
+        b.spoil += units;
         let mut done = Done::default();
         self.change(from, a, &mut done);
         self.change(to, b, &mut done);
@@ -256,7 +294,7 @@ mod tests {
         crate::nest::open(s, lo, hi, |p| (0..3).all(|k| p[k] > lo[k] && p[k] < hi[k]));
     }
 
-    /// Gate 1.5a: a hundred thousand edits of all three kinds, and not one unit astray.
+    /// Gate 1.5a: a hundred thousand edits of all four kinds, and not one unit astray.
     #[test]
     fn the_ledger_closes_at_1_mm() { ledger(Res::Mm1, 1.0) }
     #[test]
@@ -272,19 +310,20 @@ mod tests {
     fn ledger(res: Res, bulk: f64) {
         let mut s = world(res, bulk);
         let mut held = 0i64;
-        let mut did = [0u32; 3];
+        let mut did = [0u32; 4];
         let mut k = 0u64;
         while did.iter().sum::<u32>() < 100_000 {
             k += 1;
             assert!(k < 3_000_000, "{did:?}");
             let r = |j: u64, a: f64, b: f64| a + (b - a) * (spread(j, k) >> 11) as f64 / (1u64 << 53) as f64;
             let p = fine([r(1, 8.0, 24.0), r(2, 8.0, 24.0), r(3, 8.0, 19.0)]);
-            // Enough in hand that all three keep happening: at 1 mm a place half full is
+            // Enough in hand that all of them keep happening: at 1 mm a place half full is
             // solid, and with few pellets out the world silts up.
-            let plan = match (spread(4, k) % 3, held) { (0, 0..4000) => s.plan_dig(p, k), (1, 1..) => s.plan_drop(p, k, |_| true), (2, 1..) => s.plan_fill(p, [p[0], p[1], p[2] + 700], k, |_| true), _ => continue };
+            let plan = match (spread(4, k) % 4, held) { (0, 0..4000) => s.plan_dig(p, k), (1, 1..) => s.plan_drop(p, k, |_| true), (2, 1..) => s.plan_fill(p, [p[0], p[1], p[2] + 700], k, |_| true), (3, 0..4000) => s.plan_lift(p, k), _ => continue };
             let Ok(plan) = plan else { continue };
             assert_eq!(plan.places.iter().map(|p| p.1).sum::<u32>(), PELLET);
-            held += if plan.act == Act::Dig { 1 } else { -1 };
+            if plan.act == Act::Lift { assert!(plan.places.iter().all(|(v, u)| s.is_loose(*v) && s.held(*v).spoil >= *u)); }
+            held += if plan.act.takes() { 1 } else { -1 };
             did[plan.act as usize] += 1;
             s.carry_out(&plan);
             assert_eq!(s.stock().sum(), 0);
@@ -292,7 +331,8 @@ mod tests {
             if k % 20_000 == 0 { assert_eq!(s.recount(held as u32), s.stock()); }
         }
         assert_eq!(s.recount(held as u32), s.stock(), "{res:?} {bulk}");
-        assert!(did.iter().all(|&n| n > 10_000), "{did:?} at {res:?}");
+        println!("{did:?} at {res:?}");
+        assert!(did.iter().all(|&n| n > 5_000), "{did:?} at {res:?}");
     }
     /// At 1 mm a pellet is a quarter of a voxel: pressed back where it was dug, it mends the wall.
     #[test]
@@ -339,6 +379,32 @@ mod tests {
             }
             assert!(n > 5, "{n}");
         }
+    }
+    /// She picks up loose spoil and nothing else, on her side of a wall, the nearest first and
+    /// what lies under it next.
+    #[test]
+    fn she_picks_up_the_loose_spoil_she_can_reach() {
+        for res in Res::ALL { for bulk in [1.0, 1.3] {
+            let mut s = world(res, bulk);
+            open_box(&mut s, [8.0, 8.0, 8.0], [11.0, 9.0, 12.0]);
+            open_box(&mut s, [8.0, 10.0, 8.0], [11.0, 11.0, 12.0]);
+            let (here, there) = (fine([9.4, 8.5, 8.6]), fine([9.4, 10.5, 11.5]));
+            assert_eq!(s.plan_lift(here, 1), Err(Refused::TooLittleSoil), "soil is not loose");
+            for k in 0..4 { let p = s.plan_drop(there, k, |_| true).unwrap(); s.carry_out(&p); }
+            assert_eq!(s.plan_lift(here, 1), Err(Refused::TooLittleSoil), "{res:?}: through a wall");
+            // Four times, and then there is none.
+            for k in 0..4 {
+                let before = s.stock();
+                // Her head is just above the pile.
+                let from = res.middle(s.landing(res.voxel(there)).unwrap());
+                let p = s.plan_lift(from, k).unwrap_or_else(|e| panic!("{res:?} {bulk}: {e:?} after {k}"));
+                let far = |v: Vox| { let m = res.middle(v); (0..3).map(|i| (m[i] - from[i]).pow(2)).sum::<i64>() };
+                assert!(p.places.iter().all(|(v, u)| s.held(*v).spoil >= *u && far(*v) <= REACH * REACH));
+                s.carry_out(&p);
+                assert_eq!((s.stock().spoil, s.stock().carried), (before.spoil - PELLET as i64, before.carried + PELLET as i64));
+            }
+            assert_eq!((s.plan_lift(here, 9), s.plan_lift(fine([9.4, 10.5, 8.6]), 9), s.stock().spoil), (Err(Refused::TooLittleSoil), Err(Refused::TooLittleSoil), 0));
+        }}
     }
     #[test]
     fn a_dropped_pellet_rests_on_something_and_keeps_clear_of_bodies() {

@@ -1376,6 +1376,12 @@ same day; "Q" numbers are the questions in its section 2.
   allowed one material to a voxel, and at 1 mm no pellet could then be put back
   into a dug tunnel: all 80 of its open voxels held crumbs of soil. And a pellet
   goes only to places reached through open space, or it would pass a thin wall.
+- **Added in step 5.6, 2026-12-22,** by whoever built the step; the owner can reverse
+  them. (1) She never touches more pellets than there is loose spoil for: a lone
+  pellet has five bare faces and would have counted as five (spec 17 step 3).
+  (2) Of the waiting list the lowest piece is always next, not one pass after
+  another: a seventh of the moves for a tower (step 10). (3) Spoil does not slide
+  between two solids that meet at an edge (step 9b).
 
 ### X33. How a mark is stored
 - **Kind:** contradiction (review findings A10, B4).
@@ -1402,6 +1408,11 @@ same day; "Q" numbers are the questions in its section 2.
 - **Decided, 2026-12-22:** she draws the time of her next event and draws again
   when a rate may have changed. This is the definition, not a switch, so there is
   one state hash (owner, with the review plan).
+- **Added in step 5.6, 2026-12-22:** a rate that changes with nothing to tell her is
+  added at the most it can be, and what it is is asked when it might happen (spec 19
+  step 6a). Exact, by gate 2.7 (`experiments/gates/5.6-rest.txt`). Waking everyone near
+  each pellet moved, as first built, made her count pellets whenever someone brushed
+  past her.
 
 ### X35. How many targets decide a release
 - **Documents:** targets.md; plan §8. **Question:** about 85 targets had to pass

@@ -5,6 +5,7 @@ use crate::field::Field;
 use crate::marks::Mark;
 use crate::patch::*;
 use crate::store::Held;
+use crate::units::*;
 use crate::vec::*;
 use crate::walk::*;
 use crate::world::*;
@@ -33,6 +34,13 @@ impl Senses<'_> {
             (all.soil, all.spoil, all.fill) = (all.soil + h.soil, all.spoil + h.spoil, all.fill + h.fill);
         }}}
         all
+    }
+    /// How many pellets of loose spoil touch her head bead (spec 17 step 3): their bare surface
+    /// alone, so not what is buried.
+    pub fn pellets(&self) -> f32 {
+        let p = &self.w.params;
+        let face = libm::pow(PELLET as f64 / UNITS_PER_MM3 as f64 * p.spoil_bulk, 2.0 / 3.0) as f32;
+        self.w.field.pellets(&self.w.store, self.me.pose.head.at, self.w.body().r + p.contact_gap as f32, face).min(p.pellet_touch_max as f32)
     }
     /// Which way her head points against gravity: 1 straight up, -1 straight down.
     pub fn climb(&self) -> f32 { self.me.pose.middle.way[2] }

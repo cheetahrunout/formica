@@ -88,6 +88,12 @@ state 0, not a state; every transition of document 03 applies in both.
    case after `REST_REDRAW` motion-seconds. That bounds what changes slowly
    without an event: her own crop, and the temperature, which moves at most
    0.003 C in 60 motion-seconds (arithmetic from `SEASON`).
+   **A rate that changes with nothing to tell her** (step 5.6; X34), such as one
+   that reads the spoil at her head (document 17 steps 3 and 5), is added at the
+   most it can be. What it is is asked when it might happen: with probability
+   actual over most it does, and otherwise she waits on from that moment, which can
+   be within the same tick. That is exact too (thinning; Lewis & Shedler 1979),
+   and she need not draw again when such a rate changes.
    At each of these her age, stores and drives are brought up to date for the
    time passed. A draw is keyed by her id, the tick and the stream like any
    other (plan 3.7), and the time of her next event is saved state.

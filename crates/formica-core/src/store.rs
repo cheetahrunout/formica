@@ -96,6 +96,8 @@ pub struct Store {
     planes: Pool<Plane>,
     /// Places partly full, by voxel number. Ordered, so that every pass over it is the same.
     parts: BTreeMap<u64, Held>,
+    /// Units of spoil in each brick; worked out from the rest.
+    spoil: Directory,
     stock: Stock,
     /// Units taken out while the world was built, which the ledger never held.
     opened: i64,
@@ -123,15 +125,15 @@ impl Store {
         assert!((1.0..=2.0).contains(&spoil_bulk), "SPOIL_BULK {spoil_bulk}");
         assert!(shape.level % 8 == 0 && shape.n.iter().all(|n| n % 8 == 0), "a world is whole bricks, and so is its soil: {shape:?}");
         Store { shape, spoil_full: (shape.res.units() as f64 / spoil_bulk).round() as u32, dir: Directory::new(shape.n, AS_BEFORE),
-                bricks: Pool::default(), planes: Pool::default(), parts: BTreeMap::new(), stock: Stock::default(), opened: 0 }
+                bricks: Pool::default(), planes: Pool::default(), parts: BTreeMap::new(), spoil: Directory::new(shape.n, 0), stock: Stock::default(), opened: 0 }
     }
 
     /// Units in a full voxel of a material.
     #[inline] pub fn full(&self, m: Material) -> u32 { match m { Spoil => self.spoil_full, Soil | Fill => self.shape.res.units(), Air | Glass => 0 } }
     pub fn stock(&self) -> Stock { self.stock }
     pub(crate) fn carry(&mut self, units: i64) { self.stock.carried += units; }
-    #[inline] fn number(&self, v: Vox) -> u64 { let n = self.shape.n; (v[2] as u64 * n[1] as u64 + v[1] as u64) * n[0] as u64 + v[0] as u64 }
-    fn place(&self, number: u64) -> Vox { let n = self.shape.n.map(|x| x as u64); [(number % n[0]) as i32, (number / n[0] % n[1]) as i32, (number / n[0] / n[1]) as i32] }
+    #[inline] pub(crate) fn number(&self, v: Vox) -> u64 { let n = self.shape.n; (v[2] as u64 * n[1] as u64 + v[1] as u64) * n[0] as u64 + v[0] as u64 }
+    pub(crate) fn place(&self, number: u64) -> Vox { let n = self.shape.n.map(|x| x as u64); [(number % n[0]) as i32, (number / n[0] % n[1]) as i32, (number / n[0] / n[1]) as i32] }
 
     /// Bricks along each axis.
     pub fn brick_grid(&self) -> Vox { self.shape.n.map(|n| n >> 3) }
@@ -183,6 +185,18 @@ impl Store {
             }
         })
     }
+    /// Loose spoil that is an element of its own (spec 17 step 9): a voxel of it, or crumbs of it
+    /// in the open. What lies among soil or fill in a solid voxel is held fast.
+    #[inline] pub fn is_loose(&self, v: Vox) -> bool { match self.material(v) { Some(Spoil) => true, Some(Air) => !self.parts.is_empty() && self.held(v).spoil > 0, _ => false } }
+    /// Is there spoil in the bricks around a box of voxels?
+    #[inline] pub fn has_spoil(&self, lo: Vox, hi: Vox) -> bool {
+        let g = self.brick_grid();
+        let [x, y, z] = [0, 1, 2].map(|k| (lo[k] >> 3).max(0)..=(hi[k] >> 3).min(g[k] - 1));
+        z.into_iter().any(|z| y.clone().any(|y| x.clone().any(|x| self.spoil.brick([x, y, z]) > 0)))
+    }
+    pub fn spoil_bricks(&self) -> impl Iterator<Item = Vox> + '_ { self.spoil.set_bricks() }
+    /// Would a place that holds this be solid?
+    #[inline] pub(crate) fn makes_solid(&self, h: Held) -> bool { 2 * self.taken(h) >= self.whole() }
     /// Units of soil at a voxel inside the world, and of what.
     #[inline] pub fn held(&self, v: Vox) -> Held {
         if let Some(p) = if self.parts.is_empty() { None } else { self.parts.get(&self.number(v)) } { return *p; }
@@ -219,10 +233,12 @@ impl Store {
         let old = self.material(v).expect("outside the world");
         assert!(old != Glass, "glass never changes");
         assert!(self.taken(h) <= self.whole(), "{h:?} does not fit");
-        self.stock.add(self.held(v), -1);
+        let was = self.held(v);
+        self.stock.add(was, -1);
         self.stock.add(h, 1);
+        if h.spoil != was.spoil { let b = v.map(|c| c >> 3); self.spoil.set(b, self.spoil.brick(b) + h.spoil - was.spoil); }
         // Solid while at least half full, and then of what takes up most of it.
-        let now = if 2 * self.taken(h) < self.whole() { Air } else {
+        let now = if !self.makes_solid(h) { Air } else {
             let (loose, packed) = (h.spoil as u64 * self.shape.res.units() as u64, self.spoil_full as u64);
             if loose >= h.fill.max(h.soil) as u64 * packed { Spoil } else if h.fill >= h.soil { Fill } else { Soil }
         };

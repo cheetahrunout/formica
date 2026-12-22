@@ -4,7 +4,7 @@ mod fixtures;
 use fixtures::{dug, Fix, CENTRED, FACES};
 use formica_core::{draw::*, edit::Act, marks::Mark, params::*, patch::Rise::*, patch::*, random::*, rest::Rates, senses::*, store::*, units::Res, vec::*, world::*};
 
-const BUSY: AtRandom = AtRandom { stop: 0.5, leave: 0.5, dig: 0.5, drop: 0.5, hold: 0.5 };
+const BUSY: AtRandom = AtRandom { stop: 0.5, leave: 0.5, dig: 0.5, drop: 0.5, hold: 0.5, touch: 0.0 };
 fn world(f: Fix) -> World { World::new(f.s, Params::default(), 1, 1) }
 fn solid(s: &Store, p: P) -> bool { let v = p.map(|x| (x as f64 / s.shape.res.mm()).floor() as i32); s.shape.holds(v) && s.is_solid(v) }
 /// Walking, she wishes the same in every tick; staying, nothing happens to her.

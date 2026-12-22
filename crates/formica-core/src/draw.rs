@@ -24,6 +24,8 @@ pub enum Stream {
     Decay = 8,
     /// Whose turn it is when several act in one tick.
     Turn = 9,
+    /// Ties between places as low as each other, where spoil could slide; for nobody (0).
+    Settle = 10,
 }
 
 #[inline]

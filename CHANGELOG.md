@@ -10,6 +10,40 @@ several of them were more informative than the fix.
 
 ---
 
+## Phase 1, step 5.6 — loose spoil
+
+A dropped pellet now slides and falls to its angle of repose, an ant touches loose spoil, picks it up,
+and lets go of hers sooner where some lies. `settle.rs`, `Act::Lift`, `Senses::pellets`; tests in
+`tests/settling.rs` and `tests/spoil.rs`. **Gate 1.5b passes** (`experiments/gates/5.6-spoil.txt`): 100,000 drops at
+each resolution and at bulk 1.0 and 1.3, residual exactly 0, settling always stopped, nothing left hanging.
+Replay (3.3) and rest (2.7) were run again, because both now have more in them, and pass.
+
+- **One pellet counted as five.** She touches "the exposed surface over the face of one pellet", and a lone pellet
+  has five bare faces. It is now never more than there is spoil for (spec 17 step 3, X32).
+- **Settling is not as cheap as spec 17 said.** "The worst case", 37 moves a pellet at 0.25 mm, was that of a small
+  cone. Among big heaps it is 175, and 260 at bulk 1.3. A pellet moved costs 0.5 ms in all at 0.25 mm and 0.2 at 0.5, three
+  to ten times the plan's estimate. At the average dig rate that is still nothing; gate 3.4 (step 5.7) tests the ceiling.
+- **Passes over the waiting list took seven times the moves** of always taking the lowest piece next: when one slid
+  out from under a tower, all above it came down by one voxel. From the top down was tried as well: fewer moves still, but
+  heaps 2 degrees too flat.
+- **Counting pellets in every tick was two thirds of the cost** of 500 ants on spoil (5.3 ms a tick at 0.25 mm,
+  now 1.8). She touches 26 at most, so the draw is made first and she counts only if it could matter. The result
+  is the same to the last pellet.
+- **At rest the same idea does more:** a rate that changes with nothing to tell her is drawn at the most it can be and
+  asked when it might happen (spec 19 step 6a, X34). As first built, every pellet moved woke all who rested near it, and
+  being brushed past made her count pellets again.
+- **What a change sets free was sought too widely:** every piece in a wide wedge behind it. Only the first solid piece back along each way
+  can move, so only that is looked at. The same moves, five times as fast; the gate went from 20 minutes to 4.
+- **The slope at the middle of a voxel is taken from one side,** so beside a lone voxel of spoil it pointed the wrong way,
+  and an ant with six pellets in reach touched none. A second sample of the test found it; the first had passed.
+- A body keeps spoil off all along her outline now, not only at her three beads (`in_way`).
+- The control of gate 2.7, a run with rates 2% too high, came out at p = 0.012 with the new rate in it, just short of being
+  caught. It is 4% now. The gate's own limit is as it was.
+- Not done: closures are not logged yet. The flag exists since step 5.1; its cause and duration come with step 5.12 and the
+  observer.
+
+---
+
 ## Phase 1, step 5.5 — what an ant senses
 
 A program is now handed `Senses` and nothing else: who touches her, the marks at her antennae

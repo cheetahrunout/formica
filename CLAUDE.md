@@ -25,7 +25,7 @@ everyone, queen included. v1.9.2 broke the rule in at least five places (`spec/l
 
 | | |
 |---|---|
-| `crates/formica-core` | the engine: world, edits, walking, the tick, marks, senses, and in time heat. No input or output |
+| `crates/formica-core` | the engine: world, edits, walking, the tick, marks, senses, loose spoil, and in time heat. No input or output |
 | `crates/formica-wasm` | the engine as a WebAssembly module; so far what the replay check needs |
 | `crates/formica-bench` | step 5.0's timings; throwaway, not the engine |
 | `spec/` | the rules, the parameter registry, the decisions, the targets. **Built from, not described after** |
@@ -43,7 +43,7 @@ Still to come (plan section 5): `formica-rules`, `formica-observe`, `formica-lab
 All of these run on every push; run the ones your change can touch before committing.
 
 ```sh
-cargo test --release --workspace --locked      # engine, about 10 s
+cargo test --release --workspace --locked      # engine, about 40 s once built
 for f in registry reach states trivial budget freeze selftest; do python3 spec/checks/$f.py; done
 sh tools/check_lints.sh                        # nothing in the engine that differs by machine
 sh tools/check_wasm.sh                         # native, wasm and threads: the same state hash

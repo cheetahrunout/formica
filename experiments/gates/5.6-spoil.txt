@@ -1,0 +1,39 @@
+# Step 5.6, gate 1.5b. Cloud machine, 4 cores, 2026-12-22.
+# cargo run --release -p formica-core --example gates_spoil
+# Run in its parts (1, 0.5 and 0.25 side by side, then heaps, then cost with nothing else running).
+
+Gate 1.5b. 100000 pellets dropped, each after a dig somewhere, with settling until nothing moves (pass: residual
+exactly 0 all along, settling always stops, nothing hangs once nobody is in its way):
+  Mm1 bulk 1: 2.24 moves a drop, at rest within 3 ticks, 6 ticks were full, 0 drops refused;
+    residual 0, waiting 0, hanging 0 at the end; 39 looks at every voxel; a body held spoil up in 0.4% of the rounds (3 s)
+  Mm1 bulk 1.3: 2.47 moves a drop, at rest within 3 ticks, 6 ticks were full, 0 drops refused;
+    residual 0, waiting 0, hanging 0 at the end; 39 looks at every voxel; a body held spoil up in 0.2% of the rounds (3 s)
+  Half bulk 1: 14.31 moves a drop, at rest within 10 ticks, 67 ticks were full, 0 drops refused;
+    residual 0, waiting 0, hanging 0 at the end; 39 looks at every voxel; a body held spoil up in 0.2% of the rounds (11 s)
+  Half bulk 1.3: 24.34 moves a drop, at rest within 19 ticks, 123 ticks were full, 0 drops refused;
+    residual 0, waiting 0, hanging 0 at the end; 39 looks at every voxel; a body held spoil up in 0.1% of the rounds (21 s)
+  Quarter bulk 1: 175.38 moves a drop, at rest within 113 ticks, 32443 ticks were full, 0 drops refused;
+    residual 0, waiting 0, hanging 0 at the end; 39 looks at every voxel; a body held spoil up in 1.4% of the rounds (140 s)
+  Quarter bulk 1.3: 260.26 moves a drop, at rest within 127 ticks, 59863 ticks were full, 0 drops refused;
+    residual 0, waiting 0, hanging 0 at the end; 39 looks at every voxel; a body held spoil up in 0.5% of the rounds (199 s)
+
+Heaps of pellets let go at one spot 30 mm up. The slope of the flank from 15 to 80% of its height; in brackets what the
+review's script gave (evidence/results/S-settling.txt):
+  Quarter bulk 1, 250 pellets, SPOIL_REPOSE 34: 35.1 degrees (34.7), 3.5 mm high, 33.1 moves a pellet
+  Quarter bulk 1, 250 pellets, SPOIL_REPOSE 40: 39.9 degrees (39.7), 4.0 mm high, 34.0 moves a pellet
+  Quarter bulk 1.3, 250 pellets, SPOIL_REPOSE 40: 39.9 degrees (39.7), 4.2 mm high, 46.5 moves a pellet
+  Quarter bulk 1, 250 pellets, SPOIL_REPOSE 45: 45.9 degrees (45.7), 4.2 mm high, 33.6 moves a pellet
+  Half bulk 1, 900 pellets, SPOIL_REPOSE 34: 38.2 degrees (37.1), 6.0 mm high, 4.9 moves a pellet
+  Half bulk 1, 900 pellets, SPOIL_REPOSE 40: 42.9 degrees (41.7), 6.5 mm high, 5.2 moves a pellet
+  Half bulk 1.3, 900 pellets, SPOIL_REPOSE 40: 43.7 degrees (43.4), 7.5 mm high, 7.3 moves a pellet
+  Half bulk 1, 900 pellets, SPOIL_REPOSE 45: 47.4 degrees (46), 7.0 mm high, 5.1 moves a pellet
+  Mm1 bulk 1, 3500 pellets, SPOIL_REPOSE 34: 38.3 degrees (37.6), 12.0 mm high, 1.1 moves a pellet
+  Mm1 bulk 1, 3500 pellets, SPOIL_REPOSE 40: 43.6 degrees (42.4), 13.0 mm high, 1.0 moves a pellet
+  Mm1 bulk 1.3, 3500 pellets, SPOIL_REPOSE 40: 43.6 degrees (42.4), 13.0 mm high, 1.0 moves a pellet
+  Mm1 bulk 1, 3500 pellets, SPOIL_REPOSE 45: 46.7 degrees (45.1), 14.0 mm high, 1.0 moves a pellet
+
+What it costs, one thread: 500 ants, half of them at rest, on a level floor 40 mm wide, with and without 2 mm of loose spoil on it:
+  Half bare : 0.94 ms a tick; a tick has 0.00 picked up, 0.00 dropped, 0.00 moves of settling (500 ants)
+  Half spoil: 1.34 ms a tick; a tick has 0.88 picked up, 0.88 dropped, 0.04 moves of settling (484 ants)
+  Quarter bare : 0.77 ms a tick; a tick has 0.00 picked up, 0.00 dropped, 0.00 moves of settling (500 ants)
+  Quarter spoil: 1.80 ms a tick; a tick has 0.98 picked up, 0.98 dropped, 1.36 moves of settling (495 ants)

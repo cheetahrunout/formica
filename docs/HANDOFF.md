@@ -36,8 +36,11 @@ One page on where the work stands. Update it at the end of every session.
   (`senses.rs`). Gate 2.4 (cost) is missed, by a little for what the benchmark also has and by 57 to
   90% with marks and open sky (`experiments/gates/5.5-senses.txt`). Speed is now the main
   worry: gate 3.1 will not be reached as things stand (plan section 7, *If a gate fails*).
-- **Next is step 5.6** (`docs/FORMICA2-PLAN.md` section 7): loose spoil, its drops and settling,
-  gate 1.5b. Not in `World` yet: the queen (she needs a field of her own, worked out where she
+- **Step 5.6 is done:** loose spoil settles, is touched and is picked up; gate 1.5b passes
+  (`experiments/gates/5.6-spoil.txt`). A pellet moved costs more than the plan's estimate, so gate 3.4
+  is one to watch.
+- **Next is step 5.7** (`docs/FORMICA2-PLAN.md` section 7): the 5,000-ant world, gates 3.1, 3.1b, 3.2 and
+  3.4, and then the budget again. Not in `World` yet: the queen (she needs a field of her own, worked out where she
   is, a longer body and so a farther reach in `Near`), and brood and food items, whose outlines
   contact has to know as well. Three savings for step 5.7 are listed in plan section 3.2.
 
@@ -59,6 +62,8 @@ measured.
 - **Two rules that step 5.5 had to add** and that can be reversed: an ant looks about her every 2 mm of
   path (OPEN-DECISIONS X40), and those who dig in the same tick take turns in a drawn order, not by
   age (X41).
+- **Three details that step 5.6 added** to how spoil behaves (OPEN-DECISIONS X32, the last entry): a lone
+  pellet counts once, the lowest piece slides first, and nothing slides between two solids that meet at an edge.
 - **Move the Field Manual's public link forward.** It is pinned to a version older
   than both rounds of corrections, so visitors still read the uncorrected text. On
   the manual's page on claude.ai: Share, then update the shared version.

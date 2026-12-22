@@ -18,6 +18,13 @@ macro_rules! params {
 }
 params! {
     SPOIL_BULK spoil_bulk = 1.0;
+    SPOIL_REPOSE spoil_repose = 40.0;
+    SETTLE_REACH settle_reach = 2.0;
+    SETTLE_MAX settle_max = 256.0;
+    DROP_RATE_BASE drop_rate_base = 0.025;
+    DROP_RATE_PER_PELLET drop_rate_per_pellet = 0.11;
+    PICKUP_RATE_PER_PELLET pickup_rate_per_pellet = 0.029;
+    PELLET_TOUCH_MAX pellet_touch_max = 26.0;
     ENTRANCE_W entrance_w = 3.0;
     FOUND_CHAMBER_D found_chamber_d = 16.0;
     FOUND_CHAMBER_H found_chamber_h = 6.0;

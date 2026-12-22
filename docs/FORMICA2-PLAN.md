@@ -220,7 +220,8 @@ dependency, because every part is on the determinism-critical path):
   X40): a rule, not a cache. Their cost is in the table of step 5.5 below.
 - **A resting ant is asleep** (spec 19 step 6a; X34). The time of her next
   event is drawn once and the tick loop skips her until then, or until
-  something in contact with her, her body or the ground under her changes. That
+  something in contact with her, her body or the ground under her changes (what
+  she cannot be told of, such as spoil near her head, is asked when her event comes). That
   saves the contact and field work too, not only the geometry: skipping the
   geometry alone left a resting ant at about 70% of a walking one's cost
   (measured on the study's loop). Each walking ant keeps a handle to the brick
@@ -330,11 +331,14 @@ dependency, because every part is on the determinism-critical path):
   digging at the group rate at once, is **2.7 to 8 digs per tick**. Each dug
   pellet is also dropped, perhaps picked up again (relay, backfill) and
   settled, so total edits are a small multiple of digs (estimate 2 to 4
-  times; a pellet dropped on the summit of a cone changes about six times the
-  voxels of its dig at 0.25 mm, measured on the rule of spec 17). Idle ants on
+  times). Settling adds to that what heaps make of it: among heaps of some thousands of
+  pellets 175 moves a drop at 0.25 mm, 14 at 0.5 and 2 at 1 mm (step 5.6; a small
+  cone, the figure here before, takes 34, 5 and 1). Idle ants on
   spoil may add more than all digging (spec 17, *3D notes*). At 0.25 mm an edit with its exact field update costs an estimated
   0.05 to 0.15 ms in Rust (the study's 0.1 to 0.3 ms at 0.2 mm scaled by
-  voxel count); 20 to 40 us at 0.5 mm. The average is negligible; only near
+  voxel count); 20 to 40 us at 0.5 mm. **Measured in step 5.6, with everything that hangs on it**
+  (finding the voxels, the field, the marks, settling, waking who stands near): 0.5 ms for each pellet
+  put down or picked up at 0.25 mm and 0.2 at 0.5, three to ten times the estimate. The average is still negligible; only near
   the ceiling do edits approach the hot loop's 2 to 3.6 ms per tick. The
   study's edit-rate risk (tens of pellets per tick at real dig rates) came
   from squeezing real digging into 14 s per sim-day and is gone with the
@@ -456,7 +460,8 @@ deterministic. So:
   (X41; ids follow age, so by id the oldest would win every dispute). With
   counter-based random numbers this gives identical results at any thread count.
 - **Sleeping ants.** The time of a resting ant's next event is drawn when she
-  begins to rest and again when a rate may have changed (spec 19 step 6a). It
+  begins to rest and again when a rate may have changed (spec 19 step 6a), or
+  at the most it can be if nothing could tell her. It
   is saved state and part of the one state hash; there is no second mode that
   rolls every tick.
 - **Derived caches** (the distance field) are pure functions of state; nothing
@@ -1097,7 +1102,7 @@ All free and open source.
 | A lesson lives only in v1.x code | An old bug returns | Lessons list in phase 0; reference ensemble; frozen build to consult |
 | Research overturns a proposed direction in section 4 | Spec rework | It has happened before and is the point of doing research first |
 | 0.25 mm geometry costs too much | Watched and architecture runs become slow; ensembles at the finest level impractical. What fine resolution costs is edits, flood fills, snapshots and L3 residency, not the per-ant loop (within 23% of 1 mm, measured) | The 1 / 0.5 / 0.25 mm ladder with ensembles at 0.5 mm (D57); sparse storage with an analytic background; resting ants asleep (X34); intra-run parallelism; gates 1.3, 3.1 and 5. Memory is not the limit: about 85 MB per run at 0.25 mm (estimate), and wasm32 holds tens of times that |
-| Edit rate | At the ceiling (most of a mature colony digging at the measured group rate) edits approach the hot loop's cost, and they run in the serial apply phase, which can cap the threading gain D7's run times assume | On the 3,000 s clock the average is about 0.0035 digs per tick (section 3.3), so the study's risk of tens of edits per tick is gone; gate 3.4 is measured at the ceiling rate; region-parallel edits in a fixed order if it fails; a dig duration (spec 07) lowers the peak further |
+| Edit rate | At the ceiling (most of a mature colony digging at the measured group rate) edits approach the hot loop's cost, and they run in the serial apply phase, which can cap the threading gain D7's run times assume | On the 3,000 s clock the average is about 0.0035 digs per tick (section 3.3), so the study's risk of tens of edits per tick is gone, but one costs 0.2 ms at 0.5 mm and 0.5 at 0.25 with all that hangs on it (step 5.6), and a slide in a big heap thousands of moves; gate 3.4 is measured at the ceiling rate; region-parallel edits in a fixed order if it fails; a dig duration (spec 07) lowers the peak further |
 | Native against browser replay | A recorded run does not replay in the browser; found late, it invalidates recordings | The determinism rules of section 3.7 (no iterated hash map, `FxHasher` differs between wasm32 and x86-64; no FMA or relaxed SIMD in any dependency; `libm`; integer world) and the state-hash CI test from the first commit |
 | Closure detection misses or mis-times closures | Closure durations, the main new readout of X6, are wrong | Local simple-point flag on every voxel turned solid, bounded search, full flood fill at keyframes and periodically (section 9); flag against flood fill compared on generated nests in phase 1 (step 5.12) |
 | Browser threads | Cross-origin isolation and nightly Rust are needed for wasm threads | Ship single-threaded; threads an optional fast path (section 13) |

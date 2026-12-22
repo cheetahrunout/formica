@@ -2,7 +2,8 @@
 //! her (spec 16 steps 18 and 21). What lies behind a wall is not part of it, however near.
 //! Worked out a row of voxels at a time, and only when a rule asks.
 use crate::field::Field;
-use crate::store::Vox;
+use crate::store::{Material::Spoil, Store, Vox};
+use crate::units::PELLET;
 use crate::vec::*;
 use crate::walk::*;
 
@@ -93,6 +94,12 @@ impl<'a> Patch<'a> {
         }
         &mut self.rows[i]
     }
+    /// Those that share a face with a reached one in the same place of a row, or are one.
+    fn beside(&self, y: i32, z: i32) -> u64 {
+        let at = |y, z| self.rows[self.index(y, z)].inside;
+        let r = at(y, z);
+        r | r << 1 | r >> 1 | at(y - 1, z) | at(y + 1, z) | at(y, z - 1) | at(y, z + 1)
+    }
     fn middle(&self, c: Vox) -> P { [0, 1, 2].map(|k| ((self.lo[k] + c[k]) as f32 + 0.5) * self.mm) }
     fn far(&self, c: Vox) -> f32 { let d = sub(self.middle(c), self.at); dot(d, d) }
     fn holds(&self, at: P) -> bool {
@@ -134,10 +141,8 @@ impl Field {
         // one voxel away from it, on either side: a flat surface comes out right wherever it lies.
         let (mut area, side) = (0.0, patch.side);
         for z in 1..side - 1 { for y in 1..side - 1 {
-            let at = |y, z| patch.rows[patch.index(y, z)];
-            let r = at(y, z);
-            let beside = r.inside | r.inside << 1 | r.inside >> 1 | at(y - 1, z).inside | at(y + 1, z).inside | at(y, z - 1).inside | at(y, z + 1).inside;
-            let mut b = (r.inside | beside & !r.open) & r.ball;
+            let r = patch.rows[patch.index(y, z)];
+            let mut b = (r.inside | patch.beside(y, z) & !r.open) & r.ball;
             while b != 0 {
                 let c = [b.trailing_zeros() as i32, y, z];
                 b &= b - 1;
@@ -146,6 +151,53 @@ impl Field {
             }
         }}
         n as f32 / area
+    }
+
+    /// How many pellets of loose spoil are within `reach` of a place and bare to the space open
+    /// to it (spec 17 step 3): as many as their bare surface has faces of `face` mm2, and as
+    /// lie in crumbs, but no more than there is spoil for.
+    pub fn pellets(&self, s: &Store, at: P, reach: f32, face: f32) -> f32 {
+        let mm = self.shape.res.mm() as f32;
+        let [lo, hi] = [-reach, reach].map(|d| at.map(|x| ((x + d) / mm).floor() as i32));
+        if !s.has_spoil(lo, hi) { return 0.0; }
+        let patch = Patch::new(self, at, reach, 0.0);
+        let (mut area, mut crumbs) = (0.0, 0);
+        for z in 1..patch.side - 1 { for y in 1..patch.side - 1 {
+            let r = patch.rows[patch.index(y, z)];
+            // As in `crowd_ahead`, from the solid side alone.
+            let mut b = patch.beside(y, z) & !r.open;
+            while b != 0 {
+                let c = [b.trailing_zeros() as i32, y, z];
+                b &= b - 1;
+                let v = add_vox(patch.lo, c);
+                let d = self.value(v).abs();
+                if d >= mm || s.material(v) != Some(Spoil) { continue; }
+                // Where the surface is that it stands for: towards the open voxels beside it. (The
+                // field's slope is taken from one side there, and points past a lone voxel.)
+                let is = |x: i32, y, z| (patch.rows[patch.index(y, z)].inside >> x & 1) as f32;
+                let [x, ..] = c;
+                let out = [is(x + 1, y, z) - is(x - 1, y, z), is(x, y + 1, z) - is(x, y - 1, z), is(x, y, z + 1) - is(x, y, z - 1)];
+                let l = dot(out, out).sqrt();
+                let p = sub(if l > 0.0 { madd(patch.middle(c), out, d / l) } else { patch.middle(c) }, at);
+                if dot(p, p) <= reach * reach { area += 2.0 * (mm - d) * mm; }
+            }
+            // Crumbs lie on something.
+            let mut b = r.inside & !patch.rows[patch.index(y, z - 1)].open;
+            while b != 0 { crumbs += s.held(add_vox(patch.lo, [b.trailing_zeros() as i32, y, z])).spoil; b &= b - 1; }
+        }}
+        let bare = area / face + crumbs as f32 / PELLET as f32;
+        if bare <= 1.0 { return bare; }
+        let mut all = 0;
+        for z in lo[2]..=hi[2] { for y in lo[1]..=hi[1] {
+            let mut b = ball_row(at, reach, lo, mm, y - lo[1], z - lo[2]);
+            while b != 0 {
+                let v = [lo[0] + b.trailing_zeros() as i32, y, z];
+                b &= b - 1;
+                if s.is_loose(v) { all += s.held(v).spoil; }
+            }
+            if all as f32 >= bare * PELLET as f32 { return bare; }
+        }}
+        all as f32 / PELLET as f32
     }
 
     /// The separate pieces of open space, each wide enough for her, that cross the edge of the
@@ -241,5 +293,125 @@ mod tests {
             }
             assert!(reached > 1000, "{reached}");
         }
+    }
+}
+
+#[cfg(test)]
+mod spoil_tests {
+    use super::*;
+    use crate::{draw::*, random::*, store::{Material::*, *}, units::*};
+
+    /// By the voxels alone: the open ones joined to her head within reach, and the faces they
+    /// share with spoil. Right for a level bed; on a slope it counts the steps.
+    fn plain(s: &Store, head: P, reach: f64) -> f64 {
+        let (mm, n) = (s.shape.res.mm(), (reach * s.shape.res.per_mm() as f64).ceil() as i32 + 1);
+        let c = head.map(|x| (x as f64 / mm).floor() as i32);
+        let far = |p: [f64; 3]| (0..3).map(|i| (p[i] - head[i] as f64).powi(2)).sum::<f64>().sqrt();
+        let middle = |v: Vox| v.map(|x| (x as f64 + 0.5) * mm);
+        let (mut found, mut i) = (vec![c], 0);
+        let (mut faces, mut crumbs, mut all) = (0, 0, 0);
+        while i < found.len() {
+            let v = found[i];
+            i += 1;
+            crumbs += s.held(v).spoil;
+            for d in 0..6 {
+                let mut w = v;
+                w[d / 2] += if d % 2 == 0 { 1 } else { -1 };
+                if !s.shape.holds(w) { continue; }
+                let face = [0, 1, 2].map(|k| (middle(v)[k] + middle(w)[k]) / 2.0);
+                if s.is_solid(w) { faces += (s.material(w) == Some(Spoil) && far(face) <= reach) as i32; }
+                else if far(middle(w)) <= reach && !found.contains(&w) { found.push(w); }
+            }
+        }
+        for z in -n..=n { for y in -n..=n { for x in -n..=n {
+            let v = [c[0] + x, c[1] + y, c[2] + z];
+            if s.shape.holds(v) && far(middle(v)) <= reach && s.is_loose(v) { all += s.held(v).spoil; }
+        }}}
+        let pellets = |u: u32| u as f64 / PELLET as f64;
+        (faces as f64 * mm * mm / face(s) as f64 + pellets(crumbs)).min(pellets(all))
+    }
+    /// What a pellet of it covers.
+    fn face(s: &Store) -> f32 { libm::pow(PELLET as f64 / s.full(Spoil) as f64, 2.0 / 3.0) as f32 * (s.shape.res.mm() * s.shape.res.mm()) as f32 }
+    const REACH: f32 = 1.47;
+    /// Soil with a cavity 12 mm wide and 4 high in it; what lies below 10 mm is as `of` says.
+    fn room(res: Res, bulk: f64, of: impl Fn([f64; 3]) -> Material) -> Store {
+        let mut s = Store::new(Shape::new(res, [24, 24], 16, 8, None), bulk);
+        let k = res.per_mm();
+        crate::nest::open(&mut s, [6.0, 6.0, 6.0], [18.0, 18.0, 14.0], |q| (0..2).all(|i| q[i] > 6.0 && q[i] < 18.0) && q[2] > 6.0 && q[2] < 14.0);
+        for z in 6 * k..14 * k { for y in 6 * k..18 * k { for x in 6 * k..18 * k {
+            let m = of([x, y, z].map(|c| (c as f64 + 0.5) * res.mm()));
+            if m != Air { s.put([x, y, z], Held::only(m, s.full(m))); }
+        }}}
+        s
+    }
+    fn count(s: &Store, at: P) -> f32 { Field::new(s, 1.2, 1).pellets(s, at, REACH, face(s)) }
+
+    /// Spec 17 step 3: about 15 on a level bed (arithmetic: 6.1 mm2 of surface, 14.3 pellets of
+    /// it in reach), at every resolution.
+    #[test]
+    fn on_a_bed_of_spoil_she_touches_fifteen() {
+        for res in Res::ALL { for bulk in [1.0, 1.3] {
+            let s = room(res, bulk, |q| if q[2] < 10.0 { Spoil } else { Air });
+            let f = Field::new(&s, 1.2, 1);
+            let all: Vec<f32> = (0..200).map(|k| { let r = |j| share(spread(k, j)) as f32; f.pellets(&s, [11.0 + r(0), 11.0 + r(1), 10.47], REACH, face(&s)) }).collect();
+            let mean = all.iter().sum::<f32>() / 200.0;
+            let (least, most) = all.iter().fold((99f32, 0f32), |a, x| (a.0.min(*x), a.1.max(*x)));
+            println!("{res:?} bulk {bulk}: {mean:.1}, from {least:.1} to {most:.1}");
+            // Looser spoil has bigger pellets.
+            let want = 14.3 / bulk as f32;
+            assert!((mean / want - 1.0).abs() < 0.12, "{res:?} {bulk}: {mean}, not {want}");
+        }}
+    }
+    /// One pellet is one, though it has five bare faces; two are two.
+    #[test]
+    fn a_lone_pellet_counts_once() {
+        for res in Res::ALL { for bulk in [1.0, 1.3] {
+            let mut s = room(res, bulk, |q| if q[2] < 10.0 { Soil } else { Air });
+            for n in 1..=2 {
+                let p = s.plan_drop(fine([12.1, 12.1, 12.0]), n, |_| true).unwrap();
+                s.carry_out(&p);
+                let got = count(&s, [11.6, 12.1, 10.47]);
+                assert!((got - n as f32).abs() < 0.02, "{res:?} {bulk}: {got} for {n}");
+            }
+        }}
+    }
+    #[test]
+    fn buried_pellets_are_not_touched() {
+        for res in Res::ALL {
+            let mm = res.mm();
+            // Under as thin a layer of soil as there can be; and beyond a wall of it.
+            let under = room(res, 1.0, |q| if q[2] < 10.0 - mm { Spoil } else if q[2] < 10.0 { Soil } else { Air });
+            assert_eq!(count(&under, [12.1, 12.1, 10.47]), 0.0, "{res:?}");
+            let beyond = room(res, 1.0, |q| if q[2] < 10.0 || (0.0..1.0).contains(&(q[1] - 12.0)) { Soil } else if q[1] > 14.0 && q[2] < 12.0 { Spoil } else { Air });
+            assert_eq!(count(&beyond, [12.1, 11.5, 10.5]), 0.0, "{res:?}");
+            let same = room(res, 1.0, |q| if q[2] < 10.0 { Soil } else if q[1] > 12.0 && q[2] < 12.0 { Spoil } else { Air });
+            // By arithmetic 9 of a wall that far, less what the floor hides.
+            let n = count(&same, [12.1, 11.5, 10.5]);
+            assert!(n > 5.0 && n < 12.0, "{res:?}: {n}");
+            // In the thick of it she touches no more than what is bare.
+            let deep = room(res, 1.0, |q| if q[2] < 10.0 || (q[1] - 12.0).abs() > 1.0 { Spoil } else { Air });
+            let n = count(&deep, [12.1, 12.0, 10.5]);
+            assert!(n > 15.0 && n < 40.0, "{res:?}: {n}");
+        }
+    }
+    /// Wherever ants come among what they themselves have dug and dropped.
+    #[test]
+    fn as_many_as_the_voxels_say() {
+        let one = |res: Res| {
+            let mut w = small_world(res, 60, 5, 1);
+            let busy = AtRandom { dig: 2.0, drop: 1.0, touch: 1.0, ..AtRandom::default() };
+            let (mut n, mut mine, mut theirs, mut none) = (0, 0.0, 0.0, 0);
+            w.run(3000, 1, &busy, |w| if w.tick % 150 == 0 { for a in w.ants() {
+                let (x, y) = (w.field.pellets(&w.store, a.pose.head.at, REACH, face(&w.store)) as f64, plain(&w.store, a.pose.head.at, REACH as f64));
+                if y == 0.0 { none += 1; assert!(x < 1.5, "{res:?}: {x} at {:?} and there is none", a.pose.head.at); continue; }
+                (n, mine, theirs) = (n + 1, mine + x, theirs + y);
+                // Steps count for up to 1.7 times the slope they stand for.
+                assert!(x < 1.4 * y + 1.5 && x > 0.45 * y - 1.5, "{res:?}: {x} against {y} at {:?}", a.pose.head.at);
+            }});
+            println!("{res:?}: {n} times some, {none} none; {:.2} on average, counted plainly {:.2}", mine / n as f64, theirs / n as f64);
+            assert!(n > 100 && none > 100);
+            assert!((mine / theirs - 1.0).abs() < 0.2, "{res:?}");
+        };
+        std::thread::scope(|s| for res in Res::ALL { s.spawn(move || one(res)); });
     }
 }

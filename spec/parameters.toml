@@ -4641,7 +4641,7 @@ v2_unit = "pellets"
 v2_class = "E"
 owner = "subsystems/17-granular-spoil.md"
 source = "neighbours a pellet can have in the model the rates come from (research note 18)"
-v2_note = "cap on the exposed pellets she touches (X32)"
+v2_note = "cap on the exposed pellets she touches (X32); also what lets a rate be drawn before the pellets are counted (spec 19 step 6a)"
 
 [SETTLE_REACH]
 status = "new"
