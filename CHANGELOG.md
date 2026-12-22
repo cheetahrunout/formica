@@ -10,6 +10,43 @@ several of them were more informative than the fix.
 
 ---
 
+## Review plan, stage 4 — targets that can fail, a cost, and the freeze
+
+`spec/targets.md` is frozen from here; `spec/checks/freeze.py` fails the build if a target
+changes without an entry in its section 18.
+
+- **15 targets decide**, not about 85. Each names a trivial model that must fail it, and
+  `spec/checks/trivial.py` runs that model through the target's own pass rule 400 times.
+  A primary target that misses gets one more run on seeds named beforehand.
+- **What writing that check turned up.** T-3d-01 asked for a positive peak at a lag of 0
+  to 10 days, which two unrelated series nearly always have; it now asks for the
+  strongest correlation at any lag. T-3e-02 (nest volume against workers) is passed by a
+  colony that digs at a fixed rate and grows exponentially, T-3c-05 by ants wandering at
+  random, T-6-01 by one ant's tunnel. All three are now checks, not evidence.
+- **The dormancy sweep is a check on a queen alone.** A script with no ants gives every
+  number it was to test. What step 3h has to show is a cohort of larvae that lives through
+  a winter and wakes by depth; what the finished colony has to show is that it lives
+  through years of 365 and 250 days.
+- **Cost:** 45 to 74 days of the whole workstation at a peak of 1,320 workers, summed by
+  `spec/checks/budget.py`. Fixtures of 150 ants replace three-year colonies in steps 3b to
+  3d, which had none to run.
+- **Reference data completed** (`run-owed.sh`, 42 runs on the frozen build). On the last egg
+  instead of the flag, the clock ends laying in all onsets at 300, 365 and 550 days, in 6
+  of 18 at 250, where the cold comes first, and with the queen's begging off no protein
+  forager ever leaves (0 trips in 3 seeds against 804 to 944).
+- **A fault in `summarise.py`:** the first onset-to-onset cycle ran from the founding onset.
+  Without it the 550-day year reads 550.0 in all six seeds and not "508.0, unexplained".
+- **The late nest, measured properly,** is 1.74 times the size per worker of mid-life
+  (1.47 to 2.28) and not 3.4 to 3.6: the old figure averaged ratios, and the last few
+  workers in a large nest ruled it.
+- `docs/FORMICA2-PLAN.md` has phase 1 in its new order with gates per worker, run times
+  from the measured Rust speed, and the target that decides each step of phase 3.
+- **Not done as the plan said:** the 150-day hunger arm serves one target only, since a
+  full ant lasts 145 days; and the colony at 200 and 250 days is judged at 3i, not 3h,
+  because before ants die of age no colony can fail to persist.
+
+---
+
 ## Review plan, stage 3 — the specs are checked by scripts
 
 `spec/checks/` (standard library only, a few seconds) runs on every push.

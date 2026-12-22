@@ -22,7 +22,7 @@ to the owner.
 
 **Open, before phase 1** — none.
 
-**Open, before phase 3** — X2, X3, X4, X5, X7, X8, X12, X13, X18, X19, D1, D10,
+**Open, before phase 3** — X3, X4, X5, X7, X8, X12, X13, X18, X19, D1, D10,
 D12, D13, D14, D17, D18, D19, D20, D21, D23, D28, D29, D30, D32, D33, D36, D37,
 D39, D41, D44, D45, D49, D52, D54, D58.
 
@@ -31,7 +31,7 @@ D39, D41, D44, D45, D49, D52, D54, D58.
 **Open, can wait** — X20, X21, X22, X23, X24, X25, X26, X30, D15, D22, D24,
 D25, D38, D40, D43.
 
-**Decided or answered** — X1, X6, X9, X10, X11, X14, X16, X17, X27, X28, X29,
+**Decided or answered** — X1, X2, X6, X9, X10, X11, X14, X16, X17, X27, X28, X29,
 X31, X32, X33, X34, X35, X36, X37, X38, X39, D2, D3, D4, D6, D7, D8, D9, D11,
 D16, D26, D27, D31, D34, D42, D46, D47, D48, D53, D55, D56, D57.
 
@@ -147,11 +147,15 @@ section 2), which the owner accepted as a whole:
   become a target.
 - **Decide:** before phase 3.
 - **Correction, 2026-12-22 (review finding D4).** The reason above is wrong at 300
-  days. There the last egg came 0.02 to 0.83 days before the flag in all 8 events
-  (2 seeds), so the clock ended laying, not the cold. And option (b) as worded
-  also catches ordinary pauses: only 19 to 33% of the spells it finds contain
-  the flag. The definition is fixed with the full set of last-egg runs (plan
-  item 4.7).
+  days: the clock ended laying there too. And option (b) as worded also catches
+  ordinary pauses, most of which hold no flag.
+- **Decided, 2026-12-22:** (b), with a definition that works: onset is the last egg
+  before the no-laying spell of at least 5 days that contains the `dormant` flag. It is
+  the clock's if the flag follows within 2 sim-days, otherwise the cold's or, in warm
+  air, hunger's (owner, with the review plan, item 4.4).
+- **Measured on v1.9.2** (six seeds per year length, `run-lastegg.mjs`): the clock's
+  share is 24 of 24 at 300 days, 18 of 18 at 365, 15 of 18 at 450, 12 of 12 at 550 and 6 of 18 at 250.
+- **Applied:** spec 12; `spec/targets.md` section 12.
 
 ### X3. "The nest must not ratchet" is a design goal, not biology
 - **Kind:** contradiction.
@@ -587,6 +591,12 @@ in `formica.html:351` and the v1.9 changelog (checked by running `buildWorld`).
   pellet-equivalent distortion. Every motion-clock rate (trips, trail and mark
   decay, trophallaxis) now has 214× more motion time per sim-day than v1.x,
   so v1.x rates per sim-day cannot be carried over.
+- **Run times restated, 2026-12-22.** The figures above assumed Rust to be 2.5 to 4 times
+  as fast as Node; measured once, it is 1.6 to 2.25 times. The clock stays. A lifetime
+  now stands at 8 to 13 days beside 15 others at a peak of 1,320 workers and 30 to 49
+  days at 5,000 (plan §3.8, `spec/targets.md` 1.11). What a miss of the convergence
+  runs changes is fixed in `spec/targets.md` section 4: the digging fixtures are judged
+  at 86,400, and beyond a factor of 2 the question comes back to the owner.
 
 #### D8. Body clearance in the fill safety test
 - **Documents:** 08, 16; plan §9.
@@ -1376,7 +1386,7 @@ same day; "Q" numbers are the questions in its section 2.
 - **Decide:** before phase 1 (targets are fixed before any v2 output).
 - **Decided, 2026-12-22:** 10 to 15 targets decide; the rest are measured and
   reported (owner, Q2).
-- **Applied:** not yet; plan items 4.2 and 4.3.
+- **Applied:** the same day: `spec/targets.md` 1.7, 1.11 and 1.12. There are 15.
 
 ### X36. What the dormancy step must prove
 - **Documents:** 12, 13; targets.md; plan phase 3h. **Question:** the
@@ -1386,14 +1396,15 @@ same day; "Q" numbers are the questions in its section 2.
 - **Decided, 2026-12-22:** colony results that can fail: cohorts survive winter,
   resumption depends on depth, the colony persists or not at 200 and 250 days.
   The clock is recorded as an assumption (owner, Q7).
-- **Applied:** not yet; plan item 4.4.
+- **Applied:** the same day: `spec/targets.md` section 12 (T-3h-01 to T-3h-08) and T-3h-12.
+  The last one gates at 3i, not 3h: until ants die of age no colony can fail to persist.
 
 ### X37. The smallest acceptable first cohort
 - **Documents:** 11, 09; targets.md. **Question:** one worker counted as a pass.
 - **Decide:** before phase 1 (targets are fixed before any v2 output).
 - **Decided, 2026-12-22:** a median of at least 8 workers at 20 and at 24 °C, until
   a published *L. niger* count is found (owner, Q8).
-- **Applied:** not yet; plan item 4.5.
+- **Applied:** the same day: T-3a-04.
 
 ### X38. Walking costs no energy
 - **Documents:** 05, 14, 15. **Question:** a trip costs a forager nothing beyond

@@ -1,0 +1,5 @@
+# build=current year=200 seed=103 days=1500 minPause=5 everHadWorkers=false queenAlive=true endDay=1500.0
+# flags= reactivations=
+year	lastEgg	lastT	resume	flag	flagMinusLast	reactToLast
+200	3.92	21.53	17.90			
+200	26.22	15.66				

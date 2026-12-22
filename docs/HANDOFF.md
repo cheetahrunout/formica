@@ -7,21 +7,25 @@ One page on where the work stands. Update it at the end of every session.
 ## Where things are
 
 - **Phase 0 is closed** (2026-12-13): 19 subsystem specs, 16 research notes, the
-  parameter registry, 129 targets, the open-decision list, the voxel study and
+  parameter registry, the targets, the open-decision list, the voxel study and
   the reference ensemble on v1.9.2.
 - **A full review** (2026-12-22) found 83 faults in that material, three of which
   block phase 1. Findings, plan and evidence: `docs/review-2026-12-22/`.
 - **The owner accepted all eleven recommendations** in section 2 of the review's
   plan on 2026-12-22. That plan is being worked through; its section 13 records
   what is done.
-- **No engine code exists.** None is written before stages 2 and 4 of the review's
-  plan are finished.
+- **Stages 0 to 4 of that plan are done.** The specs are repaired and checked by
+  `spec/checks/` on every push, and `spec/targets.md` is frozen: a target changes only
+  with an entry in its section 18.
+- **No engine code exists yet. Next is step 5.0**, the benchmark workspace, then 5.1
+  (`docs/FORMICA2-PLAN.md` section 7).
 
 ## Read in this order
 
 1. This page.
-2. `docs/review-2026-12-22/PLAN.md`: what is being done now, and in what order.
-3. `docs/FORMICA2-PLAN.md`: the whole rebuild.
+2. `docs/FORMICA2-PLAN.md` section 7: phase 1, step by step, with its gates.
+3. `docs/review-2026-12-22/PLAN.md`: sections 9 and 13, for the repairs that come before
+   each step of phases 2 and 3.
 4. `spec/README.md`, then the spec you are working on.
 
 `CLAUDE.md` still describes the v1.x layout; its rules on evidence, controls and

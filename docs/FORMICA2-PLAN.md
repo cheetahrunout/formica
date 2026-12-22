@@ -1,6 +1,9 @@
 # Formica 2 — rebuild plan
 
-Status: **decisions in section 15 taken; nothing built yet.**
+Status: **phase 0 closed; phase 1 may start** (step 5.0 below). Decisions taken: section
+15 and `spec/OPEN-DECISIONS.md`. No engine code yet. The review plan
+(`docs/review-2026-12-22/PLAN.md`) stays the work list for phases 2 and 3, its stages 6
+and 7; for phase 1 this file is.
 Written against `formica.html` v1.9.2, the Field Manual v1.9.2, `CHANGELOG.md`
 and the three-reviewer audit of this session. Revised 2026-12-13 from
 `docs/VOXEL-ENGINE-STUDY.md` under the owner's decisions (section 15).
@@ -445,22 +448,24 @@ deterministic. So:
   up.
 - The spec records what that compression distorts: it is the forager's search
   budget, and v1.x starved on geometry when it was 6.
-- **Run-time consequence** (estimates, OPEN-DECISIONS D7): one 15-year
-  lifetime at 5,000 workers is about 2–5 weeks on one thread (against 2–4 h at
-  14), about 3–9 days with 8 threads; a 24-run matched experiment is about
-  5–12 weeks on 16 threads. Flagship runs get all threads; ensembles run one
-  thread per run.
-- **The voxel study's throughput on this clock** (estimates; the study
-  assumed 14 s). At 60 ticks per motion-second a sim-day is 180,000 ticks
-  (840 at 14 s), and a 15-year lifetime about 1 billion ticks (4.6 million at
-  14 s). The study's native Rust estimate for one run of 5,000 workers with
-  behaviour and edits is 165 to 385 ticks/s on one thread (0.2 to 0.5 mm;
-  0.25 mm lies between). That is 8 to 18 minutes per sim-day at full
-  population, 0.001 to 0.002 sim-days/s (the study's 0.2 to 0.46 sim-days/s
-  was at 14 s), 30 to 70 days per lifetime at full population and roughly
-  half that population-weighted, which is D7's 2–5 weeks. A 16-run ensemble
-  at 0.5 mm (9.7 times one run, measured in Node) is about 0.01 to 0.02
-  sim-days/s aggregate, 900 to 1,800 sim-days per wall-clock day.
+- **Speed, measured in part.** The per-ant loop was written in Rust and in Node and
+  run on the same synthetic nest: Rust was about 1.8 times as fast (1.6 to 2.25), not
+  the 2.5 to 4 the voxel study assumed (one shared cloud machine;
+  `docs/review-2026-12-22/evidence/results/E-bench.txt`). With Node's 126 ticks/s at 0.5 mm
+  and 5,000 ants, and a quarter to a third added for behaviour, that is 0.67 to 1.1
+  million worker-ticks per second on one thread, and 6.5 to 10.6 million for sixteen
+  runs at once. Step 5.0 measures it on the workstation.
+- **What that means** (estimates). A sim-day is 180,000 ticks and a 15-year lifetime
+  about 1.2 billion.
+
+  | Peak of the colony | One lifetime, alone | One lifetime beside 15 others | All targets (`spec/targets.md` 1.11) |
+  |---|---|---|---|
+  | 1,320, what the food supports (Q1) | 5 to 8 days | 8 to 13 days | 45 to 74 days |
+  | 5,000 | 18 to 30 days | 30 to 49 days | 161 to 264 days |
+
+  So ensembles are run at the size the food gives, one thread per run, and one
+  colony of 5,000 is run once, to show that it works. If step 5.10 finds that a tick
+  of 1/30 changes nothing, every figure halves.
 - **Real-time viewing** (60 ticks/s, one motion-second per second) stays
   comfortable natively and in the browser; but at real-time motion a sim-day
   is 50 minutes, so seasons and lifetimes are watched from recordings
@@ -639,76 +644,66 @@ Effort is relative: S, M, L, XL.
 Section 6. No engine code.
 
 ### Phase 1 — Engine (XL)
-The first six steps follow the voxel study's prototype order (study
-section 13), each with a numeric gate below. All timings are Rust, native, one
-thread unless stated, on the workstation with nothing else running; the
-study's synthetic-nest generator is ported so the numbers compare with its
-Node measurements.
+Reordered on 2026-12-22 (review plan, stage 5; the step numbers are its). Measuring comes
+first; ids, ticks and random numbers come before the big world that needs them; the
+marks come before the speed gate that counts them; every gate tests only what is
+already built. All timings are Rust, native, one thread unless stated, on the
+workstation with nothing else running.
 
-1. **Store and edits.** Background function, two-level directory, 8^3 bit
-   bricks with tiles, material plane, the edit function with the integer
-   ledger, and the (6,26) simple-point test as the closure flag (section
-   3.3).
-2. **Distance field and walker: the movement prototype.** Field per brick,
-   footprint normal, clearance, antennae marching along the surface, the
-   rest schedule; in the slab, a 3D test cavity and a 2 mm tunnel. Its
-   rule code is throwaway; it confirms or overturns the distance-field
-   representation (section 3.2).
-3. **A 5,000-ant random-walk, random-dig world** with two-phase ticks,
-   counter-based random numbers, and the native-against-wasm32 state-hash
-   test in CI from the first commit.
-4. **Snapshots and replay** (section 3.9).
-5. **Ensemble:** 16 concurrent runs.
-6. **Convergence pilot** at 1, 0.5 and 0.25 mm.
-7. Fields and scheduled decay (section 3.4).
-8. Agent storage with stable ids.
-9. Senses with radius checking, including the contact-gap, open-sky and
-   passages-around-her queries; actions with conflict resolution in the
-   serial apply phase.
-10. Thermal module, clocks as types.
-11. Granular spoil: drops by hazard, loose spoil, settling (section 3.3).
-12. The closure flag's slab-mode check against the v1.x 2D rule on generated
-    cases (spec 08, *3D notes*). Closures are allowed (section 3.3), so the
-    test forbids no narrowing or sealing of a passage.
-13. The damped soil wave (`soil_wave`, on by default; section 3.4).
-
-**Phase-1 gates** (the study's gates restated for the 0.25 mm ladder, D57,
-and the 3,000 s clock, D7; tick-based gates do not depend on the clock):
-
-| Step | Measured | Pass |
+| Step | Build | Gates |
 |---|---|---|
-| 1.1 | (6,26) test against a brute-force component count on 10^6 random 3^3 neighbourhoods, and spec 08's slab cases (a) to (c) | zero disagreements |
-| 1.2 | Memory of the synthetic nest at 0.25 mm: bits, directory, metadata | under 40 MB (the study's 0.2 mm limit, kept) |
-| 1.3 | Pellet dig and fill at 0.25 mm, including the exact field update | under 0.2 ms mean (the study's 0.3 ms at 0.2 mm, scaled by voxel count) |
-| 1.4 | Full flood fill of the nest at 0.25 mm | under 0.3 s (the study's 0.5 s at 0.2 mm, scaled) |
-| 1.5 | Ledger after 10^5 random digs, fills, drops and settles at each ladder level | soil budget residual exactly zero |
-| 2.1 | Distance and footprint-normal accuracy on the tunnel, chamber and slab cases at 0.25 mm | distance p95 under 0.09 mm (a fifth of `BODY_R`; the study asked 0.08 at 0.2 mm); normal p95 under 15 degrees |
-| 2.2 | Spec 16 acceptance | random-walk occupancy proportional to area within 10% in a closed cavity; ants placed in a 0.5 or 0.7 mm tunnel never pass, in a 1.2 mm tunnel always (T-1-03; `2 * BODY_R` = 0.94 mm); she turns a corner, reverses in a dead end and leaves the founding chamber (spec 16) |
-| 2.3 | Antennal march on two parallel tunnels 1 mm apart | no sample read across the wall |
-| 2.4 | Cost per walking ant-tick at 0.25 mm, antennae at 0.5 mm steps (27 samples) | geometry under 0.35 us; full kit under 0.7 us; contact-gap, open-sky and passages-around-her queries reported separately |
-| 2.5 | Coarse walking field (0.5 mm samples from 0.25 mm bits) | report accuracy and cost; adopt if within 2.1 |
-| 2.6 | Rest schedule (spec 19 step 6a) against rolls every tick, contacts changing | same distribution of time to leave and of the kind of event, p above 0.01 on 10^5 rests; cost of a sleeping ant reported |
-| 3.1 | Ticks/s, 5,000 ants, one thread | at least 250 at 0.25 mm and 300 at 0.5 mm (at 250, a sim-day at full population is 12 minutes) |
-| 3.2 | Ticks/s in Chrome, wasm32, one Web Worker | at least 120 |
-| 3.3 | State hash every 100 ticks over 200,000 ticks (just over one sim-day on this clock, so daily passes are included; the study's 100,000 is half a sim-day) | identical native and wasm32, and at 1, 4 and 8 threads |
-| 3.4 | 8 threads against one on a single run, at the average and at the ceiling edit rate (section 3.3), the ceiling including spoil that idle ants shift | at least 4 times |
-| 4 | Keyframe at 0.25 mm | under 6 MB, written in under 50 ms; load plus field rebuild under 2 s on 8 threads; replay from a keyframe reproduces the hash; scrub latency reported per keyframe interval |
-| 5 | 16 concurrent runs at 0.5 mm, 5,000 ants each | aggregate at least 2,500 ticks/s (the study's 3 sim-days/s at 14 s; about 0.014 sim-days/s, 1,200 sim-days per wall-clock day, at 3,000 s); report 0.25 mm and the L3 effect |
-| 6 | Walk statistics (speed, turning, coverage, encounter rate) at 1, 0.5 and 0.25 mm, same seed | reported against spec 16 *What should emerge* |
+| **5.0** | Rust workspace. The study's nest generator ported. The per-ant loop in Rust and in Node on the same nest; try 32-bit floats, ants sorted by position, a better contact search | None: it reports Node ÷ Rust and where the time goes. Its numbers go into `spec/checks/budget.toml` |
+| **5.1** | Store and edits (section 3.3): background, directory, bricks, four solids, `dig`, `fill`, `drop`, `move`, remainders, the integer ledger, the (6,26) simple-point test as the closure flag. The repository layout of section 5, `CLAUDE.md` rewritten for it, the v1.x builds moved to `controls/` with their hash check | 1.1 on 3^3 cases, 1.2, 1.3a, 1.4, 1.5a |
+| **5.2** | Distance field and the three-bead walker (spec 16), slowing on slopes: the movement prototype | 1.3b, 2.1, 2.2, 2.3, 2.5, 2.6 |
+| **5.3** | Stable ids, counter-based random numbers, the two-phase tick, the rest schedule, the state hash; native against wasm32 in CI from here on | 2.7, 3.3 |
+| **5.4** | Surface marks and scheduled decay (section 3.4) | 4.1 |
+| **5.5** | Senses with a radius check, contact, open sky, passages around her; actions with conflict resolution in the serial phase | 2.4 |
+| **5.6** | Loose spoil: drops by hazard, settling (section 3.3) | 1.5b |
+| **5.7** | The 5,000-ant world: walking, digging and dropping at random | 3.1, 3.1b, 3.2, 3.4 |
+| **5.8** | Snapshots and replay (section 3.9) | 4 |
+| **5.9** | Sixteen runs at once | 5 |
+| **5.10** | Convergence pilot at 1, 0.5 and 0.25 mm, and at ticks of 1/60 and 1/30 s | 6 |
+| **5.11** | Thermal module, clocks as types, soil wave (on by default), season | 7 |
+| **5.12** | The slab: the closure flag against v1.x's 2D rule on generated cases (spec 08, *3D notes*). Closures are allowed, so it forbids no sealing of a passage | 1.1 on spec 08's slab cases (a) to (c) |
 
-**If a gate fails:** 3.1 fails at 0.25 mm but passes at 0.5 mm: the 0.25 mm
-default for watched and architecture runs goes back to the owner with the
-measured numbers (D57 is an owner decision); ensembles stay at 0.5 mm. 2.1
-fails: a constrained surface-net walking surface before a mesh. 1.3 fails:
-lazy invalidation (re-compute field bricks on first query) before anything
-else. 3.4 fails because of the serial apply phase: region-parallel edits in a
-fixed order (D7). 5 fails: D7's run-time estimates are restated from the
-measured figures and the clock, resolution or ensemble size go back to the
-owner.
+**Phase-1 gates** (restated for the 0.25 mm ladder, D57, and the 3,000 s clock, D7; a gate
+counted in ticks does not depend on the clock):
+
+| Gate | Measured | Pass |
+|---|---|---|
+| 1.1 | Simple-point test against a brute-force component count on 10^6 random 3^3 neighbourhoods; at 5.12 the slab cases | zero disagreements |
+| 1.2 | Memory of the synthetic nest at 0.25 mm: bits, directory, metadata | under 40 MB (the study's 0.2 mm limit, kept) |
+| 1.3a, 1.3b | One pellet dug and filled at 0.25 mm: the edit alone, then with the exact field update | a reported, b under 0.2 ms mean (the study's 0.3 ms at 0.2 mm, scaled by voxel count) |
+| 1.4 | Full flood fill of the nest at 0.25 mm | under 0.3 s (the study's 0.5 s at 0.2 mm, scaled) |
+| 1.5a, 1.5b | Ledger after 10^5 random digs, fills and drops at each resolution, at a bulk factor of 1.0 and of 1.3; then 10^5 drops with settling | soil residual exactly zero; settling always stops and nothing hangs in the air |
+| 2.1 | Distance and footprint-normal accuracy on the tunnel, chamber and slab cases at 0.25 mm | distance p95 under 0.09 mm (a fifth of `BODY_R`); normal p95 under 15 degrees |
+| 2.2 | Spec 16's acceptance, T-1-01 to T-1-06 | as those targets say: occupancy within 5% of area on 95% of patches; in a 0.5 or 0.7 mm tunnel never, in a wide one always; she turns a corner, reverses in a dead end and leaves the founding chamber |
+| 2.3 | Antennal march in 0.5 mm steps on two parallel tunnels 1 mm apart | no sample read across the wall |
+| 2.4 | Cost per walking ant-tick at 0.25 mm, each part reported apart: geometry, antennae, contact gap, open sky, passages | full kit within 20% of what 5.0 measured. The aim stays 0.7 us; the measured Rust loop took 2.5 to 3.5 us on a cloud machine |
+| 2.5 | Coarse walking field (0.5 mm samples from 0.25 mm bits) | report accuracy and cost; adopt if within 2.1 |
+| 2.6 | The four tests of the pose rule (spec 16) | none fails |
+| 2.7 | Rest schedule (spec 19 step 6a) against rolls every tick, contacts changing | same distribution of time to leave and of the kind of event, p above 0.01 on 10^5 rests; cost of a sleeping ant reported |
+| 3.1 | One thread, 0.5 mm, everyone awake, before behaviour | at least 1.0 million worker-ticks per second: 200 ticks/s at 5,000 ants, 770 at 1,300. Aim 1.5 million |
+| 3.1b | The same with half the ants resting | at least 1.7 million. Aim 2.5 million |
+| 3.2 | The same in Chrome, wasm32, one Web Worker | reported against 3.1; at least 0.6 million |
+| 3.3 | State hash every 100 ticks over 200,000 ticks, just over one sim-day | identical native and wasm32, and at 1, 4 and 8 threads |
+| 3.4 | 8 threads against one on a single run, at the average and at the ceiling edit rate, and with 500 idle ants shifting spoil | at least 4 times |
+| 4 | Keyframe at 0.25 mm | under 6 MB, written in under 50 ms; load plus field rebuild under 2 s on 8 threads; replay from a keyframe reproduces the hash; scrub latency reported per keyframe interval |
+| 4.1 | Marks: a trail nobody walks ends; one laid at the measured rate holds; decay in one pass equals decay in many | the three tests of spec 04 |
+| 5 | Sixteen runs together at 0.5 mm | at least 9.75 million worker-ticks per second before behaviour, which leaves the budget's 6.5 with it. Aim 12.5. 0.25 mm and the L3 effect reported |
+| 6 | Speed, turning, coverage and encounter rate at 1, 0.5 and 0.25 mm, and at 1/60 and 1/30 s, same seed | reported against spec 16. If walking, contact and digging agree within T-1-02's band, 1/30 becomes the tick of ensembles |
+| 7 | Temperature by depth and day | the review's depth table (`evidence/scripts/C-depth.py`) within 0.1 °C |
+
+**If a gate fails.** 3.1, 3.1b or 5: the budget of `spec/targets.md` 1.11 is made again
+from the measured figures and goes back to the owner before phase 2; the size of the
+colony moves before the number of seeds. 2.1: a constrained surface-net walking surface
+before a mesh. 1.3b: lazy invalidation (re-compute field bricks on first query) before
+anything else. 3.4, because of the serial apply phase: region-parallel edits in a
+fixed order (D7). 2.7: back to rolls every tick, with the cost entered in the budget.
 
 Exit: a world of ants doing a random walk, digging at random and piling spoil,
 replays identically natively and in the browser, conserves mass exactly in
-the ledger, and passes gates 1 to 5.
+the ledger, and passes every gate above.
 
 ### Phase 2 — Lab (L)
 1. Run manifest and Parquet output.
@@ -717,27 +712,37 @@ the ledger, and passes gates 1 to 5.
 3. Parallel runner.
 4. Budgets and invariants (section 9).
 5. Report generator; the `summarise-runs.py` flags ported.
-6. Equivalence tooling (section 8).
+6. Equivalence tests: "no effect" means an interval inside a band (`spec/targets.md` 1.7).
+7. The runner prints what an experiment will cost before it starts, and asks above a set
+   limit.
+8. A control arm can start from a saved colony, with the branch in its manifest.
+9. Reports count each rule's firings against its preconditions, and time and dwell per
+   state **and per place** (inside, covered, open sky).
 
 Exit: one command runs an experiment file and produces a report with every
 invariant evaluated.
 
 ### Phase 3 — Behaviour, in the volume (XL)
-Built from the spec in dependency order, in the full 3D nest. Each step ships
-with its control variant, its fire counters, and an ensemble against its
-target. Each step is also run once in the slab as a diagnostic (section 8).
+Built from the spec in dependency order, in the full 3D nest. Before a step's code starts,
+the repairs the review plan lists for it (its stage 7) are made in the spec, and
+`spec/checks/` passes with the step's known gaps closed. Each step ships with its
+control variants, its fire counters, and for every rule a small fixture in which it
+**must** fire, run before any colony.
 
-| Step | Subsystem | Target it must meet |
-|---|---|---|
-| 3a | Founding queen, three stores, brood development | First workers on a literature timescale at 20 and 24 C |
-| 3b | Trophallaxis, crop and fat | Unloading rate tracks colony hunger; global-store control differs |
-| 3c | Foraging, trails, memory, environment | Trails form and decay; no trap states; cold-season occupancy sane |
-| 3d | Larval demand and fetch | Hunger propagates by contact; fetch fire rate reported |
-| 3e | Excavation and spoil | Volume tracks population; the soil budget balances digs against spoil outside, loads dropped inside and fills (loads may be dropped inside, so the mound alone need not equal digs) |
-| 3f | Backfilling | Closures logged with their duration and dug through (obstruction digging); churn against the 2.5% benchmark |
-| 3g | Brood sorting | Egg inside pupa inside larva, as shells; type-blind control collapses |
-| 3h | Sand-glass, larval diapause, overwintering | Double dissociation against the thermal-gate variant |
-| 3i | Senescence and death | Lifetime runs end; nothing immortal |
+| Step | Subsystem | Primary target that decides it | Repairs first |
+|---|---|---|---|
+| 3a | Founding queen and her stores, one currency, brood development, larval hunger and begging, the sand-glass, chilling, halt and wake states (all of these are needed for a founding that works) | T-3a-04: a first cohort of at least 8 at 20 and at 24 °C | 7a |
+| 3b | Trophallaxis, crop and fat | T-3b-01: unloading tracks hunger, and with a shared store it does not | 7b |
+| 3c | Foraging, trails, memory, environment, worker states | T-3c-01, T-3c-06: trails form and last only while used; experience straightens the way home | 7c |
+| 3d | Larval demand and fetch | T-3d-01, T-3d-05: protein trips follow the larvae's begging; scarcity stalls brood before it kills | 7d |
+| 3e | Excavation and spoil | T-3e-03, T-3e-04, T-3e-06: a group digs, slows and stops, starts again with more ants, and branches | 7e |
+| 3f | Backfilling | none; checks T-3f-03 and T-3f-06 | 7f |
+| 3g | Brood sorting, clustering, retinue | T-3g-01, T-3b-06: shells by stage where the type-blind control has none; the queen is fed by contact alone | 7g |
+| 3h | Overwintering, larval diapause in depth, worker fat | T-3h-08: at least half of a halted cohort lives through winter, and wakes by depth. That the clock itself works is a check, because its length is a parameter (X36) | 7h |
+| 3i | Senescence and death | T-3h-12: a colony lives through years of 365 and 250 days | 7i |
+
+Steps 3b to 3d have no colony of their own yet; they run in a declared fixture of 150
+workers in a generated nest. From 3e the colony is run, with every rule built by then.
 
 Exit: section 8 passes. This is **release 2.0: the 3D nest**.
 
@@ -747,8 +752,7 @@ automated test, and a recorded run can be scrubbed end to end.
 
 ### Phase 5 — The lifetime experiments (M)
 The work the project owes, on the new engine: the warm versus seasonal
-lifetime pair as an ensemble, the thermal-year sweep matched on cycles lived,
-and sweeps of the declared free parameters.
+lifetime pair as an ensemble, and sweeps of the declared free parameters.
 
 ### Phase 6 — Nest architecture (L)
 The nest is already 3D by this point; this phase measures it against real
@@ -803,19 +807,19 @@ Run on frozen v1.9.2 through the existing harness, many seeds per arm:
 
 ### Targets
 
-**`spec/targets.md` is the authority** (129 targets with metric, value,
-tolerance, ensemble size and pass rule, frozen at the close of phase 0). The
-table below is the plan's original summary, kept for orientation; where it
-differs, `spec/targets.md` and `spec/OPEN-DECISIONS.md` win. Every comparison
-with v1.9.2 runs a `soil_wave = off` arm (X9); clock (D7) and resolution (D57)
-convergence targets are in `spec/targets.md`.
+**`spec/targets.md` is the authority**, frozen on 2026-12-22. Fifteen of its targets decide
+steps and releases; the rest are checks that must hold, or are reported with their
+interval. Each of the fifteen names a trivial model that must fail it, and that is
+run (`spec/checks/trivial.py`). The table below is the plan's original summary, kept
+for orientation; where it differs, `spec/targets.md` and `spec/OPEN-DECISIONS.md` win.
+Every comparison with v1.9.2 runs the OFF arm (X9).
 
 | Result (Field Manual section 8) | v1.x value | Expectation in v2 |
 |---|---|---|
 | Brood ordering by stage | egg 34.8, pupa 65.9, larva 70.3; control 5.5 | Same ordering, as shells; control collapses. Radii not expected to match |
-| Dormancy interval under rescaled years | 196.0 days, spread 0 | Same, by the same argument |
+| Dormancy interval under rescaled years | 196.0 days, spread 0 | Same, by construction: a check, not a result |
 | Thermal-gate control | onset temperature holds, interval slides | Same, as a rule variant |
-| Entrainment failure | below about 300 days | Same boundary, within one sweep step |
+| Entrainment failure | below about 300 days | Same boundary: a check on a queen alone |
 | Active fraction where entrained | sits on 195/year | Same |
 | Gallery connectivity | never broken | Not a target: closures are allowed and dug through (OPEN-DECISIONS X6). Closures and their durations are reported |
 | Brood budget | closes exactly | Closes exactly, plus sugar, protein and soil budgets |
@@ -828,15 +832,15 @@ convergence targets are in `spec/targets.md`.
 ### The slab as a diagnostic
 Because behaviour is built directly in the volume, v1.9.2 is not a release
 gate: a 3D result cannot be compared number for number with a 2D one. The slab
-configuration is therefore run alongside every phase 3 step, with the same
-rules and no tuning, as a tripwire. If a dimension-independent result (dormancy
-interval, brood ordering, budgets) fails in the slab, the rule is wrong, not
+configuration is therefore run after steps 3e, 3g and 3i, with the same
+rules and no tuning, as a tripwire. If a dimension-independent result (brood
+ordering, budgets, unloading) fails in the slab, the rule is wrong, not
 the geometry. Tuning to make the slab pass is not allowed; the volume is the
 product.
 
 ### Resolution convergence
-Each phase 3 step is run at 1, 0.5 and 0.25 mm on matched seeds (OPEN-DECISIONS
-D57; a factor-of-two ladder, so each step halves the voxel and results can be
+The fixtures of each phase 3 step are run at 1, 0.5 and 0.25 mm on matched seeds, and the
+whole colony once, after 3i (OPEN-DECISIONS D57; a factor-of-two ladder, so each step halves the voxel and results can be
 extrapolated). A result that changes between 0.5 and 0.25 mm is
 resolution-dependent, is reported as such, and is run at 0.25 mm; a result
 that does not is run at 0.5 mm in ensembles. Watched runs and architecture
@@ -1022,10 +1026,9 @@ All free and open source.
   cannot set headers (`coi-serviceworker` can, at the cost of one reload),
   and `wasm-bindgen-rayon` needs nightly Rust with `build-std`. Threads are
   an optional fast path; the single-threaded build stays first-class.
-- **What fits:** one Web Worker at about 85 to 250 ticks/s for 5,000 workers
-  (estimate, gate 3.2 sets the floor at 120) is 1.4 to 4 times real motion
-  time, 12 to 35 minutes per sim-day at full population on the 3,000 s
-  clock. Lifetime runs belong on the desktop; the browser plays recorded
+- **What fits:** one Web Worker at 0.6 million worker-ticks per second (gate 3.2's floor;
+  an estimate) runs a colony of 1,300 at about 460 ticks/s, 7 to 8 times real motion
+  time, and one of 5,000 at 120, twice real time and 25 minutes per sim-day. Lifetime runs belong on the desktop; the browser plays recorded
   runs and runs live colonies interactively.
 
 ---
@@ -1037,21 +1040,22 @@ All free and open source.
 | Surface movement in 3D is harder than it looks | Phase 1 stalls, and everything waits on it | Prototype first, before any other engine work. Normal noise from binary voxels is acceptable only with the footprint average (measured); corners, thin walls and ceilings are untested. Gates 2.1 and 2.2; constrained surface nets as the fallback |
 | Antennal samples cross walls | `SENS_D` 4.5 mm is longer than a tunnel is wide; a projected sample can read a neighbouring gallery's trail through a 1 mm wall, breaking locality through geometry | Antennae march along the surface, never project (section 3.2); gate 2.3 |
 | Queries the study did not benchmark | The contact gap between outlines (X27), the open-sky hemisphere (X11, D53) and the passages-around-her query (X29) add to the per-ant cost by an unknown amount | Run only when a rule asks; nothing approximate cached; measured separately in gate 2.4 and included in gate 3.1 |
-| Throughput figures are Node numbers | Every timing in the voxel study was measured in Node; the Rust factor (2.5 to 4 times) and the behaviour overhead (30 to 50%) are estimates, so D7's run times could be off either way | Gates 3.1 and 5 replace the estimates with Rust measurements before phase 2; a failed gate goes back to the owner with numbers |
+| The engine is slower than planned for | The Rust factor, measured once on a shared cloud machine, is 1.6 to 2.25 and not the assumed 2.5 to 4; what behaviour adds (30 to 50%) is still a guess | Step 5.0 measures before anything is built; gates 3.1, 3.1b and 5 again before phase 2. If one fails, the budget is made again and goes to the owner |
+| The target list costs more than the machine has | 45 to 74 days for all targets at a peak of 1,320, and any fault found late repeats the last steps | `spec/checks/budget.py` holds the sum and runs on every push; the runner prints the cost before it starts; fixtures of 150 ants stand in for colonies up to 3d; controls on 6 seeds |
 | Replacing global reads changes behaviour | v1.x results do not reappear | Section 8 attributes every difference; controls as variants |
 | A lesson lives only in v1.x code | An old bug returns | Lessons list in phase 0; reference ensemble; frozen build to consult |
 | Research overturns a proposed direction in section 4 | Spec rework | It has happened before and is the point of doing research first |
 | 0.25 mm geometry costs too much | Watched and architecture runs become slow; ensembles at the finest level impractical. What fine resolution costs is edits, flood fills, snapshots and L3 residency, not the per-ant loop (within 23% of 1 mm, measured) | The 1 / 0.5 / 0.25 mm ladder with ensembles at 0.5 mm (D57); sparse storage with an analytic background; resting ants asleep (X34); intra-run parallelism; gates 1.3, 3.1 and 5. Memory is not the limit: about 85 MB per run at 0.25 mm (estimate), and wasm32 holds tens of times that |
 | Edit rate | At the ceiling (most of a mature colony digging at the measured group rate) edits approach the hot loop's cost, and they run in the serial apply phase, which can cap the threading gain D7's run times assume | On the 3,000 s clock the average is about 0.0035 digs per tick (section 3.3), so the study's risk of tens of edits per tick is gone; gate 3.4 is measured at the ceiling rate; region-parallel edits in a fixed order if it fails; a dig duration (spec 07) lowers the peak further |
 | Native against browser replay | A recorded run does not replay in the browser; found late, it invalidates recordings | The determinism rules of section 3.7 (no iterated hash map, `FxHasher` differs between wasm32 and x86-64; no FMA or relaxed SIMD in any dependency; `libm`; integer world) and the state-hash CI test from the first commit |
-| Closure detection misses or mis-times closures | Closure durations, the main new readout of X6, are wrong | Local simple-point flag on every voxel turned solid, bounded search, full flood fill at keyframes and periodically (section 9); flag against flood fill compared on generated nests in phase 1 (step 12) |
+| Closure detection misses or mis-times closures | Closure durations, the main new readout of X6, are wrong | Local simple-point flag on every voxel turned solid, bounded search, full flood fill at keyframes and periodically (section 9); flag against flood fill compared on generated nests in phase 1 (step 5.12) |
 | Browser threads | Cross-origin isolation and nightly Rust are needed for wasm threads | Ship single-threaded; threads an optional fast path (section 13) |
 | The synthetic nest behind every memory figure | Memory scales with wall area; a nest of only narrow tunnels has about twice the area per volume of the 40/60 tunnel-to-chamber mix assumed | Budgets carry a factor-of-two margin; gate 1.2 is re-measured on the first real nests |
 | Snapshot volume for watched lifetimes | On the 3,000 s clock a lifetime is about 1 billion ticks; a keyframe every sim-day is 22 to 27 GB per watched lifetime at 0.25 mm, and scrubs between keyframes take minutes (estimates, section 3.9) | Keyframe interval as a lab setting, dense only over windows of interest; ensembles keep statistics, not states; gate 4 |
 | Building straight in the volume removes the v1.9.2 comparison as a gate | A rebuild error and a genuine 3D effect look the same | The slab diagnostic in section 8; controls as rule variants; nest-architecture targets set from literature in phase 0 |
 | A long build before anything is visible | Loss of momentum | The viewer starts at the end of phase 1 on a random-walk world |
 | Tuning until targets pass | False validation | Targets and tolerances fixed in the spec beforehand |
-| `DAY_SECONDS` 3,000 makes runs long | Run time is weeks per lifetime (about 2–5 weeks on one thread, 3–9 days on 8) and months per matched experiment (about 5–12 weeks for 24 runs on 16 threads); estimates, OPEN-DECISIONS D7 | Two-phase threading with identical results at any thread count; flagship runs on all threads, ensembles one thread per run; resolution and clock convergence studies to run ensembles at the cheapest setting that passes; short real-time runs only for founding and early digging |
+| `DAY_SECONDS` 3,000 makes runs long | At a peak of 1,320 a lifetime takes 8 to 13 days beside 15 others, and the four lifetime arms 18 to 30 days (estimates, section 3.8) | Two-phase threading with identical results at any thread count; flagship runs on all threads, ensembles one thread per run; resolution and clock convergence studies to run ensembles at the cheapest setting that passes; short real-time runs only for founding and early digging |
 
 ---
 

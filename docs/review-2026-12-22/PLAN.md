@@ -253,3 +253,5 @@ After the third session, step 5.0 starts.
 | 0 | 0.2, 0.3 and 0.4 done 2026-12-22, except deleting two merged branches (owner). **0.1 open:** needs the workstation |
 | 1 | Done 2026-12-22. The Field Manual's public link still points to an older version (owner) |
 | 2 | Done 2026-12-22. Item 2.7 differs from the text above in one point: a change of temperature does not wake a resting ant; the longest rest between draws (60 motion-seconds) bounds it |
+| 3 | Done 2026-12-22: `spec/checks/`, run on every push. Parts of 7c and 7f are already in spec 03: limits keyed to open sky, rows for placing fill, for giving up a route, and an order. Nine known gaps are listed in `reach.toml` with the step that closes each |
+| 4 | Done 2026-12-22. Where it differs from the text above: hunger arms at 0, 20, 40, 60 and 150 days; the colony years are judged at 3i; the summed cost is 45 to 74 days. `docs/FORMICA2-PLAN.md` now holds phase 1; this file stays the work list for stages 6 and 7 |

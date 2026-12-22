@@ -25,6 +25,13 @@ CASES = [
     ("reach", "finding B4: a home mark that fills up", P, "v2_value = 2000\n", "v2_value = 0.48\n", "home_mark_stays_below_its_cap"),
     ("reach", "finding D10: a hunger test without hunger", "spec/targets.md", "during the 60-day HUNGER arm", "during the 7-day HUNGER arm", "no longer says"),
     ("reach", "a repaired gap still listed", P, 'v2_value = 0.0207\n', 'v2_value = 0.0107\n', "now passes; take it out"),
+    ("trivial", "finding C7: one worker counts as a colony", "spec/checks/trivial.py", "median([1] * 12) >= 8", "median([1] * 12) >= 1", "a cohort of 1"),
+    ("trivial", "finding D11: judged before it can be run", "spec/targets.md", "- **Kind:** BIO (model claim) · **Gate:** 3h · **Rule:** MED for survival", "- **Kind:** BIO (model claim) · **Gate:** 3c · **Rule:** MED for survival", "T-3h-08 is judged at 3c"),
+    ("trivial", "finding C5: a clock check called evidence", "spec/targets.md", "| T-3h-02 | check | - |", "| T-3h-02 | primary | no ants |", "T-3h-02 is true by construction"),
+    ("trivial", "a target nobody gave a role", "spec/targets.md", "| T-3e-08 | reported | control |\n", "", "T-3e-08 is not in the index"),
+    ("budget", "a cost that no longer fits its data", "spec/checks/budget.toml", "days = 6666", "days = 3333", "budget.py --write"),
+    ("freeze", "a target loosened without an entry", "spec/targets.md", "  - (a), shrink-tracking is pass/fail: MED at most 1.3", "  - (a), shrink-tracking is pass/fail: MED at most 2.3", "T-3f-04 changed since the freeze"),
+    ("freeze", "an old entry rewritten", "spec/targets.md", "**2026-12-22, T-INV-07.** Old: spoil may move", "**2026-12-22, T-INV-07.** Old: spoil could move", "an old entry of section 18"),
     ("reach", "a gap that outlived its step", "spec/checks/reach.toml", 'step = "0"', 'step = "3b"', "was to be repaired at step 3a"),
 ]
 

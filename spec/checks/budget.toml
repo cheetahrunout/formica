@@ -1,0 +1,200 @@
+# What the targets of spec/targets.md cost. budget.py turns this into the table of
+# section 1.11. Change a number here, run `budget.py --write`, and commit both.
+
+[machine]
+threads = 16
+# worker-ticks per second of the whole machine with 16 runs going, by GEOM_RES in mm.
+# Low and high: Node's 126 ticks/s at 0.5 mm and 5,000 ants (docs/VOXEL-ENGINE-STUDY.md 4.6)
+# x 1.6 to 2.25 for Rust (measured, docs/review-2026-12-22/evidence/results/E-bench.txt), less a
+# quarter to a third for behaviour, x 9.7 for 16 runs. Step 5.0 replaces these with measurements.
+speed = { "0.25" = [4.8e6, 8.9e6], "0.5" = [6.5e6, 10.6e6], "1" = [7.1e6, 11.6e6] }
+motion_dt = 0.016666666666666666
+clock = 3000
+real_clock = 86400
+fixed_ants = 10            # queen, brood and world, counted as this many workers
+
+[colony]                   # mean workers over a run in v1.9.2, whose peak is 544
+reference_peak = 544
+P3 = 169
+LIFE = 154
+"TY 200" = 0
+"TY 250" = 137
+"TY 365" = 247
+peaks = [544, 1320, 5000]  # v1.9.2; what 190 aphids per m2 feed (Q1); the one large run
+
+# step, what, runs, sim-days each, workers (a number, or a colony above), and only where
+# they differ: res = 0.5, real = true for DAY_SECONDS 86,400
+[[run]]
+step = "1"
+what = "movement fixtures"
+runs = 60
+days = 1
+workers = 100
+[[run]]
+step = "3a"
+what = "FOUND20, FOUND24, seasonal, S12; Q_GLASS0 sweep on C6; 2 controls"
+runs = 108
+days = 75
+workers = 8
+[[run]]
+step = "3a"
+what = "founding at the real clock (T-CV-01), S6"
+runs = 12
+days = 75
+workers = 8
+real = true
+[[run]]
+step = "3b"
+what = "HUNGER, 5 arms: default S12, 3 controls and SLAB S6"
+runs = 180
+days = 90
+workers = 150
+[[run]]
+step = "3c"
+what = "CREW S12, 11 control arms S6, field resolution S6"
+runs = 90
+days = 35
+workers = 150
+[[run]]
+step = "3c"
+what = "CREW-T, 5 temperatures, 3 ways out, C6; strip and mark sweeps"
+runs = 150
+days = 35
+workers = 150
+[[run]]
+step = "3d"
+what = "CREW 200 days: default and halved prey S12, 6 control arms S6"
+runs = 60
+days = 205
+workers = 150
+[[run]]
+step = "3e"
+what = "LAYER at the real clock, 50, 300, 100, 50+50 and 2 controls, S12"
+runs = 72
+days = 3
+workers = 125
+real = true
+[[run]]
+step = "3e"
+what = "LAYER at 3,000, S12; BLOCK, S6"
+runs = 36
+days = 3
+workers = 150
+[[run]]
+step = "3e"
+what = "first digging at the real clock (T-CV-02), S6"
+runs = 6
+days = 82
+workers = 15
+real = true
+[[run]]
+step = "3e"
+what = "colony S12, SLAB S6"
+runs = 18
+days = 1100
+workers = "P3"
+[[run]]
+step = "3e"
+what = "3 control arms and the threshold sweep (3 values), S6"
+runs = 36
+days = 1100
+workers = "P3"
+[[run]]
+step = "3f"
+what = "colony S6, 4 control arms S6"
+runs = 30
+days = 1100
+workers = "P3"
+[[run]]
+step = "3f"
+what = "COLUMN, 3 surfaces, S6, 0.25 mm"
+runs = 18
+days = 100
+workers = 106
+res = 0.25
+[[run]]
+step = "3g"
+what = "colony S12, SLAB S6, OFF S6"
+runs = 24
+days = 1100
+workers = "P3"
+[[run]]
+step = "3g"
+what = "7 control arms, S6"
+runs = 42
+days = 1100
+workers = "P3"
+[[run]]
+step = "3h"
+what = "QUEEN, 6 years, 2 builds, one run each"
+runs = 12
+days = 3000
+workers = 1
+[[run]]
+step = "3h"
+what = "WINTER S12; wave off, no reserve, chamber chilling, DORMANT_T sweep, 6 each"
+runs = 48
+days = 303
+workers = 150
+[[run]]
+step = "3h"
+what = "colony S6, OFF S6; lean year, activity = 1, orphans, S6"
+runs = 30
+days = 1100
+workers = "P3"
+[[run]]
+step = "3i"
+what = "colony S12, SLAB S6, OFF S6"
+runs = 24
+days = 1100
+workers = "P3"
+[[run]]
+step = "3i"
+what = "colony at 0.25 mm S6 (T-CV-04, T-CV-05, T-6-01)"
+runs = 6
+days = 1100
+workers = "P3"
+res = 0.25
+[[run]]
+step = "3i"
+what = "colony at 1 mm S6"
+runs = 6
+days = 1100
+workers = "P3"
+res = 1
+[[run]]
+step = "3i"
+what = "2 control arms S6; prey doubled, honeydew doubled, steady prey, temperature food S6"
+runs = 36
+days = 1100
+workers = "P3"
+[[run]]
+step = "3i"
+what = "LAB22, 2 cohorts, S12"
+runs = 24
+days = 1130
+workers = 60
+[[run]]
+step = "3i"
+what = "year of 200 days, OFF, S6"
+runs = 6
+days = 1500
+workers = "TY 200"
+[[run]]
+step = "3i"
+what = "year of 250 days, OFF, S6"
+runs = 6
+days = 1500
+workers = "TY 250"
+[[run]]
+step = "3i"
+what = "year of 365 days, OFF, S6"
+runs = 6
+days = 1500
+workers = "TY 365"
+[[run]]
+step = "5"
+what = "LIFE seasonal S12, warm S12, OFF S6, free queen S6"
+runs = 36
+days = 6666
+workers = "LIFE"

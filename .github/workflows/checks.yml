@@ -58,4 +58,7 @@ jobs:
       - run: python spec/checks/registry.py
       - run: python spec/checks/reach.py -v
       - run: python spec/checks/states.py
+      - run: python spec/checks/trivial.py -v
+      - run: python spec/checks/budget.py
+      - run: python spec/checks/freeze.py
       - run: python spec/checks/selftest.py

@@ -1,8 +1,9 @@
 # CLAUDE.md — working context for Formica
 
 > **Formica 2 rebuild in progress (phase 0 closed 2026-12-13).** Read
-> `docs/HANDOFF.md` first, then `docs/FORMICA2-PLAN.md`. The work now follows
-> `docs/review-2026-12-22/PLAN.md`: no engine code before its stages 2 and 4. Everything below
+> `docs/HANDOFF.md` first, then `docs/FORMICA2-PLAN.md`. The specs in `spec/` are checked by
+> `spec/checks/` (read its README before changing them) and `spec/targets.md` is frozen:
+> a target changes only with an entry in its section 18. Everything below
 > describes the v1.x single-file build, which is now frozen as a control.
 
 Conventions learned expensively. `CHANGELOG.md` records what each one cost —

@@ -27,6 +27,7 @@ One colony per seed from founding to extinction. Warm is a constant 22 C with se
 | Cells per ant, years 0-2 | 6.38 (5.73 to 7.88) | 11.44 (10.41 to 12.09) |
 | Cells per ant, year 2 to peak | 4.08 (3.50 to 4.72) | n/a |
 | Cells per ant, more than a year past peak | 14.06 (11.87 to 17.90) | 14.13 (12.71 to 14.65) |
+| Late over mid-life cells per ant, summed over workers | 1.74 (1.47 to 2.28) | n/a |
 | Fills per dig | 0.757 (0.726 to 0.799) | n/a |
 | Share of samples with mean fat at cap | 0.450 (0.390 to 0.475) | 0.892 (0.000 to 0.952) |
 | Stalled larvae, share of larva-samples | 0.182 (0.171 to 0.193) | 0.317 (0.000 to 0.438) |
@@ -67,22 +68,24 @@ Seasonal: 1826587 item-observations in total; egg < pupa < larva held in 216 of 
 
 ## Thermal-year arms
 
-1500 sim-days per run. Spell 1 (the founding year) is excluded.
+1500 sim-days per run. Spell 1, the founding year, is excluded, and an onset-to-onset
+cycle counts only from spell 3 on, because spell 2's runs from the founding onset.
+Onset is read from the `dormant` flag, sampled daily: 196 days here is 195.
 
-| Build | Year | Seeds | Queens alive at end | Events | Reactivation to onset, days | Onset temperature, C | Onset to onset, days |
-|---|---|---|---|---|---|---|---|
-| current | 200 | 6 | 6 | 6 | 196.0 (196.0 to 196.0) | 11.42 (10.94 to 20.09) | 368.5 (356.0 to 398.0) |
-| current | 250 | 6 | 6 | 18 | 196.0 (196.0 to 196.0) | 7.28 (7.28 to 23.41) | 385.0 (341.0 to 409.0) |
-| current | 300 | 6 | 6 | 24 | 196.0 (196.0 to 196.0) | 11.66 (11.66 to 11.66) | 300.0 (285.0 to 300.0) |
-| current | 365 | 6 | 6 | 18 | 196.0 (196.0 to 196.0) | 18.19 (18.19 to 18.19) | 365.0 (333.0 to 365.0) |
-| current | 450 | 6 | 6 | 18 | 196.0 (196.0 to 196.0) | 22.89 (22.89 to 22.89) | 450.0 (395.0 to 450.0) |
-| current | 550 | 6 | 6 | 12 | 196.0 (196.0 to 196.0) | 24.81 (24.81 to 24.81) | 508.0 (464.0 to 550.0) |
-| v11 | 200 | 3 | 3 | 21 | 141.0 (131.0 to 148.0) | 9.84 (9.84 to 11.66) | 200.0 (200.0 to 206.0) |
-| v11 | 250 | 3 | 3 | 15 | 184.0 (164.0 to 184.0) | 9.92 (9.92 to 11.57) | 250.0 (250.0 to 259.0) |
-| v11 | 300 | 3 | 3 | 12 | 218.0 (213.0 to 222.0) | 9.91 (9.84 to 11.02) | 301.0 (299.0 to 308.0) |
-| v11 | 365 | 3 | 3 | 9 | 268.0 (254.0 to 269.0) | 9.84 (9.84 to 9.84) | 365.0 (365.0 to 380.0) |
-| v11 | 450 | 3 | 3 | 9 | 329.0 (313.0 to 332.0) | 9.88 (9.79 to 9.98) | 451.0 (448.0 to 465.0) |
-| v11 | 550 | 3 | 3 | 6 | 392.5 (380.0 to 405.0) | 9.91 (9.88 to 9.95) | 561.5 (551.0 to 572.0) |
+| Build | Year | Seeds | Queens alive at end | Onsets | Reactivation to onset, days | Onset temperature, C | Cycles | Onset to onset, days |
+|---|---|---|---|---|---|---|---|---|
+| current | 200 | 6 | 6 | 6 | 196.0 (196.0 to 196.0) | 11.42 (10.94 to 20.09) | 4 | 383.5 (368.0 to 398.0) |
+| current | 250 | 6 | 6 | 18 | 196.0 (196.0 to 196.0) | 7.28 (7.28 to 23.41) | 12 | 375.0 (341.0 to 409.0) |
+| current | 300 | 6 | 6 | 24 | 196.0 (196.0 to 196.0) | 11.66 (11.66 to 11.66) | 18 | 300.0 (300.0 to 300.0) |
+| current | 365 | 6 | 6 | 18 | 196.0 (196.0 to 196.0) | 18.19 (18.19 to 18.19) | 12 | 365.0 (365.0 to 365.0) |
+| current | 450 | 6 | 6 | 18 | 196.0 (196.0 to 196.0) | 22.89 (22.89 to 22.89) | 12 | 450.0 (450.0 to 450.0) |
+| current | 550 | 6 | 6 | 12 | 196.0 (196.0 to 196.0) | 24.81 (24.81 to 24.81) | 6 | 550.0 (550.0 to 550.0) |
+| v11 | 200 | 3 | 3 | 21 | 141.0 (131.0 to 148.0) | 9.84 (9.84 to 11.66) | 18 | 200.0 (200.0 to 206.0) |
+| v11 | 250 | 3 | 3 | 15 | 184.0 (164.0 to 184.0) | 9.92 (9.92 to 11.57) | 12 | 250.0 (250.0 to 259.0) |
+| v11 | 300 | 3 | 3 | 12 | 218.0 (213.0 to 222.0) | 9.91 (9.84 to 11.02) | 9 | 301.0 (299.0 to 308.0) |
+| v11 | 365 | 3 | 3 | 9 | 268.0 (254.0 to 269.0) | 9.84 (9.84 to 9.84) | 6 | 365.0 (365.0 to 365.0) |
+| v11 | 450 | 3 | 3 | 9 | 329.0 (313.0 to 332.0) | 9.88 (9.79 to 9.98) | 6 | 449.5 (448.0 to 451.0) |
+| v11 | 550 | 3 | 3 | 6 | 392.5 (380.0 to 405.0) | 9.91 (9.88 to 9.95) | 3 | 551.0 (551.0 to 551.0) |
 
 | Year | Runs | Mean workers | Queen active fraction | 195 / year |
 |---|---|---|---|---|
@@ -92,4 +95,31 @@ Seasonal: 1826587 item-observations in total; egg < pupa < larva held in 216 of 
 | 365 | 6 | 247.0 (165.1 to 307.8) | 0.567 (0.560 to 0.567) | 0.534 |
 | 450 | 6 | 160.6 (4.7 to 168.2) | 0.453 (0.453 to 0.453) | 0.433 |
 | 550 | 6 | 77.9 (38.8 to 94.5) | 0.353 (0.353 to 0.353) | 0.355 |
+
+## What ended laying (OPEN-DECISIONS X2)
+
+`run-lastegg.mjs`, 1500 days. For every `dormant` flag after the founding one, the last
+egg before it. The clock's: the flag came within 2 days of that egg. The cold's: later,
+with the air below 11 C at the last egg (laying stops at about 9). Other: later, in
+warmer air, from a colony short of food or without workers. A pause is 5 days or more
+without an egg.
+
+| Year | Runs | With a colony | Onsets | Clock's | Gap, days | Air at last egg, C | Cold's | Gap, days | Other | Pauses, all causes |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 200 | 6 | 2 | 6 | 3 | 0.03 (0.01 to 0.23) | 19.6 (11.2 to 19.9) | 0 | n/a | 3 | 12 |
+| 250 | 6 | 6 | 18 | 6 | 0.24 (0.02 to 0.39) | 23.5 (23.5 to 23.6) | 11 | 18.2 (16.2 to 26.3) | 1 | 60 |
+| 300 | 6 | 6 | 24 | 24 | 0.31 (0.02 to 0.83) | 11.9 (11.8 to 12.0) | 0 | n/a | 0 | 113 |
+| 365 | 6 | 6 | 18 | 18 | 0.13 (0.03 to 0.36) | 18.2 (18.2 to 18.2) | 0 | n/a | 0 | 82 |
+| 450 | 6 | 6 | 18 | 15 | 0.17 (0.02 to 0.30) | 22.9 (22.9 to 23.0) | 0 | n/a | 3 | 56 |
+| 550 | 6 | 6 | 12 | 12 | 0.14 (0.04 to 0.18) | 24.8 (24.8 to 24.8) | 0 | n/a | 0 | 43 |
+
+## What sends out a protein forager (OPEN-DECISIONS D16)
+
+`run-protein-trigger.mjs`, 700 days, with the queen's begging (`QSOLICIT_GAIN`) at its
+default 0.12 and at 0. Larvae beg in both. A worker sets out at a drive of 0.75.
+
+| `QSOLICIT_GAIN` | Runs | Protein trips | Highest protein drive, daily samples | Mean workers |
+|---|---|---|---|---|
+| 0.12 | 3 | 881 (804 to 944) | 1.982 (1.955 to 1.990) | 96.0 (92.6 to 152.4) |
+| 0 | 3 | 0 (0 to 0) | 0.010 (0.010 to 0.014) | 16.3 (15.3 to 21.9) |
 
