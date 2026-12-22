@@ -4,14 +4,14 @@ mod fixtures;
 use fixtures::{dug, Fix, CENTRED, FACES};
 use formica_core::{draw::*, edit::Act, marks::Mark, params::*, patch::Rise::*, patch::*, random::*, rest::Rates, senses::*, store::*, units::Res, vec::*, world::*};
 
-const BUSY: AtRandom = AtRandom { stop: 0.5, leave: 0.5, dig: 0.5, drop: 0.5, hold: 0.5, touch: 0.0 };
+const BUSY: AtRandom = AtRandom { stop: 0.5, leave: 0.5, dig: 0.5, drop: 0.5, hold: 0.5, ..AtRandom::NOTHING };
 fn world(f: Fix) -> World { World::new(f.s, Params::default(), 1, 1) }
 fn solid(s: &Store, p: P) -> bool { let v = p.map(|x| (x as f64 / s.shape.res.mm()).floor() as i32); s.shape.holds(v) && s.is_solid(v) }
 /// Walking, she wishes the same in every tick; staying, nothing happens to her.
 struct Always(Wish);
 impl Program for Always {
     fn walks(&self, _: &Ant, _: &Senses, _: &Params, _: &Chance) -> Wish { self.0 }
-    fn rates(&self, _: &Ant, _: &Senses, _: &Params) -> Rates { Rates::default() }
+    fn rates(&self, _: &Ant, _: &Params) -> Rates { Rates::default() }
     fn happens(&self, _: &Ant, _: usize) -> Wish { Wish::default() }
 }
 fn dig() -> Always { Always(Wish { act: Some(Act::Dig), stay: true, ..Wish::default() }) }
@@ -66,29 +66,42 @@ fn nobody_touches_through_a_wall() {
         for id in ids { assert_eq!(w.senses(id, |_, s| s.touching().len()), (wall == 0.0) as usize, "{res:?}, {gap}"); }
     }}
 }
-/// Spec 19 step 6a, for contact: whenever who touches a staying ant changes, whatever the cause,
-/// her next event is due at once. And what she draws from is who is there.
+/// Spec 19 steps 4 and 6a. Nobody tells a sleeping ant who comes to touch her or goes, by walking, falling, being
+/// born or taken away; still she leaves as often as those who touch her in each tick let her.
 #[test]
-fn a_sleeping_ant_wakes_when_touched() {
-    for (res, seed) in [(Res::Half, 6), (Res::Mm1, 6), (Res::Half, 7), (Res::Mm1, 7), (Res::Half, 8), (Res::Mm1, 8)] {
+fn a_sleeping_ant_leaves_as_often_as_her_company_lets_her() {
+    let one = |res: Res, seed: u64| {
         let mut w = small_world(res, 160, seed, 1);
-        let look = |w: &World| -> Vec<(u32, bool, bool, Vec<u32>)> { w.ants().iter().map(|a| (a.id, a.stays, w.is_due(a.id), w.senses(a.id, |_, s| s.touching().to_vec()))).collect() };
-        let mut before = look(&w);
-        let mut changes = 0;
-        let mut same = |w: &World, before: &mut Vec<(u32, bool, bool, Vec<u32>)>| {
-            let now = look(w);
-            for a in &now {
-                let Some(b) = before.iter().find(|b| b.0 == a.0) else { continue };
-                if a.1 && b.1 && a.3 != b.3 { changes += 1; assert!(a.2, "tick {}: ant {} slept on: {:?}, {:?}", w.tick, a.0, b.3, a.3); }
-            }
-            *before = now;
-        };
-        w.run(900, 1, &AtRandom { dig: 2.0, drop: 2.0, ..BUSY }, |w| same(w, &mut before));
-        assert!(w.seen.touched > 200 && w.seen.falls > 0, "{:?}", w.seen);
-        // Someone goes, and someone comes.
-        for id in [0, 5, 9, 14, 21, 30, 32, 40] { let at = w.remove(id).unwrap().pose.middle.at; same(&w, &mut before); w.add(at); same(&w, &mut before); }
-        assert!(changes > 200, "{changes}");
-    }
+        let q = AtRandom { stop: 1.0, leave: 1.0, hold: 1.0, dig: 0.2, drop: 0.2, ..AtRandom::NOTHING };
+        // By the rates; as if she felt nobody; and what happened.
+        let (mut want, mut alone, mut got, mut felt) = (0.0, 0.0, 0u64, 0u64);
+        let chance = |n: usize| 1.0 - libm::exp(-TICK / (1.0 + n as f64));
+        let look = |w: &World| -> Vec<(u32, usize)> { w.ants().iter().filter(|a| a.stays).map(|a| (a.id, w.senses(a.id, |_, s| s.touching().len()))).collect() };
+        for part in 0..30 {
+            let mut before = look(&w);
+            w.run(60, 1, &q, |w| {
+                for (id, n) in &before {
+                    (want, alone, felt) = (want + chance(*n), alone + chance(0), felt + (*n > 0) as u64);
+                    got += !w.ants().iter().find(|a| a.id == *id).unwrap().stays as u64;
+                }
+                before = look(w);
+            });
+            // Someone goes, and someone comes.
+            let id = w.ants()[part].id;
+            let at = w.remove(id).unwrap().pose.middle.at;
+            w.add(at);
+        }
+        assert!(felt > 10_000, "{felt}");
+        (want, alone, got)
+    };
+    let all: Vec<_> = std::thread::scope(|s| {
+        let t: Vec<_> = Res::ALL.into_iter().flat_map(|r| [6, 7].map(|seed| s.spawn(move || one(r, seed)))).collect();
+        t.into_iter().map(|t| t.join().unwrap()).collect()
+    });
+    let (want, alone, got) = all.into_iter().fold((0.0, 0.0, 0.0), |a, b| (a.0 + b.0, a.1 + b.1, a.2 + b.2 as f64));
+    println!("left {got} times; {want:.0} by the rates; {alone:.0} if she felt nobody");
+    assert!((got - want).abs() < 3.5 * want.sqrt(), "{got} against {want}");
+    assert!((got - alone).abs() > 10.0 * alone.sqrt(), "{got} against {alone}: this could not fail");
 }
 /// Company holds her: the longer the more of them, by as much as the rate says.
 #[test]
@@ -105,7 +118,8 @@ fn a_nestmate_in_contact_holds_her() {
             struct Sit;
             impl Program for Sit {
                 fn walks(&self, _: &Ant, _: &Senses, _: &Params, _: &Chance) -> Wish { Wish { stay: true, ..Wish::default() } }
-                fn rates(&self, me: &Ant, s: &Senses, _: &Params) -> Rates { let mut r = Rates::default(); r.add(if me.id == 0 { 1.0 / (1.0 + 3.0 * s.touching().len() as f64) } else { 0.0 }); r }
+                fn rates(&self, me: &Ant, _: &Params) -> Rates { let mut r = Rates::default(); r.add_at_most(if me.id == 0 { 1.0 } else { 0.0 }); r }
+                fn rate(&self, _: &Ant, s: &Senses, _: &Params, _: usize) -> f64 { 1.0 / (1.0 + 3.0 * s.touching().len() as f64) }
                 fn happens(&self, _: &Ant, _: usize) -> Wish { Wish { stay: true, walk: 1e-3, ..Wish::default() } }
             }
             let mut was = w.ants()[0].pose.middle.at;
@@ -306,7 +320,7 @@ fn she_looks_about_her_every_few_mm() {
     struct Count(f32, AtomicU32);
     impl Program for Count {
         fn walks(&self, _: &Ant, s: &Senses, _: &Params, _: &Chance) -> Wish { self.1.fetch_add(s.looks() as u32, Relaxed); Wish { walk: self.0, ..Wish::default() } }
-        fn rates(&self, _: &Ant, _: &Senses, _: &Params) -> Rates { Rates::default() }
+        fn rates(&self, _: &Ant, _: &Params) -> Rates { Rates::default() }
         fn happens(&self, _: &Ant, _: usize) -> Wish { Wish::default() }
     }
     for (walk, ticks) in [(0.05, 640), (0.2, 160), (0.4, 80)] {

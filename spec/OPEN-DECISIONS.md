@@ -1413,6 +1413,11 @@ same day; "Q" numbers are the questions in its section 2.
   step 6a). Exact, by gate 2.7 (`experiments/gates/5.6-rest.txt`). Waking everyone near
   each pellet moved, as first built, made her count pellets whenever someone brushed
   past her.
+- **Changed in step 5.7, 2026-12-22,** by whoever built the step; the owner can reverse it:
+  the same goes for every rate that reads a sense, contact with nestmates too, and nothing
+  that happens beside a resting ant wakes her. No chance changes by it
+  (`experiments/gates/5.7-rest.txt`). Before, 370 of 2,500 sleepers were woken in every tick
+  because someone passed, and a nest half asleep cost 65 to 84% of one awake; now it is half.
 
 ### X35. How many targets decide a release
 - **Documents:** targets.md; plan §8. **Question:** about 85 targets had to pass

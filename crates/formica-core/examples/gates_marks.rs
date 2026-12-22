@@ -41,7 +41,7 @@ fn main() {
         let mut w = small_world(Res::Half, 5000, 1, 4);
         // So many in this small world would touch hundreds each.
         w.params.contact_gap = -10.0;
-        let q = Lays(AtRandom { stop: 0.0, leave: 1.0, dig: 0.0, drop: 0.0, hold: 0.0, touch: 0.0 }, lays);
+        let q = Lays(AtRandom { leave: 1.0, ..AtRandom::NOTHING }, lays);
         w.run(60, 1, &q, |_| {});
         let best = (0..12).map(|_| { let t = Instant::now(); w.run(60, 1, &q, |_| {}); t.elapsed().as_secs_f64() }).fold(f64::MAX, f64::min);
         println!("   {name:<38} {:.0} ns", best * 1e9 / 60.0 / w.ants().len() as f64);
@@ -66,6 +66,6 @@ fn main() {
 struct Lays(AtRandom, bool);
 impl Program for Lays {
     fn walks(&self, me: &Ant, s: &Senses, p: &Params, c: &Chance) -> Wish { let mut w = self.0.walks(me, s, p, c); if !self.1 { w.lay = [0.0; LAID]; } w }
-    fn rates(&self, me: &Ant, s: &Senses, p: &Params) -> Rates { self.0.rates(me, s, p) }
+    fn rates(&self, me: &Ant, p: &Params) -> Rates { self.0.rates(me, p) }
     fn happens(&self, me: &Ant, k: usize) -> Wish { self.0.happens(me, k) }
 }

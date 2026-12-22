@@ -42,6 +42,11 @@ pub struct Field {
     value: Vec<i8>,
 }
 
+/// The brick a place was in, and its entry. The next place asked about is mostly in the same one, and
+/// comparing costs a fifth of looking it up.
+#[derive(Clone, Copy)]
+pub(crate) struct Last { key: u32, is: u32 }
+impl Last { pub const NONE: Last = Last { key: u32::MAX, is: 0 }; }
 impl Field {
     /// The field all workers read, filled in wherever it is not plain. `band` in mm.
     pub fn new(s: &Store, band: f64, threads: usize) -> Field {
@@ -82,6 +87,7 @@ impl Field {
     fn empty(s: &Store, band: f64, on_demand: bool) -> Field {
         let shape = s.shape;
         let mm = shape.res.mm();
+        assert!(shape.n[0] >> 3 < 2047 && shape.n[1] >> 3 < 2047 && shape.n[2] >> 3 < 1023, "too large for `Last::key`");
         // From middle to middle is half a voxel more than from middle to face.
         let r = ((band / mm + 0.5).ceil() as usize).max(3);
         assert!(r <= 15, "a band of {band} mm at {mm}");
@@ -151,6 +157,21 @@ impl Field {
         w.out.extend(w.to_solid.iter().zip(&w.to_air).map(|(s, a)| { let v = self.value[(s | a) as usize]; if *s == 0 { -v } else { v } }));
     }
 
+    /// The same for many edits in different places, which are taken together where that is less work.
+    pub fn update_all(&mut self, s: &Store, flips: &[Flip], w: &mut Work) {
+        // What a box costs is about its volume, with the band around it.
+        let wide = 2 * self.band as i32 + 1;
+        let cost = |lo: Vox, hi: Vox| (0..3).map(|k| (hi[k] - lo[k] + wide) as i64).product::<i64>();
+        let mut boxes: Vec<(Vox, Vox, Vec<Flip>)> = vec![];
+        for f in flips {
+            let joined = |b: &(Vox, Vox, Vec<Flip>)| ([0, 1, 2].map(|k| b.0[k].min(f.at[k])), [0, 1, 2].map(|k| b.1[k].max(f.at[k])));
+            match boxes.iter_mut().find(|b| { let (lo, hi) = joined(b); cost(lo, hi) <= cost(b.0, b.1) + cost(f.at, f.at) }) {
+                Some(b) => { (b.0, b.1) = joined(b); b.2.push(f.clone()); }
+                None => boxes.push((f.at, f.at, vec![f.clone()])),
+            }
+        }
+        for b in &boxes { self.update(s, &b.2, w); }
+    }
     /// Brings the field up to date after an edit: exactly what working it out afresh gives.
     pub fn update(&mut self, s: &Store, flips: &[Flip], w: &mut Work) {
         let Some(first) = flips.first() else { return };
@@ -261,8 +282,10 @@ impl Field {
         bits & (!0 >> (64 - n))
     }
     /// The eight values around a place, a byte for each: x fastest, then y, then z.
-    #[inline(always)] fn corners(&self, x: usize, y: usize, z: usize) -> u64 {
-        match self.dir.at(x, y, z) {
+    #[inline(always)] fn corners(&self, last: &mut Last, x: usize, y: usize, z: usize) -> u64 {
+        let key = (x >> 3 | y >> 3 << 11 | z >> 3 << 22) as u32;
+        if last.key != key { *last = Last { key, is: self.dir.at(x, y, z) }; }
+        match last.is {
             PLAIN => (self.plain[z] as u8 as u64 | (self.plain[z + 1] as u8 as u64) << 32) * 0x0101_0101,
             e => {
                 debug_assert!(e != UNKNOWN);
@@ -276,11 +299,12 @@ impl Field {
     }
     /// Distance to the nearest surface in mm, positive in the open, and the slope of it (not
     /// a unit vector). Beyond the world's edge what is at the edge goes on.
-    #[inline(always)] pub fn at(&self, p: P) -> (f32, P) {
+    #[inline(always)] pub fn at(&self, p: P) -> (f32, P) { let mut last = Last::NONE; self.at_from(&mut last, p) }
+    #[inline(always)] pub(crate) fn at_from(&self, last: &mut Last, p: P) -> (f32, P) {
         let q = [0, 1, 2].map(|k| { let x = p[k] * self.inv - 0.5; let x = if 0.0 < x { x } else { 0.0 }; if x < self.last[k] { x } else { self.last[k] } });
         let i = q.map(|x| x as i32);
         let [u, v, w] = [0, 1, 2].map(|k| q[k] - i[k] as f32);
-        let c = self.corners(i[0] as usize, i[1] as usize, i[2] as usize).to_le_bytes().map(|x| x as i8 as f32);
+        let c = self.corners(last, i[0] as usize, i[1] as usize, i[2] as usize).to_le_bytes().map(|x| x as i8 as f32);
         let (ax, bx) = (c[1] - c[0], c[3] - c[2]);
         let (cx, dx) = (c[5] - c[4], c[7] - c[6]);
         let (x00, x10, x01, x11) = (c[0] + ax * u, c[2] + bx * u, c[4] + cx * u, c[6] + dx * u);
@@ -291,13 +315,14 @@ impl Field {
         ((y0 + (y1 - y0) * w) * self.eighth, [gx0 + (gx1 - gx0) * w, dy0 + (dy1 - dy0) * w, y1 - y0])
     }
     /// Four places at once, each bit for bit as `at` gives it.
-    #[inline(always)] pub fn at4(&self, p: P4) -> (F4, P4) {
+    #[inline(always)] pub fn at4(&self, p: P4) -> (F4, P4) { let mut last = [Last::NONE; 4]; self.at4_from(&mut last, p) }
+    #[inline(always)] pub(crate) fn at4_from(&self, last: &mut [Last; 4], p: P4) -> (F4, P4) {
         let (zero, half, inv) = (F4::all(0.0), F4::all(0.5), F4::all(self.inv));
         let q = [0, 1, 2].map(|k| { let x = p[k] * inv - half; let x = zero.less(x).pick(x, zero); let l = F4::all(self.last[k]); x.less(l).pick(x, l) });
         let i = q.map(|x| x.whole());
         let [u, v, w] = [0, 1, 2].map(|k| q[k] - F4::from_whole(i[k]));
         let mut c = [0; 4];
-        for l in 0..4 { c[l] = self.corners(i[0][l] as usize, i[1][l] as usize, i[2][l] as usize); }
+        for l in 0..4 { c[l] = self.corners(&mut last[l], i[0][l] as usize, i[1][l] as usize, i[2][l] as usize); }
         let c = F4::from_bytes(c);
         let (ax, bx) = (c[1] - c[0], c[3] - c[2]);
         let (cx, dx) = (c[5] - c[4], c[7] - c[6]);

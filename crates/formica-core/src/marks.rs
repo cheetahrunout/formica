@@ -299,18 +299,31 @@ impl Marks {
         let q = madd(foot, up, self.h * 0.5).map(|x| x / self.h - 0.5);
         let lo = q.map(floor);
         let t = [q[0] - lo[0] as f32, q[1] - lo[1] as f32, q[2] - lo[2] as f32];
+        // Along each axis: which brick and which place in it, for the one below and the one above; and how much
+        // each counts.
+        let at = |k: usize, up: i32| ((lo[k] + up) >> 2, (((lo[k] + up) & 3) as usize) << (2 * k));
+        let [x, y, z] = [0, 1, 2].map(|k| [at(k, 0), at(k, 1)]);
+        let [wx, wy, wz] = t.map(|t| [1.0 - t, t]);
         let (mut sum, mut all) = (0.0, 0.0);
-        // Most of the eight are in the brick of the one before.
-        let (mut last, mut brick) = (brick_of(lo).0, self.find(brick_of(lo).0));
-        for k in 0..8 {
-            let up = [k & 1, k >> 1 & 1, k >> 2];
-            let (b, i) = brick_of(plus(lo, up));
-            if b != last { (last, brick) = (b, self.find(b)); }
-            let Some(b) = brick else { continue };
-            if b.surface >> i & 1 == 0 { continue; }
-            let w = (0..3).fold(1.0, |w, a| w * if up[a] == 1 { t[a] } else { 1.0 - t[a] });
+        let mut add = |b: Option<&Brick>, i: usize, w: f32| {
+            let Some(b) = b else { return };
+            if b.surface >> i & 1 == 0 { return; }
             all += w;
             if b.slab[m as usize] != NONE { sum += w * self.slabs[b.slab[m as usize]][i] as f32; }
+        };
+        // Two in five times all eight are in one brick.
+        if x[0].0 == x[1].0 && y[0].0 == y[1].0 && z[0].0 == z[1].0 {
+            let b = self.find([x[0].0, y[0].0, z[0].0]);
+            if b.map_or(true, |b| b.slab[m as usize] == NONE) { return 0.0; }
+            for k in 0..8 { let (u, v, w) = (k & 1, k >> 1 & 1, k >> 2); add(b, x[u].1 | y[v].1 | z[w].1, wx[u] * wy[v] * wz[w]); }
+        } else {
+            let mut last = ([x[0].0, y[0].0, z[0].0], self.find([x[0].0, y[0].0, z[0].0]));
+            for k in 0..8 {
+                let (u, v, w) = (k & 1, k >> 1 & 1, k >> 2);
+                let b = [x[u].0, y[v].0, z[w].0];
+                if b != last.0 { last = (b, self.find(b)); }
+                add(last.1, x[u].1 | y[v].1 | z[w].1, wx[u] * wy[v] * wz[w]);
+            }
         }
         if sum > 0.0 { sum / all * STEP as f32 } else { 0.0 }
     }

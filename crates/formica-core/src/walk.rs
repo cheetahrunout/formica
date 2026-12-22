@@ -1,5 +1,5 @@
 //! Standing and walking on surfaces of any slope (spec 16 steps 3 to 11 and 16).
-use crate::field::Field;
+use crate::field::{Field, Last};
 use crate::lanes::*;
 use crate::params::Params;
 use crate::units::Res;
@@ -66,12 +66,13 @@ enum Care { Footprint, Full }
 impl Field {
     /// Distance, and her up: the slope averaged over her footprint.
     #[inline(always)] pub fn foot(&self, p: P) -> (f32, P) {
-        let (d, g) = self.at(p);
+        let mut last = Last::NONE;
+        let (d, g) = self.at_from(&mut last, p);
         let n = unit(g);
         let flat = n[0] < 0.8 && -n[0] < 0.8;
         let t1 = unit(cross(n, if flat { [1.0, 0.0, 0.0] } else { [0.0, 1.0, 0.0] }));
         let t2 = cross(n, t1);
-        let o = unit4(self.at4(p4([madd(p, t1, FOOT), madd(p, t1, -FOOT), madd(p, t2, FOOT), madd(p, t2, -FOOT)])).1);
+        let o = unit4(self.at4_from(&mut [last; 4], p4([madd(p, t1, FOOT), madd(p, t1, -FOOT), madd(p, t2, FOOT), madd(p, t2, -FOOT)])).1);
         let sum = o.map(|x| { let x = x.get(); (x[0] + x[1]) + (x[2] + x[3]) });
         (d, unit(add(n, sum)))
     }
@@ -144,8 +145,9 @@ impl Field {
             // Neither waits for the other, so they go side by side.
             let n = steps(b.arm);
             let mut x = Stand4::of([s, back, s, back]);
-            for _ in 0..n { x = self.step4(x, F4::all(b.arm / n as f32), b.r); }
-            let room = self.at4(x.at).0.get();
+            let mut last = [Last::NONE; 4];
+            for _ in 0..n { x = self.step4(&mut last, x, F4::all(b.arm / n as f32), b.r); }
+            let room = self.at4_from(&mut last, x.at).0.get();
             (x.lane(0), x.lane(1), room[0], room[1])
         };
         let m = self.at(s.at).0;
@@ -211,19 +213,19 @@ impl Field {
         let (n, m) = (steps(reach), steps(reach - b.arm));
         let (far, on) = (reach / n as f32, (reach - b.arm) / m as f32);
         let mut x = Stand4::of([Stand { way: way(sn), ..s }, p.head, Stand { way: way(-sn), ..s }, s]);
-        let mut ahead = p.head;
+        let (mut ahead, mut last) = (p.head, [Last::NONE; 4]);
         for k in 0..n {
-            x = self.step4(x, F4::of([far, on, far, 0.0]), b.r);
+            x = self.step4(&mut last, x, F4::of([far, on, far, 0.0]), b.r);
             if k + 1 == m { ahead = x.lane(1); }
         }
         [x.lane(0), ahead, x.lane(2)]
     }
 
     /// Four cheap steps side by side, with one sample for each. No lane knows of the others.
-    #[inline(always)] fn step4(&self, s: Stand4, dist: F4, r: f32) -> Stand4 {
+    #[inline(always)] fn step4(&self, last: &mut [Last; 4], s: Stand4, dist: F4, r: f32) -> Stand4 {
         let (zero, one, lim) = (F4::all(0.0), F4::all(1.0), F4::all(PULL));
         let on = madd4(s.at, s.way, dist);
-        let (d, g) = self.at4(on);
+        let (d, g) = self.at4_from(last, on);
         let n = unit4(g);
         let go = F4::all(r) - d;
         let low = F4::all(-PULL);

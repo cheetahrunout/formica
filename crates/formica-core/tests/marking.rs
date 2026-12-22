@@ -89,7 +89,7 @@ fn a_trail_ends_when_nobody_walks_it_and_holds_when_they_do() {
 /// T-INV-14 in a run: every edit takes its marks with it and new surface starts at 0.
 #[test]
 fn surface_that_is_dug_or_buried_takes_its_marks() {
-    let busy = AtRandom { stop: 0.5, leave: 0.5, dig: 2.0, drop: 2.0, hold: 0.0, touch: 0.0 };
+    let busy = AtRandom { stop: 0.5, leave: 0.5, dig: 2.0, drop: 2.0, ..AtRandom::NOTHING };
     for res in Res::ALL {
         let mut w = small_world(res, 40, 21, 1);
         w.run(4000, 1, &busy, |w| if w.tick % 50 == 0 { w.check().unwrap(); });

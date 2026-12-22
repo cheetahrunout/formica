@@ -106,6 +106,12 @@ fn main() {
         }
         return;
     }
+    // Only the study's loop in Node at 0.5 mm, whose time on the workstation is known (step 5.7).
+    if args.iter().any(|a| a == "--node") {
+        let big = Nest::new(5000, 1);
+        let field = [Arc::new(Field::new(&big, 0.5))];
+        return in_node(&mut b, &big, &field);
+    }
     let big = Nest::new(5000, 1);
     let fields: Vec<Arc<Field>> = [1.0, 0.5, 0.25].iter().map(|&r| Arc::new(Field::new(&big, r))).collect();
     for f in &fields {
@@ -155,12 +161,14 @@ fn main() {
         }
     }
 
-    if args.iter().any(|a| a == "--no-node") { return; }
+    if !args.iter().any(|a| a == "--no-node") { in_node(&mut b, &big, &fields[1..]); }
+}
+fn in_node(b: &mut Bench, big: &Nest, fields: &[Arc<Field>]) {
     b.say("\nThe same loop as the study's, in Node (its text says which)");
     let script = concat!(env!("CARGO_MANIFEST_DIR"), "/node/loop.mjs");
-    for f in &fields[1..] {
+    for f in fields {
         let path = std::env::temp_dir().join(format!("formica-bench-{}.bin", f.res));
-        dump(path.to_str().unwrap(), &big, f, 5000);
+        dump(path.to_str().unwrap(), big, f, 5000);
         for _ in 0..b.again.min(3) {
             match std::process::Command::new("node").arg(script).arg(&path).arg(f.res.to_string()).arg(b.ticks.to_string()).output() {
                 Ok(o) if o.status.success() => { let s = String::from_utf8_lossy(&o.stdout).trim().to_string(); b.say(&s) }

@@ -233,28 +233,28 @@ existed (`experiments/reference-v192/run-owed.sh`; results in REF).
 
 From `spec/checks/budget.toml` by `spec/checks/budget.py`: days with all 16 threads of
 the workstation busy, at three sizes of colony. 1,320 is what the default food feeds
-(Q1). Step 5.0 timed the ant of spec 16 on a cloud machine; the workstation's speed is
-still worked out from that. When the benchmark has run there this table is made again,
-and goes back to the owner before phase 2 if it is worse than the 54 to 88 days at 1,320
-that the owner accepted on 2026-12-22. As it stands it is, by a little. Ants asleep are
-not counted as a saving, and an ant among 5,000 costs up to twice one among 1,320, which
-the last column leaves out.
+(Q1). Step 5.7 timed the engine itself on a cloud machine; the workstation's speed is
+still worked out from that. **It is worse than the 54 to 88 days at 1,320 that the owner
+accepted on 2026-12-22, so it goes back to the owner before phase 2**
+(`docs/FORMICA2-PLAN.md` section 7, *If a gate fails*, has the ways out). Ants asleep are
+not counted as a saving: with half the workers at rest at any time it is 57 to 68 days.
+An ant among 5,000 costs 1.2 times one among 1,300, which the last column leaves out.
 
 <!-- budget -->
 | Step | Runs | Sim-days | Days, peak 544 | Days, peak 1,320 | Days, peak 5,000 |
 |---|---|---|---|---|---|
 | 1 | 60 | 60 | 0.0 | 0.0 | 0.0 |
-| 3a | 120 | 9,000 | 0.2 | 0.2 | 0.2 |
-| 3b | 180 | 16,200 | 0.7 to 1.1 | 0.7 to 1.1 | 0.7 to 1.1 |
-| 3c | 240 | 8,400 | 0.4 | 0.4 | 0.4 |
-| 3d | 60 | 12,300 | 0.7 | 0.7 | 0.7 |
-| 3e | 168 | 60,216 | 3 to 5 | 7 to 11 | 24 to 38 |
-| 3f | 48 | 34,800 | 1.6 to 2.5 | 4 to 6 | 13 to 21 |
-| 3g | 66 | 72,600 | 3 to 5 | 8 to 12 | 29 to 46 |
-| 3h | 90 | 83,544 | 2 to 4 | 4 to 7 | 14 to 22 |
-| 3i | 114 | 133,320 | 5 to 8 | 11 to 18 | 40 to 66 |
-| 5 | 36 | 239,976 | 10 to 16 | 23 to 38 | 87 to 140 |
-| **all** | **1,182** | **670,416** | **27 to 43** | **58 to 94** | **209 to 336** |
+| 3a | 120 | 9,000 | 0.3 | 0.3 | 0.3 |
+| 3b | 180 | 16,200 | 1.2 to 1.5 | 1.2 to 1.5 | 1.2 to 1.5 |
+| 3c | 240 | 8,400 | 0.7 | 0.7 | 0.7 |
+| 3d | 60 | 12,300 | 0.9 to 1.1 | 0.9 to 1.1 | 0.9 to 1.1 |
+| 3e | 168 | 60,216 | 6 to 7 | 12 to 15 | 45 to 53 |
+| 3f | 48 | 34,800 | 3 to 3 | 7 to 8 | 25 to 29 |
+| 3g | 66 | 72,600 | 6 to 7 | 14 to 17 | 54 to 64 |
+| 3h | 90 | 83,544 | 4 to 5 | 8 to 9 | 26 to 31 |
+| 3i | 114 | 133,320 | 10 to 11 | 21 to 25 | 76 to 91 |
+| 5 | 36 | 239,976 | 19 to 22 | 44 to 52 | 162 to 193 |
+| **all** | **1,182** | **670,416** | **50 to 60** | **109 to 130** | **390 to 464** |
 <!-- /budget -->
 
 - **Full ensembles of the colony (S12) run three times: after 3e, 3g and 3i.** At 3f and
@@ -1967,3 +1967,9 @@ lifetime 8 to 13 days. New: 58 to 94, and 10 to 17. Reason: step 5.0 timed the a
 spec 16 describes, which walks to her head, gaster and antennae; the old speeds were of
 the voxel study's simpler ant. No target, fixture or pass rule changes. No v2 output had
 been seen: none exists.
+
+**2026-12-22, section 1.11 (the cost).** Old: 58 to 94 days at a peak of 1,320, one
+lifetime 10 to 17 days. New: 109 to 130, and 19 to 23. Reason: step 5.7 timed the engine,
+which lays marks, looks for open sky and has the acts, where step 5.0 had timed a
+benchmark without them. No target, fixture or pass rule changes. No v2 output had been
+seen: none exists.

@@ -80,20 +80,23 @@ state 0, not a state; every transition of document 03 applies in both.
    next event from an exponential distribution with that total, and until then
    the engine does nothing for her. When it comes, which event it is is drawn in
    proportion to the rates.
-   She **draws again** at once when any of those rates may have changed: a body
-   or an item comes into or leaves contact with her, or one in contact changes
-   in a way a rate reads (a larva becomes hungry, a nestmate begs); she is
-   touched, fed or fed from; the surface under her outline is edited, or the ground
-   between her and someone within reach (document 16 step 17); and in any
+   **What the rates may read is only herself:** her age, stores, load and drives. She
+   **draws again** at once when one of these has changed (she is fed or fed from,
+   or falls), and in any
    case after `REST_REDRAW` motion-seconds. That bounds what changes slowly
    without an event: her own crop, and the temperature, which moves at most
    0.003 C in 60 motion-seconds (arithmetic from `SEASON`).
-   **A rate that changes with nothing to tell her** (step 5.6; X34), such as one
-   that reads the spoil at her head (document 17 steps 3 and 5), is added at the
-   most it can be. What it is is asked when it might happen: with probability
+   **A rate that reads a sense** (changed in steps 5.6 and 5.7; X34), such as who is
+   in contact with her (step 4) or the spoil at her head (document 17 steps 3 and 5), is
+   added at the most it can be. What it is is asked when it might happen: with probability
    actual over most it does, and otherwise she waits on from that moment, which can
    be within the same tick. That is exact too (thinning; Lewis & Shedler 1979),
-   and she need not draw again when such a rate changes.
+   and nobody has to be told when something beside her changes.
+   So every such rate needs a most. Those that fall with contact have one (leaving: with
+   nobody there), and so have those that need a partner (feeding, nursing: with one
+   there). One that rises with the number in contact without limit, as stopping does in step
+   5, needs a number above which more company adds nothing; that is chosen in phase 3g.
+   A walking ant does the same with what is dear to find: draw first, ask if it matters.
    At each of these her age, stores and drives are brought up to date for the
    time passed. A draw is keyed by her id, the tick and the stream like any
    other (plan 3.7), and the time of her next event is saved state.
@@ -267,7 +270,7 @@ reported per run.
   ordering of document 10)
 - `model_reads_no_colony_total`
 - `rest_schedule_matches_per_tick_rates` (step 6a)
-- `a_sleeping_ant_wakes_when_touched` (step 6a)
+- `a_sleeping_ant_leaves_as_often_as_her_company_lets_her` (step 6a)
 
 Not in `lessons.md`, proposed: `no_ant_knows_a_coordinate`,
 `unread_signal_is_not_a_mechanism`, `queen_is_fed_by_contact_alone`.

@@ -10,6 +10,34 @@ several of them were more informative than the fix.
 
 ---
 
+## Phase 1, step 5.7 — the 5,000-ant world and what it costs
+
+`gates_world` runs 5,000 and 1,300 ants in the study's nest, on one thread and on more, and
+`tools/bench_chrome.mjs` runs the same worlds in Chrome. **Gates 3.1 and 3.1b are missed by about half and 3.2 by a third on
+the estimate for the workstation, 3.4 at the ceiling of digging** (`experiments/gates/5.7-world.txt`; plan section 7). The budget
+is made again: **109 to 130 days for all targets, where 54 to 88 were accepted.** It goes back to the owner before
+phase 2, with the ways out in the plan.
+
+- **Nothing beside a sleeping ant wakes her any more** (spec 19 step 6a, X34). Every rate that reads a sense is drawn at
+  the most it can be, and what it is is asked when it might happen; for walking ants contact is worked out only when
+  asked for. Waking her at every change of contact was exact as well, but 370 of 2,500 sleepers were woken in every tick
+  because someone passed, each at more than the price of a walk. A nest half asleep now costs half. `rates` is handed the
+  ant alone, so the compiler sees to it. About 100 lines are gone, among them two that had needed repairs in 5.5.
+- **What slides with nobody near updates the distance field at the end of the tick,** those that lie together
+  in one go. One update is 1.3 million instructions; at the ceiling of digging at 0.25 mm a tick went from 89 to 45 ms, with every
+  move the same. A test compares the field with a fresh one, and fails if the last update is left out.
+- **My own test ant spoiled the first measurement.** She turned towards the home mark, and everyone else's, until 53 touched
+  each ant (215 at most) and a tick cost twice as much. No rule asks for that; she now only reads it. That ants can stand in one
+  another without limit is as spec 16 has it, and will show again where marks draw them.
+- An ant takes 19,000 instructions a tick at nearly three a clock. So it is arithmetic and not memory, and the savings the plan had
+  listed are small: looking up a brick only when it is not the last one, and marks in one brick at once, gave 6%.
+- **Tried and not kept as the default:** building for newer processors (AVX2). The same states, 10% faster among 1,300, nothing among 5,000.
+- Chrome ends in the same state as the native build with 5,000 ants, which nobody had checked with more than 60. The replay check now
+  also covers antennae, passages, the way ahead and the ground at her head, which its ants had never asked for.
+- Gate 2.4 measured again: 10 to 29% over the benchmark, still missed.
+
+---
+
 ## Phase 1, step 5.6 — loose spoil
 
 A dropped pellet now slides and falls to its angle of repose, an ant touches loose spoil, picks it up,

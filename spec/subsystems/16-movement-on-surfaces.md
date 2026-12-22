@@ -205,8 +205,8 @@ voxel; all lengths are millimetres.
     if the middle of the shortest line between them is not in the ground, or
     less than 0.1 mm deep in it, so that two at the lip of an edge still touch.
     Contact is worked out once for a pair, from the lower id: two touch or neither
-    does. An edit can therefore change who touches whom with nobody moving, and
-    wakes those it may concern (document 19 step 6a).
+    does. An edit can therefore change who touches whom with nobody moving. Nobody is
+    told: contact is worked out when a rule asks for it (document 19 step 6a).
     Contact sensing returns the ants and items in contact with her, by id.
     **Worker to worker** (our arithmetic): two 4 mm workers touch tip to tip
     at 4 mm centre to centre, so they are in contact up to about 5 mm end

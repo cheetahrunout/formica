@@ -19,8 +19,7 @@ One page on where the work stands. Update it at the end of every session.
   with an entry in its section 18.
 - **Phase 1 has begun.** Step 5.0 is done on a cloud machine: `crates/formica-bench`, with
   its results in `experiments/bench-5.0/`. The ant that spec 16 describes costs more than
-  the one the budget was first made for, so all targets together now stand at 58 to 94
-  days (accepted: 54 to 88).
+  the one the budget was first made for.
 - **Step 5.1 is done:** `crates/formica-core` has the world, digging, dropping, filling, the
   soil ledger and the closure flag, and passes its gates (`experiments/gates/5.1-store.txt`).
   The v1.x builds are now in `controls/`, their harness and probes in `tools/`.
@@ -39,10 +38,12 @@ One page on where the work stands. Update it at the end of every session.
 - **Step 5.6 is done:** loose spoil settles, is touched and is picked up; gate 1.5b passes
   (`experiments/gates/5.6-spoil.txt`). A pellet moved costs more than the plan's estimate, so gate 3.4
   is one to watch.
-- **Next is step 5.7** (`docs/FORMICA2-PLAN.md` section 7): the 5,000-ant world, gates 3.1, 3.1b, 3.2 and
-  3.4, and then the budget again. Not in `World` yet: the queen (she needs a field of her own, worked out where she
+- **Step 5.7 is done, with its speed gates missed** by a third to a half (`experiments/gates/5.7-world.txt`): 0.5
+  million worker-ticks a second on one thread of the workstation, by estimate, where 1.0 was asked. All targets together
+  now stand at 109 to 130 days (accepted: 54 to 88), or 57 to 68 with half the ants asleep.
+- **Next is step 5.8** (`docs/FORMICA2-PLAN.md` section 7): snapshots and replay, gate 4. Not in `World` yet: the queen (she needs a field of her own, worked out where she
   is, a longer body and so a farther reach in `Near`), and brood and food items, whose outlines
-  contact has to know as well. Three savings for step 5.7 are listed in plan section 3.2.
+  contact has to know as well.
 
 ## Read in this order
 
@@ -57,11 +58,15 @@ measured.
 
 ## Needs the owner
 
+- **The budget, before phase 2:** 109 to 130 days for all targets, where 54 to 88 were accepted. The ways out are in
+  the plan, section 7, *If a gate fails*: a tick of 1/30 s, which halves it if step 5.10 finds that it changes nothing;
+  counting the ants that rest; antennae read once for every mm of path; a smaller colony. Recommended: decide after step 5.10.
 - **Gate 2.1:** accept the narrow miss, or have the smoother surface built (constrained
   surface nets) that the plan names for it. Nothing waits on the answer.
 - **Two rules that step 5.5 had to add** and that can be reversed: an ant looks about her every 2 mm of
   path (OPEN-DECISIONS X40), and those who dig in the same tick take turns in a drawn order, not by
   age (X41).
+- **Resting ants are no longer woken by who passes** (OPEN-DECISIONS X34, step 5.7). No chance changes; it can be reversed.
 - **Three details that step 5.6 added** to how spoil behaves (OPEN-DECISIONS X32, the last entry): a lone
   pellet counts once, the lowest piece slides first, and nothing slides between two solids that meet at an edge.
 - **Move the Field Manual's public link forward.** It is pinned to a version older
@@ -78,7 +83,9 @@ measured.
   it.
 - **Run the benchmark there**, about three minutes, with nothing else running. It needs
   the Rust toolchain (rustup.rs) and Node:
-  `cargo run --release -p formica-bench --bin bench -- --out experiments/bench-5.0/workstation.txt`.
+  `cargo run --release -p formica-bench --bin bench -- --out experiments/bench-5.0/workstation.txt`,
+  then, for gates 3.1 to 3.4 (about five minutes; the budget rests on it):
+  `cargo run --release -p formica-core --example gates_world`.
   Every speed gate has to be measured on that machine too.
 
 ## History

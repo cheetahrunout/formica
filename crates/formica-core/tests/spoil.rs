@@ -1,9 +1,9 @@
 //! Loose spoil among ants (step 5.6): that they drop and pick up at the rates it says, walking
 //! and resting, and that a whole run with all of it keeps its rules.
-use formica_core::{edit::Act, params::*, random::*, settle::Ground, units::*, world::*};
+use formica_core::{edit::Act, field::Field, params::*, random::*, settle::Ground, store::Vox, units::*, world::*};
 
 /// Dug, dropped, picked up and slid all the while.
-const BUSY: AtRandom = AtRandom { stop: 0.5, leave: 0.5, dig: 1.0, drop: 0.5, hold: 0.0, touch: 1.0 };
+const BUSY: AtRandom = AtRandom { stop: 0.5, leave: 0.5, dig: 1.0, drop: 0.5, touch: 1.0, ..AtRandom::NOTHING };
 fn world(res: Res, ants: u32, seed: u64) -> World { small_world(res, ants, seed, 1) }
 /// All cases at once.
 fn each<T: Sync>(cases: &[T], f: impl Fn(&T) + Sync) { std::thread::scope(|s| for c in cases { let f = &f; s.spawn(move || f(c)); }); }
@@ -40,6 +40,19 @@ fn drops_and_picks_up_as_often_as_the_rates_say() {
         for k in 0..2 { assert!(got[k] > 50 && (got[k] as f64 - want[k]).abs() < 3.5 * want[k].sqrt(), "{res:?} {rests}: {got:?} against {want:?}"); }
     });
 }
+/// The distance field between ticks is what working it out afresh gives, though what slides with nobody near
+/// is left until the end of the tick.
+fn the_field_is_exact(w: &World) {
+    let fresh = Field::new(&w.store, 1.2, 1);
+    let grid = w.store.brick_grid();
+    let mut bricks: Vec<Vox> = w.store.changed_bricks().flat_map(|b| (0..27).map(move |k| [b[0] + k % 3 - 1, b[1] + k / 3 % 3 - 1, b[2] + k / 9 - 1])).filter(|b| (0..3).all(|k| b[k] >= 0 && b[k] < grid[k])).collect();
+    bricks.sort_unstable();
+    bricks.dedup();
+    for b in bricks { for k in 0..512 {
+        let v = [b[0] * 8 + (k & 7), b[1] * 8 + (k >> 3 & 7), b[2] * 8 + (k >> 6)];
+        assert_eq!(w.field.value(v), fresh.value(v), "tick {}: {v:?}", w.tick);
+    }}
+}
 /// T-INV-04 and T-INV-06 after every fifth tick (after every one: `running.rs`), and after every
 /// twentieth that nothing that could move is forgotten; with every part of it at work at each resolution and bulk.
 #[test]
@@ -48,7 +61,7 @@ fn a_run_with_loose_spoil_keeps_its_rules() {
         let (res, bulk) = (*res, *bulk);
         let mut w = small_world_with(res, 60, 9, 1, Params { spoil_bulk: bulk, ..Params::default() });
         let mut waited = 0;
-        w.run(2500, 1, &BUSY, |w| { waited += w.loose.len(); if w.tick % 5 == 0 { w.check().unwrap(); } if w.tick % 20 == 0 { w.loose.check(w).unwrap(); } });
+        w.run(2500, 1, &BUSY, |w| { waited += w.loose.len(); if w.tick % 5 == 0 { w.check().unwrap(); } if w.tick % 20 == 0 { w.loose.check(w).unwrap(); } if w.tick % 500 == 0 { the_field_is_exact(w); } });
         println!("{res:?} {bulk}: {:?}, {waited} waited", w.seen);
         let s = w.seen;
         assert!(s.done[Act::Lift as usize] > 10 && s.slides > 10 && waited > 0, "{res:?} {bulk}: {s:?}, {waited} waited");

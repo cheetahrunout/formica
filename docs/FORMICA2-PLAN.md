@@ -219,13 +219,14 @@ dependency, because every part is on the determinism-critical path):
   The last two are taken once every `LOOK_EVERY` 2 mm of path (spec 16 step 19a,
   X40): a rule, not a cache. Their cost is in the table of step 5.5 below.
 - **A resting ant is asleep** (spec 19 step 6a; X34). The time of her next
-  event is drawn once and the tick loop skips her until then, or until
-  something in contact with her, her body or the ground under her changes (what
-  she cannot be told of, such as spoil near her head, is asked when her event comes). That
+  event is drawn once and the tick loop skips her until then, or until something
+  about herself changes. What she senses never wakes her: a rate that reads a sense is drawn
+  at the most it can be, and what it is is asked when her event comes. That
   saves the contact and field work too, not only the geometry: skipping the
   geometry alone left a resting ant at about 70% of a walking one's cost
-  (measured on the study's loop). Each walking ant keeps a handle to the brick
-  under her and its neighbours, so most samples skip the directory.
+  (measured on the study's loop). As built a sleeping ant costs 0.9 ns a tick, and a nest half asleep
+  half of one awake (step 5.7). Each walk remembers the brick its last sample was in, so
+  most samples skip the directory.
   **No approximate cache:** re-using a pose after an edit nearby, or sampling
   geometry every k ticks, would be a model change and goes through the
   convergence study if ever wanted.
@@ -262,10 +263,16 @@ dependency, because every part is on the determinism-critical path):
 
   Reading the field is what all of it is made of. Bricks therefore hold the first layer
   of their neighbours (nine to a side, 1.4 times the memory), so that the eight values
-  around a place are always in one brick: walking went from 1.5 to 1.0 us. Left for step
-  5.7, none of which can change a result: working each touching pair out once, asking for the
-  antennae only where there is a mark within `SENS_D`, and giving them the two lanes that her
-  own step leaves idle.
+  around a place are always in one brick: walking went from 1.5 to 1.0 us.
+  **Step 5.7** (`experiments/gates/5.7-world.txt`): awake, with
+  marks, sky and acts and without behaviour, 4.0 us among 1,300 and 4.7 among 5,000 at 0.5 mm; half of them at
+  rest, 2.0 and 2.4 for each ant there is. Contact is no longer worked out for everyone in every tick but when a
+  rule asks, and for that a draw comes first. An ant takes 19,000 instructions a tick at
+  nearly three a clock: this is arithmetic, most of it reading the field along her body and her
+  antennae, and not waiting for memory. Two savings once listed here are not worth their code:
+  her antennae in the lanes that her step leaves idle (at most 3 of 13 steps), and leaving them out
+  where there is no mark (in a nest there is one everywhere). What would really help changes the model;
+  see section 7, *If a gate fails*.
 
 ### 3.3 Granular matter
 
@@ -337,9 +344,10 @@ dependency, because every part is on the determinism-critical path):
   spoil may add more than all digging (spec 17, *3D notes*). At 0.25 mm an edit with its exact field update costs an estimated
   0.05 to 0.15 ms in Rust (the study's 0.1 to 0.3 ms at 0.2 mm scaled by
   voxel count); 20 to 40 us at 0.5 mm. **Measured in step 5.6, with everything that hangs on it**
-  (finding the voxels, the field, the marks, settling, waking who stands near): 0.5 ms for each pellet
-  put down or picked up at 0.25 mm and 0.2 at 0.5, three to ten times the estimate. The average is still negligible; only near
-  the ceiling do edits approach the hot loop's 2 to 3.6 ms per tick. The
+  (finding the voxels, the field, the marks, settling, who stands near): 0.5 ms for each pellet
+  put down or picked up at 0.25 mm and 0.2 at 0.5, three to ten times the estimate. The average is still negligible. At
+  the ceiling, measured in step 5.7 among 5,000 ants, edits take a tenth of a tick at 0.5 mm and a third at 0.25, after what
+  slides with nobody near was made to update the field together at the end of the tick (half, before). The
   study's edit-rate risk (tens of pellets per tick at real dig rates) came
   from squeezing real digging into 14 s per sim-day and is gone with the
   clock. What remains is that edits run in the serial apply phase
@@ -490,20 +498,20 @@ deterministic. So:
   up.
 - The spec records what that compression distorts: it is the forager's search
   budget, and v1.x starved on geometry when it was 6.
-- **Speed, measured in part.** The ant of spec 16, written in Rust, takes 1 / 1.26 to
-  1 / 1.80 of the time that Node takes for the study's simpler ant on the same machine
-  (section 3.2). The study timed that one on the workstation at 1.59 us. With a quarter
-  to a third taken off for behaviour that makes 0.53 to 0.85 million worker-ticks per
-  second on one thread, and 5.1 to 8.2 million for sixteen runs at once. It stays an
-  estimate until the benchmark has run on the workstation
-  (`crates/formica-bench/README.md`).
+- **Speed, measured in part.** The engine's ant, awake, among 1,300 at 0.5 mm, takes 1.04 to
+  1.10 times what Node takes for the study's simpler ant on the same machine
+  (step 5.7). The study timed that one on the workstation at 1.59 us. With a quarter
+  to a third taken off for behaviour that makes 0.38 to 0.45 million worker-ticks per
+  second on one thread, and 3.7 to 4.4 million for sixteen runs at once. It stays an
+  estimate until the gates have run on the workstation. Ants asleep are not counted: with
+  half of them at rest it is 1.9 times as fast.
 - **What that means** (estimates). A sim-day is 180,000 ticks and a 15-year lifetime
   about 1.2 billion.
 
   | Peak of the colony | One lifetime, alone | One lifetime beside 15 others | All targets (`spec/targets.md` 1.11) |
   |---|---|---|---|
-  | 1,320, what the food supports (Q1) | 6 to 10 days | 10 to 17 days | 58 to 94 days |
-  | 5,000 | 23 to 38 days | 39 to 62 days | 209 to 336 days |
+  | 1,320, what the food supports (Q1) | 12 to 14 days | 19 to 23 days | 109 to 130 days |
+  | 5,000 | 44 to 52 days | 72 to 86 days | 390 to 464 days |
 
   So ensembles are run at the size the food gives, one thread per run, and one
   colony of 5,000 is run once, to show that it works. If step 5.10 finds that a tick
@@ -752,8 +760,30 @@ engine is 7 to 30% dearer. With what the benchmark left out, laying marks and op
 57 to 90% dearer. **3.1 will not be reached as things stand:** 4.8 us is 0.21 million
 worker-ticks per second on the cloud machine, and the benchmark itself gave 0.33 there,
 against the 1.0 asked of a workstation that ran the study's loop 1.2 times as fast. What
-speaks for the budget is that it counts no saving for ants asleep. Step 5.7 measures 3.1
-and 3.1b, and the budget is then made again. 1.3b: lazy invalidation (re-compute field bricks on first query) before
+speaks for the budget is that it counts no saving for ants asleep.
+**3.1, 3.1b, 3.2 and 3.4 as measured in step 5.7** (`experiments/gates/5.7-world.txt`; a cloud
+machine with 4 cores; for the workstation the figures are worked out through the study's loop
+in Node, 1.59 us there and 3.66 here in the same session):
+
+| Gate | Here | Workstation, estimated | Asked |
+|---|---|---|---|
+| 3.1, 5,000 awake | 0.21 million | 0.49 | 1.0: missed |
+| the same with 1,300 | 0.25 | 0.57 to 0.60 | |
+| 3.1b, half at rest, 5,000 | 0.41 | 0.94 | 1.7: missed |
+| the same with 1,300 | 0.49 | 1.1 | |
+| 3.2, 5,000 awake, Chrome | 0.18 to 0.19 | 0.42 | 0.6: missed |
+| 3.4, 8 threads: average digging; 500 idle on spoil | 4 threads 2.4 to 2.9 times | at most 4.2 to 4.7 | 4: to be seen there |
+| 3.4, at the ceiling | 4 threads 2.6 (0.5 mm) and 1.8 (0.25 mm) | at most 3.7 and 2.5 | 4: missed |
+
+"At most" is what the undivided second phase leaves. 3.4 matters for one large run or one that is watched;
+ensembles use a thread for each run, and no colony digs at the ceiling for long. So region-parallel edits are
+not built now. **The budget is made again: 109 to 130 days for all targets at 1,320, where 54 to 88 were accepted.
+It goes back to the owner before phase 2.** The ways out, of which several can be taken:
+(a) a tick of 1/30 s for ensembles, which halves everything; step 5.10 measures whether it changes how
+they walk, meet and dig. (b) Count ants asleep: half at rest makes it 57 to 68 days. How many rest is a result of
+the rules, first seen in phase 3b. (c) Antennae read once for every mm of path, the size of a mark's element, and not
+in every tick: about a fifth less, but a change of rule, to be tried with trail following in 3e. (d) A
+smaller colony. The number of seeds goes last. Recommended: decide after step 5.10, with (a) and (b) in hand; phase 1 needs none of it. 1.3b: lazy invalidation (re-compute field bricks on first query) before
 anything else. 3.4, because of the serial apply phase: region-parallel edits in a
 fixed order (D7). 2.7: back to rolls every tick, with the cost entered in the budget.
 
@@ -1082,9 +1112,10 @@ All free and open source.
   cannot set headers (`coi-serviceworker` can, at the cost of one reload),
   and `wasm-bindgen-rayon` needs nightly Rust with `build-std`. Threads are
   an optional fast path; the single-threaded build stays first-class.
-- **What fits:** one Web Worker at 0.6 million worker-ticks per second (gate 3.2's floor;
-  an estimate) runs a colony of 1,300 at about 460 ticks/s, 7 to 8 times real motion
-  time, and one of 5,000 at 120, twice real time and 25 minutes per sim-day. Lifetime runs belong on the desktop; the browser plays recorded
+- **What fits:** Chrome runs the engine at 81 to 93% of native speed (step 5.7), so 0.4 to 0.5 million
+  worker-ticks per second in one Web Worker of the workstation before behaviour (an estimate): a colony of 1,300 at
+  about 370 ticks/s, 6 times real motion
+  time, and one of 5,000 at 85, 1.4 times real time and 35 minutes per sim-day; twice that with half of them asleep. Lifetime runs belong on the desktop; the browser plays recorded
   runs and runs live colonies interactively.
 
 ---
@@ -1096,8 +1127,8 @@ All free and open source.
 | Surface movement in 3D is harder than it looks | Phase 1 stalls, and everything waits on it | Prototype first, before any other engine work. Normal noise from binary voxels is acceptable only with the footprint average (measured); corners, thin walls and ceilings are untested. Gates 2.1 and 2.2; constrained surface nets as the fallback |
 | Antennal samples cross walls | `SENS_D` 4.5 mm is longer than a tunnel is wide; a projected sample can read a neighbouring gallery's trail through a 1 mm wall, breaking locality through geometry | Antennae march along the surface, never project (section 3.2); gate 2.3 |
 | Queries the study did not benchmark | Measured in step 5.5 (section 3.2): open sky adds 0.2 to 0.8 us a tick; counting passages 1.3 to 12 us for an ant that asks at every look | One look every 2 mm of path (X40); passages only for rules that need them; included in gate 3.1 |
-| The engine is slower than planned for | **It is.** On a shared cloud machine an ant with all her senses costs 3.7 us a tick among 1,320 and 4.8 us among 5,000 (section 3.2), where the budget was made from 2.0; what behaviour adds is still a guess, and so is what sleeping ants save | The benchmark is run on the workstation before step 5.7; gates 3.1, 3.1b and 5 again before phase 2. If one fails, the budget is made again and goes to the owner |
-| The target list costs more than the machine has | 58 to 94 days for all targets at a peak of 1,320, and any fault found late repeats the last steps | `spec/checks/budget.py` holds the sum and runs on every push; the runner prints the cost before it starts; fixtures of 150 ants stand in for colonies up to 3d; controls on 6 seeds |
+| The engine is slower than planned for | **It is,** by a third to a half: gates 3.1, 3.1b and 3.2 are missed on every estimate (section 7), and all targets take 109 to 130 days where 54 to 88 were accepted. What behaviour adds is still a guess; a nest half asleep runs 1.9 times as fast | The gates run on the workstation; the owner decides before phase 2 between the ways out in section 7. Step 5.10 tells whether a tick of 1/30 s, which halves everything, may be used |
+| The target list costs more than the machine has | 109 to 130 days for all targets at a peak of 1,320, and any fault found late repeats the last steps | `spec/checks/budget.py` holds the sum and runs on every push; the runner prints the cost before it starts; fixtures of 150 ants stand in for colonies up to 3d; controls on 6 seeds |
 | Replacing global reads changes behaviour | v1.x results do not reappear | Section 8 attributes every difference; controls as variants |
 | A lesson lives only in v1.x code | An old bug returns | Lessons list in phase 0; reference ensemble; frozen build to consult |
 | Research overturns a proposed direction in section 4 | Spec rework | It has happened before and is the point of doing research first |

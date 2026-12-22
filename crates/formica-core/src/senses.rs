@@ -10,16 +10,14 @@ use crate::vec::*;
 use crate::walk::*;
 use crate::world::*;
 
-pub struct Senses<'a> { pub(crate) w: &'a World, pub(crate) me: &'a Ant, pub(crate) touch: &'a [u32], pub(crate) looks: bool }
+pub struct Senses<'a> { pub(crate) w: &'a World, pub(crate) me: &'a Ant, pub(crate) looks: bool }
 
 #[track_caller]
 fn within(what: &str, asked: f64, most: f64) { assert!(asked <= most, "{what}: {asked} mm asked, and it reaches {most} mm"); }
 
 impl Senses<'_> {
-    /// Who is in contact with her, by id (step 17). When this changes while she stays, she is
-    /// asked for her rates again. Should a rate ever read more of a nestmate than that she is
-    /// there, a change of that must wake her too.
-    pub fn touching(&self) -> &[u32] { self.touch }
+    /// Who is in contact with her, by id (step 17).
+    pub fn touching(&self) -> Vec<u32> { self.w.touching(self.me) }
     /// What ground is in contact with her head bead (step 17), in ledger units, from the voxels.
     pub fn ground(&self) -> Held {
         let (s, p) = (&self.w.store, self.me.pose.head.at);

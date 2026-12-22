@@ -165,7 +165,7 @@ struct Home { per_mm: f64, rate: f64, most: f64, busiest: Vec<f64> }
 /// for each mm walked. `most`: the element that gets most, over
 /// the mean. `busiest`: what the most marked 10%, 1% and 0.1% get at least, over the mean.
 fn all_walk(res: Res, seconds: f64, seed: u64) -> Home {
-    let program = AtRandom { stop: 0.0, leave: 1.0, dig: 0.0, drop: 0.0, hold: 0.0, touch: 0.0 };
+    let program = AtRandom { leave: 1.0, ..AtRandom::NOTHING };
     let mut w = small_world(res, 0, seed, 1);
     let p = Params { home_evap: 1e15, ..w.params };
     w.params = p;

@@ -1,7 +1,6 @@
 /// One staying ant after another, each until something happens to her: (ticks, what). Nestmates
-/// come and go beside her and a larva in contact grows hungry, so her rates keep changing; and so
-/// does the spoil she touches, of which she is not told. By
-/// the drawn wait of spec 19 step 6a, and by a roll in every tick.
+/// come and go beside her, and so does loose spoil; of neither is she told. That she herself grows
+/// hungry she knows at once. By the drawn wait of spec 19 step 6a, and by a roll in every tick.
 fn rests(n: u64, seed: u64) -> (Vec<(u64, usize)>, Vec<(u64, usize)>) { rests_of(n, seed, 1.0) }
 fn rests_of(n: u64, seed: u64, faster: f64) -> (Vec<(u64, usize)>, Vec<(u64, usize)>) { (one_way(true, n, seed, faster), one_way(false, n, seed, faster)) }
 /// Drawn, or rolled.
@@ -14,13 +13,12 @@ fn one_way(scheduled: bool, n: u64, seed: u64, faster: f64) -> Vec<(u64, usize)>
         let mut mates = 0u32;
         let mut hungry = false;
         let mut pellets = 0u32;
-        let picks = |pellets: u32| faster * 0.029 * pellets as f64;
+        // Leaving, feeding, being asked for food, picking up. She can touch twelve nestmates and 26 pellets.
+        let is = |mates: u32, hungry: bool, pellets: u32| [0.2 / (1.0 + 0.8 * mates as f64), if hungry { 0.1 } else { 0.0 }, 0.01 * mates.min(12) as f64, 0.029 * pellets as f64].map(|x| faster * x);
         let rates = |mates: u32, hungry: bool, pellets: u32| {
             let mut r = Rates::default();
-            r.add(faster * 0.2 / (1.0 + 0.8 * mates as f64)); // she leaves
-            r.add(if hungry { faster * 0.1 } else { 0.0 }); // she feeds
-            r.add(faster * 0.01 * mates as f64); // she is asked for food
-            if scheduled { r.add_at_most(picks(26)); } else { r.add(picks(pellets)); } // she picks up
+            let (is, most) = (is(mates, hungry, pellets), is(0, true, 26).map(|x| x.max(faster * 0.12)));
+            for k in 0..4 { if scheduled && k != 1 { r.add_at_most(most[k]); } else { r.add(is[k]); } }
             r
         };
         // The tick of her next event, and whether she only draws again then.
@@ -28,22 +26,21 @@ fn one_way(scheduled: bool, n: u64, seed: u64, faster: f64) -> Vec<(u64, usize)>
         for k in 1u64.. {
             let r = rates(mates, hungry, pellets);
             if scheduled {
-                if next.0 == k { match r.comes(TICK, !next.1, |s, n| roll(k, s, n), |_| picks(pellets)) {
+                if next.0 == k { match r.comes(TICK, !next.1, |s, n| roll(k, s, n), |which| is(mates, hungry, pellets)[which]) {
                     Comes::Now(what) => return (k, what),
                     Comes::After(w) => next = (k + w.min(longest), w > longest),
                 }}
             } else if share(roll(k, Stream::Chance, 0)) < 1.0 - libm::exp(-r.total() * TICK) {
                 let mut left = share(roll(k, Stream::Event, 0)) * r.total();
-                let each = [faster * 0.2 / (1.0 + 0.8 * mates as f64), if hungry { faster * 0.1 } else { 0.0 }, faster * 0.01 * mates as f64];
-                return (k, each.iter().position(|x| { left -= x; left < 0.0 }).unwrap_or(3));
+                return (k, is(mates, hungry, pellets).iter().position(|x| { left -= x; left < 0.0 }).unwrap_or(3));
             }
-            let was = (mates, hungry);
+            let was = hungry;
             if share(world(k, 0)) < 0.01 { mates += 1; }
             if mates > 0 && share(world(k, 1)) < 0.004 * mates as f64 { mates -= 1; }
             if share(world(k, 2)) < 0.005 { hungry = !hungry; }
             // Mostly none, now and then some.
             if share(world(k, 3)) < 0.01 { pellets = (share(world(k, 4)) * 60.0 - 33.0).max(0.0) as u32; }
-            if scheduled && was != (mates, hungry) { next = (k + 1, true); }
+            if scheduled && was != hungry { next = (k + 1, true); }
         }
         unreachable!()
     };

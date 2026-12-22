@@ -9,12 +9,10 @@ use crate::vec::*;
 
 const CELL: f32 = 5.0;
 const NONE: u32 = u32::MAX;
-/// Set in the number of an ant who stays.
-const STAYS: u32 = 1 << 31;
 
 /// Her middle bead and her heading there: as much of a body as contact needs.
 #[derive(Clone, Copy, Debug)]
-pub struct Other { pub id: u32, pub stays: bool, pub at: P, pub way: P }
+pub struct Other { pub id: u32, pub at: P, pub way: P }
 
 #[derive(Clone, Copy)]
 struct Block { x: [[f32; 8]; 6], who: [u32; 8], n: u32, next: u32 }
@@ -61,7 +59,7 @@ impl Near {
     #[inline] fn write(&mut self, b: u32, k: u32, o: Other) {
         let (b, k) = (&mut self.blocks[b], k as usize);
         for d in 0..3 { b.x[d][k] = o.at[d]; b.x[d + 3][k] = o.way[d]; }
-        b.who[k] = o.id | if o.stays { STAYS } else { 0 };
+        b.who[k] = o.id;
     }
     pub fn take(&mut self, id: u32) {
         let (c, b, k) = std::mem::replace(&mut self.place[id as usize], ([0; 3], NONE, 0));
@@ -73,13 +71,13 @@ impl Near {
             let to = &mut self.blocks[b];
             for d in 0..6 { to.x[d][k as usize] = f.x[d][last as usize]; }
             to.who[k as usize] = f.who[last as usize];
-            let moved = &mut self.place[(f.who[last as usize] & !STAYS) as usize];
+            let moved = &mut self.place[f.who[last as usize] as usize];
             (moved.1, moved.2) = (b, k);
         }
         self.blocks[first].n = last;
         if last == 0 { *self.first_mut(c) = self.blocks[first].next; self.blocks.give_back(first); }
     }
-    /// She is somewhere else now, or stays, or no longer does.
+    /// She is somewhere else now.
     #[inline] pub fn shift(&mut self, o: Other) {
         let (c, b, k) = self.place[o.id as usize];
         if c == self.cell(o.at) { self.write(b, k, o); } else { self.take(o.id); self.put(o); }
@@ -101,7 +99,7 @@ impl Near {
                     while hit != 0 {
                         let k = from + hit.trailing_zeros() as usize;
                         hit &= hit - 1;
-                        f(Other { id: b.who[k] & !STAYS, stays: b.who[k] & STAYS != 0, at: [b.x[0][k], b.x[1][k], b.x[2][k]], way: [b.x[3][k], b.x[4][k], b.x[5][k]] });
+                        f(Other { id: b.who[k], at: [b.x[0][k], b.x[1][k], b.x[2][k]], way: [b.x[3][k], b.x[4][k], b.x[5][k]] });
                     }
                 }
                 at = b.next;
@@ -147,16 +145,16 @@ mod tests {
             match (r(k, 7) * 4.0) as u32 {
                 0 if all.len() > 300 => { let o = all.swap_remove(which); n.take(o.id); }
                 // Many to a cell now and then, so that blocks fill up.
-                0 | 1 => { let o = Other { id: born, stays: k % 3 == 0, at: if k % 5 < 3 { at.map(|x| x * 0.2) } else { at }, way }; born += 1; n.put(o); all.push(o); }
+                0 | 1 => { let o = Other { id: born, at: if k % 5 < 3 { at.map(|x| x * 0.2) } else { at }, way }; born += 1; n.put(o); all.push(o); }
                 _ if all.is_empty() => {}
                 2 => { all[which].at = at; n.shift(all[which]); }
-                _ => { all[which].at = add(all[which].at, mul(way, 0.3)); all[which].stays = !all[which].stays; n.shift(all[which]); }
+                _ => { all[which].at = add(all[which].at, mul(way, 0.3)); n.shift(all[which]); }
             }
             if k % 20 != 0 { continue; }
             for reach in [1.0, 5.4, 9.0] {
                 let mut got = vec![];
-                n.around(at, reach, |o| got.push((o.id, o.stays, o.at, o.way)));
-                let mut want: Vec<_> = all.iter().filter(|o| { let d = sub(o.at, at); dot(d, d) < reach * reach }).map(|o| (o.id, o.stays, o.at, o.way)).collect();
+                n.around(at, reach, |o| got.push((o.id, o.at, o.way)));
+                let mut want: Vec<_> = all.iter().filter(|o| { let d = sub(o.at, at); dot(d, d) < reach * reach }).map(|o| (o.id, o.at, o.way)).collect();
                 got.sort_by_key(|x| x.0);
                 want.sort_by_key(|x| x.0);
                 assert_eq!(got, want);

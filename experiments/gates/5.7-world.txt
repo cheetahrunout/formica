@@ -1,0 +1,99 @@
+# Step 5.7, gates 3.1, 3.1b, 3.2 and 3.4. Cloud machine, 4 cores (Xeon, 2.1 GHz), shared: figures move by a
+# third from minute to minute. 2026-12-22. Nothing else was running. The workstation is still to be measured.
+
+A. One thread. cargo run --release -p formica-core --example gates_world one
+
+Gates 3.1 and 3.1b, one thread. Million worker-ticks per second: the middle of nine stretches, and the fastest.
+Pass on the workstation, at 0.5 mm: 1.0 with everyone awake, 1.7 with half at rest.
+
+  5000 ants, Half, awake        ( 0% at rest, 2.3 touch each): 0.207 (fastest 0.248); 41 ticks/s; 4.84 us an ant
+  5000 ants, Half, half at rest (47% at rest, 2.9 touch each): 0.405 (fastest 0.490); 81 ticks/s; 2.47 us an ant
+  1300 ants, Half, awake        ( 0% at rest, 1.0 touch each): 0.245 (fastest 0.298); 189 ticks/s; 4.08 us an ant
+  1300 ants, Half, half at rest (50% at rest, 1.1 touch each): 0.481 (fastest 0.596); 370 ticks/s; 2.08 us an ant
+  5000 ants, Quarter, awake        ( 0% at rest, 2.5 touch each): 0.157 (fastest 0.173); 31 ticks/s; 6.38 us an ant
+  5000 ants, Quarter, half at rest (47% at rest, 3.2 touch each): 0.290 (fastest 0.316); 58 ticks/s; 3.45 us an ant
+  1300 ants, Quarter, awake        ( 0% at rest, 1.2 touch each): 0.193 (fastest 0.218); 148 ticks/s; 5.18 us an ant
+  1300 ants, Quarter, half at rest (50% at rest, 1.3 touch each): 0.369 (fastest 0.459); 284 ticks/s; 2.71 us an ant
+
+The ants of A walk, feel for marks with three antennae, lay two marks, look for open sky every 2 mm, dig, drop and
+pick up. They do not ask who touches them, since nothing they do awake depends on it: a rule that does asks only
+when its draw leaves it open. Asked in every tick it would be 0.4 to 1.0 us more (gate 2.4, E).
+
+B. What that means on the workstation. The study's loop in Node took 1,592 ns there (docs/VOXEL-ENGINE-STUDY.md 4.3).
+Here, turn about with the engine, three rounds:
+   cargo run --release -p formica-bench --bin bench -- --node
+   cargo run --release -p formica-core --example gates_world 0.5
+
+node res 0.5 ants 5000 ns/ant-tick 3846 ticks/s 52 neighbours 8.9 blocked 0.02
+node res 0.5 ants 5000 ns/ant-tick 3157 ticks/s 63 neighbours 8.9 blocked 0.02
+node res 0.5 ants 5000 ns/ant-tick 3788 ticks/s 53 neighbours 8.9 blocked 0.02
+  5000 ants, Half, awake        ( 0% at rest, 2.3 touch each): 0.211 (fastest 0.248); 42 ticks/s; 4.73 us an ant
+  5000 ants, Half, half at rest (47% at rest, 2.9 touch each): 0.411 (fastest 0.499); 82 ticks/s; 2.43 us an ant
+  1300 ants, Half, awake        ( 0% at rest, 1.0 touch each): 0.249 (fastest 0.304); 191 ticks/s; 4.02 us an ant
+  1300 ants, Half, half at rest (50% at rest, 1.1 touch each): 0.497 (fastest 0.578); 382 ticks/s; 2.01 us an ant
+node res 0.5 ants 5000 ns/ant-tick 3212 ticks/s 62 neighbours 8.9 blocked 0.02
+node res 0.5 ants 5000 ns/ant-tick 3317 ticks/s 60 neighbours 8.9 blocked 0.02
+node res 0.5 ants 5000 ns/ant-tick 3606 ticks/s 55 neighbours 8.9 blocked 0.02
+  5000 ants, Half, awake        ( 0% at rest, 2.3 touch each): 0.216 (fastest 0.246); 43 ticks/s; 4.63 us an ant
+  5000 ants, Half, half at rest (47% at rest, 2.9 touch each): 0.409 (fastest 0.480); 82 ticks/s; 2.45 us an ant
+  1300 ants, Half, awake        ( 0% at rest, 1.0 touch each): 0.253 (fastest 0.301); 195 ticks/s; 3.95 us an ant
+  1300 ants, Half, half at rest (50% at rest, 1.1 touch each): 0.492 (fastest 0.589); 379 ticks/s; 2.03 us an ant
+node res 0.5 ants 5000 ns/ant-tick 3655 ticks/s 55 neighbours 8.9 blocked 0.02
+node res 0.5 ants 5000 ns/ant-tick 4365 ticks/s 46 neighbours 8.9 blocked 0.02
+node res 0.5 ants 5000 ns/ant-tick 5583 ticks/s 36 neighbours 8.9 blocked 0.02
+  5000 ants, Half, awake        ( 0% at rest, 2.3 touch each): 0.202 (fastest 0.223); 40 ticks/s; 4.95 us an ant
+  5000 ants, Half, half at rest (47% at rest, 2.9 touch each): 0.382 (fastest 0.401); 76 ticks/s; 2.62 us an ant
+  1300 ants, Half, awake        ( 0% at rest, 1.0 touch each): 0.234 (fastest 0.241); 180 ticks/s; 4.28 us an ant
+  1300 ants, Half, half at rest (50% at rest, 1.1 touch each): 0.467 (fastest 0.486); 359 ticks/s; 2.14 us an ant
+
+   The middle of the nine for Node is 3,655 ns, the fastest 3,157. An ant of the engine among 1,300 takes 4.02 us
+   (middle of three) and 3.27 (fastest): 1.10 and 1.04 times as long. So 1.75 and 1.66 us there, 0.57 to 0.60 million
+   a second; among 5,000, 2.06 us, 0.49 million; half at rest 0.94 million with 5,000 and 1.1 with 1,300.
+
+C. Chrome. node tools/bench_chrome.mjs target/wasm-simd/wasm32-unknown-unknown/release/formica_wasm.wasm
+The states are those in which the same worlds end natively (gates_world 0.5), all four.
+
+Gate 3.2. Chrome 159.0.8154.112, one Web Worker. Million worker-ticks per second: the middle of nine stretches, and the fastest.
+Pass on the workstation, at 0.5 mm with everyone awake: 0.6.
+
+  5000 ants, 0.5 mm, awake       : 0.176 (fastest 0.188); 35 ticks/s; 165 MB; state 70cca25cdc735a1d
+  5000 ants, 0.5 mm, half at rest: 0.323 (fastest 0.377); 65 ticks/s; 165 MB; state 4454d63113eb15f9
+  1300 ants, 0.5 mm, awake       : 0.209 (fastest 0.219); 161 ticks/s; 44 MB; state 544bc36dddfa6748
+  1300 ants, 0.5 mm, half at rest: 0.355 (fastest 0.359); 273 ticks/s; 44 MB; state 81c6a44a9b6e58a4
+   In three rounds between 81 and 93% of native speed.
+
+D. Threads. cargo run --release -p formica-core --example gates_world threads
+
+Gate 3.4. A run of 5,000 ants on more threads, against one (pass: 8 threads at least 4 times as fast). This machine has 4.
+The share of a tick spent in the second phase, which is not divided, gives what 8 could reach at best.
+
+  Half, average digging           : 22.59 ms on one; 2 threads 1.79x, 4 threads 2.73x; second phase 11.8%, so 8 threads at most 4.4x
+      a tick has 0.004 digs, 0.004 drops, 0.000 picked up, 0.03 moves of settling
+  Half, everyone digging          : 24.52 ms on one; 2 threads 1.69x, 4 threads 2.61x; second phase 16.5%, so 8 threads at most 3.7x
+      a tick has 8.776 digs, 9.631 drops, 0.664 picked up, 9.87 moves of settling
+  Half, average, 500 idle on spoil: 19.32 ms on one; 2 threads 1.68x, 4 threads 2.39x; second phase 12.0%, so 8 threads at most 4.4x
+      a tick has 0.004 digs, 1.154 drops, 1.167 picked up, 0.05 moves of settling
+  Quarter, average digging           : 31.11 ms on one; 2 threads 1.96x, 4 threads 2.91x; second phase 10.0%, so 8 threads at most 4.7x
+      a tick has 0.004 digs, 0.004 drops, 0.000 picked up, 0.12 moves of settling
+  Quarter, everyone digging          : 45.28 ms on one; 2 threads 1.42x, 4 threads 1.76x; second phase 32.1%, so 8 threads at most 2.5x
+      a tick has 8.851 digs, 9.679 drops, 0.665 picked up, 120.54 moves of settling
+  Quarter, average, 500 idle on spoil: 30.35 ms on one; 2 threads 1.74x, 4 threads 2.59x; second phase 12.9%, so 8 threads at most 4.2x
+      a tick has 0.004 digs, 1.420 drops, 1.424 picked up, 0.98 moves of settling
+
+Before what slides with nobody near was made to update the field together at the end of the tick, the same moves
+at the ceiling took 89.40 ms on one thread at 0.25 mm, 4 threads were 1.26 times as fast, and the second phase was 55.7%.
+
+E. Gate 2.4 again, contact asked in every tick; three rounds turn about with step 5.0's benchmark, the fastest of each part.
+   gates_senses --short, bench --kit
+                            engine   benchmark
+   1,320 ants, 0.5 mm        2,894      2,393    +21%
+   1,320 ants, 0.25 mm       3,305      2,701    +22%
+   5,000 ants, 0.5 mm        3,414      2,645    +29%
+   5,000 ants, 0.25 mm       4,401      3,994    +10%
+   Still missed (limit 20%), and no better than in step 5.5.
+
+F. Why sleepers are no longer woken by contact. 5,000 ants at 0.5 mm, one process, others running beside it:
+                                           awake     half at rest   sleepers woken a tick
+   before, after 30 s                    3.57 us          2.33 us   370 of 2,500
+   before, all drawn together by marks   9.80 us          8.20 us   1,400 of 2,500
+   now (A)                               4.84 us          2.47 us   none

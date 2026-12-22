@@ -1,7 +1,7 @@
 //! A run as a whole: the tick, rest, ids and the hash (step 5.3).
 use formica_core::{draw::*, params::*, random::*, rest::*, store::*, units::Res, world::*};
 
-const BUSY: AtRandom = AtRandom { stop: 0.5, leave: 0.5, dig: 2.0, drop: 2.0, hold: 0.0, touch: 0.0 };
+const BUSY: AtRandom = AtRandom { stop: 0.5, leave: 0.5, dig: 2.0, drop: 2.0, ..AtRandom::NOTHING };
 
 /// All cases at once.
 fn each<T: Sync>(cases: &[T], f: impl Fn(&T) + Sync) { std::thread::scope(|s| for c in cases { let f = &f; s.spawn(move || f(c)); }); }
@@ -19,7 +19,7 @@ fn soil_and_bodies_stay_where_they_may_be() {
         let mut rested = 0;
         w.run(1800, 1, &BUSY, |w| { w.check().unwrap(); if w.tick % 20 == 0 { w.loose.check(w).unwrap(); } rested += w.resting(); });
         let s = w.seen;
-        assert!(s.done[0] > 300 && s.done[1] > 200 && s.disturbed > 10, "{s:?} at {res:?}");
+        assert!(s.done[0] > 300 && s.done[1] > 200, "{s:?} at {res:?}");
         println!("{res:?}: {s:?}");
         let share = rested as f64 / 1800.0 / n as f64;
         assert!((0.3..0.7).contains(&share), "{share} at rest");
@@ -53,9 +53,9 @@ fn threads_change_nothing() {
 /// there are others moves her. Where they can, some of them are held or let go by who is there.
 #[test]
 fn an_ant_does_not_depend_on_who_is_updated_before_her() {
-    let quiet = AtRandom { stop: 0.5, leave: 0.5, dig: 0.0, drop: 0.0, hold: 0.5, touch: 0.0 };
+    let quiet = AtRandom { stop: 0.5, leave: 0.5, hold: 5.0, ..AtRandom::NOTHING };
     let path = |gone: &[u32], gap: f64| {
-        let mut w = small_world(Res::Half, 20, 5, 1);
+        let mut w = small_world(Res::Half, 160, 5, 1);
         w.params.contact_gap = gap;
         for id in gone { assert_eq!(w.remove(*id).unwrap().id, *id); }
         w.run(1200, 1, &quiet, |_| {});
@@ -68,7 +68,7 @@ fn an_ant_does_not_depend_on_who_is_updated_before_her() {
     };
     // Outlines would have to lie 0.94 mm inside each other, which they never do.
     assert_eq!(moved(-2.0 * Params::default().body_r), 0);
-    assert!(moved(1.0) > 0);
+    assert!(moved(1.0) > 3, "{}", moved(1.0));
 }
 #[test]
 fn an_id_is_never_used_again() {
