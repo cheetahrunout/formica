@@ -1,6 +1,7 @@
 //! The parameters the engine reads, by the names they have in `spec/parameters.toml`. The
 //! defaults are held against that file by the test below, so the two cannot part. A sweep or
-//! a variant sets them by name before a run; nothing changes them during one.
+//! a variant sets them by name before a run; nothing changes them during one. What has no value
+//! there yet is not a number here, and what needs it says so and stops.
 
 macro_rules! params {
     ($($name:ident $field:ident = $value:expr;)*) => {
@@ -33,6 +34,22 @@ params! {
     SLOPE_SLOW_ANGLE slope_slow_angle = 35.0;
     SLOPE_SLOW_K slope_slow_k = 0.33;
     REST_REDRAW rest_redraw = 60.0;
+    DAY_SECONDS day_seconds = 3000.0;
+    FIELD_RES field_res = 1.0;
+    FIELD_EPS field_eps = 0.0003;
+    DECAY_PASS decay_pass = 60.0;
+    MARK_STRIP_W mark_strip_w = 2.5;
+    TRAIL_BASE trail_base = 0.2;
+    TRAIL_MAX trail_max = 1.44;
+    TRAIL_EVAP trail_evap = 2820.0;
+    TRAIL_LOST trail_lost = 0.0032;
+    HOME_DEP home_dep = 0.082;
+    HOME_MAX home_max = 2000.0;
+    HOME_EVAP home_evap = f64::NAN;
+    FORAGER_MARK_TAU forager_mark_tau = f64::NAN;
+    JUNCTION_MAX junction_max = f64::NAN;
+    JUNCTION_MARK_TAU junction_mark_tau = f64::NAN;
+    USE_TAU use_tau = 15.0;
 }
 
 #[cfg(test)]
@@ -44,9 +61,10 @@ mod tests {
         for name in Params::NAMES {
             // By its own heading, or by the new name an entry of v1.x was given.
             let entry = text.split("\n[").find(|e| e.starts_with(&format!("{name}]\n")) || e.contains(&format!("\nv2_name = \"{name}\"\n"))).unwrap_or_else(|| panic!("{name} is not in the registry"));
-            let line = entry.lines().find(|l| l.starts_with("v2_value")).unwrap_or_else(|| panic!("{name} has no value"));
+            let ours = Params::default().get(name).unwrap();
+            let Some(line) = entry.lines().find(|l| l.starts_with("v2_value")) else { assert!(ours.is_nan(), "{name} has no value in the registry"); continue };
             let value: f64 = line.split('=').nth(1).unwrap().split('#').next().unwrap().trim().parse().unwrap_or_else(|_| panic!("{name}: {line}"));
-            assert_eq!(Params::default().get(name), Some(value), "{name}");
+            assert_eq!(ours, value, "{name}");
         }
         assert!(!Params::default().set("NO_SUCH", 1.0));
     }

@@ -6,6 +6,7 @@ use crate::draw::*;
 use crate::edit::*;
 use crate::field::*;
 use crate::hash::Hash;
+use crate::marks::*;
 use crate::params::Params;
 use crate::rest::Rates;
 use crate::store::*;
@@ -43,6 +44,8 @@ pub struct Wish {
     pub act: Option<Act>,
     /// Stay from now on.
     pub stay: bool,
+    /// Marks to lay on the way, per mm walked, in the order of `Mark`.
+    pub lay: [f32; LAID],
 }
 
 /// Random numbers for one ant in one tick.
@@ -66,7 +69,10 @@ pub trait Program: Sync {
 }
 
 /// What one ant decided.
-struct Intent { of: usize, ant: Ant, next: u64, act: Option<Act> }
+struct Intent { of: usize, ant: Ant, next: u64, act: Option<Act>, lay: [f32; LAID], dabs: std::ops::Range<usize> }
+/// What one thread's ants decided, and the strips they mark.
+#[derive(Default)]
+struct Part { intents: Vec<Intent>, dabs: Vec<Dab> }
 
 pub struct World {
     pub seed: u64,
@@ -75,12 +81,16 @@ pub struct World {
     pub store: Store,
     /// Worked out from `store`, never saved.
     pub field: Field,
+    pub marks: Marks,
     body: Body,
     /// In the order of their ids.
     ants: Vec<Ant>,
     /// For each of them the tick of her next event, 0 while she walks. Beside `ants`, because
     /// all of it is read every tick.
     next: Vec<u64>,
+    /// And from which tick on her presence is not in the marks yet: who stays is counted when
+    /// she leaves, or at the end of the day.
+    since: Vec<u64>,
     born: u32,
     work: Work,
     /// For the observer; nothing in the model reads it.
@@ -104,7 +114,8 @@ impl World {
     pub fn new(store: Store, params: Params, seed: u64, threads: usize) -> World {
         let field = Field::new(&store, BAND, threads);
         let body = Body::worker(&params, store.shape.res);
-        World { seed, tick: 0, params, store, field, body, ants: vec![], next: vec![], born: 0, work: Work::default(), seen: Seen::default() }
+        let marks = Marks::new(&store.shape, &params);
+        World { seed, tick: 0, params, store, field, marks, body, ants: vec![], next: vec![], since: vec![], born: 0, work: Work::default(), seen: Seen::default() }
     }
     pub fn ants(&self) -> &[Ant] { &self.ants }
     /// How many stay.
@@ -122,11 +133,14 @@ impl World {
         self.born += 1;
         self.ants.push(Ant { id, pose, load: false, stays: false, blocked: 0, redraws: false });
         self.next.push(0);
+        self.since.push(self.tick);
         Some(id)
     }
     /// What she carried is the caller's to put down first.
     pub fn remove(&mut self, id: u32) -> Option<Ant> {
         let i = self.ants.binary_search_by_key(&id, |a| a.id).ok()?;
+        self.count(i);
+        self.since.remove(i);
         self.next.remove(i);
         Some(self.ants.remove(i))
     }
@@ -140,38 +154,59 @@ impl World {
         self.tick + wait.unwrap_or(longest).min(longest)
     }
 
+    /// The surface under her middle bead.
+    fn foot(&self, p: &Pose) -> P { madd(p.middle.at, p.middle.up, -self.body.r) }
+    /// Her presence where she is, up to now.
+    fn count(&mut self, i: usize) {
+        let p = self.ants[i].pose;
+        let ticks = self.tick - std::mem::replace(&mut self.since[i], self.tick);
+        self.marks.count(&self.store, self.foot(&p), p.middle.up, ticks);
+    }
+
     /// The first phase, for one ant.
-    fn decide(&self, of: usize, program: &impl Program) -> Intent {
+    fn decide(&self, of: usize, program: &impl Program, dabs: &mut Vec<Dab>) -> Intent {
+        let none = dabs.len()..dabs.len();
         let mut ant = self.ants[of];
         let chance = self.chance(ant.id);
         let wish = if !ant.stays { program.walks(&ant, &self.params, &chance) } else {
-            if ant.redraws { let next = self.rest(&mut ant, program); return Intent { of, ant, next, act: None }; }
+            if ant.redraws { let next = self.rest(&mut ant, program); return Intent { of, ant, next, act: None, lay: [0.0; LAID], dabs: none }; }
             let which = program.rates(&ant).which(chance.draw(Stream::Event, 0));
             program.happens(&ant, which)
         };
         if wish.walk > 0.0 {
             let half_turn_or_so = || (std::f64::consts::PI * (0.5 + share(chance.draw(Stream::Blocked, 0)))) as f32;
             let (pose, went) = self.field.advance(&self.body, &ant.pose, wish.turn, wish.walk, half_turn_or_so);
+            // By the distance she has gone: who only turned lays nothing.
+            if went == Went::On && wish.lay != [0.0; LAID] { self.marks.strip(&self.field, self.foot(&ant.pose), self.foot(&pose), add(ant.pose.middle.up, pose.middle.up), dabs); }
             ant.pose = pose;
             ant.blocked = if went == Went::On { 0 } else { ant.blocked + 1 };
         }
         ant.stays = wish.stay;
         let next = if ant.stays { self.rest(&mut ant, program) } else { 0 };
-        Intent { of, ant, next, act: wish.act }
+        Intent { of, ant, next, act: wish.act, lay: wish.lay, dabs: none.start..dabs.len() }
     }
     /// One thread's share of the first phase.
-    fn decide_part(&self, part: usize, parts: usize, program: &impl Program, out: &mut Vec<Intent>) {
-        out.clear();
+    fn decide_part(&self, part: usize, parts: usize, program: &impl Program, out: &mut Part) {
+        out.intents.clear();
+        out.dabs.clear();
         let now = self.tick;
         let (from, to) = (self.ants.len() * part / parts, self.ants.len() * (part + 1) / parts);
-        for of in from..to { if self.next[of] <= now { out.push(self.decide(of, program)); } }
+        for of in from..to { if self.next[of] <= now { let i = self.decide(of, program, &mut out.dabs); out.intents.push(i); } }
     }
 
-    /// The second phase: first everyone moves, then edits are made, both in the order of ids.
-    fn apply<'a>(&mut self, all: impl Iterator<Item = &'a Intent> + Clone, program: &impl Program) {
-        for i in all.clone() { self.ants[i.of] = i.ant; self.next[i.of] = i.next; }
-        for i in all { if let Some(act) = i.act { self.act(i.of, act, program); } }
+    /// The second phase: first everyone moves and lays her marks, then edits are made, both in
+    /// the order of ids. Last comes what is due at the end of a tick.
+    fn apply<'a>(&mut self, parts: impl Iterator<Item = &'a Part> + Clone, program: &impl Program) {
+        for p in parts.clone() { for i in &p.intents {
+            self.count(i.of);
+            self.ants[i.of] = i.ant;
+            self.next[i.of] = i.next;
+            if !i.dabs.is_empty() { self.marks.lay(&self.store, &p.dabs[i.dabs.clone()], &i.lay, self.chance(i.ant.id).draw(Stream::Lay, 0)); }
+        }}
+        for p in parts { for i in &p.intents { if let Some(act) = i.act { self.act(i.of, act, program); } } }
         self.tick += 1;
+        if self.marks.is_day(self.tick) { for i in 0..self.ants.len() { self.count(i); } }
+        self.marks.on(self.seed, self.tick);
     }
     fn act(&mut self, of: usize, act: Act, program: &impl Program) {
         let ant = self.ants[of];
@@ -203,6 +238,9 @@ impl World {
         }
         self.seen.done[act as usize] += 1;
         self.ants[of].load = act == Act::Dig;
+        // Until now they were on the ground as it was.
+        for i in &near { self.count(*i); }
+        self.marks.changed(&self.store, &flips, (act == Act::Dig).then_some(self.marks.day(self.tick)));
         // Those who stand where the ground has changed: they fall if it is gone (spec 16 step 8),
         // and who stays draws again (spec 19 step 6a).
         for i in near {
@@ -250,11 +288,11 @@ impl World {
     /// Runs on, calling `each` after every tick.
     pub fn run(&mut self, ticks: u64, threads: usize, program: &impl Program, mut each: impl FnMut(&World)) {
         if threads <= 1 {
-            let mut mine = vec![];
-            for _ in 0..ticks { self.decide_part(0, 1, program, &mut mine); self.apply(mine.iter(), program); each(self); }
+            let mut mine = Part::default();
+            for _ in 0..ticks { self.decide_part(0, 1, program, &mut mine); self.apply([&mine].into_iter(), program); each(self); }
             return;
         }
-        let parts: Vec<Mutex<Vec<Intent>>> = (0..threads).map(|_| Mutex::default()).collect();
+        let parts: Vec<Mutex<Part>> = (0..threads).map(|_| Mutex::default()).collect();
         let (begin, end) = (Barrier::new(threads), Barrier::new(threads));
         let world = RwLock::new(self);
         let decide = |k: usize| {
@@ -270,7 +308,7 @@ impl World {
                 let _guard = OrAbort;
                 let mut w = world.write().unwrap();
                 let all: Vec<_> = parts.iter().map(|p| p.lock().unwrap()).collect();
-                w.apply(all.iter().flat_map(|p| p.iter()), program);
+                w.apply(all.iter().map(|p| &**p), program);
                 each(&w);
             }
         });
@@ -281,18 +319,22 @@ impl World {
         let mut h = Hash::NEW;
         for x in [self.seed, self.tick, self.born as u64, self.ants.len() as u64] { h.add(x); }
         self.store.hash(&mut h);
-        for (a, next) in self.ants.iter().zip(&self.next) {
+        self.marks.hash(&mut h);
+        for ((a, next), since) in self.ants.iter().zip(&self.next).zip(&self.since) {
             h.add(a.id as u64 | (a.load as u64) << 32 | (a.stays as u64) << 33 | (a.redraws as u64) << 34);
             h.add(*next);
+            h.add(*since);
             h.add(a.blocked as u64);
             for s in [a.pose.middle, a.pose.head, a.pose.gaster] { for v in [s.at, s.way, s.up] { for x in v { h.number(x); } } }
         }
         h.value()
     }
-    /// T-INV-04 and T-INV-06: the ledger closes, and no body is in the ground.
+    /// T-INV-04, T-INV-06 and T-INV-14: the ledger closes, no body is in the ground, and the
+    /// marks add up.
     pub fn check(&self) -> Result<(), String> {
         let held = self.ants.iter().filter(|a| a.load).count() as u32;
         if self.store.stock().sum() != 0 || self.store.recount(held) != self.store.stock() { return Err(format!("tick {}: soil is astray: {:?}", self.tick, self.store.stock())); }
+        self.marks.check(&self.store).map_err(|e| format!("tick {}: {e}", self.tick))?;
         match self.ants.iter().find(|a| !self.still_fits(a)) {
             Some(a) => Err(format!("tick {}: ant {} does not fit: {:?}", self.tick, a.id, a.pose)),
             None => Ok(()),

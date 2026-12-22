@@ -1382,6 +1382,11 @@ same day; "Q" numbers are the questions in its section 2.
 - **Decided, 2026-12-22:** 32-bit steps of 10^-6 per mm2, a decay pass every 60
   motion-seconds, rounding without bias; the use mark counted in whole ant-ticks
   (owner, with the review plan). Checked in `evidence/results/E-field-format.txt`.
+- **Added, 2026-12-22, step 5.4:** a pass is never longer than a twentieth of a mark's own
+  decay time. The check had only tried marks that nobody renews; at 37 motion-seconds
+  one that is being laid came out 22% too strong (`experiments/gates/5.4-marks.txt`).
+  At 2,820, the default of the trail, nothing changes. The use mark has no lower
+  limit (document 04 step 17).
 
 ### X34. Rest as a drawn time
 - **Kind:** open (review finding E4).

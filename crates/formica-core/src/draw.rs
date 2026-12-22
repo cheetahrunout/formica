@@ -18,6 +18,10 @@ pub enum Stream {
     Event = 5,
     /// Whether something with a rate happens to a walking ant in this tick.
     Chance = 6,
+    /// Rounding what she lays (spec 04 step 1a).
+    Lay = 7,
+    /// Rounding what decay leaves of a mark; `who` is a brick of the marks.
+    Decay = 8,
 }
 
 #[inline]

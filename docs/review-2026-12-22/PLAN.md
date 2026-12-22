@@ -259,3 +259,4 @@ After the third session, step 5.0 starts.
 | 5.1 | Done 2026-12-22: `crates/formica-core`, gates 1.1, 1.2, 1.3a, 1.4 and 1.5a pass (`experiments/gates/`). One rule changed on the way: a voxel can hold a mixture (OPEN-DECISIONS X32) |
 | 5.2 | Done 2026-12-22: gates 1.3b, 2.2, 2.3 and 2.6 pass, **2.1 is missed by a little** (0.090 to 0.101 mm against 0.09), 2.5 is measured and not adopted. Two rules changed on the way: a second, careful look before she counts as blocked, and how the founding shaft lies in the grid (OPEN-DECISIONS X31) |
 | 5.3 | Done 2026-12-22: gates 2.7 and 3.3 pass. The rule for the sides of the world is changed (OPEN-DECISIONS X31), and an edit that leaves a body no room is taken back (spec 01 step 14) |
+| 5.4 | Done 2026-12-22: gate 4.1 passes. A mark that fades fast now decays in shorter passes (spec 04 step 15, X33) |

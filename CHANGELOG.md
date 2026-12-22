@@ -10,6 +10,34 @@ several of them were more informative than the fix.
 
 ---
 
+## Phase 1, step 5.4 — marks on surfaces
+
+Ants leave marks where they walk. The marks fade, and go when the ground they are on goes. `marks.rs`; gate 4.1 in `experiments/gates/5.4-marks.txt`.
+
+- **Gate 4.1 passes.** A trail nobody walks falls below `TRAIL_LOST` within a pass of when it
+  should, and leaves no storage behind. One that is walked again 10% sooner than that never
+  ends, and one walked 10% later does. A strip reads within 1% of what was laid, at any
+  heading, slope and voxel size.
+- **The spec's decay pass was wrong for marks that fade fast.** With a pass every 60 s, a mark
+  with a decay time of 37 s came out 22% too strong while it was being laid, and rose and fell
+  fivefold. The review's check of the format had only tried marks left alone, and those decay
+  alike in passes of any length. A pass is now at most a twentieth of a mark's decay time (spec
+  04 step 15; X33). Nothing changes at the trail's default of 2,820 s.
+- **Marks were first read at an ant's standing height.** That is half an element above the
+  ground only when elements are 1 mm. At 0.5 mm a reading on a slope now and then found no
+  mark at all. They are now read half an element above the surface, whatever its size.
+- **The use mark cannot have the lower limit the others have:** a day's passing traffic is less
+  than `FIELD_EPS`, and would have been set to 0 every night (spec 04 step 17).
+- **Memory is eight times what the plan's arithmetic said:** 29 MB for four marks on all of a
+  mature nest, not 3.5.
+- Marking costs a walking ant about 330 ns a tick on top of 1,240, one reading 90. Tried and
+  dropped: gathering a strip's elements without branches. The processor guessed wrong 38%
+  less often and it was slower all the same.
+- `HOME_EVAP` and the values of the forager and junction marks are still open. The engine stops
+  with their name if one is laid.
+
+---
+
 ## Phase 1, step 5.3 — the tick
 
 A world runs: ants that walk, rest, dig and drop at random, by a program that is handed

@@ -3950,7 +3950,7 @@ v2_value = 60
 v2_unit = "motion-s between decay passes"
 v2_class = "implementation"
 owner = "subsystems/04-pheromone-and-home-marking.md"
-v2_note = "with 32-bit values, step 1e-6 per mm², rounded without bias (X33)"
+v2_note = "or a twentieth of a mark's own decay time if that is shorter (spec 04 step 15); with 32-bit values, step 1e-6 per mm², rounded without bias (X33)"
 
 [HOME_SAT]
 status = "new"

@@ -104,7 +104,8 @@ resolution is `GEOM_RES` (document 16). A fill places one load of volume
    `USE_SENSE_R`, reading `u` in ants per mm2.
 2. **Dig age**: a surface field stamped when a dig exposes the surface
    (document 07 step 10), read on contact. Stored as the day it was exposed
-   (OPEN-DECISIONS D35, storage decided 2026-12-22); whether an ant reads an age
+   (OPEN-DECISIONS D35, storage decided 2026-12-22), for each storage element of
+   document 04 the last day on which a dig bared any surface in it; whether an ant reads an age
    or a mark that fades is *Open questions* 6.
 
 ### A fill site

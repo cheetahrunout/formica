@@ -341,12 +341,15 @@ dependency, because every part is on the determinism-critical path):
   at `FIELD_RES`, separate from the geometry. Field values are integers, so a
   deposit sums to the same value in any order (section 3.7). Fields are
   created and destroyed with the surface they sit on (spec 01 step 14).
-- Evaporation and decay are scheduled passes every 60 motion-seconds, rounded
+- Evaporation and decay are scheduled passes every 60 motion-seconds, or every
+  twentieth of a mark's decay time if that is shorter, rounded
   without bias, never per-tick multipliers hidden in a rule. The use mark is
   counted in whole ant-ticks and folded in once a sim-day (spec 04 step 1a;
   X33). 16-bit values were 1.04 to 100 times too strong at the trail's
-  threshold and lost the use mark altogether. Four marks on a mature nest take
-  about 3.5 MB (arithmetic). A pass visits only field bricks, never the geometry.
+  threshold and lost the use mark altogether. Four marks on all of a
+  mature nest take 29 MB and 0.03 s a pass (measured, step 5.4; the
+  arithmetic said 3.5 MB, but bricks are mostly not surface, and curved
+  surfaces have 1.5 elements to the mm2). A pass visits only field bricks, never the geometry.
 - Temperature is analytic in v2.0: ambient curve plus surface warmth decaying
   with depth, as v1.x, plus the damped soil temperature wave (closed form,
   research note 15), **on by default** (`soil_wave`; OPEN-DECISIONS X9). v2.0 is
@@ -708,7 +711,7 @@ counted in ticks does not depend on the clock):
 | 3.3 | State hash every 100 ticks over 200,000 ticks, just over one sim-day | identical native and wasm32, and at 1, 4 and 8 threads |
 | 3.4 | 8 threads against one on a single run, at the average and at the ceiling edit rate, and with 500 idle ants shifting spoil | at least 4 times |
 | 4 | Keyframe at 0.25 mm | under 6 MB, written in under 50 ms; load plus field rebuild under 2 s on 8 threads; replay from a keyframe reproduces the hash; scrub latency reported per keyframe interval |
-| 4.1 | Marks: a trail nobody walks ends; one laid at the measured rate holds; decay in one pass equals decay in many | the three tests of spec 04 |
+| 4.1 | Marks: a trail nobody walks ends; one laid at the measured rate holds (walked again just before the measured lifetime of 47 minutes would have ended it, step 5.4); decay in one pass equals decay in many | the tests of spec 04 |
 | 5 | Sixteen runs together at 0.5 mm | at least 9.75 million worker-ticks per second before behaviour, which leaves the budget's 6.5 with it. Aim 12.5. 0.25 mm and the L3 effect reported |
 | 6 | Speed, turning, coverage and encounter rate at 1, 0.5 and 0.25 mm, and at 1/60 and 1/30 s, same seed | reported against spec 16. If walking, contact and digging agree within T-1-02's band, 1/30 becomes the tick of ensembles |
 | 7 | Temperature by depth and day | the review's depth table (`evidence/scripts/C-depth.py`) within 0.1 °C |

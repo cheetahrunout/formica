@@ -1,7 +1,8 @@
-//! The world phase 1 ends with: ants that walk, rest, dig and drop at random. It is no model of
+//! The world phase 1 ends with: ants that walk, rest, dig and drop at random, and mark their way. It is no model of
 //! an ant; it moves every part of the engine.
 use crate::draw::*;
 use crate::edit::Act;
+use crate::marks::*;
 use crate::params::Params;
 use crate::rest::Rates;
 use crate::world::*;
@@ -16,7 +17,10 @@ impl Program for AtRandom {
     fn walks(&self, me: &Ant, p: &Params, chance: &Chance) -> Wish {
         let turn = p.wander * TICK.sqrt() * normal(chance.draw(Stream::Wander, 0));
         let act = if me.load { chance.happens(self.drop, 1).then_some(Act::Drop) } else { chance.happens(self.dig, 1).then_some(Act::Dig) };
-        Wish { turn: turn as f32, walk: (p.speed * TICK) as f32, act, stay: chance.happens(self.stop, 0) }
+        let mut lay = [0.0; LAID];
+        lay[Mark::Home as usize] = p.home_dep as f32;
+        if me.load { lay[Mark::Trail as usize] = p.trail_base as f32; }
+        Wish { turn: turn as f32, walk: (p.speed * TICK) as f32, act, stay: chance.happens(self.stop, 0), lay }
     }
     fn rates(&self, me: &Ant) -> Rates {
         let mut r = Rates::default();
@@ -32,7 +36,8 @@ impl Program for AtRandom {
 /// A block of soil 64 mm wide with the founding cavity in it, and this many ants, half of them
 /// in the chamber and half on the ground.
 pub fn small_world(res: crate::units::Res, ants: u32, seed: u64, threads: usize) -> World {
-    let p = Params::default();
+    // Two of these have no value yet (OPEN-DECISIONS X15). This is the middle of the range.
+    let p = Params { home_evap: 2820.0, ..Params::default() };
     let mut s = crate::store::Store::new(crate::store::Shape::new(res, [64, 64], 40, 16, None), p.spoil_bulk);
     let axis = crate::nest::founding(&mut s, &p);
     let mut w = World::new(s, p, seed, threads);

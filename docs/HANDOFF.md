@@ -29,7 +29,13 @@ One page on where the work stands. Update it at the end of every session.
   says why no smoother surface was built. Results: `experiments/gates/5.2-walk.txt`.
 - **Step 5.3 is done:** a world of ants runs, the same natively, in WebAssembly and at any
   number of threads (`experiments/gates/5.3-replay.txt`); CI checks it on every push.
-- **Next is step 5.4,** surface marks and their decay (`docs/FORMICA2-PLAN.md` section 7).
+- **Step 5.4 is done:** marks on surfaces, their decay, the use mark and dig age, gate 4.1
+  (`experiments/gates/5.4-marks.txt`). Spec 04 step 15 is changed: a fast mark decays in shorter
+  passes.
+- **Next is step 5.5** (`docs/FORMICA2-PLAN.md` section 7): senses, contact, open sky and
+  passages, actions with their conflicts, gate 2.4. `World::is_clear` and `World::near` still
+  go through all ants, `Program` is given no senses yet, the queen is not in `World`, and
+  `Field::antennae` has to return which way is up as well, because `Marks::read` needs it.
 
 ## Read in this order
 

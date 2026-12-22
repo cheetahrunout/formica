@@ -100,14 +100,18 @@ source says so on purpose (`:254-255`).
    surfaces (plan 3.4), sparsely, at its own resolution `FIELD_RES` (default
    1 mm, a parameter, never finer than `GEOM_RES`). A storage element covers
    about `FIELD_RES` squared of surface. Nothing in a rule refers to the
-   element; rules read and write densities at points.
+   element; rules read and write densities at points. An element is a cube of
+   `FIELD_RES` in which something open shares a face with something solid, so
+   a floor and a wall have elements of their own (2026-12-22, step 5.4).
 1a. **Stored numbers** (2026-12-22, OPEN-DECISIONS X33). Every mark is a 32-bit
    whole number of steps of `FIELD_STEP`, 10^-6 per mm2, which spans 0 to 4,295 per mm2.
    Deposits are rounded to a step without bias: up with a probability equal to
    the remainder, by a counter-based draw. The use mark of documents 07 and 08
    uses the same format, but one tick of one ant is only a tenth of a step
    there, so it is counted in whole ant-ticks per storage element and folded
-   into the mark once a sim-day.
+   into the mark once a sim-day. Each ant counts for the element under her
+   middle bead; an ant who stays is counted when she leaves, or at the end of
+   the day.
 2. The field unit is the v1.x unit. **A v1.x per-cell quantity becomes a
    density by dividing by the v1.x cell area, 6.25 mm2.** `TRAIL_MAX` 9 per
    cell becomes 1.44 per mm2; `HOME_MAX` 3 per cell, 0.48 per mm2;
@@ -125,7 +129,10 @@ source says so on purpose (`:254-255`).
 4. A deposit is an amount per mm walked. It is spread evenly over the strip of
    surface her body passes over, of width `MARK_STRIP_W`, so one pass adds
    `amount_per_mm / MARK_STRIP_W` to the density along her path. An ant
-   standing still deposits nothing.
+   standing still deposits nothing. An element the edge of the strip runs
+   through gets the share of its width that lies in the strip. Elements that
+   face away from her, such as the ceiling of a gallery under a thin floor, get
+   nothing.
 5. `MARK_STRIP_W` is 2.5 mm by default, the v1.x cell width, so one pass
    gives the v1.x density per pass. Her own width, `2*BODY_R` (about 1 mm,
    from head widths of 1.08 to 1.15 mm, research note 05), is swept as the
@@ -159,6 +166,11 @@ source says so on purpose (`:254-255`).
     116 at 2,820 and 1,156 at 28,200. v1.x's cap of 0.48 would be reached with
     a third of the colony walking and would flatten the gradient document 18
     climbs. What v1.x's cap did to the gain is now `HOME_SAT`, in the ant.
+    These are means. Ants walking at random over open ground give the most
+    marked element 1.5 to 1.9 times the mean, which at 28,200 is 1,600 to 1,960
+    per mm2: just below the cap of 2,000 (step 5.4). Traffic in a nest is less
+    even, so at that end of the range the cap can be reached if everyone walks;
+    any hit is counted and reported.
 
 **Forager mark**
 
@@ -180,22 +192,32 @@ source says so on purpose (`:254-255`).
     `HOME_EVAP`, the forager mark's `FORAGER_MARK_TAU` and each junction
     mark's `JUNCTION_MARK_TAU`, all on one clock (open question 1;
     OPEN-DECISIONS D42: the motion clock, decided 2026-12-22). A scheduled
-    pass every `DECAY_PASS` (60 motion-seconds) multiplies each value by
-    `exp(-DECAY_PASS / tau)` and rounds to a step without bias, as in step 1a.
-    No rule multiplies a field. A shorter pass with ordinary rounding is not
+    pass every `DECAY_PASS` (60 motion-seconds), or every twentieth of the
+    mark's own decay time if that is shorter, multiplies each value by
+    `exp(-pass / tau)` and rounds to a step without bias, as in step 1a.
+    (Changed 2026-12-22, step 5.4. A mark nobody renews decays alike in passes of
+    any length, but one that is being laid does not: at a decay time of 37 and a
+    pass of 60 it was 22% too strong on average and changed fivefold between
+    passes.) No rule multiplies a field. A shorter pass with ordinary rounding is not
     more exact but wrong: small values stop falling and trails never end
     (`docs/review-2026-12-22/evidence/results/E-field-format.txt`).
 16. Evaporation does not depend on temperature.
 17. A density below `FIELD_EPS`, a tenth of the smallest threshold any rule
-    compares a mark with, is zero and its storage is released.
+    compares a mark with, is zero and its storage is released. Not so the use
+    mark: a day's passing traffic adds less than that. It ends by rounding.
 18. There is no other way a value falls. No rule removes, overwrites or
     counter-marks a trail.
 
 ### Surfaces that change
 19. Surface that ceases to exist (dug away, or covered by fill or settled
-    spoil) takes its field values with it. New surface starts at zero.
+    spoil) takes its field values with it. New surface starts at zero. Where
+    only part of an element's surface goes, or new surface joins it, the
+    element keeps the share that the old surface still has of the whole.
 
 ### Sensing
+19a. The density at a point is read between the elements around it, by how near
+    they are to a point half an element above the surface, those that have no
+    surface left out. So no reading depends on how the marks are stored.
 20. Three antennal samples of `trail` at `SENS_D` (4.5 mm, document 16) along
     the surface from her position: ahead, and at `SENS_A` to each side. Where
     there is no surface the sample reads as absent and loses every comparison.
@@ -252,7 +274,11 @@ source says so on purpose (`:254-255`).
   entrance not higher than the arena (71.0, 15.6 and 17.1 ng). Shared with
   document 18.
 - **Densities converge with resolution.** The same run at `FIELD_RES` 2, 1 and
-  0.5 mm gives the same trail-following statistics.
+  0.5 mm gives the same trail-following statistics. All three hold the same
+  amount in total, but elements of 2 mm cannot show a strip of 2.5 mm: its
+  middle reads 22% low there, against 1% at 1 mm and none at 0.5 mm
+  (`experiments/gates/5.4-marks.txt`). A difference at 2 mm alone is therefore
+  no failure to converge.
 
 ## Evidence
 From knowledge base section 8 unless stated.
@@ -334,7 +360,7 @@ From knowledge base section 8 unless stated.
 | `TRAIL_LOST_RATE` *(new; `LITERAL_trail_lost`)* | 1.5 per motion-s | 0.068 | per mm walked | FREE |
 | `FIELD_EPS` *(new)* | none | 0.0003, a tenth of `TRAIL_LOST`, the smallest threshold | field units per mm2 | implementation |
 | `FIELD_STEP` *(new)* | none | 0.000001 | field units per mm2, one step of a stored mark | implementation |
-| `DECAY_PASS` *(new)* | 4 ticks | 60 | motion-s between decay passes | implementation, checked by its test |
+| `DECAY_PASS` *(new)* | 4 ticks | 60, or a twentieth of the mark's decay time if shorter (step 15) | motion-s between decay passes | implementation, checked by its test |
 | `SENS_MIN`, `SENS_MAX` | 0.15, 1.0 | document 03 | | FREE |
 | `WANDER_TRAIL` *(new)* | 2.3 (`WANDER` without its factor 4) | 0.086 | rad per square root of motion-s | FREE, v1.x converted |
 | `SENS_D`, `SENS_A`, `TURN`, `WANDER` | 9 px, 0.62, 3.4, 2.3 | 4.5 mm, 0.62 rad, document 16 | | FREE |
@@ -395,6 +421,7 @@ From `lessons.md`:
 - `every_rule_fires` (deposition, cap refusals and the 3 to 2 switch are counted)
 - `new_measurable_is_recorded` (field budgets, fault 8)
 - `a_mark_decays_exactly_to_a_tenth_of_its_threshold` (steps 1a, 15)
+- `a_mark_laid_at_an_even_pace_holds` (step 15)
 - `one_tick_of_every_deposit_is_kept` (step 1a)
 - `home_mark_stays_below_its_cap_when_all_walk` (step 13)
 
