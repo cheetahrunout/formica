@@ -15,6 +15,12 @@ price (C1, C2, C7). `scripts/E-founding-package.py` then found that the cause
 is a gap between two thresholds (finding C16), and that closing it makes the
 re-tuning unnecessary. `scripts/E-*.py` are the checks made while writing the
 plan: field format, founding date, founding package.
+`scripts/S-*.py` and `bench/src/bin/pose.rs` are checks made while carrying the
+plan out, before the rule went into a spec: `S-settling.py` (does settling stop,
+what slope does it give, is soil conserved when spoil is looser than soil) and
+`pose` (can a three-bead ant turn a corner, reverse, and leave the founding
+chamber; does the queen fit the shaft). Outputs: `results/S-settling.txt`,
+`results/S-body-pose.txt`.
 
 Line numbers refer to commit `f60703a`. "D7", "D26" and similar inside
 these files are usually decisions in `spec/OPEN-DECISIONS.md`; in
@@ -38,6 +44,7 @@ cd docs/review-2026-12-22/evidence/bench && cargo build --release
 ./target/release/bench 0.5 5000 300 dump-0.5.bin     # also writes the world
 node ants.mjs dump-0.5.bin 0.5 300                   # same world, same start
 GEOM=1 ...                                           # geometry only
+./target/release/pose                                # the three-bead body check
 ```
 
 The dumps (25 MB and 124 MB) are not committed; the first command rebuilds

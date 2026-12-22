@@ -1,0 +1,26 @@
+ants reaching the goal, 40 per placement, 12 placements of the grid
+res 0.25  100% round a right-angle bend in a 1.7 mm tunnel, 30 s: median 2.5 s, 90th percentile 7.1 s; fewest in one placement 40
+res 0.50   58% round a right-angle bend in a 1.7 mm tunnel, 30 s: median 2.0 s, 90th percentile 7.5 s; fewest in one placement 0
+res 0.25  100% the same, tunnel rounded up by half a voxel: median 2.1 s, 90th percentile 6.2 s; fewest in one placement 40
+res 0.50  100% the same, tunnel rounded up by half a voxel: median 2.5 s, 90th percentile 6.8 s; fewest in one placement 40
+res 0.25  100% turned in a dead end and came 10 mm back, 30 s: median 0.6 s, 90th percentile 0.7 s; fewest in one placement 40
+res 0.50   88% turned in a dead end and came 10 mm back, 30 s: median 0.6 s, 90th percentile 0.7 s; fewest in one placement 13
+res 0.25  100% the same, tunnel rounded up by half a voxel: median 0.6 s, 90th percentile 0.7 s; fewest in one placement 40
+res 0.50  100% the same, tunnel rounded up by half a voxel: median 0.6 s, 90th percentile 0.7 s; fewest in one placement 40
+res 0.25  100% from the founding chamber floor to the surface, 300 s: median 3.4 s, 90th percentile 26.8 s; fewest in one placement 40
+res 0.50  100% from the founding chamber floor to the surface, 300 s: median 5.0 s, 90th percentile 28.1 s; fewest in one placement 40
+res 0.25   42% the same, heading projected and not rotated: median 1.9 s, 90th percentile 6.4 s; fewest in one placement 12
+res 0.50   50% the same, heading projected and not rotated: median 1.9 s, 90th percentile 187.6 s; fewest in one placement 13
+res 0.25  100% the same, WANDER halved: median 2.2 s, 90th percentile 13.8 s; fewest in one placement 40
+res 0.50  100% the same, WANDER halved: median 3.3 s, 90th percentile 28.6 s; fewest in one placement 40
+res 0.25  100% the same, WANDER doubled: median 7.9 s, 90th percentile 27.6 s; fewest in one placement 40
+res 0.50  100% the same, WANDER doubled: median 9.3 s, 90th percentile 32.7 s; fewest in one placement 40
+res 0.25  queen, bead radius 1.00, in the built 3 mm shaft: fits 60/60 placements as declared, 60/60 with holes rounded up
+res 0.25  queen, bead radius 1.25, in the built 3 mm shaft: fits 60/60 placements as declared, 60/60 with holes rounded up
+res 0.25  queen, bead radius 1.50, in the built 3 mm shaft: fits 0/60 placements as declared, 37/60 with holes rounded up
+res 0.50  queen, bead radius 1.00, in the built 3 mm shaft: fits 60/60 placements as declared, 60/60 with holes rounded up
+res 0.50  queen, bead radius 1.25, in the built 3 mm shaft: fits 60/60 placements as declared, 60/60 with holes rounded up
+res 0.50  queen, bead radius 1.50, in the built 3 mm shaft: fits 0/60 placements as declared, 26/60 with holes rounded up
+res 1.00  queen, bead radius 1.00, in the built 3 mm shaft: fits 59/60 placements as declared, 60/60 with holes rounded up
+res 1.00  queen, bead radius 1.25, in the built 3 mm shaft: fits 0/60 placements as declared, 60/60 with holes rounded up
+res 1.00  queen, bead radius 1.50, in the built 3 mm shaft: fits 0/60 placements as declared, 60/60 with holes rounded up

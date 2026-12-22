@@ -1,0 +1,16 @@
+cone  res 0.25 repose 34 bulk 1.00 (as built 1.0000) pellets 250: moves 8549, residual 0, slope 34.7 deg, height 3.5 mm
+cone  res 0.25 repose 40 bulk 1.00 (as built 1.0000) pellets 250: moves 9335, residual 0, slope 39.7 deg, height 4.0 mm
+cone  res 0.25 repose 40 bulk 1.30 (as built 1.3004) pellets 250: moves 12580, residual 0, slope 39.7 deg, height 4.2 mm
+cone  res 0.25 repose 45 bulk 1.00 (as built 1.0000) pellets 250: moves 9277, residual 0, slope 45.7 deg, height 4.2 mm
+cone  res 0.50 repose 34 bulk 1.00 (as built 1.0000) pellets 900: moves 4528, residual 0, slope 37.1 deg, height 6.0 mm
+cone  res 0.50 repose 40 bulk 1.00 (as built 1.0000) pellets 900: moves 4502, residual 0, slope 41.7 deg, height 6.5 mm
+cone  res 0.50 repose 40 bulk 1.30 (as built 1.3000) pellets 900: moves 6592, residual 0, slope 43.4 deg, height 7.5 mm
+cone  res 0.50 repose 45 bulk 1.00 (as built 1.0000) pellets 900: moves 4535, residual 0, slope 46.0 deg, height 7.0 mm
+cone  res 1.00 repose 34 bulk 1.00 (as built 1.0000) pellets 3500: moves 3750, residual 0, slope 37.6 deg, height 12.0 mm
+cone  res 1.00 repose 40 bulk 1.00 (as built 1.0000) pellets 3500: moves 3652, residual 0, slope 42.4 deg, height 13.0 mm
+cone  res 1.00 repose 40 bulk 1.30 (as built 1.3000) pellets 3500: moves 3652, residual 0, slope 42.4 deg, height 13.0 mm
+cone  res 1.00 repose 45 bulk 1.00 (as built 1.0000) pellets 3500: moves 3588, residual 0, slope 45.1 deg, height 14.0 mm
+body  res 0.25 repose 40 bulk 1.00 (as built 1.0000) pellets 60: moves 1855, residual 0, over a body: none inside her, 32 hanging, 45 on the waiting list; after she leaves: 0 hanging
+body  res 0.25 repose 40 bulk 1.30 (as built 1.3004) pellets 60: moves 2547, residual 0, over a body: none inside her, 32 hanging, 48 on the waiting list; after she leaves: 0 hanging
+body  res 0.50 repose 40 bulk 1.00 (as built 1.0000) pellets 60: moves 139, residual 0, over a body: none inside her, 8 hanging, 8 on the waiting list; after she leaves: 0 hanging
+body  res 0.50 repose 40 bulk 1.30 (as built 1.3000) pellets 60: moves 277, residual 0, over a body: none inside her, 8 hanging, 8 on the waiting list; after she leaves: 0 hanging
