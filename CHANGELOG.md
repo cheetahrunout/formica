@@ -10,6 +10,40 @@ several of them were more informative than the fix.
 
 ---
 
+## Phase 1, step 5.2 — the distance field and the walker
+
+Ants can stand and walk on any surface: `field.rs`, `walk.rs`, `params.rs`. Results in
+`experiments/gates/5.2-walk.txt` and `5.2-field.txt`; a quick form of them runs in CI.
+
+- **Gate 2.1 is missed, by a little.** Where an ant stands, the 95th percentile of the error
+  in distance is 0.090 to 0.093 mm against 0.09, and 0.101 in a 1.7 mm tunnel, where the angle
+  misses too (15.9 degrees against 15). The field does as well as the voxel study's on the
+  study's own shapes. Most of the error is a constant; taking it off would pass the gate and
+  change no ant's step, so it was not done. Every movement test passes, so no smoother
+  surface is built. The owner can decide otherwise.
+- **Passed:** T-1-01 to T-1-06, no antenna reads through a 1 mm wall, and a pellet dug and
+  pressed back with the field made exact again in 0.14 to 0.19 ms (limit 0.2).
+- **Not adopted:** a coarse field of 0.5 mm samples. Its up is steadier than the fine one's,
+  but in a 1.7 mm tunnel it is 0.16 mm and 22 degrees out.
+- **The cheap walk alone failed T-1-03:** 34% of ants did not get through 1.2 mm. An ant now
+  looks again the careful way before she counts as blocked, and all of them pass.
+- **The spec contradicted a frozen target.** Holes rounded up by half a voxel made the
+  founding shaft up to 1.7 voxels too wide; T-1-06 allows one. The first test written for it
+  compared with the declared width plus a voxel, and passed. Built as declared, the shaft met
+  the target and no queen in 40 climbed it at 0.5 mm, though the check on room said that she
+  fits. Now its axis lies on the middle of a voxel and it is rounded up as far as the target
+  allows: 719 of 720 queens get out, over every width of the sweep. **Room for a body is not
+  proof that it gets through**, so the gate walks her.
+- **T-1-01 failed first at 1 mm,** 43 of 62 patches, because of the test: the box was shifted
+  against the grid and its walls built up to half a voxel from where its patches were drawn.
+- **The field update took 0.49 ms at first,** and two guesses at the cause were wrong; the
+  second made it slower. Timing each pass found it: short rows that the compiler did not
+  vectorise, and a loop whose length it did not know.
+- **Parameters** are read by their registry names, and a test holds their defaults against
+  `spec/parameters.toml`.
+
+---
+
 ## Phase 1, step 5.1 — the world and its edits
 
 `crates/formica-core`: the voxel store, dig, drop, fill and shift, the ledger, the closure

@@ -4,6 +4,7 @@
 //!
 //! Voxel coordinates: x and y horizontal, z up, all from 0. The first voxel above the
 //! undisturbed ground is `Shape::level`.
+use crate::dir::*;
 use crate::units::*;
 use std::collections::BTreeMap;
 
@@ -61,21 +62,6 @@ type Plane = [Bits; 2];
 const AS_BEFORE: u32 = u32::MAX;
 const ALL_AIR: u32 = u32::MAX - 1;
 const NO_PLANE: u32 = u32::MAX;
-const NO_NODE: u32 = u32::MAX;
-
-/// Things kept by number, with the numbers given back used again, last first.
-#[derive(Clone)]
-struct Pool<T> { items: Vec<T>, spare: Vec<u32> }
-impl<T: Copy> Pool<T> {
-    const fn new() -> Self { Pool { items: vec![], spare: vec![] } }
-    fn take(&mut self, x: T) -> u32 {
-        if let Some(i) = self.spare.pop() { self.items[i as usize] = x; return i; }
-        self.items.push(x);
-        self.items.len() as u32 - 1
-    }
-    fn give_back(&mut self, i: u32) { self.spare.push(i); }
-    fn used(&self) -> usize { self.items.len() - self.spare.len() }
-}
 
 #[derive(Clone, Copy)]
 struct Brick { solid: Bits, plane: u32 }
@@ -103,11 +89,8 @@ pub struct Store {
     pub shape: Shape,
     /// Units in a full voxel of loose spoil: a voxel's units over `SPOIL_BULK`, rounded once.
     spoil_full: u32,
-    /// Nodes of 64x64x64 voxels along each axis, and for each the number of its table.
-    nodes: [usize; 3],
-    top: Vec<u32>,
-    /// 512 entries per node: a brick's number, `AS_BEFORE` or `ALL_AIR`.
-    table: Vec<u32>,
+    /// A brick's number, `AS_BEFORE` or `ALL_AIR`.
+    dir: Directory,
     bricks: Pool<Brick>,
     planes: Pool<Plane>,
     /// Places partly full, by voxel number. Ordered, so that every pass over it is the same.
@@ -137,10 +120,9 @@ impl Stock {
 impl Store {
     pub fn new(shape: Shape, spoil_bulk: f64) -> Store {
         assert!((1.0..=2.0).contains(&spoil_bulk), "SPOIL_BULK {spoil_bulk}");
-        let nodes = shape.n.map(|n| (n as usize).div_ceil(64));
-        assert!(shape.level % 8 == 0, "the ground lies between two layers of bricks");
-        Store { shape, spoil_full: (shape.res.units() as f64 / spoil_bulk).round() as u32, nodes, top: vec![NO_NODE; nodes[0] * nodes[1] * nodes[2]],
-                table: vec![], bricks: Pool::new(), planes: Pool::new(), parts: BTreeMap::new(), stock: Stock::default(), opened: 0 }
+        assert!(shape.level % 8 == 0 && shape.n.iter().all(|n| n % 8 == 0), "a world is whole bricks, and so is its soil: {shape:?}");
+        Store { shape, spoil_full: (shape.res.units() as f64 / spoil_bulk).round() as u32, dir: Directory::new(shape.n, AS_BEFORE),
+                bricks: Pool::default(), planes: Pool::default(), parts: BTreeMap::new(), stock: Stock::default(), opened: 0 }
     }
 
     /// Units in a full voxel of a material.
@@ -151,70 +133,50 @@ impl Store {
     fn place(&self, number: u64) -> Vox { let n = self.shape.n.map(|x| x as u64); [(number % n[0]) as i32, (number / n[0] % n[1]) as i32, (number / n[0] / n[1]) as i32] }
 
     /// Bricks along each axis.
-    pub fn brick_grid(&self) -> Vox { self.shape.n.map(|n| (n + 7) >> 3) }
-    #[inline] fn slot(&self, b: Vox) -> (usize, usize) {
-        let n = b.map(|c| (c >> 3) as usize);
-        (n[0] + self.nodes[0] * (n[1] + self.nodes[1] * n[2]), ((b[0] & 7) + 8 * (b[1] & 7) + 64 * (b[2] & 7)) as usize)
-    }
-    #[inline] fn entry(&self, b: Vox) -> u32 {
-        let (t, i) = self.slot(b);
-        match self.top[t] { NO_NODE => AS_BEFORE, n => self.table[n as usize * 512 + i] }
-    }
-    fn set_entry(&mut self, b: Vox, e: u32) {
-        let (t, i) = self.slot(b);
-        if self.top[t] == NO_NODE {
-            self.top[t] = (self.table.len() / 512) as u32;
-            self.table.resize(self.table.len() + 512, AS_BEFORE);
-        }
-        self.table[self.top[t] as usize * 512 + i] = e;
-    }
-    /// The undisturbed brick: its solid voxels and which of them are glass. Voxels past the
-    /// world's edge count as solid.
+    pub fn brick_grid(&self) -> Vox { self.shape.n.map(|n| n >> 3) }
+    /// The undisturbed brick: its solid voxels and which of them are glass.
     fn before(&self, b: Vox) -> (Bits, Bits) {
         let s = &self.shape;
-        let mut solid = if b[2] * 8 < s.level { FULL } else { EMPTY };
+        let solid = if b[2] * 8 < s.level { FULL } else { EMPTY };
         let mut glass = EMPTY;
         if let (Some((lo, hi)), true) = (s.soil_y, b[2] * 8 < s.level) {
             let rows = (0..8).filter(|r| { let y = b[1] * 8 + r; y < lo || y >= hi }).fold(0u64, |m, r| m | 0xFF << (8 * r));
             glass = [rows; 8];
         }
-        if (0..3).any(|k| s.n[k] - b[k] * 8 < 8) { let p = self.past_edge(b); for z in 0..8 { solid[z] |= p[z]; } }
         (solid, glass)
-    }
-    /// The voxels of a brick that lie outside the world.
-    fn past_edge(&self, b: Vox) -> Bits {
-        let mut out = EMPTY;
-        for k in 0..3 {
-            let past = self.shape.n[k] - b[k] * 8;
-            if past < 8 { for (z, w) in out.iter_mut().enumerate() { for i in 0..64 { if [i & 7, i >> 3, z as i32][k] >= past { *w |= 1 << i; } } } }
-        }
-        out
     }
     /// Which voxels of a brick are solid. Outside the world everything is.
     #[inline] pub fn solid_bits(&self, b: Vox) -> Bits {
         let g = self.brick_grid();
         if (0..3).any(|k| b[k] < 0 || b[k] >= g[k]) { return FULL; }
-        match self.entry(b) { AS_BEFORE => self.before(b).0, ALL_AIR => EMPTY, i => self.bricks.items[i as usize].solid }
+        match self.dir.brick(b) { AS_BEFORE => self.before(b).0, ALL_AIR => EMPTY, i => self.bricks[i].solid }
+    }
+
+    /// The same for the distance field: beyond the world's sides the ground goes on undisturbed.
+    #[inline] pub fn bits_or_ground(&self, b: Vox) -> Bits {
+        let g = self.brick_grid();
+        if (0..3).all(|k| b[k] >= 0 && b[k] < g[k]) { return self.solid_bits(b); }
+        if b[2] * 8 < self.shape.level { FULL } else { EMPTY }
     }
 
     /// Solid, or outside the world.
     #[inline] pub fn is_solid(&self, v: Vox) -> bool {
         if !self.shape.holds(v) { return true; }
         let (b, z, i) = split(v);
-        match self.entry(b) { AS_BEFORE => self.shape.before(v).is_solid(), ALL_AIR => false, k => self.bricks.items[k as usize].solid[z] >> i & 1 == 1 }
+        match self.dir.brick(b) { AS_BEFORE => self.shape.before(v).is_solid(), ALL_AIR => false, k => self.bricks[k].solid[z] >> i & 1 == 1 }
     }
     /// What is at a voxel; nothing if it is outside the world, which is not a material (spec 01
     /// step 15). A place less than half full reads as air: `held` tells what lies in it.
     #[inline] pub fn material(&self, v: Vox) -> Option<Material> {
         if !self.shape.holds(v) { return None; }
         let (b, z, i) = split(v);
-        Some(match self.entry(b) {
+        Some(match self.dir.brick(b) {
             AS_BEFORE => self.shape.before(v),
             ALL_AIR => Air,
             k => {
-                let k = self.bricks.items[k as usize];
+                let k = self.bricks[k];
                 if k.solid[z] >> i & 1 == 0 { Air } else if k.plane == NO_PLANE { self.shape.before(v) } else {
-                    let p = &self.planes.items[k.plane as usize];
+                    let p = &self.planes[k.plane];
                     Material::solid(p[0][z] >> i & 1 | (p[1][z] >> i & 1) << 1)
                 }
             }
@@ -272,17 +234,17 @@ impl Store {
     fn set(&mut self, v: Vox, m: Material) {
         let (b, z, i) = split(v);
         let (solid, glass) = self.before(b);
-        let e = match self.entry(b) {
+        let e = match self.dir.brick(b) {
             AS_BEFORE => self.bricks.take(Brick { solid, plane: NO_PLANE }),
             ALL_AIR => self.bricks.take(Brick { solid: EMPTY, plane: NO_PLANE }),
             e => e,
         };
-        let mut k = self.bricks.items[e as usize];
+        let mut k = self.bricks[e];
         let bit = 1u64 << i;
         if m.is_solid() { k.solid[z] |= bit; } else { k.solid[z] &= !bit; }
         if m.is_solid() && m != self.shape.before(v) && k.plane == NO_PLANE { k.plane = self.planes.take([glass, glass]); }
         if k.plane != NO_PLANE {
-            let p = &mut self.planes.items[k.plane as usize];
+            let p = &mut self.planes[k.plane];
             for (l, w) in p.iter_mut().enumerate() { if m.code() >> l & 1 == 1 { w[z] |= bit; } else { w[z] &= !bit; } }
             // A plane that says nothing the undisturbed world does not say is given back.
             let p = *p;
@@ -294,8 +256,8 @@ impl Store {
         // So is a brick. Then equal worlds are stored equally, however they came about.
         let e = if k.plane == NO_PLANE && k.solid == solid { self.bricks.give_back(e); AS_BEFORE }
             else if k.solid == EMPTY { self.bricks.give_back(e); ALL_AIR }
-            else { self.bricks.items[e as usize] = k; e };
-        self.set_entry(b, e);
+            else { self.bricks[e] = k; e };
+        self.dir.set(b, e);
     }
 
     /// Opens soil while the world is built (founding cavity, test nests), a brick at a time.
@@ -304,39 +266,30 @@ impl Store {
         assert!(self.stock == Stock::default(), "the world is already in use");
         let (before, glass) = self.before(b);
         let was = self.solid_bits(b);
-        let now: Bits = std::array::from_fn(|z| was[z] & !(which[z] & !glass[z] & before[z]) | self.past_edge(b)[z]);
+        let now: Bits = std::array::from_fn(|z| was[z] & !(which[z] & !glass[z] & before[z]));
         if now == was { return; }
         self.opened += (0..8).map(|z| (was[z] ^ now[z]).count_ones() as i64).sum::<i64>() * self.full(Soil) as i64;
         if now == EMPTY {
-            if let e @ 0..ALL_AIR = self.entry(b) { self.bricks.give_back(e); }
-            return self.set_entry(b, ALL_AIR);
+            if let e @ 0..ALL_AIR = self.dir.brick(b) { self.bricks.give_back(e); }
+            return self.dir.set(b, ALL_AIR);
         }
-        match self.entry(b) {
-            AS_BEFORE => { let e = self.bricks.take(Brick { solid: now, plane: NO_PLANE }); self.set_entry(b, e); }
-            e => self.bricks.items[e as usize].solid = now,
+        match self.dir.brick(b) {
+            AS_BEFORE => { let e = self.bricks.take(Brick { solid: now, plane: NO_PLANE }); self.dir.set(b, e); }
+            e => self.bricks[e].solid = now,
         }
     }
 
     /// Every brick that is not as it was, in the order of their coordinates.
-    pub fn changed_bricks(&self) -> impl Iterator<Item = Vox> + '_ {
-        let [nx, ny, nz] = self.nodes;
-        (0..nz * 8).flat_map(move |z| (0..ny * 8).flat_map(move |y| (0..nx).filter_map(move |x| {
-            let n = self.top[x + nx * (y / 8 + ny * (z / 8))];
-            (n != NO_NODE).then_some((x, y, z, n))
-        }))).flat_map(move |(x, y, z, n)| {
-            let row = n as usize * 512 + 8 * (y % 8) + 64 * (z % 8);
-            (0..8).filter(move |i| self.table[row + i] != AS_BEFORE).map(move |i| [(x * 8 + i) as i32, y as i32, z as i32])
-        })
-    }
+    pub fn changed_bricks(&self) -> impl Iterator<Item = Vox> + '_ { self.dir.set_bricks() }
     /// The ledger counted afresh from the world itself and the pellets ants hold, to hold
     /// against `stock`.
     pub fn recount(&self, pellets_held: u32) -> Stock {
         let mut s = Stock { soil: self.opened, carried: pellets_held as i64 * PELLET as i64, ..Stock::default() };
         for b in self.changed_bricks() {
             let before = self.before(b);
-            let e = self.entry(b);
-            let (solid, plane) = if e == ALL_AIR { (EMPTY, NO_PLANE) } else { let k = self.bricks.items[e as usize]; (k.solid, k.plane) };
-            let p = if plane == NO_PLANE { [before.1; 2] } else { self.planes.items[plane as usize] };
+            let e = self.dir.brick(b);
+            let (solid, plane) = if e == ALL_AIR { (EMPTY, NO_PLANE) } else { let k = self.bricks[e]; (k.solid, k.plane) };
+            let p = if plane == NO_PLANE { [before.1; 2] } else { self.planes[plane] };
             for z in 0..8 {
                 let of = |c: u64| solid[z] & (if c & 1 == 1 { p[0][z] } else { !p[0][z] }) & (if c & 2 == 2 { p[1][z] } else { !p[1][z] });
                 let soil = |w: u64| w.count_ones() as i64;
@@ -355,8 +308,7 @@ impl Store {
     pub fn parts(&self) -> impl Iterator<Item = (Vox, Held)> + '_ { self.parts.iter().map(|(k, p)| (self.place(*k), *p)) }
 
     pub fn memory(&self) -> Memory {
-        Memory { directory: 4 * (self.top.len() + self.table.len()), bricks: self.bricks.items.len() * size_of::<Brick>() + 4 * self.bricks.spare.len(),
-                 planes: self.planes.items.len() * size_of::<Plane>() + 4 * self.planes.spare.len(), parts: self.parts.len() * size_of::<(u64, Held)>() * 3 / 2,
+        Memory { directory: self.dir.bytes(), bricks: self.bricks.bytes(), planes: self.planes.bytes(), parts: self.parts.len() * size_of::<(u64, Held)>() * 3 / 2,
                  stored: self.bricks.used(), with_plane: self.planes.used() }
     }
 }

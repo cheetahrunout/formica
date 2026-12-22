@@ -1343,6 +1343,13 @@ same day; "Q" numbers are the questions in its section 2.
   no tick counted as blocked. A tolerance band for the height, the first remedy
   tried, was worse: 17% got round the bend at 0.25 mm, against 100% without it.
   It parks every bead on the limit.
+- **Changed when built, 2026-12-22 (step 5.2):** (1) a worker whose cheap walk
+  finds no pose that fits looks again the careful way before she counts as
+  blocked; T-1-03 fails without it. (2) The founding cavity is no longer rounded
+  up like any hole: that made the shaft up to 1.7 voxels too wide, against
+  T-1-06, which allows one. Its axis lies on the middle of a voxel and the shaft
+  is rounded up only as far as T-1-06 lets it be (document 01 step 6). (3) The
+  careful walk finds its slope from distances, not from the footprint normal.
 
 ### X32. Dropping, settling and partly full voxels
 - **Kind:** contradiction (review findings A3, A4, A5, A13).

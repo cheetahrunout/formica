@@ -8,6 +8,10 @@
 pub enum Stream {
     /// Ties between places equally near an edit's point.
     EditTie = 1,
+    /// The heading's own noise (spec 16 step 15).
+    Wander = 2,
+    /// Which way she turns when blocked (spec 16 step 7).
+    Blocked = 3,
 }
 
 #[inline]
@@ -29,6 +33,16 @@ pub fn draw(seed: u64, tick: u64, who: u32, stream: Stream, n: u32) -> u64 {
     c[0] as u64 | (c[1] as u64) << 32
 }
 
+/// A number in [0, 1), with 53 random bits.
+#[inline] pub fn share(x: u64) -> f64 { (x >> 11) as f64 / (1u64 << 53) as f64 }
+/// A normally distributed number of mean 0 and spread 1 (Box & Muller 1958), from one draw.
+#[inline]
+pub fn normal(x: u64) -> f64 {
+    let (a, b) = ((x >> 32) as f64 + 0.5, (x as u32) as f64);
+    const ALL: f64 = (1u64 << 32) as f64;
+    (-2.0 * libm::log(a / ALL)).sqrt() * libm::cos(std::f64::consts::TAU * b / ALL)
+}
+
 /// Spreads one draw over many things, such as the voxels of one edit.
 #[inline]
 pub fn spread(key: u64, i: u64) -> u64 {
@@ -47,5 +61,13 @@ mod tests {
         assert_eq!(philox([0; 4], [0; 2]), [0x6627e8d5, 0xe169c58d, 0xbc57ac4c, 0x9b00dbd8]);
         assert_eq!(philox([u32::MAX; 4], [u32::MAX; 2]), [0x408f276d, 0x41c83b0e, 0xa20bc7c6, 0x6d5451fd]);
         assert_eq!(philox([0x243f6a88, 0x85a308d3, 0x13198a2e, 0x03707344], [0xa4093822, 0x299f31d0]), [0xd16cfe09, 0x94fdcceb, 0x5001e420, 0x24126ea1]);
+    }
+    #[test]
+    fn normal_numbers_are_normal() {
+        let n = 200_000;
+        let x: Vec<f64> = (0..n).map(|i| normal(draw(7, i, 3, Stream::Wander, 0))).collect();
+        let mean = |f: &dyn Fn(f64) -> f64| x.iter().map(|x| f(*x)).sum::<f64>() / n as f64;
+        assert!(mean(&|x| x).abs() < 0.01 && (mean(&|x| x * x) - 1.0).abs() < 0.02 && (mean(&|x| x.powi(4)) - 3.0).abs() < 0.1);
+        assert!((mean(&|x| (x.abs() < 1.0) as u8 as f64) - 0.6827).abs() < 0.005);
     }
 }

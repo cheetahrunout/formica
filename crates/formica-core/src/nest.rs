@@ -2,6 +2,8 @@
 //! the voxel study's synthetic nest (docs/VOXEL-ENGINE-STUDY.md 2.2), which the fixtures of
 //! phase 3's first steps and the gates of phase 1 use.
 use crate::draw::spread;
+use crate::field::Field;
+use crate::params::Params;
 use crate::store::*;
 
 pub type P = [f64; 3];
@@ -25,20 +27,45 @@ pub fn open(s: &mut Store, lo: P, hi: P, inside: impl Fn(P) -> bool) {
     }}}
 }
 
-/// The founding cavity: a chamber `depth` below the ground to its middle, `across` wide and
-/// `high`, and a shaft `shaft` wide from the ground into it, at the arena's centre. Rounded
-/// up: a voxel whose middle is within half a voxel outside is open too (document 16 step 4c).
-pub fn founding(s: &mut Store, depth: f64, across: f64, high: f64, shaft: f64) {
-    let up = s.shape.res.mm() / 2.0;
+/// Radius squared at which to cut a round shaft whose axis goes through the middle of a voxel:
+/// rounded up by at most half a voxel, and by no more than makes it one voxel wider than declared
+/// (as the circle of the same area; T-1-06). Lengths in voxels.
+fn shaft_radius2(width: f64) -> f64 {
+    let most = (width / 2.0 + 0.5).powi(2);
+    let n = most.sqrt() as i64 + 1;
+    let within = |k: i64| (-n..=n).flat_map(|i| (-n..=n).map(move |j| i * i + j * j)).filter(|d| *d <= k).count() as f64;
+    let k = (0..=most as i64).rev().find(|k| 2.0 * (within(*k) / std::f64::consts::PI).sqrt() <= width + 1.0).unwrap_or(0);
+    // Half way to the next whole number: no voxel's middle lies near the cut.
+    k as f64 + 0.5
+}
+/// The founding cavity (spec 01 step 6): a chamber as declared, and a shaft from the ground into
+/// it, rounded up as far as T-1-06 lets it be. The axis goes through the middle of the voxel at
+/// the arena's centre: on a corner between voxels the queen does not fit 3 mm at 1 mm. Returns
+/// the axis.
+pub fn founding(s: &mut Store, p: &Params) -> [f64; 2] {
     let mm = s.shape.res.mm();
-    let c = [s.shape.n[0] as f64 * mm / 2.0, s.shape.n[1] as f64 * mm / 2.0, s.shape.level as f64 * mm];
-    let (a, h, r) = (across / 2.0 + up, high / 2.0 + up, shaft / 2.0 + up);
-    let m = a.max(r);
-    open(s, [c[0] - m, c[1] - m, c[2] - depth - h], [c[0] + m, c[1] + m, c[2]], |p| {
-        let q = [p[0] - c[0], p[1] - c[1], p[2] - c[2] + depth];
+    let c = [0, 1].map(|k| (s.shape.n[k] as f64 + 1.0) * mm / 2.0);
+    let (ground, depth) = (s.shape.level as f64 * mm, p.found_depth);
+    let (a, h, r2) = (p.found_chamber_d / 2.0, p.found_chamber_h / 2.0, shaft_radius2(p.entrance_w / mm) * mm * mm);
+    let m = a.max(r2.sqrt());
+    open(s, [c[0] - m, c[1] - m, ground - depth - h], [c[0] + m, c[1] + m, ground], |p| {
+        let q = [p[0] - c[0], p[1] - c[1], p[2] - ground + depth];
         let w = q[0] * q[0] + q[1] * q[1];
-        w / (a * a) + q[2] * q[2] / (h * h) <= 1.0 || (q[2] > 0.0 && w <= r * r)
+        w / (a * a) + q[2] * q[2] / (h * h) <= 1.0 || (q[2] > 0.0 && w <= r2)
     });
+    c
+}
+/// Does a bead that needs this much room pass from the founding chamber to the ground? `f` must
+/// reach farther than the bead is wide. A world that fails this does not run.
+pub fn founding_passes(f: &Field, axis: [f64; 2], p: &Params, need: f32) -> bool {
+    let mm = f.shape.res.mm();
+    let ground = f.shape.level as f64 * mm;
+    let half = (p.entrance_w / 2.0 / mm).ceil() as i32 + 1;
+    let layers = (p.found_depth / mm) as i32;
+    (0..layers).all(|k| {
+        let z = ground - (k as f64 + 0.5) * mm;
+        (-half..=half).any(|i| (-half..=half).any(|j| f.at([(axis[0] + i as f64 * mm) as f32, (axis[1] + j as f64 * mm) as f32, z as f32]).0 >= need))
+    })
 }
 
 /// Pieces of a nest, in mm: x and y from the entrance, z the depth below the ground.
@@ -166,17 +193,30 @@ mod tests {
     use super::*;
     use crate::units::Res;
     #[test]
-    fn the_founding_cavity_has_its_declared_size_and_opens_to_the_sky() {
-        for res in Res::ALL {
-            let mut s = Store::new(crate::store::Shape::standard(res), 1.0);
-            founding(&mut s, 25.0, 16.0, 6.0, 3.0);
+    fn the_founding_cavity_is_as_wide_as_it_says_and_lets_the_queen_out() {
+        for res in Res::ALL { for w in [2.5, 3.0, 3.5, 4.0, 4.5, 5.0] {
+            // In a 2.5 mm shaft the queen has no allowance (spec 01 step 6).
+            let p = Params { entrance_w: w, queen_gaster_allow: if w < 3.0 { 0.0 } else { 0.25 }, ..Params::default() };
+            let mut s = Store::new(crate::store::Shape::new(res, [64, 64], 40, 8, None), 1.0);
+            let axis = founding(&mut s, &p);
             let r = s.reached_from_sky();
             assert_eq!(r.below, r.open_below);
-            let mm3 = r.below as f64 * res.mm().powi(3);
-            // 955 mm3 as declared (spec 01 step 6), and half a voxel more all round.
-            assert!((955.0..955.0 + 700.0 * res.mm()).contains(&mm3), "{mm3} at {res:?}");
             assert_eq!(s.recount(0), Stock::default());
-        }
+            // T-1-06: across, the circle of the same area; upright, the open voxels on the axis
+            // below the shaft's foot and above it.
+            let mm = res.mm();
+            let level = s.shape.level;
+            let across = |z: i32| 2.0 * ((0..s.shape.n[1]).flat_map(|y| (0..s.shape.n[0]).map(move |x| [x, y, z])).filter(|v| !s.is_solid(*v)).count() as f64 * mm * mm / std::f64::consts::PI).sqrt();
+            let k = res.per_mm();
+            let middle = axis.map(|x| (x / mm) as i32);
+            let below = (0..level - 25 * k).filter(|z| !s.is_solid([middle[0], middle[1], *z])).count() as f64 * mm;
+            for (built, said) in [(across(level - 1), w), (across(level - 10 * k), w), (across(level - 25 * k), 16.0), (2.0 * below, 6.0)] {
+                assert!((built - said).abs() <= mm, "{built} for {said} at {res:?}");
+            }
+            let f = Field::new(&s, 2.4, 1);
+            assert!(founding_passes(&f, axis, &p, crate::walk::Body::queen(&p, res).need), "{w} at {res:?}");
+            assert!(!founding_passes(&f, axis, &p, w as f32));
+        }}
     }
     #[test]
     fn a_nest_hangs_together() {

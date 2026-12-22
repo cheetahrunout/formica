@@ -1,0 +1,128 @@
+# Step 5.2, gates 2.1, 2.2 (T-1-01 to T-1-05), 2.3, 2.5 and 2.6. Cloud machine, 4 cores, 2026-12-22, 69 s.
+# cargo run --release -p formica-core --example gates_walk
+# T-1-06 is a test: cargo test --release -p formica-core founding
+#
+# Gate 2.1 is MISSED: see its table and docs/FORMICA2-PLAN.md section 7. 2.5: the coarse field is not
+# within 2.1 in tunnels (0.164 mm and 22 degrees at 1.7 mm) and is not adopted. The rest pass.
+# T-1-01 counts independent visits from the spread between 480 ants instead of a block bootstrap of one walk.
+
+Gates 2.1 and 2.5. Error of distance and of her up, holes as declared, 24 placements. Pass at 0.25 mm:
+95th percentile under 0.09 mm and under 15 degrees. "Less bias": the same after taking off the mean error.
+                               mm  height      bias       95%  less bias    degrees     95%
+tunnel, 2.5 mm (study)       0.25     0.2    -0.028     0.075      0.052        6.9    13.5
+tunnel, 2.5 mm (study)       0.25    0.35    -0.053     0.091      0.048        4.9    10.0
+tunnel, 2.5 mm (study)       0.25    0.47    -0.057     0.093      0.045        5.0    10.2
+tunnel, 2.5 mm (study)     coarse     0.2    -0.048     0.075      0.034        3.4     7.2
+tunnel, 2.5 mm (study)     coarse    0.35    -0.068     0.092      0.031        3.5     7.8
+tunnel, 2.5 mm (study)     coarse    0.47    -0.083     0.107      0.030        3.8     8.6
+tunnel, 2.5 mm (study)        0.5     0.2    -0.027     0.158      0.137       13.0    25.1
+tunnel, 2.5 mm (study)        0.5    0.35    -0.060     0.161      0.106       10.9    21.6
+tunnel, 2.5 mm (study)        0.5    0.47    -0.096     0.172      0.086        9.2    17.9
+ball, 6 mm (study)           0.25     0.2    -0.026     0.074      0.053        6.7    13.1
+ball, 6 mm (study)           0.25    0.35    -0.049     0.090      0.051        4.6     9.6
+ball, 6 mm (study)           0.25    0.47    -0.052     0.090      0.049        4.3     8.8
+ball, 6 mm (study)         coarse     0.2    -0.041     0.065      0.033        2.7     5.7
+ball, 6 mm (study)         coarse    0.35    -0.056     0.079      0.031        2.5     5.3
+ball, 6 mm (study)         coarse    0.47    -0.067     0.088      0.029        2.4     5.1
+ball, 6 mm (study)            0.5     0.2    -0.021     0.150      0.135       12.3    24.1
+ball, 6 mm (study)            0.5    0.35    -0.050     0.151      0.105       10.2    20.4
+ball, 6 mm (study)            0.5    0.47    -0.081     0.162      0.090        8.4    16.6
+slab: glass, soil tilted     0.25     0.2    -0.013     0.092      0.088        4.5    15.7
+slab: glass, soil tilted     0.25    0.35    -0.021     0.099      0.090        4.0    12.9
+slab: glass, soil tilted     0.25    0.47    -0.022     0.099      0.089        4.1    12.6
+slab: glass, soil tilted   coarse     0.2    -0.010     0.079      0.077        2.8     7.8
+slab: glass, soil tilted   coarse    0.35    -0.018     0.083      0.079        3.2     7.9
+slab: glass, soil tilted   coarse    0.47    -0.023     0.085      0.079        3.3     8.1
+slab: glass, soil tilted      0.5     0.2    -0.007     0.191      0.188        7.5    25.7
+slab: glass, soil tilted      0.5    0.35    -0.022     0.191      0.185        7.0    22.6
+slab: glass, soil tilted      0.5    0.47    -0.035     0.193      0.182        6.7    19.6
+tunnel, 1.7 mm               0.25     0.2    -0.032     0.078      0.050        7.8    15.1
+tunnel, 1.7 mm               0.25    0.35    -0.061     0.097      0.045        5.9    12.4
+tunnel, 1.7 mm               0.25    0.47    -0.068     0.101      0.041        7.4    15.9
+tunnel, 1.7 mm             coarse     0.2    -0.067     0.096      0.038        4.9    11.1
+tunnel, 1.7 mm             coarse    0.35    -0.098     0.126      0.036        6.3    14.9
+tunnel, 1.7 mm             coarse    0.47    -0.131     0.164      0.043        9.3    22.2
+tunnel, 1.7 mm                0.5     0.2    -0.038     0.167      0.135       14.2    27.9
+tunnel, 1.7 mm                0.5    0.35    -0.076     0.168      0.098       13.6    27.6
+tunnel, 1.7 mm                0.5    0.47    -0.127     0.194      0.082       15.5    32.8
+tunnel, 3 mm                 0.25     0.2    -0.026     0.074      0.053        6.8    13.2
+tunnel, 3 mm                 0.25    0.35    -0.050     0.090      0.050        4.8     9.7
+tunnel, 3 mm                 0.25    0.47    -0.054     0.091      0.047        4.6     9.4
+tunnel, 3 mm               coarse     0.2    -0.043     0.069      0.034        3.0     6.5
+tunnel, 3 mm               coarse    0.35    -0.060     0.084      0.031        3.0     6.5
+tunnel, 3 mm               coarse    0.47    -0.073     0.096      0.030        3.1     6.9
+tunnel, 3 mm                  0.5     0.2    -0.021     0.151      0.136       12.5    24.1
+tunnel, 3 mm                  0.5    0.35    -0.052     0.153      0.107       10.3    20.6
+tunnel, 3 mm                  0.5    0.47    -0.086     0.165      0.090        8.6    16.8
+
+Share of 480 ants (40 in each of 12 placements of the voxel grid) that reach the goal;
+fewest of 40 in one placement; median time; largest share of blocked ticks for one ant.
+
+                                                           0.25 mm                        0.5 mm
+right-angle bend in a 1.7 mm tunnel          100.0%  40    2.0 s  2.0%        83.7%   5    2.6 s  3.4%
+  the same, rounded up                       100.0%  40    1.8 s  1.4%       100.0%  40    2.1 s  0.4%
+  the same, rounded up, rough                100.0%  40    2.6 s  1.4%       100.0%  40    3.7 s  1.1%
+turn in a dead end, 10 mm back               100.0%  40    0.6 s  2.1%       100.0%  40    0.6 s  6.7%
+  the same, rounded up                       100.0%  40    0.7 s  0.0%       100.0%  40    0.7 s  0.0%
+  the same, rounded up, rough                100.0%  40    0.7 s  2.1%       100.0%  40    0.7 s  1.3%
+placed in a 0.5 mm tunnel, passes              0.0%   0    NaN s 100.0%         0.0%   0    NaN s 100.0%
+  0.7 mm                                       0.0%   0    NaN s 100.0%         0.0%   0    NaN s 100.0%
+  1.2 mm                                     100.0%  40    0.2 s  0.0%        16.7%   0    0.2 s 100.0%
+  1.2 mm, rounded up                         100.0%  40    0.2 s  0.0%       100.0%  40    0.2 s  0.0%
+  1.7 mm, rounded up                         100.0%  40    0.2 s  0.0%       100.0%  40    0.2 s  0.0%
+  2 mm                                       100.0%  40    0.2 s  0.0%       100.0%  40    0.2 s  0.0%
+  2 mm, rounded up                           100.0%  40    0.2 s  0.0%       100.0%  40    0.2 s  0.0%
+  3 mm                                       100.0%  40    0.2 s  0.0%       100.0%  40    0.2 s  0.0%
+  3 mm, rounded up                           100.0%  40    0.2 s  0.0%       100.0%  40    0.2 s  0.0%
+finds and enters a 1.7 mm tunnel              83.3%  29   10.3 s  3.7%        37.1%   0   12.6 s  0.1%
+founding chamber to the surface               99.4%  38    3.4 s  0.0%        99.8%  39    5.3 s  0.0%
+  the same, rounded up                        99.4%  39    3.3 s  0.0%       100.0%  40    3.5 s  0.0%
+queen (1.25) up the 3 mm shaft                91.2%  34   15.9 s  1.2%        73.1%   0   24.4 s  1.4%
+
+In the founding cavity itself, 40 ants, 100 s:
+  queen up the shaft        1 mm: 39, median  34.0 s, blocked at most 0.2%
+  queen up the shaft      0.5 mm: 40, median  14.2 s, blocked at most 0.1%
+  queen up the shaft     0.25 mm: 38, median  30.1 s, blocked at most 1.5%
+  worker to the surface     1 mm: 40, median   7.9 s, blocked at most 0.0%
+  worker to the surface   0.5 mm: 40, median   6.3 s, blocked at most 0.0%
+  worker to the surface  0.25 mm: 40, median   3.2 s, blocked at most 0.0%
+
+The queen in the founding cavity itself, by width of the shaft: how many of 40 get out in 300 s from the
+chamber, and their median time.
+     1 mm:  2.5 mm 40 (8 s)  3 mm 40 (30 s)  3.5 mm 40 (7 s)  4 mm 40 (7 s)  4.5 mm 40 (4 s)  5 mm 40 (2 s)
+   0.5 mm:  2.5 mm 39 (37 s)  3 mm 40 (13 s)  3.5 mm 40 (7 s)  4 mm 40 (3 s)  4.5 mm 40 (3 s)  5 mm 40 (2 s)
+  0.25 mm:  2.5 mm 40 (36 s)  3 mm 40 (10 s)  3.5 mm 40 (4 s)  4 mm 40 (2 s)  4.5 mm 40 (2 s)  5 mm 40 (2 s)
+
+T-1-01. A closed cavity, holes as declared: patches whose occupancy per area is within 5% of the mean
+(pass: 95%), the worst patch, and the fewest independent visits to one patch (pass: 4,000).
+  ball, 10 mm across     0.25 mm:  64 of 64 patches, worst +2.1%, visits 12077, blocked 0.00%
+  ball, 10 mm across      0.5 mm:  64 of 64 patches, worst +1.6%, visits 13612, blocked 0.00%
+  ball, 10 mm across        1 mm:  64 of 64 patches, worst -3.9%, visits 24541, blocked 0.00%
+  box, 14 x 10 x 6 mm    0.25 mm:  62 of 62 patches, worst -2.7%, visits 35750, blocked 0.00%
+  box, 14 x 10 x 6 mm     0.5 mm:  62 of 62 patches, worst -1.9%, visits 37083, blocked 0.00%
+  box, 14 x 10 x 6 mm       1 mm:  62 of 62 patches, worst -4.3%, visits 34666, blocked 0.02%
+
+T-1-02. Speed and turning on flat ground by length of tick (pass: within 5% of the default's).
+   0.5 mm, 1/60 s   22.000 mm/s (1.000), median turning radius 96.8 mm (1.000)
+   0.5 mm, 1/120 s  22.000 mm/s (1.000), median turning radius 95.2 mm (0.983)
+   0.5 mm, 1/30 s   22.000 mm/s (1.000), median turning radius 95.8 mm (0.990)
+  0.25 mm, 1/60 s   22.000 mm/s (1.000), median turning radius 96.8 mm (1.000)
+  0.25 mm, 1/120 s  22.000 mm/s (1.000), median turning radius 95.2 mm (0.983)
+  0.25 mm, 1/30 s   22.000 mm/s (1.000), median turning radius 95.8 mm (0.990)
+
+T-1-04, T-1-05. An open slope at 0.5 mm, 100 ants a tilt: speed up over speed down (pass 0.9 to 1.11), and
+speed over that on the flat (pass at 60 degrees: 0.25 to 0.45).
+   0 degrees: up 22.00 mm/s, down 22.00, ratio 1.000, of flat 1.000
+  15 degrees: up 21.62 mm/s, down 21.66, ratio 0.998, of flat 0.984
+  30 degrees: up 20.83 mm/s, down 20.62, ratio 1.010, of flat 0.942
+  45 degrees: up 16.80 mm/s, down 15.95, ratio 1.053, of flat 0.744
+  60 degrees: up 8.65 mm/s, down 8.74, ratio 0.990, of flat 0.395
+  75 degrees: up 7.45 mm/s, down 7.48, ratio 0.997, of flat 0.339
+
+Gate 2.3. Two parallel 1.7 mm tunnels: of 24,000 places her antennae reached from one, how many lie
+in the other (pass: none through 1 mm).
+  0.25 mm, wall 1 mm: 0
+  0.25 mm, wall 0.5 mm: 32
+   0.5 mm, wall 1 mm: 0
+   0.5 mm, wall 0.5 mm: 0
+

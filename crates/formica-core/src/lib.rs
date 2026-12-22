@@ -6,12 +6,18 @@
 //!   and `flood`.
 //! - No hash map, nothing iterated in an order that memory decides (plan 3.7).
 //! - Soil is counted in whole units, never measured (`units`).
-#![forbid(unsafe_code)]
+#![deny(unsafe_code)] // allowed in `lanes` alone
 
+pub mod dir;
 pub mod draw;
 pub mod edit;
+pub mod field;
 pub mod flood;
+pub mod lanes;
 pub mod nest;
+pub mod params;
 pub mod store;
 pub mod topo;
 pub mod units;
+pub mod vec;
+pub mod walk;

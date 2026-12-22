@@ -24,7 +24,11 @@ One page on where the work stands. Update it at the end of every session.
 - **Step 5.1 is done:** `crates/formica-core` has the world, digging, dropping, filling, the
   soil ledger and the closure flag, and passes its gates (`experiments/gates/5.1-store.txt`).
   The v1.x builds are now in `controls/`, their harness and probes in `tools/`.
-- **Next is step 5.2**, the distance field and the walker (`docs/FORMICA2-PLAN.md` section 7).
+- **Step 5.2 is done, with one gate missed:** ants walk on every surface and pass T-1-01 to
+  T-1-06. Gate 2.1 (accuracy of the distance field) is missed by a little; the plan's section 7
+  says why no smoother surface was built. Results: `experiments/gates/5.2-walk.txt`.
+- **Next is step 5.3:** ids, keyed random numbers, the two-phase tick, the rest schedule, the
+  state hash and wasm in CI (`docs/FORMICA2-PLAN.md` section 7).
 
 ## Read in this order
 
@@ -39,6 +43,8 @@ measured.
 
 ## Needs the owner
 
+- **Gate 2.1:** accept the narrow miss, or have the smoother surface built (constrained
+  surface nets) that the plan names for it. Nothing waits on the answer.
 - **Move the Field Manual's public link forward.** It is pinned to a version older
   than both rounds of corrections, so visitors still read the uncorrected text. On
   the manual's page on claude.ai: Share, then update the shared version.

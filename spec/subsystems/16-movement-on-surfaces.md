@@ -76,7 +76,8 @@ voxel; all lengths are millimetres.
    checked with this same tolerance.
 4c. **A declared hole is rounded up when it is built:** every voxel whose
    centre lies within half a voxel outside the declared shape is air too
-   (documents 01, and every test fixture unless it says "as declared"). At
+   (every test fixture unless it says "as declared"; the founding cavity, whose
+   place in the grid is known, has a rule of its own, document 01 step 6). At
    0.5 mm a 1.7 mm tunnel built as declared is impassable in some placements of
    the voxel grid; rounded up it is passable in all.
 4a. **Brood items are bodies of declared size.** Each egg, larva and cocoon
@@ -117,13 +118,16 @@ voxel; all lengths are millimetres.
       `experiments/bench-5.0/walks.txt`). Her own step takes the surface normal
       averaged over a footprint of 0.3 mm each way and is corrected once. The walks
       to her head, her gaster and her antennae take distance and normal from one
-      sample per step. In tunnels rounded up as step 4c asks, workers then get
-      everywhere they get with every walk made the careful way, at a quarter of the
-      cost; they are blocked more often, the worst ant in 12% of her ticks and not
-      4%. **The queen makes every walk the
-      careful way**, with the footprint normal and up to four corrections: with a
-      worker's walk 24% of queens get up the founding shaft at 0.25 mm, with the
-      careful one 91%.
+      sample per step. **A pose found this way that does not fit is looked for
+      again the careful way before she counts as blocked** (added 2026-12-22,
+      `experiments/gates/5.2-walk.txt`): the cheap walk errs in tight places, and
+      34% of ants did not get through a 1.2 mm tunnel (as declared, 0.25 mm) that
+      all of them pass with the second try. It costs nothing where she has room.
+      **The queen makes every walk the careful way.** The careful way is up to
+      four corrections, each along the slope found from the distances 0.3 mm to
+      either side along x, y and z. In shafts placed anywhere in the grid 24% of
+      queens get up at 0.25 mm with a worker's walk, 87% with the footprint
+      normal and four corrections, 91% with this.
 7. If the pose she would reach does not fit (step 4), she is **blocked**: she
    does not move and may **turn on the spot** by an angle drawn uniformly
    between 90 and 270 degrees. If she does not fit at the new heading either,
@@ -134,8 +138,9 @@ voxel; all lengths are millimetres.
    Where the block is loose spoil or fill across her way, document 07's
    obstruction digging decides whether she digs through it instead
    (OPEN-DECISIONS X6/D8).
-8. If the surface under her is removed (dug away, or spoil that slid), she
-   falls to the first surface below and continues. A fall has no cost unless
+8. If the surface under her is removed (dug away, or spoil that slid), so that
+   the nearest is more than one step (0.5 mm) beyond standing height, she
+   falls straight down to the first surface below and continues. A fall has no cost unless
    evidence is found that it should.
 9. She cannot enter space not connected to hers for a body of her size.
 
@@ -245,7 +250,7 @@ Nothing at the colony level by itself. What must hold:
   `worker_leaves_the_founding_chamber`). A throwaway check of steps 3 to 7 did
   this for 480 ants over 12 placements of the grid: all at 0.25 mm, rough walls
   included, except 1 ant in 480 that had not left the chamber in 100 s; at
-  0.5 mm at least 98% where the tunnel is rounded up, 59 to 94% where it is
+  0.5 mm at least 98% where the tunnel is rounded up (the engine: all), 59 to 94% where it is
   not, and **none** in a rough 1.7 mm tunnel that is not
   (`docs/review-2026-12-22/evidence/results/S-body-pose.txt`). So tunnels ants
   dig themselves will come out wider at 0.5 mm than at 0.25: a convergence

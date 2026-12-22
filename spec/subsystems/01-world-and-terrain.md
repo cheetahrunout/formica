@@ -157,15 +157,22 @@ plan 3.1), and every rule below must give the same world at 1, 0.5 and
      chamber, 22 mm long, of diameter `FOUND_SHAFT_D` = `ENTRANCE_W`
      (3 mm, swept 2.5 to 5 mm; D55). Volume about 155 mm3 at 3 mm (our
      arithmetic);
-   - **holes are rounded up when built** (document 16 step 4c), so a voxel
-     whose centre is within half a voxel outside the shape is air too;
+   - **how it lies in the grid of voxels** (changed 2026-12-22, OPEN-DECISIONS
+     X31): the axis goes through the middle of a voxel. The chamber is built as
+     declared. The shaft is rounded up, by at most half a voxel, and by no more
+     than makes it one voxel wider than declared (the circle of the same area;
+     T-1-06). Rounded up by half a voxel throughout, as document 16 step 4c has
+     it for a hole that may lie anywhere, it came out up to 1.7 voxels too wide;
+     as declared, no queen in 40 got up it at 0.5 mm;
    - **the shaft and chamber must pass the queen** (OPEN-DECISIONS D3,
      research note 19). The check is made on the shaft and chamber **as
      built**, not on the declared numbers: along their whole length there must
      be a place where a bead of radius `QUEEN_BODY_R + QUEEN_GASTER_ALLOW` has
      the clearance of document 16 step 4. A world that fails does not run. The
-     default allowance is 0.25 mm (bead radius 1.25 mm): it fits the 3 mm
-     shaft in all of 60 placements of the voxel grid at 0.25, 0.5 and 1 mm. An
+     default allowance is 0.25 mm (bead radius 1.25 mm): it fits every shaft of
+     the sweep from 3 mm up at 0.25, 0.5 and 1 mm, and room is not all, she
+     also walks out: 1 queen in 720 had not in 300 s
+     (`experiments/gates/5.2-walk.txt`). An
      allowance of 0.5 mm leaves no margin in a 3 mm shaft and fits in 37 of 60
      at 0.25 mm and 26 at 0.5, so it is swept only with a shaft of 3.5 mm or
      more. In a 2.5 mm shaft no allowance is left and the sweep there uses 0
@@ -257,7 +264,9 @@ plan 3.1), and every rule below must give the same world at 1, 0.5 and
     surface that appeared or vanished (document 04). Fields never outlive the
     surface they sit on.
 15. **The world boundary is not a material.** No walkable surface exists on
-    it; an ant reaching it deflects (document 16, step 7). This is what v1.9.2
+    it; an ant reaching it deflects (document 16, step 7): a bead past a side of
+    the world counts as not fitting. For every question about distance the ground
+    goes on beyond the sides undisturbed. The bottom is soil that cannot be dug. This is what v1.9.2
     does at its 2 px margin.
 16. **Items rest on surfaces.** Food, brood, meals and pellets are placed on a
     solid surface, never in free air.

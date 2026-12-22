@@ -156,8 +156,9 @@ dependency, because every part is on the determinism-critical path):
   exactly in a small box after each edit. Being a pure function of
   occupancy, its caching, laziness and eviction cannot change a result. The
   band is kept at 1.2 mm although two questions reach further, because a wider
-  one makes every edit several times dearer: whether the queen fits (up to
-  1.5 mm) and what solid lies within `CONTACT_GAP` of a head bead (1.47 mm) are
+  one makes every edit several times dearer. The queen, whose beads stand 1.25 mm
+  off, has a field of her own, 2.4 mm wide and worked out only for the bricks
+  around her; what solid lies within `CONTACT_GAP` of a head bead (1.47 mm) is
   answered by reading the voxels, when a rule asks. The field is
   rebuilt on load (section 3.9). The field and the bits are separate pools:
   the hot loop never touches the bits, and the topology test never
@@ -715,7 +716,14 @@ counted in ticks does not depend on the clock):
 **If a gate fails.** 3.1, 3.1b or 5: the budget of `spec/targets.md` 1.11 is made again
 from the measured figures and goes back to the owner before phase 2; the size of the
 colony moves before the number of seeds. 2.1: a constrained surface-net walking surface
-before a mesh. 1.3b: lazy invalidation (re-compute field bricks on first query) before
+before a mesh. **2.1 as measured in step 5.2** (`experiments/gates/5.2-walk.txt`):
+missed by a little on distance, 0.090 to 0.093 mm where she stands and 0.101 in a
+1.7 mm tunnel, where the angle misses too, at 15.9 degrees. The field is as good as
+the study's on the study's own shapes; the gate was set without room above it. Of
+the error 0.05 to 0.07 mm is a constant: the field reads short near a wall that is
+not along the grid, and `CLEAR_TOL` covers that. Every ant passes the movement
+tests, so no surface net is built (section 3.2: only if the walker fails its corner
+tests); the owner can decide otherwise. 1.3b: lazy invalidation (re-compute field bricks on first query) before
 anything else. 3.4, because of the serial apply phase: region-parallel edits in a
 fixed order (D7). 2.7: back to rolls every tick, with the cost entered in the budget.
 
