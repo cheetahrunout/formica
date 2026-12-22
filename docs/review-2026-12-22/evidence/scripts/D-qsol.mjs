@@ -1,11 +1,11 @@
 /* Scratch probe on a COPY of frozen v1.9.2 (D16): protein trips with queen begging off. */
-import { load, EXPOSE_CURRENT } from "../../../../harness.mjs";
+import { load, EXPOSE_CURRENT } from "../../../../tools/harness.mjs";
 const a=k=>process.argv.find(x=>x.startsWith("--"+k+"=")).split("=")[1];
 const G=a("gain"),SEED=+a("seed"),DAYS=+a("days");
 const tf=s=>{const o="QSOLICIT_GAIN:0.12,"; if(s.split(o).length!==2) throw new Error("anchor"); s=s.replace(o,"QSOLICIT_GAIN:"+G+",");
  const t="S.want[i]=1; S.pd[i]=0; S.trip[i]=0;"; if(s.split(t).length!==2) throw new Error("anchor2"); return s.replace(t,"globalThis.PT=(globalThis.PT||0)+1; "+t);};
 globalThis.PT=0;
-const m=load(new URL("../../../../formica.html",import.meta.url).pathname,EXPOSE_CURRENT,tf); m.reset(SEED); m.marathon=false;
+const m=load(new URL("../../../../controls/formica.html",import.meta.url).pathname,EXPOSE_CURRENT,tf); m.reset(SEED); m.marathon=false;
 let maxpd=0,n=0,w=0,next=1,hung=0,larv=0;
 while(m.simDay<DAYS&&m.queen.alive){ m.step(1/60);
   if(m.simDay>=next){next+=1; const A=m.ants; let c=0; for(let i=0;i<m.CFG.MAX_ANTS;i++) if(A.alive[i]){c++; if(A.pd[i]>maxpd)maxpd=A.pd[i];} w+=c;n++;

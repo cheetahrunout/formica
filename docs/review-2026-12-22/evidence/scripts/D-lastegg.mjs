@@ -1,8 +1,8 @@
 /* Scratch probe on a COPY of frozen v1.9.2: dormancy onset on the last egg (X2 b) beside the flag. */
-import { load, EXPOSE_CURRENT } from "../../../../harness.mjs";
+import { load, EXPOSE_CURRENT } from "../../../../tools/harness.mjs";
 const a=k=>process.argv.find(x=>x.startsWith("--"+k+"=")).split("=")[1];
 const YEAR=+a("year"),SEED=+a("seed"),DAYS=+a("days");
-const m=load(new URL("../../../../formica.html",import.meta.url).pathname,EXPOSE_CURRENT); m.reset(SEED); m.CFG.SEASON.YEAR=YEAR; m.marathon=false;
+const m=load(new URL("../../../../controls/formica.html",import.meta.url).pathname,EXPOSE_CURRENT); m.reset(SEED); m.CFG.SEASON.YEAR=YEAR; m.marathon=false;
 let laid=0,last=null,lastT=0,wasD=false,flag=null,react=null,anyWorker=false; const out=[]; let warmSince=null;
 let halt=null; const flags=[],reacts=[];
 while(m.simDay<DAYS&&m.queen.alive){

@@ -6,13 +6,13 @@
    the falling limb reaches T" name the same date every year forever. Rescaling
    the environmental year breaks the tie, because only one of them moves.
 
-   Run:  node probe-v192-thermal-year.js --build=current --year=250 --days=1500
+   Run:  node tools/probe-v192-thermal-year.js --build=current --year=250 --days=1500
    Emits one TSV row per dormancy spell on stdout, plus a "#" header.
 
    The v1.1 control has the thermal year hard-coded; `transform` gives it the
    same YEAR handle at load time rather than editing a file that is kept
    unchanged on purpose. */
-import { load, EXPOSE_CURRENT, EXPOSE_V11 } from "./harness.mjs";
+import { load, V192, V11, EXPOSE_CURRENT, EXPOSE_V11 } from "./harness.mjs";
 import { writeFileSync } from "node:fs";
 
 const arg=(k,d)=>{ const a=process.argv.find(x=>x.startsWith("--"+k+"=")); 
@@ -30,11 +30,11 @@ function yearHandle(src){
 
 let m, halted;
 if(BUILD==="current"){
-  m=load("./formica.html", EXPOSE_CURRENT);
+  m=load(V192, EXPOSE_CURRENT);
   // The build's own definition of dormancy: her sand-glass ran out.
   halted=()=>m.queen.dormant;
 }else if(BUILD==="v11"){
-  m=load("./formica-v1.1-legacy.html", EXPOSE_V11, yearHandle);
+  m=load(V11, EXPOSE_V11, yearHandle);
   m.CFG.SEASON.YEAR=365;                       // the value it had hard-coded
   // The build's own definition of dormancy: it is too cold where she sits.
   halted=()=>m.tempAt(m.queen.x,m.queen.y) < m.CFG.DIAPAUSE_T;

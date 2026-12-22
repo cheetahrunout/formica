@@ -1,7 +1,7 @@
 # Formica 2 specification
 
-This directory is what Formica 2 is built from. Nothing in `formica.html` is
-ported; a rule exists in v2 because it is written here.
+This directory is what Formica 2 is built from. Nothing in `formica.html`
+(v1.9.2, now in `controls/`) is ported; a rule exists in v2 because it is written here.
 
 The plan this serves is `docs/FORMICA2-PLAN.md`. The decisions that shape every
 document are in its sections 2 to 4 and 15: a 3D voxel world at 0.25 mm (ladder

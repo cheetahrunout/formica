@@ -8,9 +8,9 @@ cd "$(dirname "$0")/.." || exit 1
 R=experiments/reference-v192/thermal-year
 T=$(mktemp -d); trap 'rm -rf "$T"' EXIT; mkdir "$T/logs"
 
-node probe-v192-thermal-year.js --build=current --year=365 --seed=101 --days=1500 \
+node tools/probe-v192-thermal-year.js --build=current --year=365 --seed=101 --days=1500 \
   --logdir="$T/logs" > "$T/current.tsv" & A=$!
-node probe-v192-thermal-year.js --build=v11 --year=365 --seed=101 --days=1500 \
+node tools/probe-v192-thermal-year.js --build=v11 --year=365 --seed=101 --days=1500 \
   > "$T/v11.tsv" & B=$!
 bad=0
 wait $A || { echo "FAIL  the v1.9.2 run stopped with an error"; bad=1; }

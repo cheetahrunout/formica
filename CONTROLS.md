@@ -8,7 +8,7 @@ and the only property that makes them useful is that they do not change.
 Deleting or "modernising" any of them does not tidy the repo. It silently
 converts a measured claim into an assertion.
 
-## The frozen builds
+## The frozen builds, in `controls/`
 
 | File | Frozen at | What it is the control for |
 |---|---|---|
@@ -17,7 +17,7 @@ converts a measured claim into an assertion.
 
 | `formica.html` | v1.9.2 | The last v1.x build, frozen when the Formica 2 rebuild began. It is what Formica 2 is compared with: `experiments/reference-v192/` holds its reference ensemble, the regression targets in `spec/targets.md` are set from that, and the specs cite its lines as `formica.html:LINE`. It is also the live page, so its text and styling may be corrected; its script may not. |
 
-All three open in a browser and load under `harness.mjs`, so a control can be
+All three open in a browser and load under `tools/harness.mjs`, so a control can be
 re-run at any time rather than trusted from a changelog entry.
 
 ## The rule
@@ -27,8 +27,8 @@ the current build, not to silence a linter. A bug in a control is part of the
 control.
 
 When a control needs a handle the current build has and it does not, rewrite the
-source *at load time* instead — `harness.mjs` takes a `transform` for exactly
-this, and `probe-v192-thermal-year.js` shows it giving v1.1 the `CFG.SEASON.YEAR`
+source *at load time* instead — the harness takes a `transform` for exactly
+this, and `tools/probe-v192-thermal-year.js` shows it giving v1.1 the `CFG.SEASON.YEAR`
 parameter without the file on disk changing.
 
 The one exception is presentation. The two legacy builds carry a `<title>` and a
@@ -59,7 +59,7 @@ revert — the mark is not worth the control.
 
 ## The run logs are fixtures, not leftovers
 
-`summarise-runs.py` is tested against real logs, so the ones in the repo are kept
+`tools/summarise-runs.py` is tested against real logs, so the ones in the repo are kept
 on purpose and cover paths that are awkward to synthesise:
 
 - `formica-run001-*.tsv` (root) — the 24- and 28-column header paths.

@@ -2,7 +2,7 @@
 """
 summarise-runs.py — triage a pile of formica run logs into something readable.
 
-    python summarise-runs.py                 # every *.tsv beside the script
+    python summarise-runs.py                 # every *.tsv in the current directory
     python summarise-runs.py logs/           # a directory
     python summarise-runs.py a.tsv b.tsv     # named files
     python summarise-runs.py --detail        # add per-run checkpoint tables
@@ -547,8 +547,7 @@ def main(argv):
 
     paths = []
     if not args:
-        paths = sorted(glob.glob(os.path.join(os.path.dirname(os.path.abspath(__file__)),
-                                              "*.tsv")))
+        paths = sorted(glob.glob("*.tsv"))
     for a in args:
         if os.path.isdir(a):
             paths += sorted(glob.glob(os.path.join(a, "*.tsv")))

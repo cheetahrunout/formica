@@ -3,10 +3,10 @@
  *   node experiments/reference-v192/run-lastegg.mjs --year=300 --seed=101 --days=1500
  * A pause is the clock's when the `dormant` flag is set inside it; `flagMinusLast`
  * says how long after the last egg. The model is not changed: this only watches. */
-import { load, EXPOSE_CURRENT } from "../../harness.mjs";
+import { load, V192, EXPOSE_CURRENT } from "../../tools/harness.mjs";
 const arg = k => { const v = process.argv.find(x => x.startsWith("--" + k + "=")); if (!v) throw new Error("need --" + k); return v.split("=")[1]; };
 const YEAR = +arg("year"), SEED = +arg("seed"), DAYS = +arg("days"), MIN = 5;
-const m = load(new URL("../../formica.html", import.meta.url).pathname, EXPOSE_CURRENT);
+const m = load(V192, EXPOSE_CURRENT);
 m.reset(SEED); m.CFG.SEASON.YEAR = YEAR; m.marathon = false;
 let laid = 0, last = null, lastT = 0, was = false, flag = null, workers = false;
 const pauses = [], flags = [], reacts = [];

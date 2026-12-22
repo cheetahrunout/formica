@@ -4,7 +4,7 @@ on:
   push:
     branches: [main]
     # Only what the site serves. A docs-only push does not redeploy it.
-    paths: ["*.html", ".github/workflows/pages.yml"]
+    paths: ["controls/*.html", ".github/workflows/pages.yml"]
   workflow_dispatch:
 
 permissions:
@@ -28,14 +28,14 @@ jobs:
 
       - uses: actions/configure-pages@v5
 
-      # No build step by design: formica.html is standalone. The site is just
+      # No build step by design: controls/formica.html is standalone. The site is just
       # that file served as index.html, with the frozen controls alongside it so
       # they stay runnable. Each carries a banner marking it dead; see CONTROLS.md.
       - name: Assemble site
         run: |
           mkdir -p _site
-          cp formica.html _site/index.html
-          cp formica.html formica-v1.1-legacy.html formica-global-legacy.html _site/
+          cp controls/formica.html _site/index.html
+          cp controls/*.html _site/
 
       - uses: actions/upload-pages-artifact@v3
         with:

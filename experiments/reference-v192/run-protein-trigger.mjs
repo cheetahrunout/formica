@@ -2,12 +2,12 @@
  * D16)? Counts protein trips with the queen's begging on (gain 0.12) or off (0).
  *   node experiments/reference-v192/run-protein-trigger.mjs --gain=0 --seed=101 --days=700
  * The file on disk is not touched: gain and counter go in as a load-time transform. */
-import { load, EXPOSE_CURRENT } from "../../harness.mjs";
+import { load, V192, EXPOSE_CURRENT } from "../../tools/harness.mjs";
 const arg = k => { const v = process.argv.find(x => x.startsWith("--" + k + "=")); if (!v) throw new Error("need --" + k); return v.split("=")[1]; };
 const GAIN = arg("gain"), SEED = +arg("seed"), DAYS = +arg("days");
 const once = (s, a, b) => { if (s.split(a).length !== 2) throw new Error("anchor not found once: " + a); return s.replace(a, b); };
 globalThis.PT = 0;
-const m = load(new URL("../../formica.html", import.meta.url).pathname, EXPOSE_CURRENT, s =>
+const m = load(V192, EXPOSE_CURRENT, s =>
   once(once(s, "QSOLICIT_GAIN:0.12,", "QSOLICIT_GAIN:" + GAIN + ","), "S.want[i]=1; S.pd[i]=0; S.trip[i]=0;", "globalThis.PT+=1; S.want[i]=1; S.pd[i]=0; S.trip[i]=0;"));
 m.reset(SEED); m.marathon = false;
 let maxDrive = 0, days = 0, workers = 0, next = 1, begging = 0, larvae = 0;

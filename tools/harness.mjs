@@ -1,7 +1,11 @@
-/* Headless harness for formica.html.
+/* Headless harness for the frozen v1.x builds in controls/.
    Loads the simulator's <script> into this process behind DOM stubs and hands
    back live references to its internals. See CHANGELOG "the harness runs here". */
 import { readFileSync } from "node:fs";
+
+// Where the builds are, whatever directory a probe is run from.
+const build=name=>decodeURIComponent(new URL("../controls/"+name, import.meta.url).pathname);
+export const V192=build("formica.html"), V11=build("formica-v1.1-legacy.html"), V01=build("formica-global-legacy.html");
 
 function stubCtx(){
   const noop=()=>{};
@@ -33,7 +37,7 @@ function stubEl(tag="div"){
  *  without editing a file that is kept precisely so it cannot drift. Assert
  *  inside the transform: a regex that silently misses is this project's
  *  most expensive recurring bug. */
-export function load(file="formica.html", expose=EXPOSE_CURRENT, transform=null){
+export function load(file=V192, expose=EXPOSE_CURRENT, transform=null){
   const html=readFileSync(file,"utf8");
   const m=html.match(/<script>([\s\S]*)<\/script>/);
   if(!m) throw new Error("no <script> block in "+file);

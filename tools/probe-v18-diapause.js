@@ -4,7 +4,7 @@
 // eval-with-stubbed-DOM harness cannot run. It is not needed here: formica is a
 // browser app, so the probe runs in the real environment instead of a stub.
 //
-//   open formica.html, then paste this whole file into the devtools console.
+//   open controls/formica.html, then paste this whole file into the devtools console.
 //
 // Measured ~39,000 ticks/sec in Edge, about 46 sim-days/sec — roughly 4x the
 // documented headless rate. It self-chunks against a wall-clock budget so it

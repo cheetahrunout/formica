@@ -21,7 +21,10 @@ One page on where the work stands. Update it at the end of every session.
   its results in `experiments/bench-5.0/`. The ant that spec 16 describes costs more than
   the one the budget was first made for, so all targets together now stand at 58 to 94
   days (accepted: 54 to 88).
-- **Next is step 5.1**, the voxel store and its edits (`docs/FORMICA2-PLAN.md` section 7).
+- **Step 5.1 is done:** `crates/formica-core` has the world, digging, dropping, filling, the
+  soil ledger and the closure flag, and passes its gates (`experiments/gates/5.1-store.txt`).
+  The v1.x builds are now in `controls/`, their harness and probes in `tools/`.
+- **Next is step 5.2**, the distance field and the walker (`docs/FORMICA2-PLAN.md` section 7).
 
 ## Read in this order
 
@@ -31,8 +34,8 @@ One page on where the work stands. Update it at the end of every session.
    each step of phases 2 and 3.
 4. `spec/README.md`, then the spec you are working on.
 
-`CLAUDE.md` still describes the v1.x layout; its rules on evidence, controls and
-method apply in full. It is rewritten in phase 1, step 5.1.
+`CLAUDE.md` has the working rules; `controls/README.md` has how v1.9.2 works and what it
+measured.
 
 ## Needs the owner
 

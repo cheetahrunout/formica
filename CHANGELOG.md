@@ -26,6 +26,13 @@ flag and the flood fill. Gate results in `experiments/gates/5.1-store.txt`.
 - **Also failed first: a pellet could pass through a wall.** "The nearest open places" to a
   point on a thin wall are partly on its other side. A pellet now goes only where open space
   leads from the ant's head or the place it fell.
+- **New layout.** The three frozen builds moved to `controls/`, unchanged (hashes and first
+  lines checked, two reference runs replayed byte for byte); harness, probes and log tool to
+  `tools/`; the site is put together from there. Citations of `formica.html:LINE` in the specs
+  mean `controls/formica.html`. The harness finds the builds itself, so a probe runs from any
+  directory. `CLAUDE.md` is rewritten for Formica 2; what it said about v1.x, with its
+  measured state and open items, is in `controls/README.md`. Without arguments the log tool
+  now reads the current directory, no longer its own.
 
 ---
 

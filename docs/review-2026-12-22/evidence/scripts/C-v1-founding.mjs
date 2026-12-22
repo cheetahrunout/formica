@@ -1,6 +1,6 @@
 // frozen v1.9.2 founding at constant ambient 20/22/24 and seasonal; read-only use of the harness
-import {load} from "../../../../harness.mjs";
-const f=new URL("../../../../formica.html",import.meta.url).pathname;
+import {load} from "../../../../tools/harness.mjs";
+const f=new URL("../../../../controls/formica.html",import.meta.url).pathname;
 for(const amb of [20,24,"season"]) for(const seed of [20260828,20260829,20260830]){
   const S=load(f); S.reset(seed); S.seasons = amb==="season"; if(amb!=="season") S.setAmbient(amb);
   let first=null, st=null, firstPupa=null, lastL=null; const dt=1/60;

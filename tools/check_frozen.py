@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Check the frozen builds against the hashes recorded in CONTROLS.md.
+"""Check the frozen builds in controls/ against the hashes recorded in CONTROLS.md.
 
     python3 tools/check_frozen.py
 
@@ -29,7 +29,7 @@ def main():
             print("FAIL  %s has no hash row in CONTROLS.md" % name)
             bad += 1
             continue
-        s = io.open(os.path.join(ROOT, name), encoding="utf8", newline="").read()
+        s = io.open(os.path.join(ROOT, "controls", name), encoding="utf8", newline="").read()
         m = SCRIPT.search(s)
         if not m:
             print("FAIL  %s has no script block" % name)

@@ -1,8 +1,11 @@
 # Formica
 
-A biologically grounded *Lasius niger* (black garden ant) colony simulator, in a
-single self-contained HTML file. Open `formica.html` in a browser — no build
-step, no dependencies.
+A biologically grounded *Lasius niger* (black garden ant) colony simulator.
+
+- **v1.9.2** runs now: one self-contained HTML file. Open `controls/formica.html` in a
+  browser — no build step, no dependencies.
+- **Formica 2**, a new engine for a nest in three dimensions, is being built in `crates/`.
+  So far it has a world that can be dug, piled up and filled; no ants yet.
 
 ## The rule the project is built around
 
@@ -18,8 +21,8 @@ reads the brood count, the size of the nest and the number of workers in at
 least five places (`spec/lessons.md`, `model_reads_no_colony_total`). That is
 the main reason for the rebuild, *Formica 2*: a new engine in which an ant's
 program is handed only what she can sense. It is specified in `spec/` and
-planned in `docs/FORMICA2-PLAN.md`; no engine code exists yet. v1.9.2 is frozen
-as what the rebuild is compared with.
+planned in `docs/FORMICA2-PLAN.md`. v1.9.2 is frozen as what the rebuild is
+compared with.
 
 ## What v1.9.2 does, as measured
 
@@ -55,23 +58,24 @@ Figures are medians over the seeds of the reference ensemble
 
 | | |
 |---|---|
-| `formica.html` | v1.9.2, the last v1.x build, **frozen**; also the live page |
+| `controls/formica.html` | v1.9.2, the last v1.x build, **frozen**; also the live page |
 | `docs/HANDOFF.md` | where the work stands: read this first |
 | `docs/FORMICA2-PLAN.md`, `spec/` | the plan and the specification of Formica 2 |
 | `docs/review-2026-12-22/` | full review of all of the above, and the plan being worked through |
-| `experiments/reference-v192/` | the reference ensemble on v1.9.2 |
+| `crates/` | the engine of Formica 2, in Rust: `cargo test --release --workspace` |
+| `experiments/` | what was run and what came out: the reference ensemble on v1.9.2, benchmarks, gates |
 | `CHANGELOG.md` | version history, research basis, measured results, and the failed attempts |
 | *Formica Field Manual* | long-form technical reference — published separately as an artifact, not in this repo |
 | `lasius_niger_knowledge_base.md` | biology reference the design draws on |
-| `harness.mjs` | loads any build headless under node or bun, for parallel matched arms |
-| `probe-v192-thermal-year.js` | worked example: the sweep that rescales the year under the dormancy clock and under the v1.1 thermal gate |
-| `summarise-runs.py` | triages a pile of run logs; flags encode failures this project has shipped |
-| `tools/` | checks run on every push: frozen builds, replay of reference runs, the log tool |
+| `tools/harness.mjs` | loads any v1.x build headless under node or bun, for parallel matched arms |
+| `tools/probe-v192-thermal-year.js` | worked example: the sweep that rescales the year under the dormancy clock and under the v1.1 thermal gate |
+| `tools/summarise-runs.py` | triages a pile of run logs; flags encode failures this project has shipped |
+| `tools/`, `spec/checks/` | checks run on every push: frozen builds, replay of reference runs, the log tool, the specification |
 | `CONTROLS.md` | what is deliberately frozen, what each control proves, and why deleting it breaks a claim |
-| `formica-v1.1-legacy.html` | **frozen at v1.1**, never developed — the thermal-gate control the endogenous-dormancy result is measured against |
-| `formica-global-legacy.html` | **frozen at v0.1**, never developed — the pre-governing-rule baseline |
+| `controls/formica-v1.1-legacy.html` | **frozen at v1.1**, never developed — the thermal-gate control the endogenous-dormancy result is measured against |
+| `controls/formica-global-legacy.html` | **frozen at v0.1**, never developed — the pre-governing-rule baseline |
 
-## Long runs
+## Long runs of v1.9.2
 
 Marathon mode is on by default. Every run logs itself — a 28-column TSV sample
 every 10 sim-days plus event lines for dormancy, reactivation and queen death.
