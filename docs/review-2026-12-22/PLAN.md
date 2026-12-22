@@ -258,3 +258,4 @@ After the third session, step 5.0 starts.
 | 5.0 | Done 2026-12-22 on a cloud machine; still to be run on the workstation. It timed the ant of spec 16 besides the study's: 2.0 µs a tick among 1,320 ants at 0.5 mm, 4.0 among 5,000. The summed cost goes from 45–74 to 58–94 days |
 | 5.1 | Done 2026-12-22: `crates/formica-core`, gates 1.1, 1.2, 1.3a, 1.4 and 1.5a pass (`experiments/gates/`). One rule changed on the way: a voxel can hold a mixture (OPEN-DECISIONS X32) |
 | 5.2 | Done 2026-12-22: gates 1.3b, 2.2, 2.3 and 2.6 pass, **2.1 is missed by a little** (0.090 to 0.101 mm against 0.09), 2.5 is measured and not adopted. Two rules changed on the way: a second, careful look before she counts as blocked, and how the founding shaft lies in the grid (OPEN-DECISIONS X31) |
+| 5.3 | Done 2026-12-22: gates 2.7 and 3.3 pass. The rule for the sides of the world is changed (OPEN-DECISIONS X31), and an edit that leaves a body no room is taken back (spec 01 step 14) |

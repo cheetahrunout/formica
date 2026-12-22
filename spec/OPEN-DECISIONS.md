@@ -1350,6 +1350,9 @@ same day; "Q" numbers are the questions in its section 2.
   T-1-06, which allows one. Its axis lies on the middle of a voxel and the shaft
   is rounded up only as far as T-1-06 lets it be (document 01 step 6). (3) The
   careful walk finds its slope from distances, not from the footprint normal.
+  (4) At the sides of the world her middle bead stays an arm's length away
+  (document 01 step 15; step 5.3): with every bead allowed up to the side, ants
+  came to stand there for good.
 
 ### X32. Dropping, settling and partly full voxels
 - **Kind:** contradiction (review findings A3, A4, A5, A13).

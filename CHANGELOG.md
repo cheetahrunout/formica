@@ -10,6 +10,33 @@ several of them were more informative than the fix.
 
 ---
 
+## Phase 1, step 5.3 — the tick
+
+A world runs: ants that walk, rest, dig and drop at random, by a program that is handed
+itself and its random numbers and not the world. `world.rs`, `rest.rs`, `hash.rs`,
+`random.rs`, and `crates/formica-wasm`. Results: `experiments/gates/5.3-replay.txt`, `5.3-rest.txt`.
+
+- **Gate 3.3 passes:** the state hash is the same every 100 ticks over 200,000 ticks at 1, 0.5
+  and 0.25 mm, natively at 1, 4 and 8 threads and in WebAssembly with vector instructions and
+  without. CI repeats it over 6,000 ticks on every push.
+- **Gate 2.7 passes:** 100,000 rests drawn as one waiting time cannot be told from 100,000
+  rolled tick by tick, though rates 2% higher can. An ant asleep costs 0.5 ns a tick and one
+  who walks about 1,200.
+- **Ants stood along the sides of the world for good.** Step 5.2's rule kept every bead
+  inside the world, and an ant who came to walk along a side then fitted at almost no other
+  heading. After 200,000 ticks a third of all walking ants were blocked there, one for 19
+  minutes. Every short test had passed; a run that cost four times too much showed it. Her
+  middle now stays an arm's length away: 0.9% blocked, nobody for a second.
+- **Two more faults, both found by checking every tick** that every body fits: a pellet could
+  leave an ant too little room, because distance is read between voxels and new spoil and old
+  ground together read nearer than either; such an edit is now taken back. And an ant who was
+  stuck had her pose worked out again, where the spec says she keeps it.
+- **What differs between machines is refused by a check** (`tools/check_lints.sh`): hash maps,
+  the standard library's sines, powers and logarithms, fused multiply-adds.
+- With 60 ants threads make a run slower, not faster. Gate 3.4 asks about 5,000, in step 5.7.
+
+---
+
 ## Phase 1, step 5.2 — the distance field and the walker
 
 Ants can stand and walk on any surface: `field.rs`, `walk.rs`, `params.rs`. Results in

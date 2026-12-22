@@ -152,16 +152,19 @@ impl Field {
         let least = |a: f32, b: f32| if a < b { a } else { b };
         Pose { middle: s, head, gaster, room: least(m, least(h, g)) }
     }
-    /// Does she fit (step 4)? Her beads must also be over the world, whose sides nothing
-    /// passes (spec 01 step 15).
+    /// Does she fit (step 4)? Her middle must also be her arm's length or more from the sides of
+    /// the world (spec 01 step 15). So no side ever stops her from turning. (Tried first: every
+    /// bead inside. Ants who came to walk along a side could not turn away from it, and after an
+    /// hour a third of all who walked stood blocked there.)
     #[inline(always)] pub fn fits(&self, b: &Body, p: &Pose) -> bool {
-        let size = [self.shape.n[0], self.shape.n[1]].map(|n| n as f32 * self.shape.res.mm() as f32);
-        p.room >= b.need && [p.middle.at, p.head.at, p.gaster.at].iter().all(|a| (0..2).all(|k| a[k] > 0.0 && a[k] < size[k]))
+        let size = |k: usize| self.shape.n[k] as f32 * self.shape.res.mm() as f32;
+        p.room >= b.need && (0..2).all(|k| p.middle.at[k] >= b.arm && p.middle.at[k] <= size(k) - b.arm)
     }
 
     /// One tick of walking (steps 6 and 7): `dist` mm along `way`, turned first by `turn`. If
     /// she does not fit there she turns on the spot by the angle `draw` gives.
-    pub fn advance(&self, b: &Body, was: Stand, turn: f32, dist: f32, draw: impl FnOnce() -> f32) -> (Pose, Went) {
+    pub fn advance(&self, b: &Body, pose: &Pose, turn: f32, dist: f32, draw: impl FnOnce() -> f32) -> (Pose, Went) {
+        let was = pose.middle;
         let up = if b.careful { self.slope(was.at) } else { self.foot(was.at).1 };
         let s = Stand { at: was.at, way: turned(unit(madd(was.way, up, -dot(was.way, up))), up, turn), up };
         // Blocked is only what is blocked to a careful walk as well: the cheap one errs in tight
@@ -175,7 +178,9 @@ impl Field {
         let way = add(mul(s.way, libm::cosf(angle)), mul(cross(up, s.way), libm::sinf(angle)));
         let here = self.pose(b, Stand { way, ..s });
         if self.fits(b, &here) { return (here, Went::Turned); }
-        (self.pose(b, was), Went::Stuck)
+        // The very pose she had: worked out again it can come out otherwise, and not fit, if
+        // the ground has changed.
+        (*pose, Went::Stuck)
     }
 
     /// She stands in the air: the ground she stood on is gone (step 8), farther away than one

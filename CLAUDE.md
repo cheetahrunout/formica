@@ -25,7 +25,8 @@ everyone, queen included. v1.9.2 broke the rule in at least five places (`spec/l
 
 | | |
 |---|---|
-| `crates/formica-core` | the engine: world, edits, and in time fields, agents, senses, time. No input or output |
+| `crates/formica-core` | the engine: world, edits, walking, the tick, and in time marks, senses, heat. No input or output |
+| `crates/formica-wasm` | the engine as a WebAssembly module; so far what the replay check needs |
 | `crates/formica-bench` | step 5.0's timings; throwaway, not the engine |
 | `spec/` | the rules, the parameter registry, the decisions, the targets. **Built from, not described after** |
 | `spec/checks/` | scripts that hold the specification together; read its README before changing them |
@@ -35,7 +36,7 @@ everyone, queen included. v1.9.2 broke the rule in at least five places (`spec/l
 | `tools/` | the log tool, the harness and probes for v1.x, the checks on frozen builds |
 
 Still to come (plan section 5): `formica-rules`, `formica-observe`, `formica-lab`,
-`formica-wasm`, `app/`. Nothing in core or rules may ever depend on `formica-observe`.
+`app/`. Nothing in core or rules may ever depend on `formica-observe`.
 
 ## Checks
 
@@ -44,6 +45,8 @@ All of these run on every push; run the ones your change can touch before commit
 ```sh
 cargo test --release --workspace --locked      # engine, about 10 s
 for f in registry reach states trivial budget freeze selftest; do python3 spec/checks/$f.py; done
+sh tools/check_lints.sh                        # nothing in the engine that differs by machine
+sh tools/check_wasm.sh                         # native, wasm and threads: the same state hash
 python3 tools/check_frozen.py                  # hashes of the frozen builds, instant
 sh tools/check_summariser.sh                   # the log tool on every committed log
 sh tools/check_replay.sh                       # two reference runs byte for byte, minutes

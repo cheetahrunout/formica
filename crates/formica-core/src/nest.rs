@@ -31,7 +31,7 @@ pub fn open(s: &mut Store, lo: P, hi: P, inside: impl Fn(P) -> bool) {
 /// rounded up by at most half a voxel, and by no more than makes it one voxel wider than declared
 /// (as the circle of the same area; T-1-06). Lengths in voxels.
 fn shaft_radius2(width: f64) -> f64 {
-    let most = (width / 2.0 + 0.5).powi(2);
+    let most = (width / 2.0 + 0.5) * (width / 2.0 + 0.5);
     let n = most.sqrt() as i64 + 1;
     let within = |k: i64| (-n..=n).flat_map(|i| (-n..=n).map(move |j| i * i + j * j)).filter(|d| *d <= k).count() as f64;
     let k = (0..=most as i64).rev().find(|k| 2.0 * (within(*k) / std::f64::consts::PI).sqrt() <= width + 1.0).unwrap_or(0);

@@ -1,0 +1,31 @@
+# Step 5.3, gate 3.3. Cloud machine, 4 cores, 2026-12-22.
+# sh tools/check_wasm.sh 200000 60 1 2 4
+# A state hash every 100 ticks. The three runs with one thread of their own ran side by side.
+
+60 ants, 50% at rest, 1 threads: 13.9 s; Seen { done: [5020, 4991, 0], refused: 115, taken_back: 0, falls: 53, disturbed: 1293 }
+wasm: 15.9 s
+wasm: 19.6 s
+60 ants, 50% at rest, 4 threads: 23.9 s; Seen { done: [5020, 4991, 0], refused: 115, taken_back: 0, falls: 53, disturbed: 1293 }
+60 ants, 50% at rest, 8 threads: 56.0 s; Seen { done: [5020, 4991, 0], refused: 115, taken_back: 0, falls: 53, disturbed: 1293 }
+ok    1 voxels per mm, 200000 ticks: simd as one native thread
+ok    1 voxels per mm, 200000 ticks: plain as one native thread
+ok    1 voxels per mm, 200000 ticks: 4 as one native thread
+ok    1 voxels per mm, 200000 ticks: 8 as one native thread
+60 ants, 50% at rest, 1 threads: 9.0 s; Seen { done: [5076, 5042, 0], refused: 17, taken_back: 15, falls: 4, disturbed: 5718 }
+wasm: 11.6 s
+wasm: 15.2 s
+60 ants, 50% at rest, 4 threads: 24.7 s; Seen { done: [5076, 5042, 0], refused: 17, taken_back: 15, falls: 4, disturbed: 5718 }
+60 ants, 50% at rest, 8 threads: 57.9 s; Seen { done: [5076, 5042, 0], refused: 17, taken_back: 15, falls: 4, disturbed: 5718 }
+ok    2 voxels per mm, 200000 ticks: simd as one native thread
+ok    2 voxels per mm, 200000 ticks: plain as one native thread
+ok    2 voxels per mm, 200000 ticks: 4 as one native thread
+ok    2 voxels per mm, 200000 ticks: 8 as one native thread
+60 ants, 50% at rest, 1 threads: 12.0 s; Seen { done: [4966, 4934, 0], refused: 250, taken_back: 250, falls: 1, disturbed: 5346 }
+wasm: 15.3 s
+wasm: 23.2 s
+60 ants, 50% at rest, 4 threads: 27.3 s; Seen { done: [4966, 4934, 0], refused: 250, taken_back: 250, falls: 1, disturbed: 5346 }
+60 ants, 50% at rest, 8 threads: 59.4 s; Seen { done: [4966, 4934, 0], refused: 250, taken_back: 250, falls: 1, disturbed: 5346 }
+ok    4 voxels per mm, 200000 ticks: simd as one native thread
+ok    4 voxels per mm, 200000 ticks: plain as one native thread
+ok    4 voxels per mm, 200000 ticks: 4 as one native thread
+ok    4 voxels per mm, 200000 ticks: 8 as one native thread

@@ -27,8 +27,9 @@ One page on where the work stands. Update it at the end of every session.
 - **Step 5.2 is done, with one gate missed:** ants walk on every surface and pass T-1-01 to
   T-1-06. Gate 2.1 (accuracy of the distance field) is missed by a little; the plan's section 7
   says why no smoother surface was built. Results: `experiments/gates/5.2-walk.txt`.
-- **Next is step 5.3:** ids, keyed random numbers, the two-phase tick, the rest schedule, the
-  state hash and wasm in CI (`docs/FORMICA2-PLAN.md` section 7).
+- **Step 5.3 is done:** a world of ants runs, the same natively, in WebAssembly and at any
+  number of threads (`experiments/gates/5.3-replay.txt`); CI checks it on every push.
+- **Next is step 5.4,** surface marks and their decay (`docs/FORMICA2-PLAN.md` section 7).
 
 ## Read in this order
 

@@ -107,7 +107,7 @@ impl Ant {
         self.ticks += 1;
         let turn = p.wander * dt.sqrt() * normal(draw(seed, self.ticks, self.who, Stream::Wander, 0));
         let dist = (p.speed * dt) as f32 * slow(&self.pose.middle);
-        let (pose, went) = f.advance(b, self.pose.middle, turn as f32, dist, || (std::f64::consts::PI * (0.5 + share(draw(seed, self.ticks, self.who, Stream::Blocked, 0)))) as f32);
+        let (pose, went) = f.advance(b, &self.pose, turn as f32, dist, || (std::f64::consts::PI * (0.5 + share(draw(seed, self.ticks, self.who, Stream::Blocked, 0)))) as f32);
         self.pose = pose;
         self.blocked += (went != Went::On) as u64;
         went

@@ -1,5 +1,6 @@
 //! The engine (docs/FORMICA2-PLAN.md sections 3 and 5). Built in the order of its section 7;
-//! so far step 5.1, the world and its edits.
+//! so far steps 5.1 to 5.3: the world
+//! and its edits, walking, and the tick.
 //!
 //! Rules that hold everywhere in this crate:
 //! - Lengths that a rule sees are millimetres. Voxels stay inside `store`, `edit`, `topo`
@@ -13,11 +14,15 @@ pub mod draw;
 pub mod edit;
 pub mod field;
 pub mod flood;
+pub mod hash;
 pub mod lanes;
 pub mod nest;
 pub mod params;
+pub mod random;
+pub mod rest;
 pub mod store;
 pub mod topo;
 pub mod units;
 pub mod vec;
 pub mod walk;
+pub mod world;

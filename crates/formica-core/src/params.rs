@@ -32,6 +32,7 @@ params! {
     SENS_A sens_a = 0.62;
     SLOPE_SLOW_ANGLE slope_slow_angle = 35.0;
     SLOPE_SLOW_K slope_slow_k = 0.33;
+    REST_REDRAW rest_redraw = 60.0;
 }
 
 #[cfg(test)]

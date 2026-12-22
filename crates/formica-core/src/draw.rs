@@ -12,6 +12,12 @@ pub enum Stream {
     Wander = 2,
     /// Which way she turns when blocked (spec 16 step 7).
     Blocked = 3,
+    /// How long until something happens to a staying ant (spec 19 step 6a).
+    Rest = 4,
+    /// What it is.
+    Event = 5,
+    /// Whether something with a rate happens to a walking ant in this tick.
+    Chance = 6,
 }
 
 #[inline]

@@ -256,7 +256,9 @@ plan 3.1), and every rule below must give the same world at 1, 0.5 and
     every snapshot. At 0.25 and 0.5 mm with `SPOIL_BULK` 1 there are none (a
     pellet is exactly 16 voxels, or 2); at 1 mm, or with looser spoil, there are.
 14. Every edit checks, in order: the enclosure test (no solid where any ant
-    body or brood item is; document 16) and the soil-volume budget (document
+    body or brood item is; document 16: every body near must still fit, by the
+    distance ants themselves read; an edit after which one does not is taken back,
+    changed 2026-12-22) and the soil-volume budget (document
     17), kept as an exact integer ledger (plan 3.3). The simple-point test is
     an engine tool that flags a possible closure for the log; it refuses
     nothing (OPEN-DECISIONS X6, D8; document 08). It then updates
@@ -264,10 +266,14 @@ plan 3.1), and every rule below must give the same world at 1, 0.5 and
     surface that appeared or vanished (document 04). Fields never outlive the
     surface they sit on.
 15. **The world boundary is not a material.** No walkable surface exists on
-    it; an ant reaching it deflects (document 16, step 7): a bead past a side of
-    the world counts as not fitting. For every question about distance the ground
-    goes on beyond the sides undisturbed. The bottom is soil that cannot be dug. This is what v1.9.2
-    does at its 2 px margin.
+    it; an ant reaching it deflects (document 16, step 7): she counts as not
+    fitting where her middle bead is nearer to a side of the world than it is to her
+    head bead, so that no side keeps her from turning. (With every bead allowed up
+    to the side, a third of the walking ants stood blocked along the sides after
+    200,000 ticks.) For every question about distance the ground
+    goes on undisturbed beyond the sides and below the bottom, and nothing of it can
+    be dug. The outermost soil of the world itself can; that is logged (T-INV-08).
+    v1.9.2 deflects at a margin of 2 px.
 16. **Items rest on surfaces.** Food, brood, meals and pellets are placed on a
     solid surface, never in free air.
 17. **Limits are loud.** Spoil reaching the top of the air column, or agent

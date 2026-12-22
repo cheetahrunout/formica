@@ -55,8 +55,12 @@ impl Field {
         let share = asked.len().div_ceil(threads.max(1)).max(1);
         let made: Vec<Vec<Option<Values>>> = std::thread::scope(|t| {
             let f = &f;
-            let parts: Vec<_> = asked.chunks(share).map(|c| t.spawn(move || { let mut w = Work::default(); c.iter().map(|b| f.brick(s, *b, &mut w)).collect() })).collect();
-            parts.into_iter().map(|p| p.join().unwrap()).collect()
+            let make = move |c: &[Vox]| -> Vec<Option<Values>> { let mut w = Work::default(); c.iter().map(|b| f.brick(s, *b, &mut w)).collect() };
+            // The first share is done here: with one thread none is started, and a browser has none.
+            let mut shares = asked.chunks(share);
+            let mine = shares.next();
+            let others: Vec<_> = shares.map(|c| t.spawn(move || make(c))).collect();
+            mine.map(make).into_iter().chain(others.into_iter().map(|p| p.join().unwrap())).collect()
         });
         for (b, v) in asked.into_iter().zip(made.into_iter().flatten()) {
             let e = match v { Some(v) => f.bricks.take(v), None => PLAIN };

@@ -212,6 +212,18 @@ impl Store {
         done
     }
 
+    /// Takes back a drop or a fill that was the last thing to happen to these places.
+    pub(crate) fn undo(&mut self, plan: &Plan) -> Done {
+        let mut done = Done::default();
+        for &(v, units) in plan.places.iter().rev() {
+            let mut h = self.held(v);
+            match plan.act { Act::Drop => h.spoil -= units, Act::Fill => h.fill -= units, Act::Dig => unreachable!("digging encloses nobody") }
+            self.change(v, h, &mut done);
+        }
+        self.carry(PELLET as i64);
+        done
+    }
+
     /// Loose spoil from one voxel to a lower one, as much as fits (spec 17 step 9).
     pub fn shift(&mut self, from: Vox, to: Vox) -> Done {
         let (mut a, mut b) = (self.held(from), self.held(to));

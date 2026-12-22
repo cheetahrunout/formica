@@ -5,6 +5,7 @@
 //! Voxel coordinates: x and y horizontal, z up, all from 0. The first voxel above the
 //! undisturbed ground is `Shape::level`.
 use crate::dir::*;
+use crate::hash::Hash;
 use crate::units::*;
 use std::collections::BTreeMap;
 
@@ -304,6 +305,19 @@ impl Store {
             s.add(*p, 1);
         }
         s
+    }
+    /// Everything that is saved of the world, in the order of its coordinates.
+    pub fn hash(&self, h: &mut Hash) {
+        for b in self.changed_bricks() {
+            let e = self.dir.brick(b);
+            let k = if e == ALL_AIR { Brick { solid: EMPTY, plane: NO_PLANE } } else { self.bricks[e] };
+            h.add(b[0] as u64 | (b[1] as u64) << 21 | (b[2] as u64) << 42 | ((k.plane != NO_PLANE) as u64) << 63);
+            k.solid.iter().for_each(|w| h.add(*w));
+            if k.plane != NO_PLANE { self.planes[k.plane].iter().flatten().for_each(|w| h.add(*w)); }
+        }
+        h.add(self.parts.len() as u64);
+        for (k, p) in &self.parts { h.add(*k); h.add(p.soil as u64 | (p.spoil as u64) << 32); h.add(p.fill as u64); }
+        for x in [self.stock.soil, self.stock.spoil, self.stock.fill, self.stock.carried, self.opened] { h.add(x as u64); }
     }
     pub fn parts(&self) -> impl Iterator<Item = (Vox, Held)> + '_ { self.parts.iter().map(|(k, p)| (self.place(*k), *p)) }
 

@@ -69,3 +69,15 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: cargo test --release --workspace --locked
+
+  wasm:
+    name: Native against wasm, and lints
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: rustup target add wasm32-unknown-unknown && rustup component add clippy
+      - run: sh tools/check_lints.sh
+      - run: sh tools/check_wasm.sh 6000 60 1 2 4
